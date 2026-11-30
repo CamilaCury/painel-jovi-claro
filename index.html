@@ -4631,7 +4631,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + big('DoS', `${DL==null?'—':fmtInt(DL)} d`, `estoque em loja ÷ venda das lojas · <b>${DT==null?'—':fmtInt(DT)} d</b> considerando trânsito + CD e todos os canais`, DL!=null&&DL<20?'bad':'')
       + big('Lojas zeradas', fmtInt(lojasZer.size), `<b>${zeroRep}</b> modelos do cluster zerados · ${zTrans} já com reposição a caminho · <b>${zeroRep-zTrans}</b> sem nada vindo`, 'bad')
       + (sgTot ? big('Abastecimento sugerido', fmtInt(sgTot.nec), `para <b>${sgTot.l}</b> lojas (${SG.mods.map(sh).join(', ')}) · CD atende <b>${fmtInt(sgTot.at)}</b> · faltam <b class="rn-dn">${fmtInt(sgTot.nec-sgTot.at)}</b>`) : '');
-    $('rn-sub').innerHTML += ` · sell-out ${W(wk(0))}: <b>${fmtInt(T0)} un.</b> ${arrow(pc(T0,T1))}`;
+    { const a0 = (WC[wk(0)]||{})['Lojas próprias']||0, a1 = (WC[wk(1)]||{})['Lojas próprias']||0; $('rn-sub').innerHTML += ` · lojas próprias ${W(wk(0))}: <b>${fmtInt(a0)} un.</b> ${arrow(pc(a0,a1))} · todos os canais: ${fmtInt(T0)} un.`; }
     // destaques de estoque
     { const P = [], N = [];
       MOD.filter(x=>x.dosT!=null && x.dosT>=30 && x.dosT<=60).forEach(x=>P.push(`<b>${x.m}</b> com ${fmtInt(x.dosT)} dias de estoque no canal (${fmtInt(x.tot)} un.).`));
@@ -4796,7 +4796,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       else { const part = KA===curM || KB===curM; const T = k=> part&&k!==curM ? [MTs[k]||0, MMs[k]||{}, MCs[k]||{}, RMS[k]||{}] : [MT[k]||0, MMd[k]||{}, MCd[k]||{}, RMF[k]||{}];
         const a1 = T(KA), b1 = T(KB); A=a1[0]; Am=a1[1]; Ac=a1[2]; B=b1[0]; Bm=b1[1]; Bc=b1[2]; la = mLab(KA)+(part?` até dia ${day}`:''); lb = mLab(KB)+(part?` até dia ${day}`:''); Ra=g=>a1[3][g]||0; Rb=g=>b1[3][g]||0; }
       const big = (lab,a,b,sm)=>`<div class="vz-gb gb2 ${b&&a<b?'neg':''}"><span>${lab}</span><b class="${b&&Math.abs(pct(a,b))<0.5?'':a>=b?'up':'dn'}">${!b?'—':Math.abs(pct(a,b))<0.5?'0%':(a>=b?'+':'−')+Math.abs(pct(a,b)).toFixed(0)+'%'}</b><small>${sm}</small></div>`;
-      if(GM==='sem'){ const i = w8.indexOf(KA), prev4 = w8.slice(Math.max(0,i-4), i), b4 = prev4.length ? prev4.reduce((a,w)=>a+wTot(w),0)/prev4.length : 0; $('vz-gk').innerHTML = big(`${la} × ${lb}`, A, B, `${fmtInt(A)} × ${fmtInt(B)} un.`) + big(`${la} × média ${prev4.length} sem. anteriores`, A, b4, `média de ${fmtInt(b4)} un./semana`); }
+      if(GM==='sem'){ const la2 = (WC[KA]||{})['Lojas próprias']||0, lb2 = (WC[KB]||{})['Lojas próprias']||0; $('vz-gk').innerHTML = big(`Lojas próprias · ${la} × ${lb}`, la2, lb2, `${fmtInt(la2)} × ${fmtInt(lb2)} un.`) + big(`Todos os canais · ${la} × ${lb}`, A, B, `${fmtInt(A)} × ${fmtInt(B)} un. · AA varia conforme as compras do agente`); }
       else $('vz-gk').innerHTML = big(`${mLab(KA)} × ${mLab(KB)}${(KA===curM||KB===curM)?' · até dia '+day:''}`, A, B, `${fmtInt(A)} × ${fmtInt(B)} un.`) + (KA===curM ? big(`Projeção ${mLab(curM)} × ${mLab(KB)} fechado`, proj, MT[KB]||0, `${fmtInt(proj)} × ${fmtInt(MT[KB]||0)} un.`) : big(`${mLab(KA)} × média dos meses anteriores`, MT[KA]||0, (()=>{ const i = months.indexOf(KA), pr = months.slice(Math.max(0,i-3), i); return pr.length ? pr.reduce((a,k)=>a+(MT[k]||0),0)/pr.length : 0; })(), 'até 3 meses antes'));
       const mxm = Math.max(1,...MOD.map(x=>Math.max(Am[x.m]||0,Bm[x.m]||0)), ...Object.keys(COLS).map(c=>Math.max(Ac[c]||0,Bc[c]||0)));
       const MC2 = ['#DA291C','#5E120B','#F2A33A','#9CA3AF'];
@@ -4906,7 +4906,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div class="mh-i"><span>Faltam vender p/ projeção</span><b>${fmtInt(Math.max(0,proj-A))}</b><div>em ${dim-day} dias</div></div>`; }
       // KPIs
       const kc = (lab,val,unit,pill,sub,cls)=>`<div class="tk ${cls||''}"><span>${lab}</span><div class="tk-v"><b>${val}</b>${unit?`<em>${unit}</em>`:''}</div><div class="tk-p">${pill||''}</div><small>${sub}</small></div>`;
-      $('tb-kpis').innerHTML = kc(`Crescimento ${W(wk(0))}`, sgn(pcT(T0,T1)), '', `<span class="tk-mut">${fmtInt(T0)} × ${fmtInt(T1)} un.</span>`, `sobre a ${W(wk(1))}`, T0>=T1?'up':'dn')
+      const LP0 = (WC[wk(0)]||{})['Lojas próprias']||0, LP1 = (WC[wk(1)]||{})['Lojas próprias']||0;
+      $('tb-kpis').innerHTML = kc(`Crescimento ${W(wk(0))} · lojas próprias`, sgn(pcT(LP0,LP1)), '', `<span class="tk-mut">${fmtInt(LP0)} × ${fmtInt(LP1)} un.</span>`, `sobre a ${W(wk(1))} · todos os canais: ${sgn(pcT(T0,T1))} (AA compra em lotes)`, LP0>=LP1?'up':'dn')
         + kc('Disponibilidade de produto', disp.toFixed(0)+'%', '', `<span class="tk-mut">${fmtInt(okPair)} de ${fmtInt(nPair)}</span>`, 'lojas × modelo do cluster com estoque', disp>=90?'up':disp>=80?'':'dn')
         + kc('Lojas sem produto <u>ver lista ↓</u>', fmtInt(lojasZer.size), `de ${fmtInt(stores.length)}`, `<span class="tk-mut">${zeroRep} modelos zerados</span>`, 'lojas com algum modelo do cluster zerado', 'dn')
         + kc('Venda perdida até hoje', fmtInt(lostM), 'un.', `<span class="tk-mut">${fmtInt(lostAll)} desde ${first?dd(first):'—'}</span>`, `em ${cur} até ${dd(REF)}, por falta de produto na loja`, 'dn');
