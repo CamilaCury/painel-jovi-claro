@@ -3873,7 +3873,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
   }).sort((a,b)=>b.qty-a.qty);
 
   const meta = {
-    reference_date: isoDate(REF), stock_date: stockDate ? isoDate(addDays(stockDate,-1)) : isoDate(REF), // arquivo de estoque é D-1: DT_REGISTRO − 1 dia = posição do estoque
+    reference_date: isoDate(REF), stock_date: stockDate ? isoDate(stockDate) : isoDate(REF), // data do arquivo de estoque (DT_REGISTRO), como a Claro manda
     total_stores: stores.length,
     month_label: `${String(curM+1).padStart(2,'0')}/${curY}`,
     prev_month_label: `${String(prevM+1).padStart(2,'0')}/${prevY}`,
