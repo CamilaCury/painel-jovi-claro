@@ -312,7 +312,7 @@
   table.bv .bv-achbar{position:absolute; left:0; top:2px; bottom:2px; background:linear-gradient(90deg,#F6BDB7,#EC6F64); opacity:.8;}
   table.bv td.bv-ach b{position:relative;}
   table.bv input.bv-in::-webkit-inner-spin-button, table.bv input.bv-in::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
-  table.bv input.bv-in{-moz-appearance:textfield; appearance:textfield; width:36px; font:inherit; font-size:11px; text-align:center; border:1px solid #E3B7B2; border-radius:4px; padding:1px 2px; background:#FFF8F7;}
+  table.bv input.bv-in{-moz-appearance:textfield; appearance:textfield; width:42px; min-width:42px; box-sizing:border-box; font-family:inherit; font-size:11.5px; font-weight:700; line-height:16px; height:20px; text-align:center; border:1px solid #E3B7B2; border-radius:4px; padding:0 2px; background:#FFF8F7; color:#111827 !important; -webkit-text-fill-color:#111827; opacity:1; text-indent:0;}
   table.bv .bv-up{color:#1A9463;} table.bv .bv-dn{color:#D2322B;} table.bv .bv-eq{color:#E3B55A;}
   table.bv tr.bv-tot .bv-up{color:#9FF0C9;} table.bv tr.bv-tot .bv-dn{color:#FFC2BD;}
   table.bv thead th.bv-acth{background:#1F1F1F;}
@@ -10144,7 +10144,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         h += `<tr class="${i===0?'bv-first':''}">
           ${i===0?`<td rowspan="${BV_MODELS.length+1}" class="bv-branch"${(bvObs&&bvObs[b])?` title="${String(bvObs[b]).replace(/"/g,'&quot;')}"`:''}>${b}${(bvObs&&bvObs[b])?'<div class="bv-obsic">📝</div>':''}</td>`:''}
           <td class="bv-model">${m}</td><td>${fmtInt(c.store)}</td><td>${fmtInt(c.tr)}</td><td><b>${fmtInt(tot)}</b></td><td class="bv-wh">${fmtInt(c.wh)}</td><td class="bv-l">${bvDot(dInv, tot+c.wh)}</td>
-          <td>${isT?fmtInt(t):`<input class="bv-in" type="number" min="0" step="1" data-b="${b}" data-m="${m}" value="${t}" aria-label="Target ${b} ${m}">`}</td><td>${fmtInt(c.res)}</td>${achCell(c.res,t)}
+          <td>${isT?fmtInt(t):`<input class="bv-in" type="text" inputmode="numeric" data-b="${b}" data-m="${m}" value="${fmtInt(+t||0)}" aria-label="Target ${b} ${m}">`}</td><td>${fmtInt(c.res)}</td>${achCell(c.res,t)}
           ${c.wk.map((v,i)=>`<td>${fmtInt(v)}${i===3?trend(c.wk):''}</td>`).join('')}<td class="bv-wh">${fmtInt(c.w4)}</td><td class="bv-l">${bvDot(d4, tot)}</td>
           ${i===0?`<td rowspan="${BV_MODELS.length}" class="bv-big">${fmtInt(st.all)}</td>`:''}
           ${GR.map(([g])=>{ const x=c.g[g]; const dd=dosOf(x.st,x.so);
@@ -10314,7 +10314,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     { const el=document.getElementById('bv-src'); if(el) el.innerHTML = bvSrcTxt(); }
     bvRenderObs();
     host.querySelectorAll('input.bv-in').forEach(inp=>inp.addEventListener('change', ()=>{
-      const v = Math.max(0, parseFloat(inp.value)||0); (bvTargets[inp.dataset.b]||(bvTargets[inp.dataset.b]={}))[inp.dataset.m]=v; bvSrc={tipo:(bvSrc&&bvSrc.tipo==='arquivo')?'arquivo':'manual', nome:bvSrc&&bvSrc.nome, em:new Date().toISOString(), editada:true}; bvSaveTargets();
+      const v = Math.max(0, Math.round(parseFloat(String(inp.value).replace(/\./g,'').replace(',','.'))||0)); (bvTargets[inp.dataset.b]||(bvTargets[inp.dataset.b]={}))[inp.dataset.m]=v; bvSrc={tipo:(bvSrc&&bvSrc.tipo==='arquivo')?'arquivo':'manual', nome:bvSrc&&bvSrc.nome, em:new Date().toISOString(), editada:true}; bvSaveTargets();
       const y = window.scrollY; renderBranchView(); window.scrollTo(0,y); }));
     bvFit();
   }
