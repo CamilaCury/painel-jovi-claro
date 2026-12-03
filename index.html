@@ -2799,6 +2799,8 @@
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <label for="jm-month" style="font-size:12px; color:var(--ink-500);">Mês</label>
         <select id="jm-month" aria-label="Mês" style="font:inherit; font-size:12.5px; font-weight:600; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface-0); color:var(--ink-900);"></select>
+        <label for="jm-day" style="font-size:12px; color:var(--ink-500);">Dia</label>
+        <select id="jm-day" aria-label="Dia" style="font:inherit; font-size:12.5px; font-weight:600; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface-0); color:var(--ink-900);"></select>
         <button type="button" id="jm-core-toggle" class="badge badge-blue" style="cursor:pointer; border:none; font-size:11.5px; padding:5px 11px;">Somente lojas Core</button>
       </div>
     </div>
@@ -4399,6 +4401,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   let selectedStoreCode = null, selectedProduct = null;
   let jmCoreFilter = false;
   let jmMonth = null; // 'YYYY-MM' escolhido na aba Jovi Mensal (null = mês vigente)
+  let jmDay = null; // 'YYYY-MM-DD' (null = mês inteiro)
   // Visão Mensal: mês escolhido (null = mês vigente). Para um mês passado, monta uma cópia dos dados
   // com o sell-out cortado no último dia daquele mês — tudo da aba fica "como se fosse" o fechamento dele.
   let mensalMonth = null; const mensalCache = {};
@@ -6328,7 +6331,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     withMensal(()=>renderDayByDay(baseStores()));
   });
   document.getElementById('mensal-month').addEventListener('change', e=>{ const cur = DATA.meta.reference_date.slice(0,7); mensalMonth = e.target.value===cur ? null : e.target.value; renderMensalView(); });
-  document.getElementById('jm-month').addEventListener('change', e=>{ jmMonth = e.target.value; renderJoviMensal(baseStores()); });
+  document.getElementById('jm-month').addEventListener('change', e=>{ jmMonth = e.target.value; jmDay = null; renderJoviMensal(baseStores()); });
+  document.getElementById('jm-day').addEventListener('change', e=>{ jmDay = e.target.value || null; renderJoviMensal(baseStores()); });
   document.getElementById('jm-core-toggle').addEventListener('click', ()=>{
     jmCoreFilter = !jmCoreFilter;
     renderJoviMensal(baseStores());
@@ -11672,14 +11676,22 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const ymsSet = new Set(dev.map(x=>x.d.slice(0,7))); ymsSet.add(curYM);
     const yms = [...ymsSet].filter(ym=>ym<=curYM).sort().reverse();
     if(!jmMonth || !yms.includes(jmMonth)) jmMonth = curYM;
-    const isCurM = jmMonth===curYM, selLabel = ymLabel(jmMonth), selPrevYM = prevYM(jmMonth), selPrevLabel = ymLabel(selPrevYM);
+    const diasM = [...new Set(dev.filter(x=>x.d.slice(0,7)===jmMonth).map(x=>x.d.slice(0,10)))].sort();
+    if(jmDay && !diasM.includes(jmDay)) jmDay = null;
+    const ddm = d => d.slice(8,10)+'/'+d.slice(5,7), WD = ['dom','seg','ter','qua','qui','sex','sáb'], wd = d => WD[new Date(d+'T12:00:00Z').getUTCDay()];
+    const prevDay = jmDay ? (()=>{ const t = new Date(jmDay+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()-1); return t.toISOString().slice(0,10); })() : null;
+    const isDay = !!jmDay;
+    const isCurM = jmMonth===curYM && !isDay, selLabel = isDay ? ddm(jmDay) : ymLabel(jmMonth), selPrevYM = prevYM(jmMonth), selPrevLabel = isDay ? ddm(prevDay) : ymLabel(selPrevYM);
+    const hasPrev = isDay ? dev.some(x=>x.d.slice(0,10)<=prevDay) : null;
+    const dSel = document.getElementById('jm-day');
+    dSel.innerHTML = `<option value="">Mês inteiro</option>` + diasM.slice().reverse().map(d=>`<option value="${d}"${d===jmDay?' selected':''}>${ddm(d)} (${wd(d)})</option>`).join('');
     const mSel = document.getElementById('jm-month');
     mSel.innerHTML = yms.map(ym=>`<option value="${ym}"${ym===jmMonth?' selected':''}>${ymLabel(ym)}${ym===curYM?' (vigente)':''}</option>`).join('');
     const dimSel = new Date(Date.UTC(+jmMonth.slice(0,4), +jmMonth.slice(5,7), 0)).getUTCDate();
     const daysSel = isCurM ? meta.days_elapsed : dimSel;
     // venda por loja e por loja × produto no mês escolhido e no anterior a ele
     const selByStore = {}, selByStoreP = {};
-    dev.forEach(x=>{ const ym=x.d.slice(0,7); const w = ym===jmMonth ? 'cur' : ym===selPrevYM ? 'prev' : null; if(!w) return;
+    dev.forEach(x=>{ const ym=x.d.slice(0,7), dy=x.d.slice(0,10); const w = isDay ? (dy===jmDay ? 'cur' : dy===prevDay ? 'prev' : null) : ym===jmMonth ? 'cur' : ym===selPrevYM ? 'prev' : null; if(!w) return;
       (selByStore[x.k]||(selByStore[x.k]={cur:0,prev:0}))[w]+=x.q;
       const kp=x.k+'|'+x.p; (selByStoreP[kp]||(selByStoreP[kp]={cur:0,prev:0}))[w]+=x.q; });
     const mSales = (s, w) => modelFilter ? ((selByStoreP[s.code+'|'+modelFilter]||{})[w]||0) : ((selByStore[s.code]||{})[w]||0);
@@ -11687,13 +11699,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const sales_prev = s => isCurM ? s.sales_month_prev_full : ((selByStore[s.code]||{}).prev||0);
     const nt = document.getElementById('jm-month-note');
     if(isCurM){ nt.style.display='none'; }
+    else if(isDay){ nt.style.display='block'; nt.innerHTML = `Mostrando só a venda do dia <b>${ddm(jmDay)} (${wd(jmDay)})</b>, comparando com o dia anterior (${ddm(prevDay)}). Estoque e DoS continuam na posição de hoje (${fmtDate(meta.stock_date||meta.reference_date)}). Para voltar, escolha <b>Mês inteiro</b> em Dia.`; }
     else { nt.style.display='block'; nt.innerHTML = LANG==='en' ? `Showing <b>${selLabel}</b> sales (closed month), compared with ${selPrevLabel}. Stock and DoS are still today's position (${fmtDate(meta.stock_date||meta.reference_date)}) with current-month sales, because the data does not keep past months' stock.` : `Mostrando as vendas de <b>${selLabel}</b> (mês fechado), comparadas com ${selPrevLabel}. Estoque e DoS continuam sendo a posição de hoje (${fmtDate(meta.stock_date||meta.reference_date)}) com a venda do mês vigente, porque a base não guarda o estoque dos meses anteriores.`; }
     document.querySelectorAll('#view-jovimensal .jm-stocknote').forEach(el=>el.textContent = LANG==='en' ? `Today's position · sales and DoS use the current month (${meta.month_label}), whatever month is selected above.` : `Posição de hoje · vendas e DoS com o mês vigente (${meta.month_label}), qualquer que seja o mês escolhido acima.`);
-    document.getElementById('jm-t-share').textContent = `Month Sales — share por regional · ${selLabel}`;
+    document.getElementById('jm-t-share').textContent = `${isDay?'Day Sales':'Month Sales'} — share por regional · ${selLabel}`;
     document.getElementById('jm-t-reg').textContent = `Vendas por regional · ${selLabel}`;
     document.getElementById('jm-t-mix').textContent = `Mix de modelos · ${selLabel}`;
-    document.getElementById('jm-t-bm').textContent = isCurM ? `Mês vigente (${selLabel})` : `${selLabel} fechado vs. ${selPrevLabel}`;
-    document.getElementById('jm-t-rank').textContent = `Vendas de ${selLabel}${isCurM?' (mês vigente)':''}.`;
+    document.getElementById('jm-t-bm').textContent = isCurM ? `Mês vigente (${selLabel})` : isDay ? `Dia ${selLabel} vs. dia anterior (${selPrevLabel})` : `${selLabel} fechado vs. ${selPrevLabel}`;
+    document.getElementById('jm-t-rank').textContent = `Vendas de ${selLabel}${isCurM?' (mês vigente)':isDay?' (só o dia)':''}.`;
     document.getElementById('jm-th-prev').textContent = `JOVI ${selPrevLabel}`;
     document.getElementById('jm-th-cur').textContent = `Vendas ${selLabel}`;
     const stores = jmCoreFilter ? storesIn.filter(s=>s.core) : storesIn;
@@ -11749,9 +11762,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const dosGeral = (totalMonthCur/meta.days_elapsed)>0 ? Math.round(totalEstoque/(totalMonthCur/meta.days_elapsed)*10)/10 : null;
     function kpi(label, val, sub){ return `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div><div class="kpi-note" style="color:var(--ink-500); font-size:10.5px;">${sub||''}</div></div>`; }
     document.getElementById('jm-national-kpis').innerHTML =
-      kpi(`Vendas ${selLabel}`, fmtInt(totalMonth), isCurM ? `dia 1 a ${meta.days_elapsed}` : `mês fechado · ${dimSel} dias`) +
-      kpi(`Vendas ${selPrevLabel}`, yms.includes(selPrevYM)?fmtInt(totalMonthPrev):'—', yms.includes(selPrevYM)?'mês fechado':'sem dados na base') +
-      kpi('Variação MoM', pctStr(totalMonthPrev>0?Math.round((totalMonth-totalMonthPrev)/totalMonthPrev*1000)/10:null)) +
+      kpi(`Vendas ${selLabel}`, fmtInt(totalMonth), isDay ? `só o dia (${wd(jmDay)})` : isCurM ? `dia 1 a ${meta.days_elapsed}` : `mês fechado · ${dimSel} dias`) +
+      (isDay ? kpi(`Vendas ${selPrevLabel}`, hasPrev?fmtInt(totalMonthPrev):'—', hasPrev?`dia anterior (${wd(prevDay)})`:'sem dados na base') : kpi(`Vendas ${selPrevLabel}`, yms.includes(selPrevYM)?fmtInt(totalMonthPrev):'—', yms.includes(selPrevYM)?'mês fechado':'sem dados na base')) +
+      kpi(isDay?'Variação vs. dia anterior':'Variação MoM', pctStr(totalMonthPrev>0?Math.round((totalMonth-totalMonthPrev)/totalMonthPrev*1000)/10:null)) +
       kpi('Estoque no canal', fmtInt(totalEstoque), isCurM?'loja + CD':'loja + CD · posição de hoje') +
       kpi('DoS geral', dosGeral!==null?String(dosGeral).replace('.',',')+' dias':'—', isCurM?'giro dos últimos dias vs. estoque total':`hoje, com a venda de ${meta.month_label}`);
 
