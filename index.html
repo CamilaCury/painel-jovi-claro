@@ -6332,7 +6332,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   });
   document.getElementById('mensal-month').addEventListener('change', e=>{ const cur = DATA.meta.reference_date.slice(0,7); mensalMonth = e.target.value===cur ? null : e.target.value; renderMensalView(); });
   document.getElementById('jm-month').addEventListener('change', e=>{ jmMonth = e.target.value; jmDay = null; renderJoviMensal(baseStores()); });
-  document.getElementById('jm-day').addEventListener('change', e=>{ jmDay = e.target.value || null; renderJoviMensal(baseStores()); });
+  document.getElementById('jm-day').addEventListener('change', e=>{ jmDay = e.target.value || null; if(jmDay) jmMonth = jmDay.slice(0,7); renderJoviMensal(baseStores()); });
   document.getElementById('jm-core-toggle').addEventListener('click', ()=>{
     jmCoreFilter = !jmCoreFilter;
     renderJoviMensal(baseStores());
@@ -11684,7 +11684,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const isCurM = jmMonth===curYM && !isDay, selLabel = isDay ? ddm(jmDay) : ymLabel(jmMonth), selPrevYM = prevYM(jmMonth), selPrevLabel = isDay ? ddm(prevDay) : ymLabel(selPrevYM);
     const hasPrev = isDay ? dev.some(x=>x.d.slice(0,10)<=prevDay) : null;
     const dSel = document.getElementById('jm-day');
-    dSel.innerHTML = `<option value="">Mês inteiro</option>` + diasM.slice().reverse().map(d=>`<option value="${d}"${d===jmDay?' selected':''}>${ddm(d)} (${wd(d)})</option>`).join('');
+    const diasAll = [...new Set(dev.map(x=>x.d.slice(0,10)))].filter(d=>d.slice(0,7)<=curYM).sort().reverse(), MN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    dSel.innerHTML = `<option value="">Mês inteiro (${ymLabel(jmMonth)})</option>` + yms.map(ym=>`<optgroup label="${MN[+ym.slice(5,7)-1]} ${ym.slice(0,4)}">${diasAll.filter(d=>d.slice(0,7)===ym).map(d=>`<option value="${d}"${d===jmDay?' selected':''}>${ddm(d)} (${wd(d)})</option>`).join('')}</optgroup>`).join('');
     const mSel = document.getElementById('jm-month');
     mSel.innerHTML = yms.map(ym=>`<option value="${ym}"${ym===jmMonth?' selected':''}>${ymLabel(ym)}${ym===curYM?' (vigente)':''}</option>`).join('');
     const dimSel = new Date(Date.UTC(+jmMonth.slice(0,4), +jmMonth.slice(5,7), 0)).getUTCDate();
