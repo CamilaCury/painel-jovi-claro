@@ -5334,6 +5334,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     models.forEach(m=>{ counts[m] = DATA.stores.filter(s=>s.allowed_products.includes(m)).length; });
     // lançamento (Y600 PRO): aparece no cabeçalho mesmo antes da 1ª peça chegar em loja; contagem = lojas do cluster na base de lojas
     const LANC = {}; (DATA.lancamentos||[]).forEach(l=>{ LANC[l.product]=l; if(!models.includes(l.product)) models.push(l.product); if(!l.chegou || !counts[l.product]) counts[l.product]=l.cluster; });
+    // ordem: modelos em linha (por venda) → lançamento → phase out por último
+    { const rk=m=> PHASE_OUT_PRODUCTS.has(m)?2:(LANC[m]?1:0); const ix=new Map(models.map((m,i)=>[m,i])); models.sort((a,b)=> rk(a)-rk(b) || ix.get(a)-ix.get(b)); }
     const pills = [{code:null,label:'Todos os modelos'}].concat(models.map(m=>({code:m,label:m.replace('JOVI ','')})));
     const el = document.getElementById('modelo-bar');
     if(!el) return;
