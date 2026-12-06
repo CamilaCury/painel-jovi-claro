@@ -9677,27 +9677,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const ym = ojSimM, dim = dimOf(ym), m0 = ym+'-01', mEnd = ym+'-'+String(dim).padStart(2,'0');
     document.getElementById('oj-sim-m').innerHTML = meses.map(m=>`<button type="button" data-m="${m}" class="${m===ym?'on':''}">${lab(m)}</button>`).join('');
     document.querySelectorAll('#oj-sim-m button').forEach(b=>b.onclick=()=>{ ojSimM=b.dataset.m; renderOjSim(P); });
-    // foto de estoque válida em cada dia do mês (dia sem foto = última foto recebida)
-    const days = []; for(let i=1;i<=dim;i++) days.push(ym+'-'+String(i).padStart(2,'0'));
-    const snapOf = {}; let si=-1; days.forEach(d=>{ while(si+1<snapDates.length && snapDates[si+1]<=d) si++; snapOf[d] = si>=0 ? snapDates[si] : null; });
-    const posOf = {}; [...new Set(Object.values(snapOf).filter(Boolean))].forEach(d=>{ const m={}; Object.entries(H.snaps[d]).forEach(([k,ix])=>{ m[k]=new Set(ix.map(i=>H.prods[i])); }); posOf[d]=m; });
+    // venda perdida: mesma conta da aba Venda perdida e da Reunião (vpCore), recortada no mês escolhido
     const REG = ['SP','SE','S','NE','N','MW'];
-    const sale = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<m0 || x.d>mEnd) return; const k=x.k+'|'+x.p; (sale[k]||(sale[k]={}))[x.d]=((sale[k]||{})[x.d]||0)+x.q; });
-    // pares loja × modelo do cluster (sem acessório e sem phase out): fração do mês zerado e venda no mês
-    const pairs = [];
-    DATA.stores.forEach(st=>{ if(st.fechada || !REG.includes(st.regional)) return; (st.allowed_products||[]).forEach(p=>{
-      if(PHASE_OUT_PRODUCTS.has(p) || (DATA.products.find(x=>x.product===p)||{}).is_accessory) return;
-      const sd = sale[st.code+'|'+p]||{}; let z=0, sv=0;
-      days.forEach(d=>{ sv += sd[d]||0; const sn=snapOf[d]; if(!sn) return; const pos=posOf[sn][st.code]; if(!((sd[d]||0)>0 || (pos && pos.has(p)))) z++; });
-      pairs.push({r:st.regional, p, sv, fz:z/dim}); }); });
-    const bm = {}; pairs.forEach(q=>{ if(1-q.fz>=0.5){ const k=q.r+'|'+q.p; (bm[k]=bm[k]||[]).push(q.sv/(1-q.fz)); } });
-    const bmean = k=>{ const v=bm[k]; return v&&v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+    const repostos = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product)).map(p=>p.product);
+    const core = vpCore(DATA.stores.filter(st=>!st.fechada), repostos); if(!core){ tb.innerHTML=''; return; }
     const L={}, ZP={}, TP={}; REG.forEach(r=>{ L[r]=0; ZP[r]=0; TP[r]=0; });
-    pairs.forEach(q=>{ TP[q.r]++; if(q.fz>0){ ZP[q.r]+=q.fz; const rate = (q.sv>0 && 1-q.fz>=0.25) ? q.sv/(1-q.fz) : bmean(q.r+'|'+q.p); L[q.r] += q.fz*rate; } });
-    // venda real: aparelhos de loja própria + AA (Retail Store), por branch Jovi
+    core.days.forEach((d,i)=>{ if(d.slice(0,7)!==ym) return; core.pairs.forEach(x=>{ const r=x.s.regional; if(!(r in L)) return; TP[r]++; if(!x.st[i]){ ZP[r]++; L[r]+=x.rate; } }); });
+    // venda real: aparelhos de loja própria (padrão do painel), por branch Jovi
     const A={}; REG.forEach(r=>A[r]=0);
-    try{ const so=RAW_CLARO.sellout, h=so.header, iD=h.indexOf('Date'), iB=h.indexOf('Branch'), iC=h.indexOf('Canal Type'), iM=h.indexOf('Model'), iQ=h.indexOf('Sellout (including resellers)');
-      so.rows.forEach(r=>{ if((r[iC]==='Own Store'||r[iC]==='Retail Store') && !/BUDS/i.test(String(r[iM])) && String(r[iD]).slice(0,7)===ym && (r[iB] in A)) A[r[iB]] += (r[iQ]||0); }); }catch(e){}
+    { const sb={}; DATA.stores.forEach(st=>sb[st.code]=st); (DATA.devSales||[]).forEach(x=>{ if(x.d.slice(0,7)!==ym) return; const st=sb[x.k]; if(st && (st.regional in A)) A[st.regional]+=x.q; }); }
     const T = REG.reduce((a,r)=>a+A[r],0), LT = REG.reduce((a,r)=>a+L[r],0), TPt = T+LT; if(!T){ tb.innerHTML=''; return; }
     // share no mercado Claro (base de concorrentes) no período que cai dentro do mês
     const pd = s=>{ const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\s*a\s*(\d{1,2})\/(\d{1,2})/); if(!m) return null; const y=+ym.slice(0,4), a=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`, b=`${y}-${m[4].padStart(2,'0')}-${m[3].padStart(2,'0')}`; return {a,b}; };
@@ -9717,7 +9705,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + `<tr class="row-total-fixed" style="font-weight:800;"><td style="text-align:left;">Total</td><td class="r">${fi(T)}</td><td></td><td class="r">${fi(LT)}</td><td class="r">${fi(TPt)}</td><td class="r">+${f1(LT/T*100)}%</td><td class="r">100%</td><td class="r">100%</td><td></td>`
       + (per ? `<td class="r">${tm.t?f1(tm.j/tm.t*100)+'%':'—'}</td><td class="r">${tm.t?f1(Math.min(100,(tm.j+LT*per.dias/dim)/tm.t*100))+'%':'—'}</td><td class="r">${tm.t?'+'+f1(LT*per.dias/dim/tm.t*100):''}</td>` : '') + '</tr></tbody>';
     const nf = snapDates.filter(d=>d.slice(0,7)===ym).length;
-    if(note) note.innerHTML = `Mês fechado ${lab(ym)}, aparelhos de loja própria + AA (Retail Store). A venda perdida é estimada só nas lojas próprias (sem V50, V50 Lite e Y29S), porque o AA não tem estoque monitorado; a venda real inclui todos os aparelhos vendidos (loja + AA). Estimativa: para cada loja e modelo do cluster, dias zerados (${nf} fotos de estoque no mês; dia sem foto vale a última, e venda no dia prova que tinha estoque) × ritmo de venda do modelo quando tinha estoque; sem histórico, usa a média da regional. Não considera migração para outro modelo. "Share real / com estoque" = quanto cada regional representa da venda Jovi.`
+    if(note) note.innerHTML = `Mês fechado ${lab(ym)}, só lojas próprias e só aparelhos (mesmo padrão do resto do painel). A venda real inclui todos os aparelhos vendidos nas lojas; a venda perdida considera os modelos ainda repostos (sem V50, V50 Lite e Y29S). A venda perdida é a mesma das abas Venda perdida e Reunião: para cada loja e modelo do cluster, dias zerados no mês (${nf} fotos de estoque; dia sem foto vale a última, e venda no dia prova que tinha estoque) × ritmo de venda da loja nesse modelo quando tinha estoque (com menos de 14 dias de histórico, completa com o ritmo da rede ajustado ao porte da loja). Não considera migração para outro modelo. "Share real / com estoque" = quanto cada regional representa da venda Jovi.`
       + (per ? ` "Share no mercado Claro" = Jovi ÷ todas as marcas na base de concorrentes do período ${per.p.short} (${per.p.dates}); com estoque, a venda perdida (proporcional aos dias do período) entra para a Jovi e sai dos concorrentes, com o mercado do mesmo tamanho.` : ` Ainda não há base de concorrentes da Claro para ${lab(ym)}, então a simulação de share no mercado aparece quando ela chegar.`);
   }
   // "Performance comparison within Claro": quanto cada regional representa do total (mercado Claro e Jovi), período a período
