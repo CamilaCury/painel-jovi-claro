@@ -9653,8 +9653,72 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div class="oj-rts" style="grid-template-columns:repeat(${P.length},minmax(0,1fr));">${ratioHtml}</div>
         </div>
       </div>
-      ${ojPerfTables(P, storeBy)}`;
+      ${ojPerfTables(P, storeBy)}
+      <div class="panel" style="margin-top:14px;">
+        <div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">Jovi por regional: e se tivesse estoque? (simulação)</div><div class="panel-note" id="oj-sim-note"></div></div><div class="tab-sub" id="oj-sim-m" style="margin:0;"></div></div>
+        <div class="table-scroll" style="max-height:none;"><table id="oj-sim"></table></div>
+      </div>`;
+    try{ renderOjSim(P); }catch(e){ console.error('sim', e); }
     const sv = document.getElementById('oj-share-svg'); if(sv){ const fit=()=>{ const w=sv.clientWidth; if(w>0) sv.innerHTML = mkSvg(w); }; fit(); if(window.ResizeObserver && !sv._ro){ sv._ro = new ResizeObserver(()=>{ clearTimeout(sv._t); sv._t=setTimeout(fit,120); }); sv._ro.observe(sv); } }
+  }
+
+  // simulação (igual à da TIM): venda e share da Jovi por regional num mês fechado se os modelos zerados tivessem estoque
+  let ojSimM = null;
+  function renderOjSim(P){
+    const tb = document.getElementById('oj-sim'), note = document.getElementById('oj-sim-note'); if(!tb) return;
+    const H = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.estHist) ? RAW_CLARO.estHist : null; if(!H) return;
+    const REF = DATA.meta.reference_date, curYM = REF.slice(0,7);
+    const snapDates = Object.keys(H.snaps||{}).sort();
+    const dimOf = ym => new Date(Date.UTC(+ym.slice(0,4), +ym.slice(5,7), 0)).getUTCDate();
+    const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], lab = ym => `${MN[+ym.slice(5,7)-1]}/${ym.slice(2,4)}`;
+    const meses = [...new Set(snapDates.map(d=>d.slice(0,7)))].filter(ym=>ym<curYM && snapDates.filter(d=>d.slice(0,7)===ym).length>=4).sort();
+    if(!meses.length){ tb.innerHTML=''; if(note) note.textContent='Ainda não há fotos de estoque suficientes num mês fechado para simular.'; return; }
+    if(!ojSimM || !meses.includes(ojSimM)) ojSimM = meses[meses.length-1];
+    const ym = ojSimM, dim = dimOf(ym), m0 = ym+'-01', mEnd = ym+'-'+String(dim).padStart(2,'0');
+    document.getElementById('oj-sim-m').innerHTML = meses.map(m=>`<button type="button" data-m="${m}" class="${m===ym?'on':''}">${lab(m)}</button>`).join('');
+    document.querySelectorAll('#oj-sim-m button').forEach(b=>b.onclick=()=>{ ojSimM=b.dataset.m; renderOjSim(P); });
+    // foto de estoque válida em cada dia do mês (dia sem foto = última foto recebida)
+    const days = []; for(let i=1;i<=dim;i++) days.push(ym+'-'+String(i).padStart(2,'0'));
+    const snapOf = {}; let si=-1; days.forEach(d=>{ while(si+1<snapDates.length && snapDates[si+1]<=d) si++; snapOf[d] = si>=0 ? snapDates[si] : null; });
+    const posOf = {}; [...new Set(Object.values(snapOf).filter(Boolean))].forEach(d=>{ const m={}; Object.entries(H.snaps[d]).forEach(([k,ix])=>{ m[k]=new Set(ix.map(i=>H.prods[i])); }); posOf[d]=m; });
+    const REG = ['SP','SE','S','NE','N','MW'];
+    const sale = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<m0 || x.d>mEnd) return; const k=x.k+'|'+x.p; (sale[k]||(sale[k]={}))[x.d]=((sale[k]||{})[x.d]||0)+x.q; });
+    // pares loja × modelo do cluster (sem acessório e sem phase out): fração do mês zerado e venda no mês
+    const pairs = [];
+    DATA.stores.forEach(st=>{ if(st.fechada || !REG.includes(st.regional)) return; (st.allowed_products||[]).forEach(p=>{
+      if(PHASE_OUT_PRODUCTS.has(p) || (DATA.products.find(x=>x.product===p)||{}).is_accessory) return;
+      const sd = sale[st.code+'|'+p]||{}; let z=0, sv=0;
+      days.forEach(d=>{ sv += sd[d]||0; const sn=snapOf[d]; if(!sn) return; const pos=posOf[sn][st.code]; if(!((sd[d]||0)>0 || (pos && pos.has(p)))) z++; });
+      pairs.push({r:st.regional, p, sv, fz:z/dim}); }); });
+    const bm = {}; pairs.forEach(q=>{ if(1-q.fz>=0.5){ const k=q.r+'|'+q.p; (bm[k]=bm[k]||[]).push(q.sv/(1-q.fz)); } });
+    const bmean = k=>{ const v=bm[k]; return v&&v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+    const L={}, ZP={}, TP={}; REG.forEach(r=>{ L[r]=0; ZP[r]=0; TP[r]=0; });
+    pairs.forEach(q=>{ TP[q.r]++; if(q.fz>0){ ZP[q.r]+=q.fz; const rate = (q.sv>0 && 1-q.fz>=0.25) ? q.sv/(1-q.fz) : bmean(q.r+'|'+q.p); L[q.r] += q.fz*rate; } });
+    // venda real: aparelhos de loja própria + AA (Retail Store), por branch Jovi
+    const A={}; REG.forEach(r=>A[r]=0);
+    try{ const so=RAW_CLARO.sellout, h=so.header, iD=h.indexOf('Date'), iB=h.indexOf('Branch'), iC=h.indexOf('Canal Type'), iM=h.indexOf('Model'), iQ=h.indexOf('Sellout (including resellers)');
+      so.rows.forEach(r=>{ if((r[iC]==='Own Store'||r[iC]==='Retail Store') && !/BUDS/i.test(String(r[iM])) && String(r[iD]).slice(0,7)===ym && (r[iB] in A)) A[r[iB]] += (r[iQ]||0); }); }catch(e){}
+    const T = REG.reduce((a,r)=>a+A[r],0), LT = REG.reduce((a,r)=>a+L[r],0), TPt = T+LT; if(!T){ tb.innerHTML=''; return; }
+    // share no mercado Claro (base de concorrentes) no período que cai dentro do mês
+    const pd = s=>{ const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\s*a\s*(\d{1,2})\/(\d{1,2})/); if(!m) return null; const y=+ym.slice(0,4), a=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`, b=`${y}-${m[4].padStart(2,'0')}-${m[3].padStart(2,'0')}`; return {a,b}; };
+    let per=null, ov=0; (P||[]).forEach(p=>{ const r=pd(p.dates); if(!r) return; const a=r.a>m0?r.a:m0, b=r.b<mEnd?r.b:mEnd; const n=a<=b ? (Date.parse(b)-Date.parse(a))/864e5+1 : 0; if(n>ov){ ov=n; per={p, r, dias:(Date.parse(r.b)-Date.parse(r.a))/864e5+1}; } });
+    if(ov<20) per=null;
+    const MK={}; if(per){ const sb={}; DATA.stores.forEach(st=>sb[st.code]=st); REG.forEach(r=>MK[r]={j:0,t:0}); per.p.rows.forEach(x=>{ const st=x.key?sb[x.key]:null; if(st && MK[st.regional]){ MK[st.regional].j += x.by.JOVI||0; MK[st.regional].t += x.total||0; } }); }
+    const f1=v=>(Math.round(v*10)/10).toString().replace('.',','), fi=v=>Math.round(v).toLocaleString('pt-BR');
+    const dcol=d=>d>1?'var(--green-600,#1A9463)':d<-0.5?'#B3261E':'#6b7280';
+    const rows = REG.map(r=>{ const mk=MK[r], esc = per ? per.dias/dim : 0;
+      return {r, a:A[r], l:L[r], pot:A[r]+L[r], z:TP[r]?ZP[r]/TP[r]*100:0, sr:A[r]/T*100, sp:(A[r]+L[r])/TPt*100,
+        mr: mk&&mk.t ? mk.j/mk.t*100 : null, ms: mk&&mk.t ? Math.min(100,(mk.j+L[r]*esc)/mk.t*100) : null}; }).sort((a,b)=>(b.sp-b.sr)-(a.sp-a.sr));
+    const tm = per ? REG.reduce((o,r)=>({j:o.j+MK[r].j, t:o.t+MK[r].t}),{j:0,t:0}) : null;
+    tb.innerHTML = '<thead><tr><th style="text-align:left;">Regional</th><th>Venda real</th><th>% do mês zerado</th><th>Venda perdida (est.)</th><th>Potencial</th><th>Ganho</th><th>Share real</th><th>Share com estoque</th><th>Δ p.p.</th>'
+      + (per?'<th>Share no mercado Claro</th><th>Com estoque</th><th>Δ p.p.</th>':'') + '</tr></thead><tbody>'
+      + rows.map(x=>{ const d=x.sp-x.sr, dm = x.mr!=null ? x.ms-x.mr : null; return `<tr><td style="text-align:left;"><b>${x.r}</b></td><td class="r">${fi(x.a)}</td><td class="r">${f1(x.z)}%</td><td class="r">${fi(x.l)}</td><td class="r">${fi(x.pot)}</td><td class="r">+${f1(x.a?x.l/x.a*100:0)}%</td><td class="r">${f1(x.sr)}%</td><td class="r"><b>${f1(x.sp)}%</b></td><td class="r" style="color:${dcol(d)};font-weight:800">${d>0?'+':''}${f1(d)}</td>`
+        + (per ? `<td class="r">${x.mr==null?'—':f1(x.mr)+'%'}</td><td class="r"><b>${x.ms==null?'—':f1(x.ms)+'%'}</b></td><td class="r" style="color:${dm==null?'inherit':dcol(dm)};font-weight:800">${dm==null?'—':(dm>0?'+':'')+f1(dm)}</td>` : '') + '</tr>'; }).join('')
+      + `<tr class="row-total-fixed" style="font-weight:800;"><td style="text-align:left;">Total</td><td class="r">${fi(T)}</td><td></td><td class="r">${fi(LT)}</td><td class="r">${fi(TPt)}</td><td class="r">+${f1(LT/T*100)}%</td><td class="r">100%</td><td class="r">100%</td><td></td>`
+      + (per ? `<td class="r">${tm.t?f1(tm.j/tm.t*100)+'%':'—'}</td><td class="r">${tm.t?f1(Math.min(100,(tm.j+LT*per.dias/dim)/tm.t*100))+'%':'—'}</td><td class="r">${tm.t?'+'+f1(LT*per.dias/dim/tm.t*100):''}</td>` : '') + '</tr></tbody>';
+    const nf = snapDates.filter(d=>d.slice(0,7)===ym).length;
+    if(note) note.innerHTML = `Mês fechado ${lab(ym)}, aparelhos de loja própria + AA (Retail Store). A venda perdida é estimada só nas lojas próprias (sem V50, V50 Lite e Y29S), porque o AA não tem estoque monitorado; a venda real inclui todos os aparelhos vendidos (loja + AA). Estimativa: para cada loja e modelo do cluster, dias zerados (${nf} fotos de estoque no mês; dia sem foto vale a última, e venda no dia prova que tinha estoque) × ritmo de venda do modelo quando tinha estoque; sem histórico, usa a média da regional. Não considera migração para outro modelo. "Share real / com estoque" = quanto cada regional representa da venda Jovi.`
+      + (per ? ` "Share no mercado Claro" = Jovi ÷ todas as marcas na base de concorrentes do período ${per.p.short} (${per.p.dates}); com estoque, a venda perdida (proporcional aos dias do período) entra para a Jovi e sai dos concorrentes, com o mercado do mesmo tamanho.` : ` Ainda não há base de concorrentes da Claro para ${lab(ym)}, então a simulação de share no mercado aparece quando ela chegar.`);
   }
   // "Performance comparison within Claro": quanto cada regional representa do total (mercado Claro e Jovi), período a período
   // estado dos botões das tabelas de performance (modo share/volume e meses escolhidos)
