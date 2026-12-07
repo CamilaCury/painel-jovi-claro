@@ -12616,7 +12616,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(embMode==='idx'){ dc = dc.map(v=>v/baseC*100); ds = ds.map(v=>v/baseS*100); }
     const startIdx = dayAll.indexOf(EMB_START);
     const band = { id:'embBand', beforeDatasetsDraw(ch){ const xs = ch.scales.x, a = ch.chartArea, c = ch.ctx; if(startIdx<0) return; const x0 = xs.getPixelForValue(startIdx) - (xs.getPixelForValue(1)-xs.getPixelForValue(0))/2;
-      const xe = Math.min(a.right, xs.getPixelForValue((typeof nP!=='undefined'?nP:ch.data.labels.length)-1) + (xs.getPixelForValue(1)-xs.getPixelForValue(0))/2); c.save(); c.fillStyle = 'rgba(218,41,28,.06)'; c.fillRect(x0, a.top, xe-x0, a.bottom-a.top); c.strokeStyle = '#DA291C'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(x0, a.top); c.lineTo(x0, a.bottom); c.stroke();
+      const xe = Math.min(a.right, xs.getPixelForValue((typeof nP!=='undefined'?nP:ch.data.labels.length)-1) + (xs.getPixelForValue(1)-xs.getPixelForValue(0))/2); c.save(); c.fillStyle = 'rgba(218,41,28,.035)'; c.fillRect(x0, a.top, xe-x0, a.bottom-a.top); c.strokeStyle = '#DA291C'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(x0, a.top); c.lineTo(x0, a.bottom); c.stroke();
       c.setLineDash([]); c.fillStyle = '#DA291C'; c.font = "700 11px 'IBM Plex Sans',sans-serif"; c.fillText('início do programa ' + dd(EMB_START), x0+6, a.top+12); c.restore(); } };
     if(chartEmbDaily) chartEmbDaily.destroy();
     const fmtV = v=>embMode==='idx' ? Math.round(v)+'' : f2(v);
@@ -12631,24 +12631,31 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       return allD.map((_,i)=> i<nP-1 ? null : Math.max(0, m[nP-1] + sl*(i-(nP-1)))); };
     const tC = trend(mC), tS = trend(mS);
     const futBand = { id:'embFut', beforeDatasetsDraw(ch){ if(!fut.length) return; const xs = ch.scales.x, a = ch.chartArea, c = ch.ctx; const x0 = xs.getPixelForValue(nP-1) + (xs.getPixelForValue(1)-xs.getPixelForValue(0))/2;
-      c.save(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x0, a.top, a.right-x0, a.bottom-a.top);
-      c.fillStyle = 'rgba(31,41,55,.035)'; for(let x = x0; x < a.right; x += 8){ c.fillRect(x, a.top, 4, a.bottom-a.top); }
+      c.save();
       c.strokeStyle = '#9aa1af'; c.setLineDash([2,3]); c.beginPath(); c.moveTo(x0, a.top); c.lineTo(x0, a.bottom); c.stroke(); c.setLineDash([]);
       c.fillStyle = '#6b7280'; c.font = "700 11px 'IBM Plex Sans',sans-serif"; c.fillText('tendência até ' + dd(fut[fut.length-1]), x0+6, a.top+12); c.restore(); } };
     const lastLbl = { id:'embLast', afterDatasetsDraw(ch){ const c = ch.ctx; const L = [];
       [[4,'#DA291C'],[5,'#1F2937']].forEach(([di,col])=>{ const meta = ch.getDatasetMeta(di); if(!meta || meta.hidden || !meta.data.length) return; const pt = meta.data[meta.data.length-1]; const v = ch.data.datasets[di].data[meta.data.length-1]; if(v==null) return; L.push({x:pt.x, y:pt.y-7, v, col}); });
       if(L.length===2 && Math.abs(L[0].y-L[1].y)<14){ const up = L[0].y<=L[1].y ? 0 : 1; const mid = (L[0].y+L[1].y)/2; L[up].y = mid-8; L[1-up].y = mid+16; }
       L.forEach(l=>{ c.save(); c.fillStyle = l.col; c.font = "800 11px 'IBM Plex Sans',sans-serif"; c.textAlign = 'right'; c.fillText(fmtV(l.v), l.x-4, l.y); c.restore(); }); } };
+    const wkPt = i=> i<nP && ((nP-1-i)%7===0);
+    const valLbl = { id:'embVals', afterDatasetsDraw(ch){ const c = ch.ctx; const a = ch.chartArea;
+      const m0 = ch.getDatasetMeta(0), m1 = ch.getDatasetMeta(1); if(!m0 || !m1) return;
+      for(let i=0;i<nP;i++){ if(!wkPt(i)) continue; const p0 = m0.data[i], p1 = m1.data[i]; if(!p0 || !p1) continue;
+        const v0 = mC[i], v1 = mS[i]; c.save(); c.font = "800 10.5px 'IBM Plex Sans',sans-serif"; c.textAlign = 'center';
+        const lab = (v,x,y,col,up)=>{ const t = fmtV(v); const w = c.measureText(t).width + 8; const yy = up ? Math.max(a.top+8, y-12) : Math.min(a.bottom-6, y+16);
+          c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(x-w/2, yy-10, w, 13); c.fillStyle = col; c.fillText(t, x, yy); };
+        const redUp = p0.y <= p1.y; lab(v0, p0.x, p0.y, '#DA291C', redUp); lab(v1, p1.x, p1.y, '#1F2937', !redUp); c.restore(); } } };
     chartEmbDaily = new Chart($('chart-emb-daily'), { type:'line', data:{ labels:allD.map(dd), datasets:[
-        {label:'Com embaixador (média 7 dias)', data:mC, borderColor:'#DA291C', backgroundColor:'rgba(218,41,28,.10)', fill:'origin', borderWidth:3, pointRadius:0, tension:.3},
-        {label:'Sem embaixador (média 7 dias)', data:mS, borderColor:'#1F2937', backgroundColor:'rgba(31,41,55,.07)', fill:'origin', borderWidth:3, pointRadius:0, tension:.3},
+        {label:'Com embaixador (média 7 dias)', data:mC, borderColor:'#DA291C', backgroundColor:'#DA291C', fill:false, borderWidth:3, pointRadius:mC.map((_,i)=>wkPt(i)?3.5:0), pointBackgroundColor:'#fff', pointBorderWidth:2, tension:.3},
+        {label:'Sem embaixador (média 7 dias)', data:mS, borderColor:'#1F2937', backgroundColor:'#1F2937', fill:false, borderWidth:3, pointRadius:mS.map((_,i)=>wkPt(i)?3.5:0), pointBackgroundColor:'#fff', pointBorderWidth:2, tension:.3},
         {label:'Com embaixador (dia)', data:dc, hidden:true, borderColor:'transparent', backgroundColor:'rgba(218,41,28,.45)', pointRadius:0, showLine:false},
         {label:'Sem embaixador (dia)', data:ds, hidden:true, borderColor:'transparent', backgroundColor:'rgba(31,41,55,.35)', pointRadius:0, showLine:false},
         {label:'Tendência (tracejado)', data:tC||[], borderColor:'#DA291C', backgroundColor:'#DA291C', borderDash:[6,5], borderWidth:2, pointRadius:0, spanGaps:false},
-        {label:'Tendência sem embaixador', data:tS||[], borderColor:'#1F2937', backgroundColor:'#1F2937', borderDash:[6,5], borderWidth:2, pointRadius:0, spanGaps:false} ] }, plugins:[band, futBand, lastLbl],
+        {label:'Tendência sem embaixador', data:tS||[], borderColor:'#1F2937', backgroundColor:'#1F2937', borderDash:[6,5], borderWidth:2, pointRadius:0, spanGaps:false} ] }, plugins:[band, futBand, lastLbl, valLbl],
       options:{ maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, layout:{padding:{top:8}},
         plugins:{ legend:{position:'top', align:'start', labels:{usePointStyle:true, boxWidth:8, font:{size:11}, filter:i=>i.datasetIndex<2 || i.datasetIndex===4}, onClick:()=>{}},
-          tooltip:{ callbacks:{ title:it=>{ const d = allD[it[0].dataIndex]; return (it[0].dataIndex>=nP?'tendência · ':'')+dd(d)+' · '+['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T00:00:00Z').getUTCDay()]; }, label:i=>i.raw==null?null:` ${i.dataset.label}: ${fmtV(i.raw)}${embMode==='idx'?'':' un./loja'}`, filter:i=>i.raw!=null && !(i.datasetIndex>=4 && i.dataIndex<nP) } } },
+          tooltip:{ callbacks:{ title:it=>{ const d = allD[it[0].dataIndex]; return (it[0].dataIndex>=nP?'tendência · ':'')+dd(d)+' · '+['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T00:00:00Z').getUTCDay()]; }, label:i=>{ if(i.raw==null) return null; const base = ` ${i.dataset.label}: ${fmtV(i.raw)}${embMode==='idx'?'':' un./loja/dia'}`; if(i.datasetIndex<2 && i.dataIndex<nP){ const g = i.datasetIndex===0?'c':'s', n = i.datasetIndex===0?C.length:S.length; let q=0; for(let k=Math.max(0,i.dataIndex-6);k<=i.dataIndex;k++) q += DAY[g][dayAll[k]]||0; return base + ` · ${fmtInt(q)} un. em 7 dias (${n} lojas)`; } return base; }, filter:i=>i.raw!=null && !(i.datasetIndex>=4 && i.dataIndex<nP) } } },
         scales:{ x:{grid:{display:false}, ticks:{maxTicksLimit:12, maxRotation:0, font:{size:10.5}}}, y:{beginAtZero:true, grid:{color:'#F0F0F1'}, border:{display:false}, ticks:{callback:v=>embMode==='idx'?v:f1(v)}, title:{display:true, text: embMode==='idx'?'índice (média antes = 100)':'un. por loja por dia', color:'#9aa1af', font:{size:11}}} } } });
     // ---- semana a semana
     const wks = []; for(let w = mon(bS); w<=mon(REF); w = add(w,7)) wks.push(w);
