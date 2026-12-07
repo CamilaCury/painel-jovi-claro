@@ -1636,6 +1636,13 @@
   .rg-fh{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;} .rg-fh .ex-h{margin:0;}
   .rg-t td:first-child{white-space:normal;} .rg-t tr.zr td:first-child{box-shadow:inset 3px 0 0 #DA291C;}
   .rg-need{display:inline-block; min-width:34px; text-align:center; padding:2px 8px; border-radius:6px; background:#DA291C; color:#fff;}
+  .ex-plc{border:2px solid #111827;} .ex-pt2 td{padding:12px 10px; font-size:13.5px;} .ex-pt2 td.b{font-weight:700;} .ex-pt2 td.big{font-size:20px; font-weight:800;}
+  .ex-pt2 tr td:first-child b{font-size:15px; display:block;} .ex-pt2 tr.st td:first-child{box-shadow:inset 4px 0 0 #7F1010;} .ex-pt2 tr.so td:first-child{box-shadow:inset 4px 0 0 #DA291C;} .ex-pt2 tr.fo td:first-child{box-shadow:inset 4px 0 0 #111827;} .ex-pt2 tr.si td:first-child{box-shadow:inset 4px 0 0 #D1D5DB;}
+  .ex-pt2 tr.so td{background:#FFF8F7;} .ex-pt2 td .ex-mu{display:block;} .ex-wait{text-align:center !important; color:#9CA3AF; font-style:italic;}
+  .ex-open{font-size:12px; font-weight:700; color:#DA291C; white-space:nowrap;}
+  .ex-modal{position:fixed; inset:0; z-index:1000;} .ex-mbg{position:absolute; inset:0; background:rgba(17,24,39,.45);}
+  .ex-mbox{position:absolute; top:3vh; left:50%; transform:translateX(-50%); width:min(1200px,94vw); max-height:94vh; overflow:auto; background:#fff; border-radius:16px; padding:18px 22px; box-shadow:0 24px 60px rgba(0,0,0,.3); font-size:13px; color:#111827;}
+  .ex-mx{position:sticky; top:0; float:right; z-index:2; font-family:inherit; font-size:12px; font-weight:800; border:0; background:#111827; color:#fff; border-radius:8px; padding:7px 12px; cursor:pointer;}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -2744,15 +2751,13 @@
       <div><div class="ex-title">Reunião Jovi · Claro</div><div class="ex-sub" id="rx-sub"></div></div>
       <div class="ex-prods" id="rx-prods"></div>
     </div>
-    <div class="ex-kpis" id="rx-funil"></div>
-    <div class="ex-box" id="rx-sum"></div>
-    <div class="ex-row ex-eq">
-      <div class="ex-box"><div class="ex-h">Produto <small>clique para filtrar</small></div><div class="rx-scroll" id="rx-prod"></div></div>
-      <div class="ex-box"><div class="ex-h">Regionais <small>lojas próprias</small></div><div class="rx-scroll" id="rx-reg"></div></div>
-    </div>
+    <div class="ex-box ex-plc"><div class="ex-h">Placar Jovi × Claro <small id="rx-plsub"></small></div><div class="rx-scroll" id="rx-funil"></div></div>
+    <div class="ex-box"><div class="ex-h">Regionais <small>clique numa regional para abrir as lojas, estoque e quanto enviar</small></div><div class="rx-scroll" id="rx-reg"></div></div>
+    <div class="ex-box"><div class="ex-h">Produto <small>clique num modelo para filtrar a reunião</small></div><div class="rx-scroll" id="rx-prod"></div></div>
     <div class="ex-box" id="rx-embm"></div>
     <div class="ex-box" id="rx-plan"></div>
-    <details class="ex-more"><summary>Ver detalhes · mês a mês, equipe em loja e alertas</summary>
+    <details class="ex-more"><summary>Ver detalhes · destaques, mês a mês, equipe em loja e alertas</summary>
+      <div class="ex-box" id="rx-sum"></div>
       <div class="ex-row">
         <div class="ex-box ex-w"><div class="ex-h">Mês a mês <small>clique num mês para abrir por modelo, regional e canal</small></div><div class="rx-scroll" id="rx-grade"></div></div>
         <div class="ex-col"><div class="ex-box" id="rx-emb"></div><div id="rx-prom" hidden></div></div>
@@ -2760,6 +2765,7 @@
       <div id="rx-tlist"></div>
       <div class="ex-box" id="rx-sug"></div>
     </details>
+    <div class="ex-modal" id="rx-modal" hidden><div class="ex-mbg" data-close="1"></div><div class="ex-mbox"><button type="button" class="ex-mx" data-close="1">✕ Fechar</button><div id="rx-mbody"></div></div></div>
   </div>
   <div class="view" id="view-rgv"></div>
   <div class="view" id="view-reun">
@@ -5121,13 +5127,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     document.getElementById('rx-add').onclick = ()=>{ rxPlan.push({acao:'', resp:'', prazo:'', status:'Aberto'}); rxSavePlan(); renderRx(); const ts = pl.querySelectorAll('.c0 textarea'); if(ts.length) ts[ts.length-1].focus(); };
     // ======== layout executivo (sobrescreve os blocos acima com a versão enxuta) ========
     { const chip = (v,inv)=>{ if(v==null) return '<span class="ex-c n">—</span>'; const good = inv ? v<=0 : v>=0; return `<span class="ex-c ${good?'g':'r'}">${v>=0?'▲ +':'▼ '}${Math.round(v)}%</span>`; };
-      const K = (lab,sub,arr)=>{ if(!arr) return `<div class="ex-k na"><div class="ex-kl">${lab}<small>${sub}</small></div><div class="ex-kv">—</div><div class="ex-kf">aguardando arquivo</div></div>`;
-        const m = sum(arr,m0,REF), mp = sum(arr,pm0,pm1), w = sum(arr,wA,wAe), wp = sum(arr,wB,wBe);
-        const pmE = addD(m0,-1), pmF = sum(arr,pm0,pmE), dim = M.days_in_month||31, proj = Math.round(m/Math.max(1,day)*dim);
-        return `<div class="ex-k"><div class="ex-kl">${lab}<small>${sub}</small></div><div class="ex-kv">${fmtInt(m)}<small> até ${dd(REF)}</small></div><div class="ex-kd">${chip(pc(m,mp))}<span>vs nov no mesmo período (${fmtInt(mp)})</span></div>
-          <div class="ex-kp"><span>Projeção dez</span><b>${fmtInt(proj)}</b>${chip(pc(proj,pmF))}<span>vs nov fechado (${fmtInt(pmF)})</span></div>
-          <div class="ex-kf">Semana W${isoWeekLabel(wA).slice(1)} <b>${fmtInt(w)}</b> ${chip(pc(w,wp))}</div></div>`; };
-      document.getElementById('rx-funil').innerHTML = K('Sell in','pedidos da Claro',null) + K('Sell thru','compra da revenda (AA)',ST) + K('Sell out','venda ao cliente',SO) + K('FOTA','ativações',FT);
+      { const pmE = addD(m0,-1), dim = M.days_in_month||31;
+        const row = (lab,sub,arr,cls)=>{ if(!arr) return `<tr class="${cls}"><td><b>${lab}</b><span class="ex-mu">${sub}</span></td><td colspan="7" class="ex-wait">aguardando o arquivo de pedidos da Claro</td></tr>`;
+          const w = sum(arr,wA,wAe), wp = sum(arr,wB,wBe), m = sum(arr,m0,REF), mp = sum(arr,pm0,pm1), pmF = sum(arr,pm0,pmE), proj = Math.round(m/Math.max(1,day)*dim), y = sum(arr,y0,REF);
+          return `<tr class="${cls}"><td><b>${lab}</b><span class="ex-mu">${sub}</span></td><td class="b">${fmtInt(w)}</td><td>${chip(pc(w,wp))}</td><td class="b big">${fmtInt(m)}</td><td>${chip(pc(m,mp))}</td><td class="b">${fmtInt(proj)}</td><td>${chip(pc(proj,pmF))}<span class="ex-mu">nov ${fmtInt(pmF)}</span></td><td>${fmtInt(y)}</td></tr>`; };
+        document.getElementById('rx-plsub').textContent = `semana W${isoWeekLabel(wA).slice(1)} (${dd(wA)}–${dd(wAe)}) · mês até ${dd(REF)} · ${rxProd?SH(rxProd):'todos os modelos'}`;
+        document.getElementById('rx-funil').innerHTML = `<table class="ex-t ex-pt2"><thead><tr><th></th><th>Semana</th><th>vs semana ant.</th><th>Mês até ${dd(REF)}</th><th>vs nov<small>mesmo período</small></th><th>Projeção dez</th><th>vs nov<small>mês fechado</small></th><th>2026</th></tr></thead><tbody>
+          ${row('Sell in','pedidos da Claro',null,'si')}${row('Sell thru','compra da revenda',ST,'st')}${row('Sell out','venda ao cliente',SO,'so')}${row('FOTA','ativações',FT,'fo')}</tbody></table>`; }
       const metaTxt = (r,m)=>{ if(!m) return '<span class="ex-mu">—</span>'; const a = r/m; const c = a>=expct?'g':a>=expct*0.8?'y':'r'; return `<span class="ex-c ${c}">${Math.round(a*100)}%</span><span class="ex-mu">${fmtInt(r)}/${fmtInt(m)}</span>`; };
       const dosTxt = v=> v==null ? '<span class="ex-mu">—</span>' : `<span class="ex-c ${v<30?'r':v>90?'y':'g'}">${v} dias</span>`;
       const rupTxt = (z,n)=> !n ? '<span class="ex-mu">—</span>' : `<span class="ex-c ${z/n>=0.15?'r':z/n>=0.05?'y':'g'}">${pct(z,n)}</span><span class="ex-mu">${z}/${n}</span>`;
@@ -5147,10 +5153,11 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         ${POs.length?`<tr class="po"><td class="ex-fd"></td><td><b>Phase out</b><span class="ex-mu">${POs.map(r=>SH(r.p).replace(/ \\d+GB/,'')).join(', ')} · vende até zerar</span></td><td>${fmtInt(poT.so)}</td><td colspan="4"></td></tr>`:''}</tbody>
         <tfoot><tr class="tot"><td class="ex-fd"></td><td><b>Total</b></td><td><b class="ex-big">${fmtInt(Tp.so)}</b></td><td>${chip(pc(Tp.so,Tp.sop))}</td><td>${metaTxt(tot.so,tot.meta)}</td><td>${rupTxt(Tp.zer,Tp.ncl)}</td><td>${dosTxt(dTp)}</td></tr></tfoot></table>`;
       document.querySelectorAll('#rx-prod tr[data-p]').forEach(t=>t.onclick = ()=>{ rxProd = rxProd===t.dataset.p ? '' : t.dataset.p; renderRx(); });
-      const rTr = (r,cls)=>{ const f = farol(r.so,r.meta,r.zer,r.ncl,null); return `<tr class="${cls||''}" ${cls?'':`data-t="${r.rg}"`}><td class="ex-fd">${cls?'':fDot(f)}</td><td><b>${r.rg}</b>${cls?'':fWhy(f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${metaTxt(r.so,r.meta)}</td><td>${rupTxt(r.zer,r.ncl)}</td></tr>`; };
-      document.getElementById('rx-reg').innerHTML = `<table class="ex-t ex-c6"><thead><tr><th></th><th>Regional</th><th>Sell out lojas</th><th>vs nov</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Ruptura</th></tr></thead><tbody>
+      const rTr = (r,cls)=>{ const f = farol(r.so,r.meta,r.zer,r.ncl,null); return `<tr class="${cls||''}" ${cls?'':`data-t="${r.rg}"`}><td class="ex-fd">${cls?'':fDot(f)}</td><td><b>${r.rg}</b>${cls?'':fWhy(f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${fmtInt(r.st)}</td><td>${fmtInt(r.fo)}</td><td>${metaTxt(r.so,r.meta)}</td><td>${rupTxt(r.zer,r.ncl)}</td><td>${r.e||'—'} / ${r.pr||'—'}</td>${cls?'<td></td>':'<td><span class="ex-open">abrir ›</span></td>'}</tr>`; };
+      document.getElementById('rx-reg').innerHTML = `<table class="ex-t ex-c6"><thead><tr><th></th><th>Regional</th><th>Sell out lojas</th><th>vs nov</th><th>Sell thru</th><th>FOTA</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Ruptura</th><th>Emb. / Prom.</th><th></th></tr></thead><tbody>
         ${regRows.slice().sort((a,b)=>farol(b.so,b.meta,b.zer,b.ncl,null).lv-farol(a.so,a.meta,a.zer,a.ncl,null).lv || b.so-a.so).map(r=>rTr(r)).join('')}</tbody><tfoot>${rTr(Object.assign({rg:'Total'},tot),'tot')}</tfoot></table>`;
-      document.querySelectorAll('#rx-reg tr[data-t]').forEach(t=>t.onclick = ()=>{ rxTeam = rxTeam===t.dataset.t ? null : t.dataset.t; renderRx(); const d=document.querySelector('#view-rx .ex-more'); if(rxTeam && d){ d.open = true; const l=document.getElementById('rx-tlist'); if(l && l.scrollIntoView) l.scrollIntoView({behavior:'smooth', block:'start'}); } });
+      document.querySelectorAll('#rx-reg tr[data-t]').forEach(t=>t.onclick = ()=>{ rgR = t.dataset.t; if(rxProd) rgM = rxProd; const md = document.getElementById('rx-modal'); md.hidden = false; document.body.style.overflow = 'hidden'; renderRgv('rx-mbody'); });
+      { const md = document.getElementById('rx-modal'); md.onclick = ev=>{ if(ev.target.dataset && ev.target.dataset.close){ md.hidden = true; document.body.style.overflow = ''; } }; }
       const f2x = v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
       const eq = (lab,g)=>`<tr><td>${lab}<span class="ex-mu">${g.n} lojas</span></td><td><b>${f2x(g.pa)}</b></td><td>${chip(pc(g.a,g.b))}</td></tr>`;
       document.getElementById('rx-emb').innerHTML = `<div class="ex-h">Equipe em loja <small>un. vendidas por loja no mês</small></div>
@@ -5201,8 +5208,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
   // ---------------- VISÃO REGIONAL (lojas × modelo, necessidade por DoS) ----------------
   let rgR = 'SP', rgM = '', rgD = 60, rgF = 'todas';
-  function renderRgv(){
-    const host = document.getElementById('view-rgv'); if(!host) return;
+  function renderRgv(hid){
+    hid = hid || 'view-rgv'; const host = document.getElementById(hid); if(!host) return;
     const REF = DATA.meta.reference_date;
     const REGS = ['SP','SE','S','NE','N','MW'];
     const SH = p=>p.replace('JOVI ','').replace(' 5G','');
@@ -5246,12 +5253,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <tfoot><tr class="tot"><td><b>Total</b></td><td>${nProm}</td><td>${nEmb}</td><td>${fmtInt(filt.reduce((a,r)=>a+r.est,0))}</td><td>${fmtInt(filt.reduce((a,r)=>a+r.tr,0))}</td><td>${fmtInt(filt.reduce((a,r)=>a+r.sm,0))}</td><td>${fmtInt(filt.reduce((a,r)=>a+r.s30,0))}</td><td></td><td><b class="rg-need">${fmtInt(filt.reduce((a,r)=>a+r.need,0))}</b></td></tr></tfoot></table></div>
         <div class="ex-note">Mínimo de ${MIN[rgM]||1} un. por loja do cluster. DoS hoje = (estoque + trânsito) ÷ venda média/dia dos últimos 30 dias. Phase out não entra.</div>
       </div>`;
-    host.querySelectorAll('[data-r]').forEach(b=>b.onclick = ()=>{ rgR = b.dataset.r; renderRgv(); });
-    host.querySelectorAll('[data-m]').forEach(b=>b.onclick = ()=>{ rgM = b.dataset.m; renderRgv(); });
-    host.querySelectorAll('[data-d]').forEach(b=>b.onclick = ()=>{ rgD = +b.dataset.d; renderRgv(); });
-    host.querySelectorAll('[data-f]').forEach(b=>b.onclick = ()=>{ rgF = b.dataset.f; renderRgv(); });
-    const di = document.getElementById('rg-dd'); if(di) di.onchange = ()=>{ const v = Math.max(1, Math.min(365, +di.value||60)); rgD = v; renderRgv(); };
-    const xb = document.getElementById('rg-xl'); if(xb) xb.onclick = async ()=>{ if(typeof XLSX==='undefined') return;
+    host.querySelectorAll('[data-r]').forEach(b=>b.onclick = ()=>{ rgR = b.dataset.r; renderRgv(hid); });
+    host.querySelectorAll('[data-m]').forEach(b=>b.onclick = ()=>{ rgM = b.dataset.m; renderRgv(hid); });
+    host.querySelectorAll('[data-d]').forEach(b=>b.onclick = ()=>{ rgD = +b.dataset.d; renderRgv(hid); });
+    host.querySelectorAll('[data-f]').forEach(b=>b.onclick = ()=>{ rgF = b.dataset.f; renderRgv(hid); });
+    const di = host.querySelector('#rg-dd'); if(di) di.onchange = ()=>{ const v = Math.max(1, Math.min(365, +di.value||60)); rgD = v; renderRgv(hid); };
+    const xb = host.querySelector('#rg-xl'); if(xb) xb.onclick = async ()=>{ if(typeof XLSX==='undefined') return;
       const aoa = [['Regional','CD','Código','Loja','Modelo','Promotor','Embaixador','Estoque','Trânsito','Venda mês','Venda 30d','DoS hoje','Enviar p/ '+rgD+' dias']]
         .concat(filt.map(r=>[rgR,(r.s.cdl||'').split(' · ')[1]||'',r.s.code,r.s.name,SH(rgM),r.s.promotor||'',r.s.embaixador?'Sim':'',r.est,r.tr,r.sm,r.s30,r.dos==null?'sem venda':r.dos,r.need]));
       const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [8,8,8,38,16,12,11,9,9,10,10,10,14].map(w=>({wch:w}));
