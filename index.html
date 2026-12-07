@@ -1613,6 +1613,13 @@
   .ex-f.l-1{background:#D1D5DB;} .ex-t td.ex-fd + td, .ex-t th:first-child + th{text-align:left !important;}
   .ex-why{display:block; font-size:11px; margin-top:2px; font-weight:600;} .ex-why.l0{color:#16A34A;} .ex-why.l1{color:#B45309;} .ex-why.l2{color:#B91C1C;}
   .ex-legf{display:flex; gap:14px; font-size:11.5px; color:#6B7280; margin:-4px 0 8px;} .ex-legf span{display:inline-flex; align-items:center; gap:5px;}
+  .ex-eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;} .ex-c6 td:nth-child(2){white-space:normal; min-width:130px;} .ex-c6 .ex-why{white-space:normal; line-height:1.3;} .ex-c6 th, .ex-c6 td{padding-left:6px !important; padding-right:6px !important;} .ex-c6 .ex-big{font-size:14px;}
+  @media (max-width:1500px){ .ex-eq{grid-template-columns:1fr !important;} } .ex-eq .ex-box{margin-bottom:12px;}
+  .ex-c6 td{padding:10px 10px;}
+  #rx-sum{columns:1;} #rx-sum .rx-si{border-bottom:0; padding:5px 0;}
+  .ex-more{margin-top:6px;} .ex-more > summary{cursor:pointer; list-style:none; font-size:13px; font-weight:700; color:#374151; padding:10px 14px; border:1px dashed #D1D5DB; border-radius:10px; background:#FAFAFA; margin-bottom:12px;}
+  .ex-more > summary::before{content:'▸  ';} .ex-more[open] > summary::before{content:'▾  ';} .ex-more > summary::-webkit-details-marker{display:none;}
+  #rx-plan .ex-h{display:flex; align-items:center; gap:8px;}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -2721,14 +2728,20 @@
       <div class="ex-prods" id="rx-prods"></div>
     </div>
     <div class="ex-kpis" id="rx-funil"></div>
-    <div class="ex-row">
-      <div class="ex-box ex-w"><div class="ex-h">Mês a mês <small>clique num mês para abrir por modelo, regional e canal</small></div><div class="rx-scroll" id="rx-grade"></div></div>
-      <div class="ex-col"><div class="ex-box" id="rx-sum"></div><div class="ex-box" id="rx-emb"></div><div id="rx-prom" hidden></div></div>
+    <div class="ex-box" id="rx-sum"></div>
+    <div class="ex-row ex-eq">
+      <div class="ex-box"><div class="ex-h">Produto <small>clique para filtrar</small></div><div class="rx-scroll" id="rx-prod"></div></div>
+      <div class="ex-box"><div class="ex-h">Regionais <small>lojas próprias</small></div><div class="rx-scroll" id="rx-reg"></div></div>
     </div>
-    <div class="ex-box"><div class="ex-h">Produto <small>clique num modelo para filtrar a reunião</small></div><div class="ex-legf"><span><i class="ex-f l2"></i>ação já (meta abaixo de 80% do ritmo, ruptura ≥15% ou DoS &lt;30)</span><span><i class="ex-f l1"></i>atenção</span><span><i class="ex-f l0"></i>no ritmo</span></div><div class="rx-scroll" id="rx-prod"></div></div>
-    <div class="ex-box"><div class="ex-h">Regionais <small>sell out e meta = lojas próprias · clique numa regional para ver as lojas com equipe</small></div><div class="ex-legf"><span><i class="ex-f l2"></i>ação já</span><span><i class="ex-f l1"></i>atenção</span><span><i class="ex-f l0"></i>no ritmo</span></div><div class="rx-scroll" id="rx-reg"></div></div>
-    <div id="rx-tlist"></div>
-    <div class="ex-row ex-r2"><div class="ex-box" id="rx-sug"></div><div class="ex-box" id="rx-plan"></div></div>
+    <div class="ex-box" id="rx-plan"></div>
+    <details class="ex-more"><summary>Ver detalhes · mês a mês, equipe em loja e alertas</summary>
+      <div class="ex-row">
+        <div class="ex-box ex-w"><div class="ex-h">Mês a mês <small>clique num mês para abrir por modelo, regional e canal</small></div><div class="rx-scroll" id="rx-grade"></div></div>
+        <div class="ex-col"><div class="ex-box" id="rx-emb"></div><div id="rx-prom" hidden></div></div>
+      </div>
+      <div id="rx-tlist"></div>
+      <div class="ex-box" id="rx-sug"></div>
+    </details>
   </div>
   <div class="view" id="view-reun">
     <div class="rn-top">
@@ -5105,18 +5118,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const fWhy = f=>`<span class="ex-why l${f.lv}">${f.why}</span>`;
       const ACT = PR.filter(r=>!r.po).map(r=>Object.assign(r,{f: (r.novo && !r.ncl) ? {lv:-1, why:'lançamento · aguardando chegada em loja'} : farol(r.own,r.meta,r.zer,r.ncl,r.dos)})).sort((a,b)=>b.f.lv-a.f.lv || b.so-a.so), POs = PR.filter(r=>r.po);
       const poT = POs.reduce((a,r)=>({so:a.so+r.so, est:a.est+r.est, cd:a.cd+r.cd}),{so:0,est:0,cd:0});
-      document.getElementById('rx-prod').innerHTML = `<table class="ex-t"><thead><tr><th></th><th>Modelo</th><th>Sell out mês</th><th>vs nov</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Sell thru</th><th>FOTA</th><th>Estoque loja</th><th>CD</th><th>DoS</th><th>Ruptura</th><th>Lojas ativas</th></tr></thead><tbody>
-        ${ACT.map(r=>`<tr data-p="${r.p}" class="${r.p===rxProd?'on':''}"><td class="ex-fd">${fDot(r.f)}</td><td><b>${SH(r.p)}</b>${r.novo?' <span class="ex-tag">lançamento</span>':fWhy(r.f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${metaTxt(r.own,r.meta)}</td><td>${fmtInt(r.st)}</td><td>${fmtInt(r.fo)}</td><td>${fmtInt(r.est)}${r.tr?`<span class="ex-mu">+${fmtInt(r.tr)} trâns.</span>`:''}</td><td>${fmtInt(r.cd)}</td><td>${dosTxt(r.dos)}</td><td>${r.ncl?rupTxt(r.zer,r.ncl):(r.nclL?'<span class="ex-mu">sem peça em loja</span>':'—')}</td><td>${r.ncl?pct(r.act,r.ncl):'—'}</td></tr>`).join('')}
-        ${POs.length?`<tr class="po"><td class="ex-fd"></td><td><b>Phase out</b><span class="ex-mu">${POs.map(r=>SH(r.p)).join(', ')}</span></td><td>${fmtInt(poT.so)}</td><td colspan="4"><span class="ex-mu">sem reposição · vende até zerar</span></td><td>${fmtInt(poT.est)}</td><td>${fmtInt(poT.cd)}</td><td colspan="3"></td></tr>`:''}</tbody>
-        <tfoot>${(()=>{ const T = PR.reduce((a,r)=>{ ['so','sop','st','fo','est','tr','cd'].forEach(k=>a[k]+=r[k]||0); if(!r.po){ a.own+=r.own||0; a.meta+=r.meta||0; a.zer+=r.zer||0; a.ncl+=r.ncl||0; } return a; },{so:0,sop:0,st:0,fo:0,est:0,tr:0,cd:0,own:0,meta:0,zer:0,ncl:0});
-          const r30 = PR.reduce((a,r)=>a+((P[r.p]||{}).sales_30||0),0)/30; const dT = r30>0 ? Math.round((T.est+T.tr)/r30) : null;
-          const sAct = stores.filter(s_=>(s_.products||[]).some(y=>okP(y.product) && !y.is_accessory && y.sales_month>0)).length;
-          return `<tr class="tot"><td class="ex-fd"></td><td><b>Total</b><span class="ex-mu">${rxProd?SH(rxProd):'todos os modelos'}</span></td><td><b class="ex-big">${fmtInt(T.so)}</b></td><td>${chip(pc(T.so,T.sop))}</td><td>${metaTxt(tot.so,tot.meta)}</td><td>${fmtInt(T.st)}</td><td>${fmtInt(T.fo)}</td><td>${fmtInt(T.est)}${T.tr?`<span class="ex-mu">+${fmtInt(T.tr)} trâns.</span>`:''}</td><td>${fmtInt(T.cd)}</td><td>${dosTxt(dT)}</td><td>${rupTxt(T.zer,T.ncl)}</td><td>${pct(sAct,stores.length)}<span class="ex-mu">${sAct}/${stores.length} lojas</span></td></tr>`; })()}</tfoot></table>`;
+      const Tp = PR.reduce((a,r)=>{ ['so','sop'].forEach(k=>a[k]+=r[k]||0); if(!r.po){ a.zer+=r.zer||0; a.ncl+=r.ncl||0; a.est+=r.est||0; a.tr+=r.tr||0; } return a; },{so:0,sop:0,zer:0,ncl:0,est:0,tr:0});
+      const r30t = PR.filter(r=>!r.po).reduce((a,r)=>a+((P[r.p]||{}).sales_30||0),0)/30; const dTp = r30t>0 ? Math.round((Tp.est+Tp.tr)/r30t) : null;
+      document.getElementById('rx-prod').innerHTML = `<table class="ex-t ex-c6"><thead><tr><th></th><th>Modelo</th><th>Sell out mês</th><th>vs nov</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Ruptura</th><th>DoS</th></tr></thead><tbody>
+        ${ACT.map(r=>`<tr data-p="${r.p}" class="${r.p===rxProd?'on':''}"><td class="ex-fd">${fDot(r.f)}</td><td><b>${SH(r.p)}</b>${r.novo?' <span class="ex-tag">lançamento</span>':''}${fWhy(r.f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${metaTxt(r.own,r.meta)}</td><td>${r.ncl?rupTxt(r.zer,r.ncl):'<span class="ex-mu">—</span>'}</td><td>${dosTxt(r.dos)}</td></tr>`).join('')}
+        ${POs.length?`<tr class="po"><td class="ex-fd"></td><td><b>Phase out</b><span class="ex-mu">${POs.map(r=>SH(r.p).replace(/ \\d+GB/,'')).join(', ')} · vende até zerar</span></td><td>${fmtInt(poT.so)}</td><td colspan="4"></td></tr>`:''}</tbody>
+        <tfoot><tr class="tot"><td class="ex-fd"></td><td><b>Total</b></td><td><b class="ex-big">${fmtInt(Tp.so)}</b></td><td>${chip(pc(Tp.so,Tp.sop))}</td><td>${metaTxt(tot.so,tot.meta)}</td><td>${rupTxt(Tp.zer,Tp.ncl)}</td><td>${dosTxt(dTp)}</td></tr></tfoot></table>`;
       document.querySelectorAll('#rx-prod tr[data-p]').forEach(t=>t.onclick = ()=>{ rxProd = rxProd===t.dataset.p ? '' : t.dataset.p; renderRx(); });
-      const rTr = (r,cls)=>{ const f = farol(r.so,r.meta,r.zer,r.ncl,null); return `<tr class="${cls||''}" ${cls?'':`data-t="${r.rg}"`}><td class="ex-fd">${cls?'':fDot(f)}</td><td><b>${r.rg}</b><span class="ex-mu">${r.n} lojas</span>${cls?'':fWhy(f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${metaTxt(r.so,r.meta)}</td><td>${fmtInt(r.st)}</td><td>${fmtInt(r.fo)}</td><td>${fmtInt(r.est)}</td><td>${rupTxt(r.zer,r.ncl)}</td><td>${r.e||'—'}</td><td>${r.pr||'—'}</td></tr>`; };
-      document.getElementById('rx-reg').innerHTML = `<table class="ex-t"><thead><tr><th></th><th>Regional</th><th>Sell out lojas</th><th>vs nov</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Sell thru</th><th>FOTA</th><th>Estoque loja</th><th>Ruptura</th><th>Embaixadores</th><th>Promotores</th></tr></thead><tbody>
+      const rTr = (r,cls)=>{ const f = farol(r.so,r.meta,r.zer,r.ncl,null); return `<tr class="${cls||''}" ${cls?'':`data-t="${r.rg}"`}><td class="ex-fd">${cls?'':fDot(f)}</td><td><b>${r.rg}</b>${cls?'':fWhy(f)}</td><td><b class="ex-big">${fmtInt(r.so)}</b></td><td>${chip(pc(r.so,r.sop))}</td><td>${metaTxt(r.so,r.meta)}</td><td>${rupTxt(r.zer,r.ncl)}</td></tr>`; };
+      document.getElementById('rx-reg').innerHTML = `<table class="ex-t ex-c6"><thead><tr><th></th><th>Regional</th><th>Sell out lojas</th><th>vs nov</th><th>Meta lojas<small>esperado ${Math.round(expct*100)}%</small></th><th>Ruptura</th></tr></thead><tbody>
         ${regRows.slice().sort((a,b)=>farol(b.so,b.meta,b.zer,b.ncl,null).lv-farol(a.so,a.meta,a.zer,a.ncl,null).lv || b.so-a.so).map(r=>rTr(r)).join('')}</tbody><tfoot>${rTr(Object.assign({rg:'Total'},tot),'tot')}</tfoot></table>`;
-      document.querySelectorAll('#rx-reg tr[data-t]').forEach(t=>t.onclick = ()=>{ rxTeam = rxTeam===t.dataset.t ? null : t.dataset.t; renderRx(); });
+      document.querySelectorAll('#rx-reg tr[data-t]').forEach(t=>t.onclick = ()=>{ rxTeam = rxTeam===t.dataset.t ? null : t.dataset.t; renderRx(); const d=document.querySelector('#view-rx .ex-more'); if(rxTeam && d){ d.open = true; const l=document.getElementById('rx-tlist'); if(l && l.scrollIntoView) l.scrollIntoView({behavior:'smooth', block:'start'}); } });
       const f2x = v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
       const eq = (lab,g)=>`<tr><td>${lab}<span class="ex-mu">${g.n} lojas</span></td><td><b>${f2x(g.pa)}</b></td><td>${chip(pc(g.a,g.b))}</td></tr>`;
       document.getElementById('rx-emb').innerHTML = `<div class="ex-h">Equipe em loja <small>un. vendidas por loja no mês</small></div>
@@ -5130,7 +5142,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       document.getElementById('rx-sug').innerHTML = `<div class="ex-h">Alertas da semana</div>` + (sug.length ? `<ul class="ex-al">${sug.map((a,i)=>`<li class="${a.p==='alta'?'hi':''}"><span>${a.x}</span>${inPlan(a.x)?'<em>no plano ✓</em>':`<button type="button" data-i="${i}">+ plano</button>`}</li>`).join('')}</ul>` : '<div class="ex-note">Sem alertas para este filtro.</div>');
       document.querySelectorAll('#rx-sug button[data-i]').forEach(b=>b.onclick = ()=>{ const a = sug[+b.dataset.i]; rxPlan.push({acao:a.x, tema:a.t, resp:'', prazo:'', status:'Aberto'}); rxSavePlan(); renderRx(); });
       const pl = document.getElementById('rx-plan');
-      pl.innerHTML = `<div class="ex-h">Plano de ação <small>fica salvo no painel</small></div><table class="ex-t ex-pl"><thead><tr><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody>
+      pl.innerHTML = `<div class="ex-h">Plano de ação <small>fica salvo no painel · sugestões de ação em “Ver detalhes”</small></div><table class="ex-t ex-pl"><thead><tr><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody>
         ${(rxPlan||[]).map((a,i)=>`<tr class="s${SS.indexOf(a.status||'Aberto')}"><td><input data-i="${i}" data-k="acao" value="${esc(a.acao)}" placeholder="Descreva a ação"></td><td><input data-i="${i}" data-k="resp" value="${esc(a.resp)}" placeholder="Nome"></td><td><input type="date" data-i="${i}" data-k="prazo" value="${esc(a.prazo)}"></td><td><select data-i="${i}" data-k="status">${SS.map(x=>`<option${x===(a.status||'Aberto')?' selected':''}>${x}</option>`).join('')}</select></td><td><button type="button" class="ex-x" data-i="${i}" title="Remover">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="ex-mu" style="text-align:center;padding:16px;">Nenhuma ação ainda. Use “+ plano” nos alertas ou crie uma nova.</td></tr>'}</tbody></table>
         <button type="button" class="ex-add" id="rx-add">+ Nova ação</button>`;
       pl.querySelectorAll('input,select').forEach(el=>el.onchange = ()=>{ const a = rxPlan[+el.dataset.i]; if(!a) return; a[el.dataset.k] = el.value; rxSavePlan(); if(el.dataset.k==='status') renderRx(); });
