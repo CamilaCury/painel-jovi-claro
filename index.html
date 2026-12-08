@@ -1488,7 +1488,7 @@
   .rj-tag{display:inline-block; font-size:10px; font-weight:700; color:#DA291C; background:#FDE7E4; border-radius:10px; padding:1px 7px; margin-left:4px;}
   .rj-mx .rj-mb{width:44px; margin-right:6px;} .rj-mx .rj-n{display:inline-block; min-width:40px; text-align:right;} .rj-mx .rj-n2{display:inline-block; min-width:30px; text-align:right;} .rj-mx td, .rj-mx th{padding:8px 7px !important; white-space:nowrap;} .rj-mx th{white-space:normal; line-height:1.25;} .rj-mx .rj-pie{width:14px; height:14px; margin-right:4px;}
   .sf-tb tr.sf-dr > td, .sf-tt tr.sf-dr > td{padding:4px 0 12px 0 !important; text-align:left !important; white-space:normal !important; background:#fff !important; cursor:default;} .sf-tb tr.sf-dr .sf-dwrap{margin-top:6px;} .sf-tt tr.sf-dr .sf-ls{margin-top:6px;}
-  #sf-team .sf-k{max-width:520px;}
+  #sf-team .sf-k{max-width:520px;} #sf-team .rq-k > b{font-size:26px;}
   .mixm button{padding:4px 9px !important; font-size:11.5px !important;}
   .rj-z{color:#D1D5DB;} .rj-mx td:nth-child(2), .rj-mx td:nth-child(3), .rj-mx td:nth-child(4){color:#6B7280;}
   .rj-lg{display:flex; gap:16px; justify-content:flex-end; font-size:11px; color:#6B7280; margin:0 4px 6px;} .rj-lg i{display:inline-block; width:10px; height:7px; border-radius:3px; margin-right:5px; vertical-align:middle;} .rj-lg i.e{background:#DA291C;} .rj-lg i.o{background:#9CA3AF;}
@@ -1976,6 +1976,11 @@
   .em-ab{width:90px; display:flex; flex-direction:column; gap:2px; margin:4px auto 0;} .em-ab > div{height:6px; background:#F3F0F0; border-radius:3px; overflow:hidden;} .em-ab i{display:block; height:100%; border-radius:3px;} .em-ab i.b{background:#D1D5DB;}
   .em-ef{display:inline-block; font-weight:800; font-size:12.5px; padding:3px 9px; border-radius:20px;} .em-ef.g{background:#E7F5EC; color:#0B7A3B;} .em-ef.r{background:#FDECEA; color:#C0231A;}
   .emb-per{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 4px;} .emb-pl{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#8A6B67;} .emb-per label{font-size:12px; color:#4B5563; display:flex; align-items:center; gap:5px;} .emb-pn{font-size:11.5px; color:#6B7280;}
+  .tm-tb tr[data-t]{cursor:pointer;} .tm-tb tr[data-t]:hover td{background:#FFF7F6;} .tm-tb tr.on td{background:#FBEDEB;} .tm-tb tr.tm-tot td{background:#F7F1F0; font-weight:800; border-top:2px solid #5E120B;}
+  .tm-e{display:inline-block; min-width:26px; padding:2px 8px; border-radius:20px; background:#C8102E; color:#fff; font-weight:800;}
+  .tm-cv{display:flex; align-items:center; gap:6px; justify-content:center;} .tm-cv > div{width:70px; height:7px; background:#F3ECEB; border-radius:4px; overflow:hidden;} .tm-cv i{display:block; height:100%; background:#C8102E; border-radius:4px;}
+  .tm-x{display:inline-block; font-weight:800; padding:2px 9px; border-radius:20px;} .tm-x.g{background:#E7F5EC; color:#0B7A3B;} .tm-x.r{background:#FDECEA; color:#C0231A;}
+  .tm-kc{cursor:pointer;} .tm-kc:hover, .tm-kc.on{background:#FBEDEB;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7534,15 +7539,29 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
          <div class="sf-lsb"><table class="sf-d"><thead><tr><th>Loja</th><th>Código</th><th>Regional</th><th>Embaixador</th><th>Promotor</th><th>Venda mês</th><th>Venda mês anterior (mesmo período)</th></tr></thead><tbody>
          ${lst.map(s=>`<tr><td>${s.name}</td><td>${s.code}</td><td>${s.regional||'—'}</td><td>${s.embaixador?'<span class="sf-ok">✓ Sim</span>':'—'}</td><td>${s.promotor==='FULL TIME'?'<span class="sf-ft">Full time</span>':s.promotor==='PART TIME'?'<span class="sf-pt">Part time</span>':'—'}</td><td><b>${fmtInt(s.sales_month||0)}</b></td><td>${fmtInt(s.sales_month_prev||0)}</td></tr>`).join('') || '<tr><td colspan="7">Nenhuma loja</td></tr>'}
          </tbody></table></div></div>` : '';
-      const inRow = sel && REGS.includes(sel), xr = `<tr class="sf-dr"><td colspan="5">${lsHtml}</td></tr>`;
-      box.innerHTML =
-      `
-       <div class="sf-k"><div class="sf-kb${sel==='E'?' on':''}" data-t="E"><span>Embaixadores</span><b>${fmtInt(TE.e)}</b><small>lojas com embaixador</small></div>
-       <div class="sf-kb${sel==='P'?' on':''}" data-t="P"><span>Promotores</span><b>${fmtInt(TE.ft+TE.pt)}</b><small>${fmtInt(TE.ft)} full time · ${fmtInt(TE.pt)} part time</small></div></div>
-       <table class="sf-d sf-tt"><thead><tr><th>Regional</th><th>Embaix.</th><th>Prom.</th><th>FT</th><th>PT</th></tr></thead>
-       <tbody>${REGS.map(r=>`<tr data-t="${r}" class="${sel===r?'on':''}"><td><span class="sf-ar">${sel===r?'▾':'▸'}</span>${r}</td><td>${team[r].e||'—'}</td><td><b>${fmtInt(team[r].ft+team[r].pt)}</b></td><td>${team[r].ft||'—'}</td><td>${team[r].pt||'—'}</td></tr>${inRow&&sel===r?xr:''}`).join('')}</tbody>
-       <tfoot><tr data-t="T" class="${sel==='T'?'on':''}"><td>Total</td><td>${fmtInt(TE.e)}</td><td>${fmtInt(TE.ft+TE.pt)}</td><td>${fmtInt(TE.ft)}</td><td>${fmtInt(TE.pt)}</td></tr></tfoot></table>${!inRow?lsHtml:''}
-       <div class="sf-fn">FT = full time · PT = part time. Lojas próprias abertas, pelo cadastro de lojas atual. Venda mês = lojas próprias, mês vigente.</div>`;
+      const inRow = sel && REGS.includes(sel), xr = `<tr class="sf-dr"><td colspan="10">${lsHtml}</td></tr>`;
+      const LJ = {}; REGS.concat(['N/D']).forEach(r=>LJ[r]={n:0,eq:0,qe:0,ne:0,qs:0,ns:0});
+      DATA.stores.filter(s=>!s.fechada && !/^[A-Z]{2,4}-/.test(String(s.code))).forEach(s=>{ const r = LJ[s.regional] ? s.regional : 'N/D', o = LJ[r], has = s.embaixador || s.promotor==='FULL TIME' || s.promotor==='PART TIME'; o.n++; if(has){ o.eq++; o.qe+=(s.sales_month||0); o.ne++; } else { o.qs+=(s.sales_month||0); o.ns++; } });
+      const LT = Object.values(LJ).reduce((a,o)=>{ for(const k in o) a[k]=(a[k]||0)+o[k]; return a; },{});
+      const f1t = v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+      const upl = (q,n)=> n ? f1t(q/n) : '—';
+      const cov = o=>{ const v = o.n ? o.eq/o.n*100 : 0; return `<div class="tm-cv"><div><i style="width:${v}%"></i></div><b>${Math.round(v)}%</b></div><small class="rq-s">${o.eq} de ${o.n}</small>`; };
+      const xx = (e,s)=>{ if(!e.ne || !s.ns || !s.qs) return '<span class="rq-m">—</span>'; const v = (e.qe/e.ne)/(s.qs/s.ns); return `<span class="tm-x ${v>=1?'g':'r'}">${f1t(v)}×</span>`; };
+      const cel = v=> v ? `<b>${fmtInt(v)}</b>` : '<span class="rq-m">—</span>';
+      const ROW = (r,o,t,lab,cls)=>`<tr data-t="${r}" class="${cls}${sel===r?' on':''}"><td class="l"><span class="sf-ar">${sel===r?'▾':'▸'}</span><b>${lab}</b></td><td>${fmtInt(o.n)}</td>
+        <td class="sep">${t.e ? `<span class="tm-e">${t.e}</span>` : '<span class="rq-m">—</span>'}</td><td class="sep">${cel(t.ft)}</td><td>${cel(t.pt)}</td><td>${cel(t.ft+t.pt)}</td>
+        <td class="sep">${cov(o)}</td><td class="sep">${upl(o.qe,o.ne)}</td><td>${upl(o.qs,o.ns)}</td><td>${xx(o,o)}</td></tr>`;
+      box.innerHTML = `<div class="rq-kpis" style="margin-top:0;">
+         <div class="rq-k main tm-kc${sel==='E'?' on':''}" data-t="E"><span>Embaixadores</span><b>${fmtInt(TE.e)}</b><small>lojas com embaixador</small></div>
+         <div class="rq-k tm-kc${sel==='P'?' on':''}" data-t="P"><span>Promotores</span><b>${fmtInt(TE.ft+TE.pt)}</b><small>${fmtInt(TE.ft)} full time · ${fmtInt(TE.pt)} part time</small></div>
+         <div class="rq-k tm-kc${sel==='T'?' on':''}" data-t="T"><span>Lojas com equipe</span><b>${fmtInt(LT.eq)}</b><small>de ${fmtInt(LT.n)} lojas próprias · ${Math.round(LT.eq/Math.max(1,LT.n)*100)}%</small></div>
+         <div class="rq-k"><span>Venda/loja no mês</span><b>${upl(LT.qe,LT.ne)} <small style="font-size:13px; font-weight:600;">× ${upl(LT.qs,LT.ns)}</small></b><small>com equipe × sem equipe</small></div></div>
+       <div class="table-scroll" style="max-height:none;"><table class="rq-tb tm-tb"><thead><tr class="rm-g"><th colspan="2"></th><th class="sep" style="background:#C8102E;">Embaixador</th><th colspan="3" class="sep" style="background:#8A1C12;">Promotores</th><th class="sep"></th><th colspan="3" class="sep" style="background:#8A1C12;">Venda por loja · mês</th></tr>
+         <tr><th class="l">Regional</th><th>Lojas</th><th class="sep">Lojas</th><th class="sep">Full time</th><th>Part time</th><th>Total</th><th class="sep">Lojas com equipe</th><th class="sep">Com equipe</th><th>Sem equipe</th><th>Diferença</th></tr></thead>
+       <tbody>${REGS.map(r=>ROW(r,LJ[r],team[r],r,'') + (inRow&&sel===r?xr:'')).join('')}
+       ${LJ['N/D'].n ? ROW('N/D',LJ['N/D'],team['N/D'],'Sem regional','') : ''}
+       ${ROW('T',LT,{e:TE.e,ft:TE.ft,pt:TE.pt},'Total','tm-tot')}</tbody></table></div>${!inRow?lsHtml:''}
+       <div class="sf-fn">Lojas próprias abertas, pelo cadastro de lojas atual. <b>Lojas com equipe</b> = loja com embaixador ou promotor. <b>Venda por loja</b> = aparelhos vendidos no mês vigente ÷ lojas do grupo; <b>Diferença</b> = quantas vezes a loja com equipe vende a mais que a sem. Clique numa regional ou num card para ver as lojas.</div>`;
       document.getElementById('sf-tdet').innerHTML = '';
       box.onclick = ev=>{ const t = ev.target.closest('[data-t]'); if(!t) return; sfTeam = sfTeam===t.dataset.t ? null : t.dataset.t; renderSfota();  };
     }
