@@ -1803,6 +1803,17 @@
   .mt-rgx{grid-column:1/-1; display:block; padding:10px 18px 14px; border-top:1px solid #F1F1F3;} .mt-rh{font-size:12.5px; font-weight:800; margin-bottom:4px;} .mt-rh small{font-weight:500; color:#6B7280;}
   .mt-rgx table{width:100%; border-collapse:collapse; font-size:12.5px;} .mt-rgx th{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#6B7280; text-align:left; padding:5px 8px; border-bottom:1.5px solid #A81F14;} .mt-rgx td{padding:6px 8px; border-bottom:1px solid #F1F1F3;}
   .mt-rgx td .mt-bar{display:inline-block; width:calc(100% - 46px); vertical-align:middle;} .mt-pc{display:inline-block; width:40px; text-align:right; font-weight:800;} .mt-pc.ok{color:#15803D;} .mt-pc.mid{color:#B45309;} .mt-pc.bad{color:#B91C1C;}
+  .wk-top{display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:0; border:1px solid #E5E7EB; border-radius:10px; overflow:hidden; margin:6px 0 10px;} .wk-top.t3{grid-template-columns:repeat(3,1fr);} .wk-top > div{padding:10px 12px; border-right:1px solid #F1F1F3;} .wk-top > div:last-child{border-right:0;}
+  .wk-top small{display:block; font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6B7280;} .wk-top b{display:block; font-size:20px; font-weight:800; margin:2px 0;} .wk-top b i{font-style:normal; font-size:11.5px; font-weight:600; color:#4B5563;} .wk-top span{font-size:11px; color:#6B7280;} .wk-top .up{color:#15803D;} .wk-top .dn{color:#C0231A;} .wk-top span b{display:inline; font-size:11px;}
+  .wk-sel{display:flex; flex-direction:column; gap:4px; justify-content:center;} .wk-sel button{font-family:inherit; font-size:11px; font-weight:700; border:1px solid #E5E7EB; background:#fff; border-radius:6px; padding:3px 8px; cursor:pointer;} .wk-sel button.on{background:#A81F14; color:#fff; border-color:#A81F14;}
+  .wk-cap{font-size:11.5px; font-weight:800; color:#374151; margin-top:6px;} .wk-cap span{font-weight:500; color:#6B7280; margin-left:8px;} .wk-cap i{display:inline-block; width:10px; height:8px; border-radius:2px; margin:0 4px 0 8px;} .wk-svg{width:100%; height:auto; display:block;}
+  .wd-sel select{font-family:inherit; font-size:12.5px; font-weight:700; padding:6px 10px; border:1px solid #D1D5DB; border-radius:8px; background:#fff;}
+  .wd-t{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:4px;} .wd-t th{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#6B7280; padding:7px 8px; border-bottom:2px solid #A81F14; text-align:center;} .wd-t td{padding:8px; text-align:center; border-bottom:1px solid #F1F1F3;} .wd-t th:first-child, .wd-t td:first-child{text-align:left;}
+  .wd-t tr.fs td:first-child b{color:#DA291C;} .wd-t tr.hj td{background:#FFF7F6;} .wd-t td small{color:#9CA3AF; font-size:10px;} .wd-t tr.tt td{font-weight:800; background:#F6E3E0; color:#5E120B; border-top:2px solid #A81F14;}
+  .wd-t td:nth-child(2){text-align:left;} .wd-b{display:inline-block; width:60px; height:7px; background:#F3F4F6; border-radius:4px; overflow:hidden; margin-right:6px; vertical-align:middle;} .wd-b i{display:block; height:100%; background:#F7A8A0;}
+  .wd-t em{font-style:normal; font-weight:800; font-size:11.5px;} .wd-t em.up{color:#15803D;} .wd-t em.dn{color:#C0231A;} .wd-ft{font-size:11px; color:#6B7280; margin-top:6px;}
+  .sg-pc.mu{background:#F3F4F6; color:#6B7280;} .cd-ok{color:#15803D;} .cd-bad{color:#B91C1C;} .cd-mid{color:#B45309;}
+  .acc-g1{grid-template-columns:1fr !important;} .acc-t tr.acc-r{cursor:pointer;} .acc-t tr.acc-r:hover td, .acc-t tr.acc-r.on td{background:#FFF5F4;} .acc-t tr.acc-d > td{padding:6px 10px 12px !important; background:#FFFAF9;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2095,35 +2106,36 @@
         <div class="panel-head">
           <div>
             <div class="panel-title">Sell-out semanal e produtividade</div>
-            <div class="panel-note">Em cima: venda da semana e a tendência linear. Embaixo: produtividade semanal (un./loja ativa) e a média móvel de ~30 dias. O filtro de data vale só pra esse gráfico.</div>
+            <div class="panel-note">Venda de cada semana (segunda a domingo) somando lojas, agente autorizado e e-commerce, e a produtividade (unidades ÷ pontos de venda que venderam na semana).</div>
           </div>
-          <div class="range-ctl" style="display:flex; gap:6px; align-items:center;">
+          <div class="range-ctl" style="display:none; gap:6px; align-items:center;">
             <input type="date" id="wk-date-ini" style="font-family:'IBM Plex Sans',sans-serif; font-size:12px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; background:var(--surface-50); color:var(--ink-900);">
             <span style="color:var(--ink-300); font-size:12px;">a</span>
             <input type="date" id="wk-date-fim" style="font-family:'IBM Plex Sans',sans-serif; font-size:12px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; background:var(--surface-50); color:var(--ink-900);">
             <button type="button" id="wk-date-reset" style="font-family:'IBM Plex Sans',sans-serif; font-size:12px; padding:5px 10px; border:1px solid var(--line); border-radius:6px; background:var(--surface-50); color:var(--ink-700); cursor:pointer;">Tudo</button>
           </div>
         </div>
-        <div class="chart-box-lg" style="height:230px;"><canvas id="chart-weekly-sellout"></canvas></div>
-        <div class="chart-box-lg" style="height:200px; margin-top:6px;"><canvas id="chart-weekly-productivity"></canvas></div>
+        <div id="wk2"></div>
+        <div style="display:none;"><div class="chart-box-lg"><canvas id="chart-weekly-sellout"></canvas></div><div class="chart-box-lg"><canvas id="chart-weekly-productivity"></canvas></div></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="panel-title">Venda por dia da semana</div>
-            <div class="panel-note">AVG L4W = média das últimas 4 semanas fechadas nesse dia. Atual só aparece pros dias já passados na semana em curso. Tendência semana = projeção da semana inteira pelo ritmo dos dias já vendidos.</div>
+            <div class="panel-note" style="display:none">AVG L4W vendidos.</div>
           </div>
-          <select id="wd-model-select" style="font-family:'IBM Plex Sans',sans-serif; font-size:12px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface-50); color:var(--ink-900); max-width:220px;"></select>
+          <select id="wd-model-select" style="display:none; font-family:'IBM Plex Sans',sans-serif; font-size:12px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface-50); color:var(--ink-900); max-width:220px;"></select>
         </div>
-        <div class="kpi-strip" id="wd-kpis" style="grid-template-columns:repeat(3, 1fr); margin:10px 0 12px;"></div>
-        <div class="table-scroll" style="max-height:300px;">
+        <div id="wd2"></div>
+        <div style="display:none;"><div class="kpi-strip" id="wd-kpis"></div>
+        <div class="table-scroll">
           <table>
             <thead><tr><th>Dia da Semana</th><th>AVG L4W</th><th>LW</th><th>Atual</th><th>Delta vs LW</th><th>% Delta</th><th>% Part</th></tr></thead>
             <tbody id="wd-body"></tbody>
             <tfoot id="wd-total"></tfoot>
           </table>
-        </div>
+        </div></div>
       </div>
     </div>
 
@@ -2541,11 +2553,13 @@
       <div class="panel-head"><div class="panel-title" id="acc-tr-title">Tendência do mês · acessórios</div>
         <div class="panel-note" id="acc-tr-note"></div></div>
       <div class="kpi-strip" id="acc-tr-kpis" style="grid-template-columns:repeat(5,1fr); margin:10px 0 12px;"></div>
-      <div class="grid-2">
-        <div><div class="panel-note" style="font-weight:600; color:var(--ink-700); margin-bottom:4px;">Acumulado no mês × mês anterior</div><div class="chart-box-lg" style="height:240px;"><canvas id="chart-acc-tr-acum"></canvas></div></div>
+      <div class="grid-2 acc-g1">
+        <div style="display:none;"><div class="panel-note">Acumulado no mês × mês anterior</div><div class="chart-box-lg" style="height:240px;"><canvas id="chart-acc-tr-acum"></canvas></div></div>
         <div><div class="panel-note" style="font-weight:600; color:var(--ink-700); margin-bottom:4px;">Venda por mês · o mês atual com a projeção</div><div class="chart-box-lg" style="height:240px;"><canvas id="chart-acc-tr-mes"></canvas></div></div>
       </div>
     </div>
+    <div class="panel" id="acc2"></div>
+    <div style="display:none;">
     <div class="panel">
       <div class="panel-head"><div class="panel-title">Acessórios · Buds Air 3</div><div class="panel-note">Fone TWS, mesma régua de estoque/DoS dos aparelhos</div></div>
       <div class="table-scroll">
@@ -2582,6 +2596,8 @@
       </div>
     </div>
 
+    </div>
+
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;"><div class="panel-title">Acessórios mês a mês</div>
         <div class="filters" style="margin:0;"><label for="acc-mim-month" style="font-size:12px; color:var(--ink-500); margin-right:6px;">Mês</label><select id="acc-mim-month"></select></div></div>
@@ -2598,6 +2614,9 @@
   <!-- ============ CD / CDL ============ -->
   <div class="view" id="view-cd">
     <div style="display:flex; justify-content:space-between; align-items:center; margin:0 0 10px;"><div class="panel-title" style="font-size:16px;">Estoque nos CDs Claro</div><button type="button" class="xlreg-btn" title="Excel formatado: resumo por regional, uma aba por regional (loja a loja, por modelo e por cor) e uma aba do CD">⬇ Excel por regional</button></div>
+    <div id="cd-simple"></div>
+    <div style="margin:12px 0 0;"><button type="button" class="btn-toggle" id="cd-more">Mostrar detalhe completo (depósitos, CDL e regional Claro)</button></div>
+    <div id="cd-full" style="display:none; margin-top:12px;">
     <div class="kpi-strip" id="cd-kpi-strip" style="margin-bottom:14px;"></div>
     <div class="cd-one">
       <div class="panel" style="display:none;">
@@ -2625,6 +2644,7 @@
       <div class="table-scroll" style="max-height:420px; margin-top:8px;">
         <table><thead><tr><th>Regional Claro</th><th>Regional Jovi</th><th>Lojas</th><th>Trânsito p/ lojas</th><th>CD</th><th>Total</th><th>% do CD</th></tr></thead><tbody id="claro-reg-body"></tbody></table>
       </div>
+    </div>
     </div>
   </div>
 
@@ -7026,7 +7046,90 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       renderOverviewCh(stores0.concat(VST.filter(vOk)));
     });
   }
+  let wkN = 12, wdM2 = '';
+  function renderWkWd(){
+    const REF = DATA.meta.reference_date, isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const wdI = iso=>(new Date(iso+'T00:00:00Z').getUTCDay()+6)%7; // 0 = segunda
+    const mon = iso=>addD(iso, -wdI(iso)), dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7), W = iso=>'S'+isoWeekLabel(iso).slice(1);
+    const stBy = {}; DATA.stores.forEach(s=>{ if(!s.fechada && (!regionalFilter || s.regional===regionalFilter) && embOk(s)) stBy[s.code] = s; });
+    const curW = mon(REF), weeks = []; for(let i=Math.max(wkN,8)-1;i>=0;i--) weeks.push(addD(curW,-7*i));
+    const U = {}, A = {}, Dd = {}; weeks.forEach(w=>{ U[w] = 0; A[w] = new Set(); });
+    (DATA.devSales||[]).forEach(x=>{ if(!stBy[x.k] || !isDv(x.p) || x.d>REF || x.d<weeks[0]) return; Dd[x.d+'|'+x.p] = (Dd[x.d+'|'+x.p]||0)+x.q; const w = mon(x.d); if(U[w]==null) return; U[w] += x.q; if(x.q>0) A[w].add(stBy[x.k].virtual && x.k.startsWith('AA') ? 'AA' : x.k); });
+    // AA: cada revenda conta como ponto de venda
+    ((DATA.retail&&DATA.retail.records)||[]).forEach(r=>{ if(r.d>REF || !isDv(r.p) || (regionalFilter && r.rg!==regionalFilter)) return; const w = mon(r.d); if(A[w]) A[w].add('dl:'+r.dl); });
+    weeks.forEach(w=>A[w].delete('AA'));
+    const shown = weeks.slice(-wkN), V = shown.map(w=>({w, u:U[w], a:A[w].size, pr: A[w].size ? U[w]/A[w].size : 0, cur: w===curW, days: w===curW ? wdI(REF)+1 : 7}));
+    const done = V.filter(v=>!v.cur), n = done.length, mx = Math.max(1,...V.map(v=>v.u));
+    const xs = done.map((_,i)=>i), my = done.reduce((a,v)=>a+v.u,0)/Math.max(1,n), mxx = xs.reduce((a,b)=>a+b,0)/Math.max(1,n);
+    const slope = n>1 ? xs.reduce((a,x,i)=>a+(x-mxx)*(done[i].u-my),0)/xs.reduce((a,x)=>a+(x-mxx)**2,0) : 0, icp = my - slope*mxx;
+    const Wd = 760, H1 = 210, L = 34, R = 8, T = 22, B = 34, cw = (Wd-L-R)/V.length, bw = Math.min(30, cw*0.6), sy = v=>T+(H1-T-B)*(1-v/mx);
+    let g = ''; const step = mx>400?100:mx>200?50:mx>80?20:10; for(let v=0; v<=mx; v+=step) g += `<line x1="${L}" x2="${Wd-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#EEF0F3"/><text x="${L-5}" y="${sy(v)+4}" font-size="10" fill="#9CA3AF" text-anchor="end">${v}</text>`;
+    V.forEach((v,i)=>{ const x = L+i*cw+cw/2; g += `<rect x="${x-bw/2}" y="${sy(v.u)}" width="${bw}" height="${Math.max(0,H1-B-sy(v.u))}" rx="3" fill="${v.cur?'#F7C3BD':'#DA291C'}"><title>${W(v.w)} (${dd(v.w)}–${dd(addD(v.w,6))}): ${v.u} un${v.cur?' · semana em andamento ('+v.days+' de 7 dias)':''}</title></rect><text x="${x}" y="${sy(v.u)-5}" font-size="11" font-weight="800" fill="${v.cur?'#C2410C':'#7A170E'}" text-anchor="middle">${fmtInt(v.u)}</text>
+      <text x="${x}" y="${H1-B+14}" font-size="10.5" font-weight="700" fill="#374151" text-anchor="middle">${W(v.w)}</text><text x="${x}" y="${H1-B+26}" font-size="9" fill="#9CA3AF" text-anchor="middle">${dd(v.w)}</text>`; });
+    if(n>1){ const y0 = icp, y1 = icp+slope*(n-1); g += `<line x1="${L+cw/2}" y1="${sy(y0)}" x2="${L+(n-1)*cw+cw/2}" y2="${sy(y1)}" stroke="#111827" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/>`; }
+    const pm = Math.max(0.5,...V.map(v=>v.pr)), H2 = 120, sy2 = v=>16+(H2-16-18)*(1-v/pm);
+    let g2 = ''; const pts = V.map((v,i)=>[L+i*cw+cw/2, sy2(v.pr)]);
+    g2 += `<polyline points="${pts.filter((_,i)=>!V[i].cur).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#A81F14" stroke-width="2"/>`;
+    V.forEach((v,i)=>{ const [x,y] = pts[i]; g2 += `<circle cx="${x}" cy="${y}" r="3.5" fill="${v.cur?'#fff':'#A81F14'}" stroke="#A81F14" stroke-width="1.5"><title>${W(v.w)}: ${v.pr.toFixed(1).replace('.',',')} un/ponto · ${v.a} pontos ativos</title></circle><text x="${x}" y="${y-7}" font-size="10" font-weight="700" fill="#374151" text-anchor="middle">${v.pr.toFixed(1).replace('.',',')}</text>`; });
+    const last = done[n-1]||{u:0,pr:0}, prev = done[n-2]||{u:0,pr:0}, cv = V[V.length-1];
+    const pctS = (a,b)=>b?`<b class="${a>=b?'up':'dn'}">${a>=b?'+':'−'}${Math.abs(Math.round((a/b-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:'';
+    const host = document.getElementById('wk2');
+    if(host){ host.innerHTML = `<div class="wk-top"><div><small>Última semana fechada · ${W(last.w||curW)}</small><b>${fmtInt(last.u)} <i>un</i></b><span>${pctS(last.u,prev.u)} vs ${W(prev.w||curW)} (${fmtInt(prev.u)})</span></div>
+        <div><small>Semana atual · ${W(curW)}</small><b>${fmtInt(cv.u)} <i>un</i></b><span>${cv.days} de 7 dias · ritmo ~${fmtInt(cv.u/cv.days*7)} na semana</span></div>
+        <div><small>Tendência</small><b class="${slope>=0?'up':'dn'}">${slope>=0?'+':'−'}${fmtInt(Math.abs(slope))} <i>un/semana</i></b><span>linha tracejada nas ${n} semanas fechadas</span></div>
+        <div class="wk-sel">${[8,12,26].map(k=>`<button type="button" data-k="${k}" class="${wkN===k?'on':''}">${k} sem</button>`).join('')}</div></div>
+      <div class="wk-cap">Venda por semana <span><i style="background:#DA291C"></i>fechada <i style="background:#F7C3BD"></i>em andamento</span></div>
+      <svg viewBox="0 0 ${Wd} ${H1}" class="wk-svg">${g}</svg>
+      <div class="wk-cap">Produtividade · un. por ponto de venda ativo na semana</div>
+      <svg viewBox="0 0 ${Wd} ${H2}" class="wk-svg">${g2}</svg>`;
+      host.querySelectorAll('[data-k]').forEach(b=>b.onclick = ()=>{ wkN = +b.dataset.k; renderWkWd(); }); }
+    // ---- venda por dia da semana ----
+    const wh = document.getElementById('wd2'); if(!wh) return;
+    const mods = [...new Set((DATA.devSales||[]).filter(x=>stBy[x.k] && isDv(x.p) && x.d>=addD(REF,-60)).map(x=>x.p))].sort();
+    if(wdM2 && !mods.includes(wdM2)) wdM2 = '';
+    const qd = iso=>Object.entries(Dd).reduce((a,[k,v])=>a+(k.startsWith(iso+'|') && (!wdM2 || k.endsWith('|'+wdM2)) ? v : 0),0);
+    const DN = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'], todayI = wdI(REF);
+    const rows = DN.map((nm,i)=>{ const avg = [1,2,3,4].map(k=>qd(addD(curW,-7*k+i))).reduce((a,b)=>a+b,0)/4, lw = qd(addD(curW,-7+i)), at = i<=todayI ? qd(addD(curW,i)) : null; return {nm, avg, lw, at}; });
+    const tAvg = rows.reduce((a,r)=>a+r.avg,0), tLw = rows.reduce((a,r)=>a+r.lw,0), tAt = rows.reduce((a,r)=>a+(r.at||0),0), tLwSame = rows.slice(0,todayI+1).reduce((a,r)=>a+r.lw,0);
+    const mxD = Math.max(1,...rows.map(r=>Math.max(r.avg,r.lw,r.at||0)));
+    const stock = DATA.stores.filter(s=>stBy[s.code] && !s.virtual).reduce((a,s)=>a+(s.products||[]).filter(o=>!wdM2 || o.product===wdM2).filter(o=>isDv(o.product)).reduce((x,o)=>x+(o.estoque||0)+(o.transferencia||0),0),0);
+    const dv = (a,b)=>b ? `<em class="${a>=b?'up':'dn'}">${a>=b?'▲ +':'▼ '}${Math.round((a/b-1)*100)}%</em>` : (a?'<em class="up">novo</em>':'<em>—</em>');
+    wh.innerHTML = `<div class="wd-sel"><select id="wd2-m"><option value="">Todos os modelos</option>${mods.map(p=>`<option value="${p}"${p===wdM2?' selected':''}>${p.replace('JOVI ','')}</option>`).join('')}</select></div>
+      <div class="wk-top t3"><div><small>Semana atual · até ${dd(REF)}</small><b>${fmtInt(tAt)} <i>un</i></b><span>${dv(tAt,tLwSame)} vs mesmos dias da semana passada (${fmtInt(tLwSame)})</span></div>
+        <div><small>Projeção da semana</small><b>~${fmtInt(tLwSame ? tAt/tLwSame*tLw : tAt/(todayI+1)*7)} <i>un</i></b><span>semana passada fechou em ${fmtInt(tLw)}</span></div>
+        <div><small>Estoque nas lojas</small><b>${fmtInt(stock)} <i>un</i></b><span>loja + trânsito${wdM2?' · '+wdM2.replace('JOVI ',''):''}</span></div></div>
+      <table class="wd-t"><thead><tr><th>Dia</th><th>Média 4 semanas</th><th>Semana passada</th><th>Esta semana</th><th>vs semana passada</th></tr></thead><tbody>
+        ${rows.map((r,i)=>`<tr class="${i===todayI?'hj':''}${i>=5?' fs':''}"><td><b>${r.nm}</b>${i===todayI?' <small>ontem (último dia)</small>':''}</td><td><div class="wd-b"><i style="width:${r.avg/mxD*100}%"></i></div>${(Math.round(r.avg*10)/10).toLocaleString('pt-BR')}</td><td>${fmtInt(r.lw)}</td><td>${r.at==null?'<span class="muted">—</span>':`<b>${fmtInt(r.at)}</b>`}</td><td>${r.at==null?'<span class="muted">—</span>':dv(r.at,r.lw)}</td></tr>`).join('')}
+        <tr class="tt"><td>Total</td><td>${(Math.round(tAvg*10)/10).toLocaleString('pt-BR')}</td><td>${fmtInt(tLw)}</td><td>${fmtInt(tAt)}</td><td>${dv(tAt,tLwSame)}</td></tr></tbody></table>
+      <div class="wd-ft">Média 4 semanas = média das 4 últimas semanas fechadas naquele dia · lojas + AA + e-commerce.</div>`;
+    document.getElementById('wd2-m').onchange = e=>{ wdM2 = e.target.value; renderWkWd(); };
+  }
+  function renderCdSimple(){
+    const host = document.getElementById('cd-simple'); if(!host) return;
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
+    const rows = (DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL' && (!regionalFilter || r.jovi===regionalFilter));
+    const mods = [...new Set(rows.flatMap(r=>Object.keys(r.byProduct||{}).filter(p=>isDv(p) && r.byProduct[p]>0)))].filter(p=>!modelFilter || p===modelFilter)
+      .sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)?1:0)-(PHASE_OUT_PRODUCTS.has(b)?1:0) || rows.reduce((t,r)=>t+(r.byProduct[b]||0),0)-rows.reduce((t,r)=>t+(r.byProduct[a]||0),0));
+    const L = rows.map(r=>{ const st = DATA.stores.filter(s=>!s.fechada && String(s.cdl||'').split(' ')[0]===r.centro);
+      const q = p=>r.byProduct[p]||0, tot = mods.reduce((a,p)=>a+q(p),0), v30 = st.reduce((a,s)=>a+(s.products||[]).filter(o=>isDv(o.product) && (!modelFilter || o.product===modelFilter)).reduce((x,o)=>x+(o.sales_30||0),0),0);
+      const tr = st.reduce((a,s)=>a+(s.products||[]).filter(o=>isDv(o.product) && (!modelFilter || o.product===modelFilter)).reduce((x,o)=>x+(o.transferencia||0),0),0);
+      return {r, q, tot, v30, tr, n:st.length, dos: v30>0 ? Math.round(tot/(v30/30)) : null}; }).filter(o=>o.tot>0 || o.n>0).sort((a,b)=>b.tot-a.tot);
+    const T = L.reduce((a,o)=>({tot:a.tot+o.tot, v30:a.v30+o.v30, tr:a.tr+o.tr, n:a.n+o.n}),{tot:0,v30:0,tr:0,n:0}), dosT = T.v30 ? Math.round(T.tot/(T.v30/30)) : null;
+    const dc = d=>d==null?'mu':d<15?'bad':d<=45?'ok':'mid';
+    host.innerHTML = `<div class="tf-k" style="grid-template-columns:repeat(4,1fr);"><div><small>Estoque nos CDs</small><b>${fmtInt(T.tot)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>depósito principal · ${L.filter(o=>o.tot>0).length} CDs com peça</span></div>
+        <div><small>Cobertura do CD</small><b>${dosT==null?'—':dosT+' <em style="font-style:normal;font-size:13px;color:#4B5563;">dias</em>'}</b><span>estoque do CD ÷ venda das lojas que ele abastece</span></div>
+        <div><small>Indo para as lojas</small><b>${fmtInt(T.tr)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>trânsito CD → loja</span></div>
+        <div><small>Venda das lojas · 30 dias</small><b>${fmtInt(T.v30)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>${fmtInt(T.n)} lojas abastecidas</span></div></div>
+      <div class="panel" style="margin-top:12px;"><div class="panel-head"><div><div class="panel-title">Estoque por CD e modelo</div><div class="panel-note">Só o depósito principal de cada CD (o que pode ir para as lojas). Cobertura: <b class="cd-ok">verde</b> 15–45 dias · <b class="cd-bad">vermelho</b> abaixo de 15 · <b class="cd-mid">amarelo</b> acima de 45.</div></div></div>
+      <table class="sg-rt c"><thead><tr><th>CD</th><th>Regional</th>${mods.map(p=>`<th>${sh(p)}${PHASE_OUT_PRODUCTS.has(p)?'<br><small style="font-weight:600;text-transform:none;letter-spacing:0">phase out</small>':''}</th>`).join('')}<th>Total</th><th>Trânsito p/ lojas</th><th>Venda lojas 30d</th><th>Cobertura</th></tr></thead><tbody>
+      ${L.map(o=>`<tr><td><b>${o.r.sap||o.r.centro}</b> <small>${o.r.centro} · ${o.n} lojas</small></td><td>${o.r.jovi||'—'}</td>${mods.map(p=>`<td>${o.q(p)?fmtInt(o.q(p)):'<span class="muted">—</span>'}</td>`).join('')}<td><b>${fmtInt(o.tot)}</b></td><td>${o.tr?fmtInt(o.tr):'<span class="muted">—</span>'}</td><td>${fmtInt(o.v30)}</td><td><em class="sg-pc ${dc(o.dos)}">${o.dos==null?'sem venda':o.dos+' dias'}</em></td></tr>`).join('')}
+      <tr class="t"><td>Total</td><td></td>${mods.map(p=>`<td>${fmtInt(L.reduce((a,o)=>a+o.q(p),0))}</td>`).join('')}<td>${fmtInt(T.tot)}</td><td>${fmtInt(T.tr)}</td><td>${fmtInt(T.v30)}</td><td>${dosT==null?'—':dosT+' dias'}</td></tr></tbody></table></div>`;
+    const mb = document.getElementById('cd-more'); if(mb && !mb._w){ mb._w = 1; mb.onclick = ()=>{ const f = document.getElementById('cd-full'), on = f.style.display==='none'; f.style.display = on ? '' : 'none'; mb.textContent = on ? 'Esconder detalhe completo' : 'Mostrar detalhe completo (depósitos, CDL e regional Claro)'; }; }
+  }
   function renderOverviewCh(stores){
+    try{ renderWkWd(); }catch(e){ console.error('wkwd', e); }
     // Vendas por Regional: mês vigente vs. mês anterior
     const regionalCur = {}, regionalPrev = {};
     stores.forEach(s=>{ const r=s.regional||'N/D'; regionalCur[r]=(regionalCur[r]||0)+s.sales_month; regionalPrev[r]=(regionalPrev[r]||0)+s.sales_month_prev_full; });
@@ -10028,6 +10131,31 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       options:{ layout:{padding:{top:18}}, plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:8, font:{size:10.5}}},
         tooltip:{callbacks:{label:c=> c.datasetIndex===0 ? `Vendido: ${fmtInt(c.raw)} un.` : (c.raw>0?`Projeção: ~${fmtInt(proj)} un.`:null)}}},
         scales:{ x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, grid:{color:'#F0F0F1'}, border:{display:false}, ticks:{maxTicksLimit:5}} } } });
+  }
+  let accOpen = null;
+  function renderAcc2(){
+    const host = document.getElementById('acc2'); if(!host) return;
+    const REF = DATA.meta.reference_date, m0 = REF.slice(0,8)+'01';
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }, d30 = addD(REF,-29);
+    const isAcc = p=>/BUDS|TWS/i.test(p) || !!((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const stores = DATA.stores.filter(s=>!s.fechada && (!regionalFilter || s.regional===regionalFilter) && embOk(s)), stBy = {}; stores.forEach(s=>stBy[s.code]=s);
+    const S = {}; stores.forEach(s=>S[s.code] = {s, e:0, t:0, aM:0, a30:0, d30:0, dM:0, cl:(s.allowed_products||[]).some(isAcc)});
+    stores.forEach(s=>(s.products||[]).forEach(o=>{ if(isAcc(o.product)){ S[s.code].e += o.estoque||0; S[s.code].t += o.transferencia||0; } }));
+    (DATA.devSales||[]).forEach(x=>{ const o = S[x.k]; if(!o || x.d>REF) return; const acc = isAcc(x.p); if(x.d>=d30){ if(acc) o.a30 += x.q; else o.d30 += x.q; } if(x.d>=m0){ if(acc) o.aM += x.q; else o.dM += x.q; } });
+    const cdAcc = g=>(DATA.cdPivot||[]).filter(r=>(!g || r.jovi===g)).reduce((a,r)=>a+Object.entries(r.byProduct||{}).reduce((t,[p,q])=>t+(isAcc(p)?q:0),0),0);
+    const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>stores.some(s=>s.regional===g));
+    const agg = L=>({n:L.length, cl:L.filter(o=>o.cl).length, com:L.filter(o=>o.e>0).length, e:L.reduce((a,o)=>a+o.e,0), t:L.reduce((a,o)=>a+o.t,0), aM:L.reduce((a,o)=>a+o.aM,0), a30:L.reduce((a,o)=>a+o.a30,0), d30:L.reduce((a,o)=>a+o.d30,0), vendeAp:L.filter(o=>o.d30>0).length, opp:L.filter(o=>o.d30>0 && o.e<=0).length});
+    const all = Object.values(S), T = agg(all);
+    const pc = (a,b)=>b?(Math.round(a/b*1000)/10).toLocaleString('pt-BR')+'%':'—';
+    const reg = REGS.map(g=>({g, ...agg(all.filter(o=>o.s.regional===g)), cd:cdAcc(g)}));
+    const det = g=>{ const L = all.filter(o=>o.s.regional===g && (o.e>0 || o.t>0 || o.a30>0 || o.d30>0)).sort((a,b)=>(b.e>0)-(a.e>0) || b.d30-a.d30);
+      return `<tr class="acc-d"><td colspan="10"><div class="sd-scroll" style="max-height:420px; border:1px solid #F0D6D2; border-radius:10px; background:#fff;"><table class="sd-t ept"><thead><tr class="g2"><th class="l">Loja</th><th>Promotor</th><th class="gs">Estoque acessório</th><th class="gs">Trânsito</th><th>Acessório 30d</th><th>Aparelhos 30d</th><th>Taxa de anexo</th><th class="l">Situação</th></tr></thead><tbody>${L.map(o=>{ const sit = o.e>0 ? (o.a30>0?'<span class="ept-dest" style="display:inline">vende acessório</span>':'<span class="fc-sem">tem acessório, sem venda</span>') : (o.d30>0?'<span class="ept-nv">vende aparelho e está sem acessório</span>':'<span class="muted">—</span>');
+        return `<tr><td class="l"><b>${o.s.name}</b><small>Código ${o.s.code}</small></td><td>${o.s.promotor==='FULL TIME'?'Full time':o.s.promotor==='PART TIME'?'Part time':'—'}</td><td class="gs b">${o.e||'<span class="muted">0</span>'}</td><td class="gs">${o.t?'+'+o.t:'<span class="muted">—</span>'}</td><td>${o.a30||'<span class="muted">0</span>'}</td><td><b>${o.d30}</b></td><td>${pc(o.a30,o.d30)}</td><td class="l">${sit}</td></tr>`; }).join('') || '<tr><td colspan="8" class="clz-empty">Nenhuma loja com movimento.</td></tr>'}</tbody></table></div></td></tr>`; };
+    host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Acessórios por regional</div><div class="panel-note">Clique numa regional para ver as lojas. <b>Estoque CD</b> = acessório nos CDs da regional. <b>Vendem aparelho sem acessório</b> = lojas que venderam aparelho nos últimos 30 dias e estão com o acessório zerado (oportunidade de envio). Taxa de anexo = acessórios ÷ aparelhos vendidos (30 dias).</div></div></div>
+      <table class="sg-rt c acc-t"><thead><tr><th>Regional</th><th>Lojas com acessório</th><th>Estoque loja</th><th>Trânsito</th><th>Estoque CD</th><th>Venda mês</th><th>Venda 30d</th><th>Aparelhos 30d</th><th>Taxa de anexo</th><th class="f">Vendem aparelho sem acessório</th></tr></thead><tbody>
+      ${reg.map(r=>`<tr class="acc-r${accOpen===r.g?' on':''}" data-g="${r.g}"><td><b>${accOpen===r.g?'▾':'▸'} ${r.g}</b></td><td>${r.com} <small>de ${r.n}</small></td><td><b>${fmtInt(r.e)}</b></td><td>${r.t||'—'}</td><td>${r.cd||'<span class="muted">0</span>'}</td><td>${r.aM}</td><td>${r.a30}</td><td>${fmtInt(r.d30)}</td><td>${pc(r.a30,r.d30)}</td><td class="f"><b>${r.opp}</b> <small>de ${r.vendeAp}</small></td></tr>${accOpen===r.g?det(r.g):''}`).join('')}
+      <tr class="t"><td>Total</td><td>${T.com} de ${T.n}</td><td>${fmtInt(T.e)}</td><td>${T.t}</td><td>${cdAcc('')}</td><td>${T.aM}</td><td>${T.a30}</td><td>${fmtInt(T.d30)}</td><td>${pc(T.a30,T.d30)}</td><td class="f">${T.opp} de ${T.vendeAp}</td></tr></tbody></table>`;
+    host.querySelectorAll('tr.acc-r').forEach(tr=>tr.onclick = ()=>{ accOpen = accOpen===tr.dataset.g ? null : tr.dataset.g; renderAcc2(); });
   }
   function renderAcessoriosExtras(stores){
     // Acessórios por regional
@@ -14998,6 +15126,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Detalhe da loja', ()=>renderStoreDetail()],
       ['Tabela de acessórios', ()=>renderProductTable(DATA.products.filter(p=>p.is_accessory), 'acessorios-table-body')],
       ['Extras de acessórios', ()=>renderAcessoriosExtras(stores)],
+      ['Acessórios por regional', ()=>renderAcc2()],
       ['Tendência acessórios', ()=>renderAccTrend(stores)],
       ['Model analysis', ()=>renderModelAnalysis(stores)],
       ['Productivity', ()=>renderProductivity(stores)],
@@ -15008,7 +15137,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Promotores', ()=>renderPromotores(stores)],
       ['Ranking mercado × Jovi', ()=>renderRankingMercado(stores)],
       ['Média por loja', ()=>renderMediaLoja(stores)],
-      ['CD/CDL', ()=>renderCD()],
+      ['CD/CDL', ()=>{ renderCD(); renderCdSimple(); }],
       ['Sell-through Agente Autorizado', ()=>renderRevendas()],
       ['Sell out Agente Autorizado', ()=>renderAASellout()],
       ['E-commerce', ()=>renderEcommerce()],
