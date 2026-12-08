@@ -4070,7 +4070,7 @@ function normName(s){ return stripAccents(String(s||'')).trim().toUpperCase().re
 // lojas que trocaram de nome/local: nome como aparece no sell-out -> nome como está hoje no cadastro
 // LOJAS.xlsx (o cadastro nem sempre acompanha a renomeação no mesmo mês, então mantém as duas
 // direções pra não perder venda de nenhum dos dois lados enquanto o cadastro não atualiza).
-const STORE_NAME_ALIASES = {
+const STORE_NAME_ALIASES = {'NORTE SHOPPING 2':'LJ NORTE SHOP', 'CLAROLJ NORTE SHOP':'LJ NORTE SHOP', 'LS RE NORTE SHOPPING 2':'LJ NORTE SHOP', 
   'LOJA RIO GRANDE RS': 'LOJA SHOPPING PRAIA DE BELAS',
   'LOJA SHOPPING PRAIA DE BELAS': 'LOJA RIO GRANDE RS',
 };
@@ -4272,7 +4272,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
   const SELLOUT_KEY = 'Sellout (including resellers)';
   const sellout = selloutRowsAll.map(r=>({
     date: toDateOnly(r['Date']), canal: r['Canal Type'], model: r['Model'], color: normColor(r['Color']),
-    store_name: r['Store Name'], uf: r['UF'], branch: r['Branch'],
+    store_name: r['Store Name'], store_code: r['Store_Code'], uf: r['UF'], branch: r['Branch'],
     qty: typeof r[SELLOUT_KEY]==='number' ? r[SELLOUT_KEY] : ptNum(r[SELLOUT_KEY]),
   })).filter(r=>r.date);
 
@@ -4284,6 +4284,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
   // classify
   const isDevice = p => !!p && !ACCESSORY_PRODUCTS.has(p); // sell-out Claro: só aparelhos (acessório fica só na aba Acessórios)
   const storeSales = {}; // code -> array of {date, product, qty}
+  const resolvedOwnNames = new Set(); // nomes do sell-out (Own Store) que já caíram numa loja do cadastro
   let revendaTotal7=0, pmeTotal7=0, outrosTotal=0;
   const nationalByDate = {}; // all channels combined, for top banner trend
   const sellInRetailByDate = {}; // canal 'Retail Store' only, for the Sell in · Retail Store card
@@ -4295,7 +4296,8 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
       nationalByDate[isoDate(r.date)] = (nationalByDate[isoDate(r.date)]||0) + r.qty;
     }
     if(r.canal==='Own Store'){
-      const code = resolveStoreCode(r.store_name);
+      const code = resolveStoreCode(r.store_name) || resolveStoreCode(String(r.store_code||'').replace(/^Claro\s*/i,''));
+      if(code) resolvedOwnNames.add(normName(r.store_name));
       if(code){
         if(!storeSales[code]) storeSales[code] = [];
         storeSales[code].push({date:r.date, product, qty:r.qty, color:r.color});
@@ -5042,6 +5044,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     cdPivot: Object.values(cdPivot),
     // venda de acessórios nas lojas próprias, por dia (pra escolher o mês na tabela de acessórios)
     // venda de aparelhos nas lojas próprias, histórico todo (visão por branch, Jovi Mensal com seletor de mês)
+    resolvedOwnNames: [...resolvedOwnNames],
     devSales: stores.flatMap(s=>(storeSales[s.code]||[]).filter(r=>isDevice(r.product)).map(r=>({k:s.code, d:isoDate(r.date), p:r.product, q:r.qty, c:r.color}))),
     accSales: stores.flatMap(s=>(storeSales[s.code]||[]).filter(r=>!isDevice(r.product)).map(r=>({k:s.code, d:isoDate(r.date), p:r.product, q:r.qty}))),
     cdByRegColor,
@@ -9285,7 +9288,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     { const SO = (typeof currentRaw!=='undefined' && currentRaw.sellout) ? currentRaw.sellout : RAW_CLARO.sellout; const h = SO.header;
       const iQ = h.indexOf('Sellout (including resellers)'), iC = h.indexOf('Canal Type'), iM = h.indexOf('Model'), iB = h.indexOf('Branch'), iS = h.indexOf('Store Name');
       const cadNames = new Set(DATA.stores.map(s=>String(s.name||'').trim().toUpperCase()));
-      SO.rows.forEach(r=>{ const c = r[iC]; if(r[iM]==='Buds Air 3') return; if(c==='Own Store' && cadNames.has(String(r[iS]||'').trim().toUpperCase())) return; const p = MODEL_TO_PRODUCT[r[iM]]; if(!p || !r[0]) return;
+      const resN = new Set(DATA.resolvedOwnNames||[]); SO.rows.forEach(r=>{ const c = r[iC]; if(r[iM]==='Buds Air 3') return; if(c==='Own Store' && (cadNames.has(String(r[iS]||'').trim().toUpperCase()) || resN.has(normName(r[iS])))) return; const p = MODEL_TO_PRODUCT[r[iM]]; if(!p || !r[0]) return;
         out.push({d:r[0], p, q:+r[iQ]||0, rg:normRegional(r[iB])||r[iB]||'N/D', ch: c==='Own Store' ? 'LOJAX' : c==='Retail Store' ? 'AA' : c==='ecommerce' ? 'ECOM' : 'B2B'}); }); }
     sopDevCache = out; sopDevSrc = DATA; return out; }
   let sopLjMod = '', sopLjF = 'zc';
