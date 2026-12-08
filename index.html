@@ -1412,9 +1412,13 @@
   #view-rj .panel{margin-bottom:16px;}
   .rj-t th small{font-weight:500; color:#9CA3AF; text-transform:none; letter-spacing:0;} .rj-t td, .rj-t th{padding:8px 10px;} .rj-t tfoot td{font-weight:800; border-top:1.5px solid #111827;}
   .rj-mu{color:#9CA3AF; font-size:11px;}
-  .rj-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:start;} .rj-two .panel{margin-bottom:16px; min-width:0;}
-  .rj-k4{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px;} .rj-k4 > div{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface);}
-  .rj-k4 span{display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#6B7280;} .rj-k4 b{display:block; font-size:24px; margin-top:2px; color:#111827;} .rj-k4 b.g{color:#166534;} .rj-k4 b.r{color:#B91C1C;} .rj-k4 small{font-size:11.5px; color:#6B7280;}
+  .rj-two{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; align-items:start;} .rj-two .panel{margin-bottom:16px; min-width:0;}
+  .rj-k4{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:10px;}
+  .rj-k4 > div{border:1px solid var(--line); border-left:4px solid #9CA3AF; border-radius:10px; padding:10px 12px; background:var(--surface); text-align:left;}
+  .rj-k4 > div.rj-ok{border-left-color:#16A34A;} .rj-k4 > div.rj-bad{border-left-color:#DA291C;} .rj-k4 > div.rj-mid{border-left-color:#F59E0B;}
+  .rj-k4 span{display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#6B7280;}
+  .rj-k4 strong{display:block; font-size:22px; line-height:1.2; margin:4px 0 2px; color:#111827; text-align:left;} .rj-k4 .rj-ok strong{color:#166534;} .rj-k4 .rj-bad strong{color:#B91C1C;} .rj-k4 .rj-mid strong{color:#B45309;}
+  .rj-k4 small{display:block; font-size:11.5px; color:#6B7280; line-height:1.35;}
   .rj-wk{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; height:120px; margin-top:16px;} .rj-wk > div{display:flex; flex-direction:column;} .rj-wb{flex:1; display:flex; align-items:flex-end; justify-content:center; gap:6px; border-bottom:1px solid #E5E7EB;}
   .rj-wb i{width:32%; max-width:34px; border-radius:5px 5px 0 0; position:relative; min-height:2px;} .rj-wb i.e{background:#DA291C;} .rj-wb i.o{background:#9CA3AF;} .rj-wb b{position:absolute; bottom:100%; left:50%; transform:translateX(-50%); font-size:10.5px; padding-bottom:2px;}
   .rj-wk > div > span{text-align:center; font-size:11.5px; font-weight:700; color:#6B7280; margin-top:4px;}
@@ -5781,10 +5785,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const embHtml = `<div class="panel"><div class="panel-title">Embaixadores · ${nE} lojas</div>
       <div class="panel-note">Programa desde 12/11 · lojas próprias · un. vendidas por loja por dia.</div>
       <div class="rj-k4">
-        <div><span>Vende por loja/dia</span><b>${f2(eM)}</b><small>sem embaixador ${f2(oM)} · ${oM>0?(eM/oM).toLocaleString('pt-BR',{maximumFractionDigits:1})+'× mais':''}</small></div>
-        <div><span>Está melhorando?</span><b class="${up?'g':'r'}">${up?'▲ Sim':'▼ Caiu'}</b><small>última semana ${f2(WE[3])} vs ${f2(WE[2])}</small></div>
-        <div><span>Tem produto?</span><b class="${zer?'r':'g'}">${nE-zer} de ${nE}</b><small>${zer} lojas com modelo zerado</small></div>
-        <div><span>Tem promotor?</span><b>${comP} de ${nE}</b><small>${nE-comP} sem promotor Jovi</small></div>
+        <div class="rj-ok"><span>Vende por loja/dia</span><strong>${f2(eM)}</strong><small>${oM>0?(eM/oM).toLocaleString('pt-BR',{maximumFractionDigits:1})+'× a loja sem embaixador':''} (${f2(oM)})</small></div>
+        <div class="${up?'rj-ok':'rj-bad'}"><span>Está melhorando?</span><strong>${up?'▲ Sim':'▼ Caiu'}</strong><small>última semana ${f2(WE[3])} vs ${f2(WE[2])} na anterior</small></div>
+        <div class="${zer?'rj-bad':'rj-ok'}"><span>Tem produto?</span><strong>${nE-zer} de ${nE}</strong><small>${zer} lojas com algum modelo zerado</small></div>
+        <div class="${nE-comP?'rj-mid':'rj-ok'}"><span>Tem promotor?</span><strong>${comP} de ${nE}</strong><small>${nE-comP} lojas sem promotor Jovi</small></div>
       </div>
       <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Últimas 4 semanas · volume vendido (un.) e un. por loja por dia</div><div class="rj-wk">${wks.map((w,i)=>`<div><div class="rj-wb"><i style="height:${WE[i]/mxW*100}%" class="e"><b>${fmtInt(QE[i])} un.</b></i><i style="height:${WO[i]/mxW*100}%" class="o"><b>${fmtInt(QO[i])} un.</b></i></div><span>W${isoWeekLabel(w).slice(1)}</span><em class="rj-pd">${f2(WE[i])} × ${f2(WO[i])} /loja/dia</em></div>`).join('')}</div>
       <div class="rj-leg"><span><i class="so"></i>com embaixador</span><span><i class="gr"></i>sem embaixador</span></div></div></div>`;
