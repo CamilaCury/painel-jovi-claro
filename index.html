@@ -1981,6 +1981,8 @@
   .tm-cv{display:flex; align-items:center; gap:6px; justify-content:center;} .tm-cv > div{width:70px; height:7px; background:#F3ECEB; border-radius:4px; overflow:hidden;} .tm-cv i{display:block; height:100%; background:#C8102E; border-radius:4px;}
   .tm-x{display:inline-block; font-weight:800; padding:2px 9px; border-radius:20px;} .tm-x.g{background:#E7F5EC; color:#0B7A3B;} .tm-x.r{background:#FDECEA; color:#C0231A;}
   .tm-kc{cursor:pointer;} .tm-kc:hover, .tm-kc.on{background:#FBEDEB;}
+  table.rm-tb tr.rm-oth td{background:#FCFBFB; color:#6B7280; font-size:12.5px;}
+  .rm-rt{white-space:nowrap; font-size:12.5px; color:#6B7280;} .rm-rt i{font-style:normal; color:#B7A9A6; margin:0 2px;} .rm-rt b{font-size:13.5px;} .rm-rt b.ok{color:#0B7A3B;} .rm-rt b.bad{color:#C0231A;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7253,14 +7255,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const dtx = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="pz-d ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${Math.round(Math.abs(v))}%</span>`;
       const mbar = (v,m,col)=>{ if(!m) return '<span class="rq-m">—</span>'; const at = v/m, ok = at>=expct*0.95, near = at>=expct*0.8;
         return `<div class="rm-b"><div class="rm-t"><i style="width:${Math.min(100,at*100)}%; background:${col}"></i><em style="left:${expct*100}%"></em></div><b class="${ok?'ok':near?'mid':'bad'}">${f1r(at*100)}%</b></div>`; };
-      const nd = (v,m)=> m && dRest ? fmtInt(Math.ceil(Math.max(0,(m-v)/dRest))) : '—';
+      const nd = (v,m)=>{ if(!m || !dRest) return '<span class="rq-m">—</span>'; const h = v/day, need = Math.max(0,(m-v)/dRest); const ok = h>=need;
+        return `<span class="rm-rt">${f1r(h)} <i>→</i> <b class="${ok?'ok':'bad'}">${fmtInt(Math.ceil(need))}</b></span>`; };
       const row = (r,tot)=>`<tr${tot?' class="rm-tot"':''}><td class="l"><b>${tot?'Total':r.rg}</b></td><td><b>${fmtInt(r.m)}</b></td>
         <td class="sep"><b>${fmtInt(r.fo)}</b></td><td>${mbar(r.fo,r.m,'#1F2937')}</td><td>${dtx(dv(r.fo,r.fop))}</td><td>${nd(r.fo,r.m)}</td>
         <td class="sep"><b>${fmtInt(r.so)}</b></td><td>${mbar(r.so,r.m,'#C8102E')}</td><td>${dtx(dv(r.so,r.sop))}</td><td>${nd(r.so,r.m)}</td></tr>`;
       return `<div class="panel"><div class="panel-title">Regionais × meta · ${mLab} até ${dd(REF)}</div>
-        <div class="panel-note">FOTA e sell-out (todos os canais) de cada regional contra a meta do mês (planilha META) · dia ${day} de ${dim} · o traço laranja é onde deveria estar hoje (${Math.round(expct*100)}% da meta) · <b>precisa/dia</b> = quanto falta por dia para bater a meta.</div>
+        <div class="panel-note">FOTA e sell-out (todos os canais) de cada regional contra a meta do mês (planilha META) · dia ${day} de ${dim} · o traço laranja é onde deveria estar hoje (${Math.round(expct*100)}% da meta) · <b>ritmo por dia</b> = quanto vende por dia hoje → quanto precisa vender por dia nos ${dRest} dias que faltam para bater a meta (vermelho = o ritmo atual não chega).</div>
         <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb rm-tb"><thead><tr class="rm-g"><th></th><th></th><th colspan="4" class="sep" style="background:#1F2937;">FOTA · ativações</th><th colspan="4" class="sep" style="background:#C8102E;">Sell-out · todos os canais</th></tr>
-          <tr><th class="l">Regional</th><th>Meta</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Precisa/dia</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Precisa/dia</th></tr></thead>
+          <tr><th class="l">Regional</th><th>Meta</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Ritmo por dia<small>hoje → p/ bater</small></th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Ritmo por dia<small>hoje → p/ bater</small></th></tr></thead>
           <tbody>${RR.sort((a,b)=>(b.m?b.fo/b.m:0)-(a.m?a.fo/a.m:0)).map(r=>row(r)).join('')}${(ND.fo||ND.so)?`<tr class="rm-nd"><td class="l"><span class="rq-s" style="font-size:12px;">${ND.rg}</span></td><td>—</td><td class="sep">${fmtInt(ND.fo)}</td><td></td><td><span class="rq-m">—</span></td><td></td><td class="sep">${fmtInt(ND.so)}</td><td></td><td><span class="rq-m">—</span></td><td></td></tr>`:''}</tbody><tfoot>${row(TT2,true)}</tfoot></table></div>
         <div class="rq-leg" style="margin-top:6px;"><span><i style="background:#0B7A3B"></i>no ritmo da meta</span><span><i style="background:#B45309"></i>um pouco abaixo</span><span><i style="background:#C0231A"></i>abaixo do ritmo</span><span>· ordenado pelo % da meta em FOTA</span></div></div>`; })();
     // 2) canais por mês (sell-out × sell-through)
@@ -7316,10 +7319,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const dtx = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="pz-d ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${Math.round(Math.abs(v))}%</span>`;
       const mbar = (v,m,col)=>{ if(!m) return '<span class="rq-m">—</span>'; const at = v/m, ok = at>=expct*0.95, near = at>=expct*0.8;
         return `<div class="rm-b"><div class="rm-t" style="width:70px;"><i style="width:${Math.min(100,at*100)}%; background:${col}"></i><em style="left:${expct*100}%"></em></div><b class="${ok?'ok':near?'mid':'bad'}">${f1r(at*100)}%</b></div>`; };
+      const TT = {m:0,fo:0,fop:0,so:0,sop:0,ls:0,tr:0,cd:0,s4:0,z:0,al:0,chg:0};
       const rows = P.map(p=>{ const k = p.product, t = tr(k), m = metaP(k);
         const fo = sum(FT,m0,REF,x=>x.p===k), fop = sum(FT,pm0,pm1,x=>x.p===k), so = sum(SAll,m0,REF,x=>x.p===k), sop = sum(SAll,pm0,pm1,x=>x.p===k);
         const chg = SIRp.filter(r=>{ const a = nk(r[2]), b = nk(k); return a && (b.startsWith(a) || a.startsWith(b)); }).reduce((x,r)=>x+r[3],0);
         const dos = dosStd((p.store_stock||0)+t, p.sales_4w||0), rp = p.n_stores_allowed ? p.n_stores_zero/p.n_stores_allowed : null;
+        TT.m+=m||0; TT.fo+=fo; TT.fop+=fop; TT.so+=so; TT.sop+=sop; TT.ls+=p.store_stock||0; TT.tr+=t; TT.cd+=p.cd_stock||0; TT.s4+=p.sales_4w||0; TT.z+=p.n_stores_zero||0; TT.al+=p.n_stores_allowed||0; TT.chg+=chg;
         return `<tr><td class="l"><b>${SH(k)}</b></td><td><b>${m==null?'—':fmtInt(m)}</b></td>
           <td class="sep"><b>${fmtInt(fo)}</b></td><td>${mbar(fo,m,'#1F2937')}</td><td>${dtx(dv(fo,fop))}</td>
           <td class="sep"><b>${fmtInt(so)}</b></td><td>${mbar(so,m,'#C8102E')}</td><td>${dtx(dv(so,sop))}</td>
@@ -7327,11 +7332,23 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <td>${dos==null?'<span class="rq-m">sem venda</span>':`<span class="rq-t ${dos<20?'r':dos<=60?'g':dos<=90?'a':'r'}">${dos} d</span>`}</td>
           <td>${rp==null?'—':`<span class="rq-t ${rp>=0.3?'r':rp>=0.15?'a':'g'}">${Math.round(rp*100)}%</span><small class="rq-s" style="display:block;">${p.n_stores_zero}/${p.n_stores_allowed} lojas</small>`}</td>
           <td class="sep">${chg?`<b style="color:#0E7490">+${fmtInt(chg)}</b>`:'<span class="rq-m">—</span>'}</td></tr>`; }).join('');
+      const foA = sum(FT,m0,REF), foAP = sum(FT,pm0,pm1), soA = sum(SAll,m0,REF), soAP = sum(SAll,pm0,pm1);
+      const oFo = foA-TT.fo, oSo = soA-TT.so, oFp = foAP-TT.fop, oSp = soAP-TT.sop;
+      const outRow = (oFo>0 || oSo>0) ? `<tr class="rm-oth"><td class="l"><span class="rq-s">Outros modelos</span><small class="rq-s" style="display:block;">phase out · sem meta</small></td><td><span class="rq-m">—</span></td>
+          <td class="sep">${fmtInt(oFo)}</td><td></td><td>${dtx(dv(oFo,oFp))}</td><td class="sep">${fmtInt(oSo)}</td><td></td><td>${dtx(dv(oSo,oSp))}</td><td class="sep" colspan="6"></td></tr>` : '';
+      const dT = dosStd(TT.ls+TT.tr, TT.s4), rT = TT.al ? TT.z/TT.al : null;
+      const totRow = `<tr class="rm-tot"><td class="l"><b>Total</b></td><td><b>${fmtInt(TT.m)}</b></td>
+          <td class="sep"><b>${fmtInt(foA)}</b></td><td>${mbar(foA,TT.m,'#1F2937')}</td><td>${dtx(dv(foA,foAP))}</td>
+          <td class="sep"><b>${fmtInt(soA)}</b></td><td>${mbar(soA,TT.m,'#C8102E')}</td><td>${dtx(dv(soA,soAP))}</td>
+          <td class="sep"><b>${fmtInt(TT.ls)}</b></td><td><b>${fmtInt(TT.tr)}</b></td><td><b>${fmtInt(TT.cd)}</b></td>
+          <td>${dT==null?'—':`<span class="rq-t ${dT<20?'r':dT<=60?'g':dT<=90?'a':'r'}">${dT} d</span>`}</td>
+          <td>${rT==null?'—':`<span class="rq-t ${rT>=0.3?'r':rT>=0.15?'a':'g'}">${Math.round(rT*100)}%</span><small class="rq-s" style="display:block;">${TT.z} de ${TT.al} posições</small>`}</td>
+          <td class="sep">${TT.chg?`<b style="color:#0E7490">+${fmtInt(TT.chg)}</b>`:'—'}</td></tr>`;
       return `<div class="panel" style="margin-top:14px;"><div class="panel-title">Produto · meta e estoque hoje</div>
         <div class="panel-note">FOTA e sell-out (todos os canais) de cada modelo contra a meta do mês · estoque das lojas próprias · DoS = (loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas · ruptura = lojas do cluster sem o modelo · <b>chegando</b> = em trânsito para a Claro no Dispatch.</div>
         <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb rm-tb"><thead><tr class="rm-g"><th></th><th></th><th colspan="3" class="sep" style="background:#1F2937;">FOTA · ativações</th><th colspan="3" class="sep" style="background:#C8102E;">Sell-out · todos os canais</th><th colspan="5" class="sep" style="background:#166534;">Estoque nas lojas</th><th class="sep" style="background:#0E7490;">Sell-in</th></tr>
           <tr><th class="l">Modelo</th><th>Meta</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th class="sep">Loja</th><th>Trânsito</th><th>CD</th><th>DoS</th><th>Ruptura</th><th class="sep">Chegando</th></tr></thead>
-          <tbody>${rows}</tbody></table></div>
+          <tbody>${rows}${outRow}${totRow}</tbody></table></div>
         <div class="rq-leg" style="margin-top:6px;"><span><i style="background:#0B7A3B"></i>no ritmo / saudável</span><span><i style="background:#B45309"></i>atenção</span><span><i style="background:#C0231A"></i>abaixo / crítico</span><span>· traço laranja na barra = onde deveria estar hoje (${Math.round(expct*100)}% da meta)</span></div></div>`; })();
     // 0) resumo "como estamos"
     try{ const top = document.getElementById('rj-top'); if(top){
