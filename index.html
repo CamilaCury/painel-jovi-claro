@@ -1744,6 +1744,13 @@
   .tf-n{font-size:12px; color:#4B5563; margin:10px 0 0; padding-bottom:6px; border-bottom:2px solid #DA291C;} .tf-list{max-height:500px; overflow:auto;}
   .tf-it{display:flex; justify-content:space-between; gap:8px; padding:9px 8px; border-bottom:1px solid #F1F1F3; cursor:pointer;} .tf-it:hover{background:#FFF7F6;} .tf-it.on{background:#FBE4E1; box-shadow:inset 3px 0 0 #DA291C;} .tf-it b{font-size:12.5px;} .tf-it small{display:block; font-size:11px; color:#6B7280;} .tf-q{text-align:right; flex-shrink:0;} .tf-q b{color:#DA291C; font-size:17px;}
   .tf-dh{margin:14px 0 6px; font-size:13px;}
+  .sg-rt{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px;} .sg-rt th{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#6B7280; padding:7px 8px; border-bottom:2px solid #A81F14; text-align:center; white-space:nowrap;} .sg-rt td{padding:8px; text-align:center; border-bottom:1px solid #F1F1F3;} .sg-rt th:first-child, .sg-rt td:first-child{text-align:left;}
+  .sg-rt td small{color:#9CA3AF; font-size:10.5px;} .sg-rt .f{background:#FFF6F5; color:#B91C1C;} .sg-rt th.f{color:#B91C1C;} .sg-rt .g{background:#F3FAF5; color:#15803D;} .sg-rt th.g{color:#15803D;} .sg-rt tr.t td{font-weight:800; background:#F6E3E0; color:#5E120B; border-top:2px solid #A81F14;} .sg-rt tr.z td{color:#9CA3AF;}
+  .sg-pc{font-style:normal; font-weight:800; border-radius:5px; padding:1px 7px; font-size:11px;} .sg-pc.ok{background:#DCFCE7; color:#15803D;} .sg-pc.mid{background:#FEF3C7; color:#B45309;} .sg-pc.bad{background:#FDECEA; color:#B91C1C;}
+  .sg-sub2{font-size:13px; font-weight:800; margin:18px 0 2px;} .sg-sub2 small{font-weight:500; color:#6B7280; font-size:11.5px;}
+  .sg-simf{display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; padding:12px; background:#FFF8F7; border:1px solid #F0D6D2; border-radius:10px; margin:4px 0 10px;} .sg-simf label{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#6B7280; display:flex; flex-direction:column; gap:3px;} .sg-simf label.ck{flex-direction:row; align-items:center; gap:6px; text-transform:none; letter-spacing:0; font-size:12.5px; color:#111827; font-weight:700; padding-bottom:7px;}
+  .sg-simf select, .sg-simf input[type=number]{font-family:inherit; font-size:14px; font-weight:800; padding:7px 10px; border:1.5px solid #F5C6C1; border-radius:8px; background:#FFFBEA; min-width:150px;} .sg-simr{margin-left:auto; font-size:12.5px; color:#374151; padding-bottom:8px;} .sg-simr b{font-size:16px; color:#15803D;}
+  .sg-bar{display:inline-block; width:70px; height:7px; background:#F3F4F6; border-radius:4px; overflow:hidden; vertical-align:middle; margin-right:5px;} .sg-bar i{display:block; height:100%; background:#16A34A;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3133,6 +3140,9 @@
       <div class="kpi-strip" id="sg-kpis" style="grid-template-columns:repeat(6,1fr); margin:12px 0 0;"></div>
     </div>
 
+    <div class="panel" style="margin-top:14px;" id="sg-res"></div>
+    <div class="panel" style="margin-top:14px;" id="sg-sim"></div>
+    <div style="display:none;" aria-hidden="true">
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">Entrega + CD × necessidade das lojas</div>
         <div class="panel-note">Necessidade = soma das sugestões das lojas de cada CD Claro. <b>Estoque CD</b> vem da base (depósito principal do CD) e <b>Entrega</b> é o que vai chegar — os dois são editáveis (células amarelas). Disponível = estoque CD + entrega. O CD atende primeiro as lojas com menor cobertura (estoque ÷ alvo). Outros depósitos = AA, e-commerce, corporativo etc. no mesmo CD (não entram na conta).</div></div><button type="button" class="sg-xl sg-xl2" data-x="cd">⬇ Excel</button></div>
@@ -3153,6 +3163,7 @@
         </div>
       </div>
       <div class="table-scroll" style="max-height:680px;"><table class="sg-tb" id="sg-tb"></table></div>
+    </div>
     </div>
   </div>
 
@@ -9148,6 +9159,58 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     sgSt = Object.assign({}, SG_DEF, {entrega:Object.assign({}, SG_ENT0), cdOv:{}, fcd:'', fst:'nec', q:'', det:false}, o); return sgSt; }
   function sgSave(){ try{ const {q, ...keep} = sgSt; localStorage.setItem('sgClaro', JSON.stringify(keep)); }catch(e){} }
   const sgNorm = p=>String(p||'').toUpperCase().replace(/\s+5G\b/g,'').replace(/\s+/g,' ').trim();
+  function sgRawY(s,p){ const L = (typeof currentRaw!=='undefined' && currentRaw.lojas) || (typeof RAW_CLARO!=='undefined' && RAW_CLARO.lojas); if(!L) return false; const h = L.header, im = h.indexOf(p); if(im<0) return false;
+    const ic = h.indexOf('CÓD. LOJA'); if(!sgRawY._m || sgRawY._L!==L){ sgRawY._L = L; sgRawY._m = {}; L.rows.forEach(r=>sgRawY._m[String(r[ic]).toUpperCase()] = r); } const r = sgRawY._m[String(s.code).toUpperCase()]; return !!r && String(r[im]).toUpperCase()==='Y'; }
+  let sgSimSt = {p:'', q:300, ch:true};
+  function sgResumo(R){
+    const host = document.getElementById('sg-res'); if(!host) return;
+    const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
+    const {mods, rows, CD, DIST, REGS} = R;
+    const pc = v=>Math.round(v*100)+'%', cls = v=>v>=1?'ok':v>=0.5?'mid':'bad';
+    const M = mods.map(p=>{ const L = rows.filter(r=>r.m[p].sug>0), loj = L.reduce((a,r)=>a+r.m[p].sug,0), at = L.reduce((a,r)=>a+r.m[p].at,0);
+      const on = REGS.reduce((a,g)=>a+DIST[g][p].on.q,0), aa = REGS.reduce((a,g)=>a+DIST[g][p].aa.q,0), cd = CD.reduce((a,c)=>a+(c.m[p].pri||0),0), ent = CD.reduce((a,c)=>a+(c.m[p].ent||0),0);
+      const tot = loj+on+aa, falta = Math.max(0, tot-cd-ent); return {p, n:L.length, nCl: rows.filter(r=>r.m[p].cl).length, loj, at, on, aa, cd, ent, tot, falta, fr: tot?Math.min(1,(cd+ent)/tot):1}; });
+    const T = M.reduce((a,m)=>{ ['n','loj','on','aa','cd','ent','tot','falta'].forEach(k=>a[k]+=m[k]); return a; },{n:0,loj:0,on:0,aa:0,cd:0,ent:0,tot:0,falta:0});
+    const cds = CD.filter(c=>mods.some(p=>(c.m[p].nec||0)>0));
+    host.innerHTML = `<div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">Resumo · o que precisa e o que falta pedir</div><div class="panel-note">Mesmo cálculo do Excel: lojas = sugestão por loja (alvo − estoque − trânsito); online e agente autorizado = média/dia × ${Math.round(R.diaseq)} dias. O detalhe loja a loja, a distribuição por regional e os campos editáveis estão no <b>⬇ Baixar Excel completo</b>.</div></div></div>
+      <table class="sg-rt"><thead><tr><th>Modelo</th><th>Lojas a abastecer</th><th>Lojas precisam</th><th>Online</th><th>Agente autorizado</th><th>Total que precisa</th><th>Estoque CD</th><th>Entrega prevista</th><th class="f">Falta pedir</th><th>Atende hoje</th></tr></thead><tbody>
+      ${M.map(m=>`<tr><td><b>${sh(m.p)}</b></td><td>${fmtInt(m.n)} <small>de ${fmtInt(m.nCl)}</small></td><td>${fmtInt(m.loj)}</td><td>${fmtInt(m.on)}</td><td>${fmtInt(m.aa)}</td><td><b>${fmtInt(m.tot)}</b></td><td>${fmtInt(m.cd)}</td><td>${fmtInt(m.ent)}</td><td class="f"><b>${m.falta?fmtInt(m.falta):'—'}</b></td><td><em class="sg-pc ${cls(m.fr)}">${pc(m.fr)}</em></td></tr>`).join('')}
+      <tr class="t"><td>Total</td><td>${fmtInt(T.n)}</td><td>${fmtInt(T.loj)}</td><td>${fmtInt(T.on)}</td><td>${fmtInt(T.aa)}</td><td>${fmtInt(T.tot)}</td><td>${fmtInt(T.cd)}</td><td>${fmtInt(T.ent)}</td><td class="f">${fmtInt(T.falta)}</td><td><em class="sg-pc ${cls(T.tot?(T.cd+T.ent)/T.tot:1)}">${pc(T.tot?Math.min(1,(T.cd+T.ent)/T.tot):1)}</em></td></tr></tbody></table>
+      <div class="sg-sub2">Falta nas lojas por CD <small>(necessidade das lojas − estoque do CD − entrega)</small></div>
+      <div class="table-scroll" style="max-height:none;"><table class="sg-rt c"><thead><tr><th>CD</th><th>Regional</th><th>Lojas</th>${mods.map(p=>`<th>${sh(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+      ${cds.map(c=>{ const f = mods.map(p=>Math.max(0,(c.m[p].nec||0)-(c.m[p].pri||0)-(c.m[p].ent||0))); const t = f.reduce((a,b)=>a+b,0); return `<tr><td><b>${c.name}</b> <small>${c.code}</small></td><td>${R.regOfCd(c.code)}</td><td>${c.nLojas}</td>${f.map((v,i)=>`<td class="${v?'f':''}" title="precisa ${c.m[mods[i]].nec} · CD ${c.m[mods[i]].pri} · entrega ${c.m[mods[i]].ent}">${v?fmtInt(v):'<span class="muted">—</span>'}</td>`).join('')}<td><b>${t?fmtInt(t):'—'}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  function sgSim(R){
+    const host = document.getElementById('sg-sim'); if(!host) return;
+    const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
+    const {mods, rows, CD, DIST, REGS} = R;
+    if(!mods.includes(sgSimSt.p)) sgSimSt.p = mods[0];
+    const p = sgSimSt.p, Q = Math.max(0, Math.round(+sgSimSt.q||0));
+    // fila de necessidade: lojas (falta depois do estoque do CD, menor cobertura primeiro) + online/AA da regional (no CD principal da regional)
+    const Qd = [];
+    rows.forEach(r=>{ const m = r.m[p]; if(m.falta>0) Qd.push({cd:r.cd.code, q:m.falta, prio:Math.round(m.prio*20)/20, med:m.med, kind:'loja', r}); });
+    if(sgSimSt.ch) REGS.forEach(g=>{ const cdsG = CD.filter(c=>R.regOfCd(c.code)===g).sort((a,b)=>b.nLojas-a.nLojas); if(!cdsG.length) return;
+      const sobra = cdsG.reduce((a,c)=>a+Math.max(0,(c.m[p].sobra||0)),0), d = DIST[g][p], need = Math.max(0, d.on.q+d.aa.q-sobra); if(need>0) Qd.push({cd:cdsG[0].code, q:need, prio:0.5, med:0, kind:'canal', g}); });
+    Qd.sort((a,b)=>a.prio-b.prio || b.med-a.med);
+    let left = Q; const out = {}; CD.forEach(c=>out[c.code] = {c, send:0, lojas:0, lojasOk:0, canal:0, need:0});
+    Qd.forEach(x=>{ const o = out[x.cd]; if(!o) return; o.need += x.q; const g = Math.min(x.q, left); left -= g; o.send += g; if(x.kind==='loja'){ o.lojas++; if(g>=x.q) o.lojasOk++; } else o.canal += g; });
+    const L = Object.values(out).filter(o=>o.need>0).sort((a,b)=>b.send-a.send || b.need-a.need);
+    const totNeed = L.reduce((a,o)=>a+o.need,0), sent = Q-left;
+    host.innerHTML = `<div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">Tenho peças · para qual CD envio?</div><div class="panel-note">Digite quantas peças você tem do modelo: o painel distribui pelos CDs atendendo primeiro as lojas com menor cobertura (estoque ÷ alvo) e, no empate, as que mais vendem, considerando o que o CD e a entrega já cobrem${sgSimSt.ch?', e reserva online + agente autorizado no CD principal da regional':''}.</div></div></div>
+      <div class="sg-simf"><label>Modelo<select id="sgs-p">${mods.map(x=>`<option value="${x}"${x===p?' selected':''}>${sh(x)}</option>`).join('')}</select></label>
+        <label>Quantidade<input type="number" id="sgs-q" min="0" step="10" value="${Q}"></label>
+        <label class="ck"><input type="checkbox" id="sgs-ch"${sgSimSt.ch?' checked':''}> incluir online e agente autorizado</label>
+        <div class="sg-simr"><b>${fmtInt(sent)}</b> de ${fmtInt(Q)} un. distribuídas · necessidade total ${fmtInt(totNeed)} un.${left>0?` · <span style="color:#B45309; font-weight:800;">sobram ${fmtInt(left)} (sem necessidade)</span>`:totNeed>sent?` · <span style="color:#B91C1C; font-weight:800;">ainda faltam ${fmtInt(totNeed-sent)}</span>`:''}</div></div>
+      <table class="sg-rt c"><thead><tr><th>CD</th><th>Regional</th><th class="g">Enviar</th><th>Necessidade do CD</th><th>Atende</th><th>Lojas com falta</th><th>Lojas 100% atendidas</th>${sgSimSt.ch?'<th>Online + AA</th>':''}</tr></thead><tbody>
+      ${L.map(o=>`<tr${o.send?'':' class="z"'}><td><b>${o.c.name}</b> <small>${o.c.code}</small></td><td>${R.regOfCd(o.c.code)}</td><td class="g"><b>${o.send?fmtInt(o.send):'—'}</b></td><td>${fmtInt(o.need)}</td><td><div class="sg-bar"><i style="width:${o.need?Math.round(o.send/o.need*100):0}%"></i></div><small>${o.need?Math.round(o.send/o.need*100):0}%</small></td><td>${o.lojas}</td><td>${o.lojasOk}</td>${sgSimSt.ch?`<td>${o.canal?fmtInt(o.canal):'—'}</td>`:''}</tr>`).join('') || '<tr><td colspan="8" class="muted">Nenhum CD com necessidade deste modelo.</td></tr>'}
+      <tr class="t"><td>Total</td><td></td><td class="g">${fmtInt(sent)}</td><td>${fmtInt(totNeed)}</td><td>${totNeed?Math.round(sent/totNeed*100):0}%</td><td>${L.reduce((a,o)=>a+o.lojas,0)}</td><td>${L.reduce((a,o)=>a+o.lojasOk,0)}</td>${sgSimSt.ch?`<td>${fmtInt(L.reduce((a,o)=>a+o.canal,0))}</td>`:''}</tr></tbody></table>
+      <div style="margin-top:8px;"><button type="button" class="btn-toggle" id="sgs-copy">Copiar tabela</button></div>`;
+    const $ = id=>document.getElementById(id);
+    $('sgs-p').onchange = e=>{ sgSimSt.p = e.target.value; sgSim(R); };
+    $('sgs-q').onchange = e=>{ sgSimSt.q = e.target.value; sgSim(R); };
+    $('sgs-ch').onchange = e=>{ sgSimSt.ch = e.target.checked; sgSim(R); };
+    $('sgs-copy').onclick = ()=>{ const t = ['CD\tRegional\tEnviar\tNecessidade'].concat(L.filter(o=>o.send).map(o=>`${o.c.code} ${o.c.name}\t${R.regOfCd(o.c.code)}\t${o.send}\t${o.need}`)).join('\n'); if(navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{}); };
+  }
   function sgCalc(){
     const st = sgLoad();
     const REF = DATA.meta.reference_date;
@@ -9168,7 +9231,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     E.rows.forEach(r=>{ const c = String(r[iC]).trim(); if(!CDS[c]) return; const p = mn[sgNorm(r[iM])]; if(!p) return; const q = +r[iF]||0;
       const o = cdStock[c+'|'+p] = cdStock[c+'|'+p] || {pri:0, out:0}; if(String(r[iD]).trim()===c) o.pri += q; else o.out += q; });
     const rows = DATA.stores.filter(s=>!s.fechada).map(s=>{ const cd = cdOf(s); const m = {}; let nec = 0;
-      mods.forEach(p=>{ const cl = (s.allowed_products||[]).includes(p); const x = (s.products||[]).find(y=>y.product===p) || {}; const est = (x.estoque||0)+(x.transferencia||0);
+      mods.forEach(p=>{ const cl = (s.allowed_products||[]).includes(p) || sgRawY(s,p); const x = (s.products||[]).find(y=>y.product===p) || {}; const est = (x.estoque||0)+(x.transferencia||0);
         const v = V[s.code+'|'+p] || {v14:0,v28:0}; const med = Math.max(v.v14/14, v.v28/28);
         const alvo = cl ? Math.max(Math.ceil(med*diaseq - 1e-6), st.min) : 0; const sug = cl ? Math.max(0, alvo-est) : 0;
         m[p] = {cl, est, v14:v.v14, v28:v.v28, med, alvo, sug, at:0, falta:0, prio: sug>0 ? est/alvo : 99}; nec += sug; });
@@ -9219,7 +9282,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     $('sg-dias').value = st.dias; $('sg-usec').checked = !!st.useCresc; $('sg-cresc').value = st.cresc; $('sg-cresc').disabled = !st.useCresc; $('sg-black').disabled = !st.useCresc; $('sg-black').value = st.black; $('sg-min').value = st.min; $('sg-det').checked = !!st.det; $('sg-fst').value = st.fst;
     const R = sgCalc(); const {mods, rows, CD} = R;
     // chips de modelos
-    const cand = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && DATA.stores.some(s=>(s.allowed_products||[]).includes(p.product))).map(p=>p.product);
+    const cand = DATA.products.filter(p=>!p.is_accessory && !/BUDS|TWS/i.test(p.product) && !PHASE_OUT_PRODUCTS.has(p.product) && DATA.stores.some(s=>(s.allowed_products||[]).includes(p.product) || sgRawY(s,p.product))).map(p=>p.product);
     $('sg-mods').innerHTML = cand.map(p=>`<button type="button" class="${st.mods.includes(p)?'on':''}" data-p="${p}">${sh(p)}</button>`).join('');
     $('sg-mods').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ const p = b.dataset.p; st.mods = st.mods.includes(p) ? st.mods.filter(x=>x!==p) : st.mods.concat([p]); if(!st.mods.length) st.mods = [p]; sgSave(); renderSugEnvio(); });
     $('sg-sub').innerHTML = `${mods.map(sh).join(' e ')} · estoque e trânsito de ${dd(R.base)} · sell-out até ${dd(R.REF)} (D-1) · média/dia = maior entre últimos 14 dias (${dd(R.d14)}–${dd(R.REF)}) e últimos 28 dias`;
@@ -9270,6 +9333,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     $('sg-tb').innerHTML = `<thead>${th1}${th2}</thead><tbody>${html || `<tr><td colspan="${6+mods.length*mc.length}" class="clz-empty">Nenhuma loja nesse filtro.</td></tr>`}</tbody>`;
     $('sg-n').textContent = `${L.length} lojas · ${fmtInt(L.reduce((a,r)=>a+r.nec,0))} un. sugeridas · ${fmtInt(L.reduce((a,r)=>a+r.falta,0))} un. sem estoque no CD${regionalFilter?' · regional '+regionalFilter:''}`;
     window.__sgR = R; window.__sgL = L;
+    try{ sgResumo(R); sgSim(R); }catch(e){ console.warn('sg-res', e); }
     { const host = document.getElementById('sg-dist'); if(host && R.DIST){ const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
       const pc = v=>Math.round(v*100)+'%', cls = v=>v>=1?'ok':v>=0.5?'mid':'bad';
       host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Distribuição do estoque do CD · lojas, online e agente autorizado</div><div class="panel-note">Premissa: manter peça nas lojas, no online e no agente autorizado. <b>Estoque CD</b> = depósito principal + entrega prevista dos CDs da regional. <b>Lojas</b> = sugestão acima; <b>Online</b> e <b>AA</b> = média/dia dos últimos 14/28 dias × ${Math.round(R.diaseq)} dias${R.st.useCresc?' (com crescimento)':''}. Saldo negativo = falta pedir. Vai no Excel, aba "Distribuição do CD".</div></div></div>
