@@ -1956,6 +1956,8 @@
   .yy-lc{margin-top:12px; border:1px solid #EFE7E5; border-radius:12px; padding:10px 12px 4px;} .yy-lg{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#374151; margin-bottom:4px;} .yy-lg i{display:inline-block; width:14px; height:4px; border-radius:2px; margin-right:6px; vertical-align:3px;} .yy-lg i.ds{background:repeating-linear-gradient(90deg,#6B7280 0 4px,transparent 4px 7px);}
   .yy-up{color:#0E7490; font-weight:700;} .yy-dn{color:#B45309; font-weight:700;}
   @media (max-width:1250px){ .pz-g{grid-template-columns:minmax(240px,360px) minmax(0,1fr); gap:14px;} .pz-b{display:none;} table.pz-t th{letter-spacing:0; font-size:9.5px; white-space:normal;} table.pz-t td, table.pz-t th{padding:9px 5px;} .pz-bc span, .pz-bc b{min-width:0;} }
+  .mg-row{grid-template-columns:1fr 1fr !important;} .mg-c.wide{grid-column:1/-1;} .mg-pj{margin-top:14px; padding-top:12px; border-top:1px dashed #E5DCDA;} .mg-pj b{font-size:22px !important;} .mg-main .mg-pj span{display:block;}
+  .mg-c .mg-b{grid-template-columns:1fr 1.15fr;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7317,13 +7319,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const s4 = stores.reduce((t,s)=>t+(s.sales_4w||0),0), dosL = dosStd(estL, s4);
       const half = (lab, v, un, sub)=>`<div class="mg-h"><span>${lab}</span><div><b class="${cls(v)}">${pctT(v)}</b> ${un!=null?`<em class="${cls(v)}">${sgn(un)} un</em>`:''}</div><small>${sub}</small></div>`;
       const kpi = (lab, big, unit, sub, foot)=>`<div class="mg-k"><span>${lab}</span><b>${big}<small>${unit||''}</small></b><p>${sub}</p>${foot?`<div class="mg-f">${foot}</div>`:''}</div>`;
+      const pSOf = sum(SO,pm0,pmE), projS = Math.round(cSO/day*dim);
+      const bigCard = (tit, cur, prev, prevFull, pj)=>`<div class="mg-c"><div class="mg-t">${tit}</div><div class="mg-b">
+          <div class="mg-main"><span>${tit} ${mLab}/${REF.slice(2,4)}</span><b>${fmtInt(cur)}<small>un</small></b><p>dia 1 a ${day} de ${dim}</p>
+            <div class="mg-pj"><span>Projeção do mês</span><b>${fmtInt(pj)}<small>un</small></b><p>no ritmo de ${(Math.round(cur/day*10)/10).toLocaleString('pt-BR')} un/dia</p></div></div>
+          <div class="mg-side">${half('vs '+pmLab+' · mesmos dias', pct2(cur,prev), cur-prev, fmtInt(prev)+' un de 1 a '+day+'/'+pm0.slice(5,7))}
+            ${half('Projeção vs '+pmLab+' fechado', pct2(pj,prevFull), pj-prevFull, pmLab+' fechou '+fmtInt(prevFull)+' un')}
+            ${metaMes?half('Projeção vs meta', pct2(pj,metaMes), pj-metaMes, 'meta '+fmtInt(metaMes)+' un · até hoje '+Math.round(cur/Math.max(1,metaHoje)*100)+'% do esperado'):'<div class="mg-h"><span>Meta</span><small>sem meta no mês</small></div>'}</div></div></div>`;
       const mmHtml = `<div class="mg-row">
-        <div class="mg-c"><div class="mg-t">Resultado</div><div class="mg-b"><div class="mg-main"><span>FOTA ${mLab}/${REF.slice(2,4)}</span><b>${fmtInt(cFO)}<small>un</small></b><p>dia 1 a ${day} de ${dim}</p></div>
-          <div class="mg-side">${half('vs '+pmLab+' (mesmos dias)', pct2(cFO,pFO), cFO-pFO, fmtInt(pFO)+' un')}${metaMes?half('vs meta até hoje', pct2(cFO,metaHoje), cFO-metaHoje, fmtInt(metaHoje)+' un de meta até hoje'):'<div class="mg-h"><span>vs meta</span><small>sem meta no mês</small></div>'}</div></div></div>
-        <div class="mg-c"><div class="mg-t">Projeção</div><div class="mg-b"><div class="mg-main"><span>Projeção ${mLab}/${REF.slice(2,4)}</span><b>${fmtInt(proj)}<small>un</small></b><p>no ritmo de ${(Math.round(cFO/day*10)/10).toLocaleString('pt-BR')} un/dia</p></div>
-          <div class="mg-side">${half('vs '+pmLab+' fechado', pct2(proj,pFull), proj-pFull, pmLab+' fechou '+fmtInt(pFull)+' un')}${metaMes?half('vs meta do mês', pct2(proj,metaMes), proj-metaMes, fmtInt(metaMes)+' un de meta · precisa '+fmtInt(Math.ceil(Math.max(0,metaMes-cFO)/Math.max(1,dim-day)))+'/dia'):''}</div></div></div>
+        ${bigCard('FOTA', cFO, pFO, pFull, proj)}
+        ${bigCard('Sell-out', cSO, pSO, pSOf, projS)}
         <div class="mg-c wide"><div class="mg-t">KPIs</div><div class="mg-kg">
-          ${kpi('Sell-out · todos os canais', fmtInt(cSO), ' un', `lojas + e-com + B2B · <strong class="${cls(pct2(cSO,pSO))}">${pctT(pct2(cSO,pSO))}</strong> vs ${pmLab}`)}
           ${kpi('Lojas ativas', fmtInt(cA), '', `<strong>${Math.round(cA/Math.max(1,cluN)*100)}%</strong> das ${fmtInt(cluN)} lojas do cluster · ${fmtInt(pA)} nos mesmos dias de ${pmLab}`)}
           ${kpi('Produtividade', (Math.round(cPr*10)/10).toLocaleString('pt-BR'), ' un/loja', `<strong class="${cls(pct2(cPr,pPr))}">${pctT(pct2(cPr,pPr))}</strong> vs ${pmLab} (${(Math.round(pPr*10)/10).toLocaleString('pt-BR')})`)}
           ${kpi('Sell-in · entregue na Claro', fmtInt(sum(SIE,m0,REF.slice(0,8)+'31')), ' un', `+<strong>${fmtInt(siTr)}</strong> a caminho (entrega até ${SIT.length?dd(SIT.reduce((m,r)=>r[1]>m?r[1]:m,'')):'—'}) · Dispatch ${typeof SELLIN_CLARO!=='undefined'?SELLIN_CLARO.ref:''}`)}
