@@ -1776,6 +1776,16 @@
   .dd-logo{justify-self:center; background:#fff; border:1px solid #F0D6D2; border-radius:8px; padding:5px 12px;} .dd-logo img{height:26px; display:block;} .dd-logo.t{background:#DA291C; color:#fff; font-weight:800; font-size:18px;}
   .dd-c{justify-self:end; display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700;} .dd-svg{width:100%; height:auto; display:block; margin-top:6px;} .dd-ft{font-size:12px; color:#4B5563; margin-top:4px; padding:8px 10px; background:#FAFAFB; border-radius:8px;} .dd-ft .up{color:#15803D;} .dd-ft .dn{color:#C0231A;}
   @media (max-width:1200px){ .rp-row{grid-template-columns:1fr 1fr !important;} }
+  .rp-base{display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;} .rp-base > span{font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#6B7280;} .rp-base em{font-style:normal; font-size:11.5px; color:#6B7280;}
+  @media (max-width:1200px){ .rp-row > .rp-box:nth-child(3){grid-column:span 2;} }
+  .mt-box{display:grid; grid-template-columns:1.4fr 1fr; gap:0; background:#fff; border:1px solid #D1D5DB; border-radius:12px; overflow:hidden;} .mt-l{padding:14px 18px; border-right:1px solid #F1F1F3;}
+  .mt-l small, .mt-n small{font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#6B7280;} .mt-big{display:flex; align-items:baseline; gap:8px; margin:2px 0 8px;} .mt-big b{font-size:30px; font-weight:800;} .mt-big i{font-style:normal; font-size:14px; color:#4B5563; font-weight:600;}
+  .mt-big em, .mt-st{font-style:normal; font-size:12px; font-weight:800; border-radius:6px; padding:2px 8px;} .ok{} .mt-big em.ok, .mt-st.ok{background:#DCFCE7; color:#15803D;} .mt-big em.mid, .mt-st.mid{background:#FEF3C7; color:#B45309;} .mt-big em.bad, .mt-st.bad{background:#FDECEA; color:#B91C1C;}
+  .mt-bar{position:relative; height:12px; background:#F3F4F6; border-radius:6px; overflow:visible;} .mt-bar > i{display:block; height:100%; border-radius:6px;} .mt-bar > i.ok{background:#16A34A;} .mt-bar > i.mid{background:#F59E0B;} .mt-bar > i.bad{background:#DA291C;} .mt-bar u{position:absolute; top:-3px; bottom:-3px; width:2px; background:#111827;} .mt-bar.s{height:7px;}
+  .mt-sub{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; font-size:11.5px; color:#4B5563; flex-wrap:wrap;}
+  .mt-n{display:grid; grid-template-columns:repeat(3,1fr);} .mt-n > div{padding:14px 14px; display:flex; flex-direction:column; gap:2px;} .mt-n > div + div{border-left:1px solid #F1F1F3;} .mt-n b{font-size:22px; font-weight:800;} .mt-n b i{font-style:normal; font-size:12px; font-weight:600; color:#4B5563;} .mt-n b.dn{color:#C0231A;} .mt-n b.up{color:#15803D;} .mt-n span{font-size:11.5px; color:#6B7280;}
+  .mt-m{grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; padding:10px 18px 14px; border-top:1px solid #F1F1F3; background:#FCFCFD;} .mt-m span{font-size:12px; display:block; margin-bottom:4px;} .mt-m em{font-style:normal; font-size:11px; color:#6B7280;}
+  @media (max-width:1200px){ .mt-box{grid-template-columns:1fr;} .mt-l{border-right:0; border-bottom:1px solid #F1F1F3;} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2033,6 +2043,8 @@
 
   <!-- ============ VISÃO GERAL ============ -->
   <div class="view active" id="view-overview">
+    <div class="rp-base" id="rp-base"></div>
+    <div id="rp-meta" style="margin-bottom:12px;"></div>
     <div class="rp-row" id="rp-row"></div>
     <div class="panel dd-box" id="dd-chart" style="margin-bottom:14px;"></div>
     <div class="panel dq-panel" style="display:none;">
@@ -9097,7 +9109,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const end = ()=>{ if(drag && drag.moved){ drag = null; renderTransfer(); } else drag = null; };
     svgEl.addEventListener('mouseup', end); svgEl.addEventListener('mouseleave', end);
   }
-  let rpMode = 'meta', ddCmp = 'meta', ddAlign = true;
+  let rpMode = 'meta', ddCmp = 'meta', ddAlign = true, rpBase = 'fota';
   function renderResProj(){
     const host = document.getElementById('rp-row'); if(!host) return;
     const REF = DATA.meta.reference_date, y = +REF.slice(0,4), mo = +REF.slice(5,7), D = +REF.slice(8,10), N = new Date(Date.UTC(y,mo,0)).getUTCDate();
@@ -9109,37 +9121,68 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const mOk = p=>!modelFilter || p===modelFilter;
     let cur = 0, prevD = 0, prevFull = 0; const dayC = Array(N+1).fill(0), dayP = Array(PN+1).fill(0), actC = {}, actP = {}, byWd = Array(7).fill(0), nWd = Array(7).fill(0);
     const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }, d56 = addD(REF,-55);
+    const FO = rpBase==='fota';
     (DATA.devSales||[]).forEach(x=>{ if(!stBy[x.k] || !isDv(x.p) || !mOk(x.p) || x.d>REF) return; const k = x.d.slice(0,7), d = +x.d.slice(8,10);
-      if(k===ym){ cur += x.q; dayC[d] += x.q; actC[x.k] = (actC[x.k]||0)+x.q; } else if(k===pym){ prevFull += x.q; dayP[d] += x.q; if(d<=D){ prevD += x.q; actP[x.k] = (actP[x.k]||0)+x.q; } }
-      if(x.d>=d56){ byWd[new Date(x.d+'T00:00:00Z').getUTCDay()] += x.q; } });
+      if(k===ym){ actC[x.k] = (actC[x.k]||0)+x.q; if(!FO){ cur += x.q; dayC[d] += x.q; } } else if(k===pym){ if(d<=D) actP[x.k] = (actP[x.k]||0)+x.q; if(!FO){ prevFull += x.q; dayP[d] += x.q; if(d<=D) prevD += x.q; } }
+      if(!FO && x.d>=d56){ byWd[new Date(x.d+'T00:00:00Z').getUTCDay()] += x.q; } });
+    let soCur = Object.values(actC).reduce((a,b)=>a+b,0), soPrevD = Object.values(actP).reduce((a,b)=>a+b,0);
+    if(FO){ const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2]; ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ const d0 = r[0]; if(d0>REF) return; if(regionalFilter && r[1]!==regionalFilter) return; if(!mOk(fProd(r))) return; const q = +r[3]||0, k = d0.slice(0,7), d = +d0.slice(8,10);
+      if(k===ym){ cur += q; dayC[d] += q; } else if(k===pym){ prevFull += q; dayP[d] += q; if(d<=D) prevD += q; } if(d0>=d56) byWd[new Date(d0+'T00:00:00Z').getUTCDay()] += q; }); }
     for(let i=0;i<56;i++){ nWd[new Date(addD(REF,-i)+'T00:00:00Z').getUTCDay()]++; }
     const M = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.metas) ? RAW_CLARO.metas[ym] : null;
     const norm = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
     const meta = M ? M.rows.filter(r=>!modelFilter || norm(modelFilter).startsWith(norm(r.p)) || norm(r.p).startsWith(norm(modelFilter))).reduce((a,r)=>a+(regionalFilter ? (r.br[regionalFilter]||0) : Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0)),0) : 0;
     // meta por dia: meta do mês distribuída pelo peso de cada dia da semana (venda das últimas 8 semanas)
-    const wdW = byWd.map((v,i)=>nWd[i]?v/nWd[i]:0), wdOf = d=>new Date(Date.UTC(y,mo-1,d)).getUTCDay();
-    const sumW = Array.from({length:N},(_,i)=>wdW[wdOf(i+1)]).reduce((a,b)=>a+b,0)||1;
-    const metaDay = d=>meta*wdW[wdOf(d)]/sumW, metaD = Array.from({length:D},(_,i)=>metaDay(i+1)).reduce((a,b)=>a+b,0);
+    const wdW0 = byWd.map((v,i)=>nWd[i]?v/nWd[i]:0), wdOf = d=>new Date(Date.UTC(y,mo-1,d)).getUTCDay();
+    // sazonalidade do mês: curva do mesmo mês do ano anterior (FOTA, média móvel de 7 dias), tirando o efeito do dia da semana daquele ano
+    const lyM = `${y-1}-${String(mo).padStart(2,'0')}`, LN = new Date(Date.UTC(y-1,mo,0)).getUTCDate(), ly = Array(LN+1).fill(0);
+    ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ if(r[0].slice(0,7)===lyM) ly[+r[0].slice(8,10)] += +r[3]||0; });
+    const lyTot = ly.reduce((a,b)=>a+b,0), wdAvg = wdW0.reduce((a,b)=>a+b,0)/7 || 1, wdW = wdW0.map(v=>v/wdAvg || 1);
+    const lyWd = d=>new Date(Date.UTC(y-1,mo-1,d)).getUTCDay();
+    const season = Array(N+1).fill(1); let hasSeason = false;
+    if(lyTot>=50){ hasSeason = true; const adj = ly.map((v,d)=>d? v/(wdW[lyWd(d)]||1) : 0); for(let d=1; d<=N; d++){ let a = 0, n = 0; for(let k=d-3;k<=d+3;k++){ if(k>=1 && k<=LN){ a += adj[k]; n++; } } season[d] = n ? a/n : 1; }
+      const mS = season.slice(1).reduce((a,b)=>a+b,0)/N || 1; for(let d=1; d<=N; d++) season[d] = season[d]/mS; }
+    const wOf = d=>(wdW[wdOf(d)]||1)*season[d];
+    const sumW = Array.from({length:N},(_,i)=>wOf(i+1)).reduce((a,b)=>a+b,0)||1;
+    const metaDay = d=>meta*wOf(d)/sumW, metaD = Array.from({length:D},(_,i)=>metaDay(i+1)).reduce((a,b)=>a+b,0);
     const proj = rpMode==='ritmo' ? cur/D*N : cur + (meta - metaD);
     const f = v=>fmtInt(Math.round(v)), sg = v=>(v>0?'+':v<0?'−':'')+fmtInt(Math.abs(Math.round(v)));
     const pct = (a,b)=>{ if(!b) return '<span class="rp-v">—</span>'; const v = (a/b-1)*100; return `<span class="rp-v ${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1).replace('.',',')}%</span>`; };
     const un = (a,b)=>b?`<span class="rp-u ${a-b>=0?'up':'dn'}">${sg(a-b)} un</span>`:'';
     // KPIs: lojas ativas e produtividade, com melhor/pior regional
     const lojas = Object.values(stBy), nAt = Object.keys(actC).length, nAtP = Object.keys(actP).length;
-    const prod = nAt ? cur/nAt : 0, prodP = nAtP ? prevD/nAtP : 0;
+    const prod = nAt ? soCur/nAt : 0, prodP = nAtP ? soPrevD/nAtP : 0;
     const RG = ['SP','SE','S','NE','N','MW'].filter(g=>lojas.some(s=>s.regional===g)).map(g=>{ const L = lojas.filter(s=>s.regional===g), a = L.filter(s=>actC[s.code]).length, u = L.reduce((x,s)=>x+(actC[s.code]||0),0); return {g, n:L.length, a, pa: L.length?a/L.length:0, pr: a?u/a:0}; });
     const bA = RG.slice().sort((a,b)=>b.pa-a.pa), bP = RG.slice().sort((a,b)=>b.pr-a.pr);
     const pp = v=>Math.round(v*100)+'%', f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
     const scope = [regionalFilter?'regional '+regionalFilter:'', modelFilter?modelFilter.replace('JOVI ',''):''].filter(Boolean).join(' · ');
+    // ---- meta do mês: quanto falta ----
+    { const mh = document.getElementById('rp-meta'); if(mh){
+      if(!meta){ mh.innerHTML = `<div class="mt-box"><b>Sem meta carregada para ${lab(y,mo)}.</b></div>`; }
+      else {
+        const pctR = cur/meta, pctT = D/N, falta = Math.max(0, meta-cur), rest = N-D, need = rest ? falta/rest : 0, pace = cur/D;
+        const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
+        const byM = M.rows.map(r=>{ const mt = regionalFilter ? (r.br[regionalFilter]||0) : Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0); const nk = norm(r.p);
+          let real = 0; if(FO) ((RAW_CLARO.fota||{}).rows||[]).forEach(f=>{ if(f[0].slice(0,7)!==ym || f[0]>REF) return; if(regionalFilter && f[1]!==regionalFilter) return; const fn = norm(fProd(f)); if(fn.startsWith(nk)||nk.startsWith(fn)) real += +f[3]||0; });
+          else (DATA.devSales||[]).forEach(z=>{ if(!stBy[z.k] || z.d.slice(0,7)!==ym || z.d>REF) return; const zn = norm(z.p); if(zn.startsWith(nk)||nk.startsWith(zn)) real += z.q; });
+          return {p:r.p, mt, real}; }).filter(o=>o.mt>0 && (!modelFilter || norm(modelFilter).startsWith(norm(o.p)) || norm(o.p).startsWith(norm(modelFilter))));
+        const st = pctR>=pctT ? ['ok','no ritmo da meta'] : pctR>=pctT*0.85 ? ['mid','um pouco abaixo do ritmo'] : ['bad','abaixo do ritmo da meta'];
+        mh.innerHTML = `<div class="mt-box"><div class="mt-l"><small>Meta ${lab(y,mo)} · ${FO?'FOTA (ativações)':'sell-out lojas próprias'}${scope?' · '+scope:''}</small>
+            <div class="mt-big"><b>${f(cur)}</b><i>de ${f(meta)} un</i><em class="${st[0]}">${(Math.round(pctR*1000)/10).toLocaleString('pt-BR')}% da meta</em></div>
+            <div class="mt-bar"><i class="${st[0]}" style="width:${Math.min(100,pctR*100)}%"></i><u style="left:${pctT*100}%" title="esperado até hoje"></u></div>
+            <div class="mt-sub"><span>Esperado até hoje (dia ${D} de ${N}): <b>${f(metaD)} un</b> · ${Math.round(metaD/meta*100)}% da meta</span><span class="mt-st ${st[0]}">${st[1]}</span></div></div>
+          <div class="mt-n"><div><small>Faltam</small><b>${f(falta)} <i>un</i></b><span>em ${rest} dias</span></div><div><small>Precisa por dia</small><b class="${need>pace?'dn':'up'}">${f(need)} <i>un/dia</i></b><span>ritmo atual ${f(pace)} un/dia</span></div><div><small>Se manter o ritmo</small><b>${f(pace*N)} <i>un</i></b><span>${Math.round(pace*N/meta*100)}% da meta</span></div></div>
+          ${byM.length>1?`<div class="mt-m">${byM.map(o=>{ const pr = o.real/o.mt; return `<div><span><b>${o.p}</b> ${f(o.real)} / ${f(o.mt)}</span><div class="mt-bar s"><i class="${pr>=pctT?'ok':pr>=pctT*0.85?'mid':'bad'}" style="width:${Math.min(100,pr*100)}%"></i><u style="left:${pctT*100}%"></u></div><em>${Math.round(pr*100)}% · faltam ${f(Math.max(0,o.mt-o.real))}</em></div>`; }).join('')}</div>`:''}</div>`; } } }
+    const tb = document.getElementById('rp-base'); if(tb){ tb.innerHTML = `<span>Base</span><div class="sd-seg"><button type="button" data-b="fota" class="${FO?'on':''}">FOTA · ativações</button><button type="button" data-b="so" class="${!FO?'on':''}">Sell-out · lojas próprias</button></div><em>${FO?'FOTA = ativações Jovi na Claro (todos os canais), base FOTA até '+fmtDate((RAW_CLARO.fota||{}).ate||REF)+'. A meta da Claro é comparada com as ativações.':'Sell-out = aparelhos vendidos nas lojas próprias Claro (base de sell-out diário).'}</em>`; tb.querySelectorAll('[data-b]').forEach(b=>b.onclick = ()=>{ rpBase = b.dataset.b; renderResProj(); }); }
     host.innerHTML = `<div class="rp-box"><div class="rp-h">Resultado${scope?' · '+scope:''}</div><div class="rp-g">
-        <div class="rp-main"><small>Sell-out ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>aparelhos vendidos nas lojas próprias Claro · dia 1 a ${D} de ${N}</span></div>
+        <div class="rp-main"><small>${FO?'FOTA (ativações)':'Sell-out'} ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>${FO?'aparelhos ativados (todos os canais)':'aparelhos vendidos nas lojas próprias Claro'} · dia 1 a ${D} de ${N}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até hoje':'meta do mês não carregada'}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">Projeção</div><div class="rp-g">
         <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><select id="rp-mode"><option value="meta"${rpMode==='meta'?' selected':''}>Resultado + meta dos dias que faltam</option><option value="ritmo"${rpMode==='ritmo'?' selected':''}>Ritmo atual</option></select><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)}</small><div>${pct(proj,prevFull)} ${un(proj,prevFull)}</div><span>${lab(py,pm)} fechou em ${f(prevFull)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta do mês':''}</span></div></div></div></div>
-      <div class="rp-box"><div class="rp-h">KPIs</div><div class="rp-g e">
+      <div class="rp-box"><div class="rp-h">KPIs · lojas próprias (sell-out)</div><div class="rp-g e">
         <div class="rp-k"><small>Lojas ativas</small><b>${f(nAt)}</b><span><b>${pp(nAt/Math.max(1,lojas.length))}</b> das ${f(lojas.length)} lojas venderam no mês · ${f(nAtP)} no mesmo período de ${lab(py,pm)}</span>
           ${RG.length>1?`<em><span class="up">▲ ${bA[0].g} ${bA[0].a}/${bA[0].n} ${pp(bA[0].pa)}</span><span class="dn">▼ ${bA[bA.length-1].g} ${bA[bA.length-1].a}/${bA[bA.length-1].n} ${pp(bA[bA.length-1].pa)}</span></em>`:''}</div>
         <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/loja</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
@@ -9152,24 +9195,29 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const off = ddAlign ? ((wdOf(1) - pWdOf(1) + 7) % 7) : 0; // desloca o mês anterior para o mesmo dia da semana
     const cmpVal = d=>{ if(ddCmp==='meta') return meta ? metaDay(d) : null; let pd = d + off; if(ddAlign && pd>7 && pd-7>=1 && off>3) pd -= 7; return pd>=1 && pd<=PN ? dayP[pd] : null; };
     const cmpLab = ddCmp==='meta' ? `Meta ${lab(y,mo)}` : `${lab(py,pm)}${ddAlign?' (mesmo dia da semana)':''}`;
-    const vals = Array.from({length:N},(_,i)=>({d:i+1, c:i+1<=D?dayC[i+1]:null, k:cmpVal(i+1)}));
-    const mx = Math.max(1,...vals.map(v=>Math.max(v.c||0, v.k||0)));
-    const W = 1200, H = 330, L = 40, R = 10, T = 28, B = 46, cw = (W-L-R)/N, bw = Math.min(16, cw*0.38), sy = v=>T+(H-T-B)*(1-v/mx);
+    const dS = Array(N+1).fill(0), dF = Array(N+1).fill(0);
+    (DATA.devSales||[]).forEach(z=>{ if(!stBy[z.k] || !isDv(z.p) || !mOk(z.p) || z.d>REF || z.d.slice(0,7)!==ym) return; dS[+z.d.slice(8,10)] += z.q; });
+    ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ if(r[0]>REF || r[0].slice(0,7)!==ym) return; if(regionalFilter && r[1]!==regionalFilter) return; if(!mOk(MODEL_TO_PRODUCT[r[2]]||r[2])) return; dF[+r[0].slice(8,10)] += +r[3]||0; });
+    const vals = Array.from({length:N},(_,i)=>({d:i+1, f:i+1<=D?dF[i+1]:null, so:i+1<=D?dS[i+1]:null, k:cmpVal(i+1)}));
+    const mx = Math.max(1,...vals.map(v=>Math.max(v.f||0, v.so||0, v.k||0)));
+    const W = 1200, H = 330, L = 40, R = 10, T = 28, B = 46, cw = (W-L-R)/N, bw = Math.min(12, cw*0.28), sy = v=>T+(H-T-B)*(1-v/mx);
     const tick = Math.pow(10, Math.floor(Math.log10(mx))), step = mx/tick>5 ? tick*2 : mx/tick>2 ? tick : tick/2;
     let g = '';
     for(let v=0; v<=mx*1.001; v+=step){ g += `<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#EEF0F3"/><text x="${L-6}" y="${sy(v)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(Math.round(v))}</text>`; }
     vals.forEach(v=>{ const x0 = L + (v.d-1)*cw + cw/2, wd = wdOf(v.d), we = wd===0||wd===6;
-      if(v.k!=null){ g += `<rect x="${x0+1}" y="${sy(v.k)}" width="${bw}" height="${Math.max(0,H-B-sy(v.k))}" fill="#F7C3BD" rx="1.5"/>`; if(cw>24) g += `<text x="${x0+1+bw/2}" y="${sy(v.k)-4}" font-size="9.5" fill="#C2410C" text-anchor="middle">${fmtInt(Math.round(v.k))}</text>`; }
-      if(v.c!=null){ g += `<rect x="${x0-bw-1}" y="${sy(v.c)}" width="${bw}" height="${Math.max(0,H-B-sy(v.c))}" fill="#DA291C" rx="1.5"><title>${v.d}/${String(mo).padStart(2,'0')}: ${v.c} un${v.k!=null?' · '+cmpLab+': '+Math.round(v.k):''}</title></rect>`; g += `<text x="${x0-bw/2-1}" y="${sy(v.c)-4}" font-size="10" font-weight="800" fill="#7A170E" text-anchor="middle">${v.c}</text>`; }
+      const bar = (x,v,col,lc,lab,fs)=>{ let o = `<rect x="${x}" y="${sy(v)}" width="${bw}" height="${Math.max(0,H-B-sy(v))}" fill="${col}" rx="1.5"><title>${v.d||''}${lab}</title></rect>`; if(cw>24) o += `<text x="${x+bw/2}" y="${sy(v)-4}" font-size="${fs}" font-weight="800" fill="${lc}" text-anchor="middle">${fmtInt(Math.round(v))}</text>`; return o; };
+      if(v.f!=null) g += bar(x0-bw*1.5-1, v.f, '#DA291C', '#7A170E', ` FOTA ${v.f}`, 9.5);
+      if(v.so!=null) g += bar(x0-bw*0.5, v.so, '#5E120B', '#374151', ` Sell-out ${v.so}`, 9);
+      if(v.k!=null) g += bar(x0+bw*0.5+1, v.k, '#F7C3BD', '#C2410C', ` ${cmpLab}`, 9);
       g += `<text x="${x0}" y="${H-B+16}" font-size="11" fill="#4B5563" text-anchor="middle">${v.d}</text><text x="${x0}" y="${H-B+30}" font-size="9.5" fill="${we?'#DA291C':'#9CA3AF'}" text-anchor="middle" font-weight="${we?700:400}">${wdL[wd]}</text>`; });
     const xt = L + D*cw; g += `<line x1="${xt}" x2="${xt}" y1="${T-6}" y2="${H-B}" stroke="#6B7280" stroke-dasharray="4 3"/><text x="${xt+4}" y="${T+2}" font-size="10" fill="#6B7280">hoje</text>`;
     const logo = (document.querySelector('.brand-mark img')||{}).src || '';
     const accC = dayC.slice(1,D+1).reduce((a,b)=>a+b,0), accK = vals.slice(0,D).reduce((a,v)=>a+(v.k||0),0);
-    dh.innerHTML = `<div class="dd-h"><div><div class="panel-title">Sell-out dia a dia</div><div class="dd-lg"><span><i style="background:#DA291C"></i>${lab(y,mo)}</span><span><i style="background:#F7C3BD"></i>${cmpLab}</span></div></div>
+    dh.innerHTML = `<div class="dd-h"><div><div class="panel-title">FOTA e sell-out dia a dia</div><div class="dd-lg"><span><i style="background:#DA291C"></i>FOTA ${lab(y,mo)}</span><span><i style="background:#5E120B"></i>Sell-out lojas ${lab(y,mo)}</span><span><i style="background:#F7C3BD"></i>${cmpLab}${ddCmp==='mes'?' · '+(FO?'FOTA':'sell-out'):''}</span></div></div>
         ${logo?`<div class="dd-logo"><img src="${logo}" alt="Claro"></div>`:'<div class="dd-logo t">Claro</div>'}
         <div class="dd-c"><div class="sd-seg"><button type="button" data-c="mes" class="${ddCmp==='mes'?'on':''}">vs ${lab(py,pm)}</button><button type="button" data-c="meta" class="${ddCmp==='meta'?'on':''}">vs Meta</button></div>${ddCmp==='mes'?`<label><input type="checkbox" id="dd-al"${ddAlign?' checked':''}> mesmo dia da semana</label>`:''}</div></div>
       <svg viewBox="0 0 ${W} ${H}" class="dd-svg">${g}</svg>
-      <div class="dd-ft">Acumulado até o dia ${D}: <b>${f(accC)} un</b> vs ${f(accK)} ${ddCmp==='meta'?'de meta':'no mês anterior'} ${accK?`<b class="${accC>=accK?'up':'dn'}">${accC>=accK?'+':'−'}${Math.abs(Math.round((accC/accK-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:''}${ddCmp==='meta'&&meta?` · meta por dia = meta do mês distribuída pelo peso de cada dia da semana (venda das últimas 8 semanas)`:''}</div>`;
+      <div class="dd-ft">Acumulado até o dia ${D}: FOTA <b>${f(dF.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> · sell-out lojas <b>${f(dS.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> · ${FO?'FOTA':'sell-out'} <b>${f(accC)} un</b> vs ${f(accK)} ${ddCmp==='meta'?'de meta':'no mês anterior'} ${accK?`<b class="${accC>=accK?'up':'dn'}">${accC>=accK?'+':'−'}${Math.abs(Math.round((accC/accK-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:''}${ddCmp==='meta'&&meta?` · meta por dia = meta do mês distribuída pelo dia da semana (últimas 8 semanas)${hasSeason?` × curva de ${MN[mo-1]}/${String(y-1).slice(2)} (FOTA do mesmo mês do ano passado: antes do Natal mais fluxo, depois cai)`:''}`:''}</div>`;
     dh.querySelectorAll('[data-c]').forEach(b=>b.onclick = ()=>{ ddCmp = b.dataset.c; renderResProj(); });
     const al = document.getElementById('dd-al'); if(al) al.onchange = e=>{ ddAlign = e.target.checked; renderResProj(); };
   }
