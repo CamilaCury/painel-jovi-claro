@@ -1730,6 +1730,11 @@
   @media (max-width:1300px){ .fc-qg{grid-template-columns:repeat(3,1fr);} .fc-q.fq-g{grid-column:span 3;} }
   .fq-lj{display:flex; flex-wrap:wrap; gap:4px; margin:3px 0 4px;} .fq-lj > span{font-size:11px; background:#ECFDF3; color:#14532D; border:1px solid #BBF7D0; border-radius:6px; padding:1px 7px; white-space:nowrap;} .fq-lj b{color:#15803D;} .fq-lj em{font-style:normal; font-size:9.5px; color:#6B7280; margin-left:2px;}
   .fc-q.fq-g > span{display:block;}
+  .sg-dg{display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:12px;} .sg-dm{border:1px solid #F0D6D2; border-radius:10px; padding:12px 14px;}
+  .sg-dh{display:flex; justify-content:space-between; align-items:baseline; gap:8px;} .sg-dh b{font-size:15px;} .sg-dh span{font-size:12px; color:#4B5563;}
+  .sg-dm em{font-style:normal; font-weight:800; border-radius:5px; padding:1px 6px; font-size:11px;} .sg-dm em.ok{background:#DCFCE7; color:#15803D;} .sg-dm em.mid{background:#FEF3C7; color:#B45309;} .sg-dm em.bad{background:#FDECEA; color:#B91C1C;}
+  .sg-db{display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px; margin:8px 0 6px; background:#F3F4F6;} .sg-dl{display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:#374151; margin-bottom:6px;} .sg-dl i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px;}
+  .sg-dt{width:100%; border-collapse:collapse; font-size:12px;} .sg-dt th{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#6B7280; padding:5px 6px; border-bottom:1.5px solid #A81F14; text-align:center;} .sg-dt td{padding:5px 6px; text-align:center; border-bottom:1px solid #F1F1F3;} .sg-dt th:first-child, .sg-dt td:first-child{text-align:left;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3093,6 +3098,7 @@
       </div>
       <div class="sg-params">
         <label><span>Cobertura (dias) ✎</span><input type="number" id="sg-dias" min="1" step="1"></label>
+        <label><span>Usar crescimento?</span><span style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; text-transform:none; letter-spacing:0; color:#111827;"><input type="checkbox" id="sg-usec"> aplicar</span></label>
         <label><span>Crescimento ✎</span><div class="sg-pct"><input type="number" id="sg-cresc" step="5"><b>%</b></div></label>
         <label><span>Crescimento a partir de ✎</span><input type="date" id="sg-black"></label>
         <label><span>Mínimo por modelo ✎</span><input type="number" id="sg-min" min="0" step="1"></label>
@@ -3107,6 +3113,8 @@
         <div class="panel-note">Necessidade = soma das sugestões das lojas de cada CD Claro. <b>Estoque CD</b> vem da base (depósito principal do CD) e <b>Entrega</b> é o que vai chegar — os dois são editáveis (células amarelas). Disponível = estoque CD + entrega. O CD atende primeiro as lojas com menor cobertura (estoque ÷ alvo). Outros depósitos = AA, e-commerce, corporativo etc. no mesmo CD (não entram na conta).</div></div><button type="button" class="sg-xl sg-xl2" data-x="cd">⬇ Excel</button></div>
       <div class="table-scroll" style="max-height:none;"><table class="sg-cd" id="sg-cd"></table></div>
     </div>
+
+    <div class="panel" style="margin-top:14px;" id="sg-dist"></div>
 
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head" style="align-items:center; flex-wrap:wrap; gap:10px;">
@@ -9032,7 +9040,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ---------------- SUGESTÃO DE ENVIO (modelo do Excel "Sugestão de abastecimento") ----------------
-  const SG_DEF = { dias:60, cresc:40, black:'2026-11-23', min:2, mods:['JOVI V70 5G 512GB','JOVI Y21 5G 256GB'] };
+  const SG_DEF = { useCresc:false, dias:60, cresc:40, black:'2026-11-23', min:2, mods:['JOVI V70 5G 512GB','JOVI Y21 5G 256GB'] };
   const SG_ENT0 = {"1195|JOVI Y21 5G 256GB": 110, "2195|JOVI Y21 5G 256GB": 300, "3191|JOVI Y21 5G 256GB": 32, "6190|JOVI Y21 5G 256GB": 100, "7191|JOVI Y21 5G 256GB": 90, "8190|JOVI Y21 5G 256GB": 150, "91TL|JOVI Y21 5G 256GB": 40};
   let sgSt = null;
   function sgLoad(){ if(sgSt) return sgSt; let o = {}; try{ o = JSON.parse(localStorage.getItem('sgClaro')||'{}')||{}; }catch(e){}
@@ -9046,7 +9054,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const dBetween = (a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
     const base = add(DATA.meta.stock_date || REF, 1); // data do arquivo de estoque
     const normal = Math.max(0, Math.min(st.dias, dBetween(base, st.black)));
-    const diaseq = normal + Math.max(0, st.dias-normal)*(1+st.cresc/100);
+    const diaseq = st.useCresc ? normal + Math.max(0, st.dias-normal)*(1+st.cresc/100) : st.dias;
     const mods = st.mods.filter(p=>DATA.products.some(x=>x.product===p));
     const d14 = add(REF,-13), d28 = add(REF,-27);
     const V = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<d28 || x.d>REF) return; const k = x.k+'|'+x.p; const o = V[k] = V[k]||{v14:0,v28:0}; o.v28+=x.q; if(x.d>=d14) o.v14+=x.q; });
@@ -9074,7 +9082,18 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       c.m[p] = {lojas:L.length, nec, pri, priBase:stk.pri, ov: st.cdOv[k]!=null && st.cdOv[k]!=='', ent, disp:pri+ent, at, falta:nec-at, sobra:pri+ent-at, out:stk.out}; }); });
     rows.forEach(r=>{ r.at = mods.reduce((a,p)=>a+r.m[p].at,0); r.falta = r.nec - r.at;
       r.sit = r.nec===0 ? 'Sem necessidade' : r.falta===0 ? 'Atende 100%' : r.at===0 ? 'Sem estoque p/ atender' : 'Atende parcial'; });
-    return {st, base, normal, diaseq, mods, rows, CD, d14, d28, REF};
+    // canais: online (e-commerce) e agente autorizado (revendas) — reserva = média/dia × dias equivalentes, por regional Jovi
+    const chV = (recs)=>{ const o = {}; (recs||[]).forEach(x=>{ if(x.d<d28 || x.d>REF) return; const k = (x.rg||'—')+'|'+x.p; const v = o[k] = o[k]||{v14:0,v28:0}; v.v28 += x.q; if(x.d>=d14) v.v14 += x.q; }); return o; };
+    const ON = chV(DATA.ecom && DATA.ecom.records), AA = chV(DATA.retail && DATA.retail.records);
+    const cdReg = {}; rows.forEach(r=>{ const o = cdReg[r.cd.code] = cdReg[r.cd.code]||{}; o[r.s.regional] = (o[r.s.regional]||0)+1; });
+    const regOfCd = c=>Object.entries(cdReg[c]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+    const REGS = ['SP','SE','S','NE','N','MW'], DIST = {};
+    REGS.forEach(g=>{ DIST[g] = {}; mods.forEach(p=>{ const cd = CD.filter(c=>regOfCd(c.code)===g).reduce((a,c)=>a+(c.m[p].pri||0)+(c.m[p].ent||0),0);
+      const loj = rows.filter(r=>r.s.regional===g).reduce((a,r)=>a+r.m[p].sug,0);
+      const need = V=>{ const v = V[g+'|'+p]||{v14:0,v28:0}, med = Math.max(v.v14/14, v.v28/28); return {med, v28:v.v28, q: Math.max(0, Math.ceil(med*diaseq - 1e-6))}; };
+      const on = need(ON), aa = need(AA), tot = loj + on.q + aa.q, fr = tot>0 ? Math.min(1, cd/tot) : 1;
+      DIST[g][p] = {cd, loj, on, aa, tot, fr, saldo: cd-tot}; }); });
+    return {st, base, normal, diaseq, mods, rows, CD, d14, d28, REF, DIST, REGS, regOfCd};
   }
   function renderSugEnvio(){
     const host = document.getElementById('sg-kpis'); if(!host) return;
@@ -9086,6 +9105,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(!host._w){ host._w = 1;
       const num = (id,k)=>$(id).addEventListener('change', e=>{ const v = parseFloat(e.target.value); if(!isNaN(v)){ st[k] = v; sgSave(); renderSugEnvio(); } });
       num('sg-dias','dias'); num('sg-cresc','cresc'); num('sg-min','min');
+      $('sg-usec').addEventListener('change', e=>{ st.useCresc = e.target.checked; sgSave(); renderSugEnvio(); });
       $('sg-black').addEventListener('change', e=>{ if(e.target.value){ st.black = e.target.value; sgSave(); renderSugEnvio(); } });
       $('sg-fcd').addEventListener('change', e=>{ st.fcd = e.target.value; sgSave(); renderSugEnvio(); });
       $('sg-fst').addEventListener('change', e=>{ st.fst = e.target.value; sgSave(); renderSugEnvio(); });
@@ -9095,7 +9115,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       $('sg-xlsx').addEventListener('click', ()=>sgExcel());
       document.querySelectorAll('#view-abastecimento .sg-xl2').forEach(b=>b.addEventListener('click', ()=>sgExcel(b.dataset.x)));
     }
-    $('sg-dias').value = st.dias; $('sg-cresc').value = st.cresc; $('sg-black').value = st.black; $('sg-min').value = st.min; $('sg-det').checked = !!st.det; $('sg-fst').value = st.fst;
+    $('sg-dias').value = st.dias; $('sg-usec').checked = !!st.useCresc; $('sg-cresc').value = st.cresc; $('sg-cresc').disabled = !st.useCresc; $('sg-black').disabled = !st.useCresc; $('sg-black').value = st.black; $('sg-min').value = st.min; $('sg-det').checked = !!st.det; $('sg-fst').value = st.fst;
     const R = sgCalc(); const {mods, rows, CD} = R;
     // chips de modelos
     const cand = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && DATA.stores.some(s=>(s.allowed_products||[]).includes(p.product))).map(p=>p.product);
@@ -9149,8 +9169,87 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     $('sg-tb').innerHTML = `<thead>${th1}${th2}</thead><tbody>${html || `<tr><td colspan="${6+mods.length*mc.length}" class="clz-empty">Nenhuma loja nesse filtro.</td></tr>`}</tbody>`;
     $('sg-n').textContent = `${L.length} lojas · ${fmtInt(L.reduce((a,r)=>a+r.nec,0))} un. sugeridas · ${fmtInt(L.reduce((a,r)=>a+r.falta,0))} un. sem estoque no CD${regionalFilter?' · regional '+regionalFilter:''}`;
     window.__sgR = R; window.__sgL = L;
+    { const host = document.getElementById('sg-dist'); if(host && R.DIST){ const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
+      const pc = v=>Math.round(v*100)+'%', cls = v=>v>=1?'ok':v>=0.5?'mid':'bad';
+      host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Distribuição do estoque do CD · lojas, online e agente autorizado</div><div class="panel-note">Premissa: manter peça nas lojas, no online e no agente autorizado. <b>Estoque CD</b> = depósito principal + entrega prevista dos CDs da regional. <b>Lojas</b> = sugestão acima; <b>Online</b> e <b>AA</b> = média/dia dos últimos 14/28 dias × ${Math.round(R.diaseq)} dias${R.st.useCresc?' (com crescimento)':''}. Saldo negativo = falta pedir. Vai no Excel, aba "Distribuição do CD".</div></div></div>
+        <div class="sg-dg">${R.mods.map(p=>{ const T = R.REGS.reduce((a,g)=>{ const d = R.DIST[g][p]; a.cd+=d.cd; a.l+=d.loj; a.o+=d.on.q; a.a+=d.aa.q; return a; },{cd:0,l:0,o:0,a:0}); const tt = T.l+T.o+T.a, fr = tt?Math.min(1,T.cd/tt):1;
+          return `<div class="sg-dm"><div class="sg-dh"><b>${sh(p)}</b><span>CD ${fmtInt(T.cd)} · precisa ${fmtInt(tt)} · <em class="${cls(fr)}">${pc(fr)} atendido</em></span></div>
+            <div class="sg-db">${tt?`<i style="flex:${T.l}; background:#DA291C;" title="Lojas ${T.l}"></i><i style="flex:${T.o}; background:#1F2937;" title="Online ${T.o}"></i><i style="flex:${T.a}; background:#F59E0B;" title="AA ${T.a}"></i>`:''}</div>
+            <div class="sg-dl"><span><i style="background:#DA291C"></i>Lojas ${fmtInt(T.l)}</span><span><i style="background:#1F2937"></i>Online ${fmtInt(T.o)}</span><span><i style="background:#F59E0B"></i>AA ${fmtInt(T.a)}</span><span>Saldo <b style="color:${T.cd-tt<0?'#B91C1C':'#047857'}">${T.cd-tt>0?'+':''}${fmtInt(T.cd-tt)}</b></span></div>
+            <table class="sg-dt"><thead><tr><th>Regional</th><th>CD + entrega</th><th>Lojas</th><th>Online</th><th>AA</th><th>Saldo</th><th>% atendido</th></tr></thead><tbody>${R.REGS.map(g=>{ const d = R.DIST[g][p]; return `<tr><td><b>${g}</b></td><td>${fmtInt(d.cd)}</td><td>${fmtInt(d.loj)}</td><td>${fmtInt(d.on.q)}</td><td>${fmtInt(d.aa.q)}</td><td style="color:${d.saldo<0?'#B91C1C':'#047857'}; font-weight:800;">${d.saldo>0?'+':''}${fmtInt(d.saldo)}</td><td><em class="${cls(d.fr)}">${d.tot?pc(d.fr):'—'}</em></td></tr>`; }).join('')}</tbody></table></div>`; }).join('')}</div>`; } }
+  }
+  async function sgExcelModelo(mode){
+    const R = window.__sgR || sgCalc(); const {st, mods, CD, DIST, REGS} = R;
+    const rows0 = (mode==='lojas' && window.__sgL ? window.__sgL : R.rows).slice().sort((a,b)=>String(a.cd.code).localeCompare(String(b.cd.code)) || a.s.name.localeCompare(b.s.name));
+    const T = (v,s)=>({v, s:s||'txt'}), Nn = (v,s)=>({v, s:s||'num'}), F = (f,v,s)=>({f, v, s:s||'num'});
+    const col = n=>{ let r=''; n++; while(n>0){ const m=(n-1)%26; r=String.fromCharCode(65+m)+r; n=Math.floor((n-1)/26); } return r; };
+    const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'').replace('X300 ULTRA','X300 Ultra').replace('Y600 PRO','Y600 Pro').replace('V50 LITE','V50 Lite');
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4), REF = R.REF, normal = R.normal;
+    const prm = s=>s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'Sem promotor';
+    const FIX = ['CD','Código','Loja','UF','Regional','Promotor','Embaixador','Core'], NF = FIX.length, K = 6, H0 = 9, D0 = H0+1;
+    const mc = (i,j)=>col(NF+i*K+j), tc = j=>col(NF+mods.length*K+j);
+    const rows = [];
+    rows.push([T('Sugestão de abastecimento — lojas próprias Claro (JOVI) · por modelo','title')]);
+    rows.push([T(`Estoque + trânsito de ${dd(R.base)} · sell-out até ${dd(REF)} · média/dia = maior entre os últimos 14 e 28 dias · ENVIAR = máx(média × dias equivalentes, mínimo) − estoque − já enviado · células amarelas são editáveis · aba "Distribuição do CD" separa o estoque do CD entre lojas, online e agente autorizado`,'sub')]);
+    rows.push([null,null,T('Cobertura desejada (dias) — mude aqui →','txtb'),Nn(st.dias,'par')]);
+    rows.push([null,null,T('Usar crescimento? (SIM / NÃO) →','txtb'),T(st.useCresc?'SIM':'NÃO','par')]);
+    rows.push([null,null,T(`Crescimento das vendas a partir de ${dd(st.black)} (%) →`,'txtb'),Nn(st.cresc,'par')]);
+    rows.push([null,null,T('Mínimo por loja (un.) →','txtb'),Nn(st.min,'par')]);
+    rows.push([null,null,T(`Dias equivalentes (calculado)`,'txtb'),F(`IF(UPPER($D$4)="SIM",MIN($D$3,${normal})+MAX(0,$D$3-${normal})*(1+$D$5/100),$D$3)`, Math.round(R.diaseq*100)/100,'tdec')]);
+    { const g = []; for(let c=0;c<NF;c++) g.push(null); mods.forEach(p=>{ g.push(T(sh(p)+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':''),'hd')); for(let j=1;j<K;j++) g.push(T('','hd')); }); g.push(T('Total','hd2'),T('','hd2'),T('','hd2')); rows.push(g); }
+    rows.push([...FIX.map(h=>T(h,'hd')), ...mods.flatMap(()=>['Estoque + trânsito','Venda 28 dias','Média/dia','Claro já enviou','ENVIAR','DoS final'].map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))), T('Claro já enviou','hd2'),T('ENVIAR','hd2'),T('Venda 28 dias','hd2')]);
+    rows0.forEach((r,ri)=>{ const n = D0+ri, s = r.s, line = [T(r.cd.code+(r.cd.name?' · '+r.cd.name:''),'txtc'),T(s.code,'txtc'),T(s.name,'txtb'),T(s.uf||'','txtc'),T(s.regional||'','txtc'),T(prm(s),'txtc'),T(s.embaixador?'Sim':'Não','txtc'),T(s.core?'Sim':'Não', s.core?'core':'txtc')];
+      mods.forEach((p,i)=>{ const m = r.m[p], E = mc(i,0)+n, M = mc(i,2)+n, J = mc(i,3)+n, S = mc(i,4)+n;
+        if(!m.cl){ line.push(m.est?Nn(m.est,'foranum'):T('—','dash'), T('—','dash'), T('—','dash'), T('—','dash'), T('fora do cluster','dash'), T('—','dash')); return; }
+        const med = Math.round(m.med*10000)/10000, dos = med>0 ? Math.round((m.est+m.sug)/med) : 'sem venda';
+        line.push(Nn(m.est), Nn(m.v28), Nn(med,'dec'), T('','inpy'), F(`MAX(0,MAX(ROUNDUP(${M}*$D$7,0),$D$6)-(N(${E})+N(${J})))`, m.sug, 'inp'), F(`IF(N(${M})=0,"sem venda",ROUND((N(${E})+N(${J})+N(${S}))/${M},0))`, dos, 'num')); });
+      const sumOf = j=>mods.map((p,i)=>r.m[p].cl?`N(${mc(i,j)}${n})`:null).filter(Boolean).join('+')||'0';
+      line.push(F(sumOf(3), 0), F(sumOf(4), r.nec, 'numb'), Nn(mods.reduce((a,p)=>a+r.m[p].v28,0)));
+      rows.push(line); });
+    const last = D0+rows0.length-1, tot = last+1;
+    const subt = c=>F(`SUBTOTAL(9,${c}${D0}:${c}${last})`, null, 'tnum');
+    { const l = [T(`TOTAL (${rows0.length} lojas · soma só as linhas filtradas)`,'ttxt'), ...Array(NF-1).fill(T('','ttxt'))];
+      mods.forEach((p,i)=>{ l.push(subt(mc(i,0)), subt(mc(i,1)), T('','ttxt'), subt(mc(i,3)), subt(mc(i,4)), T('','ttxt')); }); l.push(subt(tc(0)), subt(tc(1)), subt(tc(2))); rows.push(l); }
+    const codes = new Set(rows0.map(r=>r.cd.code)), cdq = (p,f)=>CD.filter(c=>codes.has(c.code)).reduce((a,c)=>a+((c.m[p]||{})[f]||0),0);
+    const extra = (lab, fnc)=>{ const l = [T(lab,'txtb'), ...Array(NF-1).fill(null)]; mods.forEach((p,i)=>{ l.push(null,null,null,null, fnc(p,i), null); }); rows.push(l); };
+    extra('Estoque livre no CD (principal)', p=>Nn(cdq(p,'pri'),'numb'));
+    extra('Entrega prevista no CD', p=>Nn(cdq(p,'ent'),'num'));
+    extra('Falta pedir para as lojas (ENVIAR − CD − entrega)', (p,i)=>F(`MAX(0,${mc(i,4)}${tot}-${mc(i,4)}${tot+1}-${mc(i,4)}${tot+2})`, null, 'inp'));
+    const cf = mods.map((p,i)=>({ref:`${mc(i,5)}${D0}:${mc(i,5)}${last}`, rules:[{op:'lessThan', f:['30'], dxf:0},{op:'between', f:['30','$D$3*1.25'], dxf:1},{op:'greaterThan', f:['$D$3*1.25'], dxf:2}]}));
+    const merges = mods.map((p,i)=>`${mc(i,0)}${H0-1}:${mc(i,K-1)}${H0-1}`).concat([`${tc(0)}${H0-1}:${tc(2)}${H0-1}`]);
+    const cols = [14,8,36,5,8,11,10,7, ...mods.flatMap(()=>[10,9,8,10,9,9]), 11,10,10];
+    const sheets = [{name:'Lojas', tab:'DA291C', rows, cols, merges, cf, heights:{0:24, [H0-1]:34}, freeze:{r:H0, c:3}, filter:`A${H0}:${tc(2)}${last}`}];
+    // ---- Distribuição do CD: lojas + online + agente autorizado ----
+    { const r2 = [[T('Distribuição do estoque do CD — lojas próprias, online e agente autorizado','title')],
+        [T('Premissa: manter peça nas lojas, no online e no agente autorizado. Estoque CD = depósito principal + entrega prevista dos CDs da regional. Lojas = soma do ENVIAR da aba Lojas. Online e AA = média/dia dos últimos 14/28 dias × dias equivalentes (aba Lojas, D7). Se o CD não cobre tudo, "% atendido" mostra quanto dá para atender de cada canal (rateio proporcional).','sub')],[]];
+      r2.push([T('Regional','hd'), ...mods.flatMap(p=>['Estoque CD + entrega','Lojas','Online','Agente autorizado','Total','Saldo CD','% atendido'].map(h=>T(sh(p)+'\n'+h, h==='Saldo CD'||h==='% atendido'?'hd2':'hd')))]);
+      const C7 = 7;
+      REGS.forEach((g,gi)=>{ const n = 5+gi, l = [T(g,'txtb')];
+        mods.forEach((p,i)=>{ const d = DIST[g][p], b = 1+i*C7, c = k=>col(b+k)+n;
+          l.push(Nn(d.cd,'inpy'), F(`SUMIF(Lojas!$E$${D0}:$E$${last},$A${n},Lojas!${mc(i,4)}$${D0}:${mc(i,4)}$${last})`, d.loj, 'num'),
+            F(`ROUNDUP(${Math.round(d.on.med*10000)/10000}*Lojas!$D$7,0)`, d.on.q, 'num'), F(`ROUNDUP(${Math.round(d.aa.med*10000)/10000}*Lojas!$D$7,0)`, d.aa.q, 'num'),
+            F(`${c(1)}+${c(2)}+${c(3)}`, d.tot, 'numb'), F(`${c(0)}-${c(4)}`, d.saldo, 'inp'), F(`IF(${c(4)}=0,"—",MIN(1,${c(0)}/${c(4)}))`, d.tot?Math.min(1,d.cd/d.tot):'—', 'pct')); });
+        r2.push(l); });
+      const lt = 4+REGS.length, tl = [T('TOTAL','ttxt')];
+      mods.forEach((p,i)=>{ const b = 1+i*C7; for(let j=0;j<6;j++){ const c = col(b+j); tl.push(F(`SUM(${c}5:${c}${lt})`, null, 'tnum')); } tl.push(F(`IF(${col(b+4)}${lt+1}=0,"—",MIN(1,${col(b)}${lt+1}/${col(b+4)}${lt+1}))`, null, 'tpct')); });
+      r2.push(tl);
+      const cf2 = mods.map((p,i)=>({ref:`${col(1+i*C7+5)}5:${col(1+i*C7+5)}${lt+1}`, rules:[{op:'lessThan', f:['0'], dxf:0},{op:'greaterThanOrEqual', f:['0'], dxf:1}]}));
+      sheets.push({name:'Distribuição do CD', tab:'5E120B', rows:r2, cols:[12, ...mods.flatMap(()=>[12,9,9,11,9,10,10])], heights:{0:24,3:44}, freeze:{r:4,c:1}, cf:cf2}); }
+    // ---- Por CD ----
+    { const r2 = [[T('Necessidade das lojas por CD × estoque do CD','title')],[T('Necessidade = soma do ENVIAR da aba Lojas (muda junto se você editar os dias ou o já enviado). Estoque CD = depósito principal. Falta = necessidade − estoque − entrega.','sub')],[]];
+      r2.push([T('CD','hd'),T('Regional','hd'),T('Lojas','hd'), ...mods.flatMap(p=>['Necessidade','Estoque CD','Entrega','Falta'].map(h=>T(sh(p)+'\n'+h, h==='Falta'?'hd2':'hd')))]);
+      const CDs = CD.filter(c=>codes.has(c.code));
+      CDs.forEach((c,ci)=>{ const n = 5+ci, key = c.code+(c.name?' · '+c.name:''); const l = [T(key,'txtb'), T(R.regOfCd(c.code),'txtc'), Nn(rows0.filter(r=>r.cd.code===c.code).length)];
+        mods.forEach((p,i)=>{ const b = 3+i*4, nec = rows0.filter(r=>r.cd.code===c.code).reduce((a,r)=>a+r.m[p].sug,0), mm = c.m[p]||{};
+          l.push(F(`SUMIF(Lojas!$A$${D0}:$A$${last},$A${n},Lojas!${mc(i,4)}$${D0}:${mc(i,4)}$${last})`, nec, 'numb'), Nn(mm.pri||0), Nn(mm.ent||0,'inpy'), F(`MAX(0,${col(b)}${n}-${col(b+1)}${n}-${col(b+2)}${n})`, Math.max(0,nec-(mm.pri||0)-(mm.ent||0)), 'inp')); });
+        r2.push(l); });
+      const lt = 4+CDs.length, tl = [T('TOTAL','ttxt'), T('','ttxt'), F(`SUM(C5:C${lt})`, rows0.length, 'tnum')]; mods.forEach((p,i)=>{ for(let j=0;j<4;j++){ const c = col(3+i*4+j); tl.push(F(`SUM(${c}5:${c}${lt})`, null, 'tnum')); } }); r2.push(tl);
+      sheets.push({name:'Por CD', tab:'7A170E', rows:r2, cols:[22,9,7, ...mods.flatMap(()=>[12,11,10,10])], heights:{0:24,3:34}, freeze:{r:4,c:1}}); }
+    const blob = await xlBuild(sheets);
+    return xlDownload(`Sugestao_Abastecimento_Claro_${mode==='lojas'?'lojas_':''}${R.base}.xlsx`, blob);
   }
   async function sgExcel(mode){
+    if(mode!=='cd') return sgExcelModelo(mode);
     const R = window.__sgR || sgCalc(); const {mods, CD, st} = R; const rows = mode==='lojas' && window.__sgL ? window.__sgL : R.rows; const sh = p=>p.replace('JOVI ','').replace(' 5G','');
     const REGS = ['SP','SE','S','NE','N','MW'];
     const rs = rows.slice().sort((a,b)=>REGS.indexOf(a.s.regional)-REGS.indexOf(b.s.regional) || a.cd.name.localeCompare(b.cd.name) || a.s.name.localeCompare(b.s.name));
@@ -11408,17 +11507,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       txt:[0,0,1,0,'left',0], txtb:[6,0,1,0,'left',0], num:[0,0,1,3,'center',0], zero:[4,4,1,3,'center',0], fora:[5,5,1,0,'center',0], txtc:[0,0,1,0,'center',0], foranum:[0,5,1,3,'center',0], nv:[5,0,1,0,'center',0],
       ttxt:[6,6,2,0,'left',0], tnum:[6,6,2,3,'center',0], core:[7,0,1,0,'center',0], numg:[0,8,1,3,'center',0], tnumg:[6,6,2,3,'center',0],
       ok:[8,10,1,0,'center',0], att:[0,11,1,0,'center',0], bad:[4,4,1,0,'center',0], sec:[9,0,0,0,null,0], numb:[6,9,1,3,'center',0] };
+    const FY = fills.length; fills.push(fill('FFF9C4')); const FG = fills.length; fills.push(fill('F3F4F6'));
+    Object.assign(X, { inp:[4,FY,1,3,'center',0], inpy:[0,FY,1,3,'center',0], par:[6,FY,1,0,'center',0], dec:[0,0,1,4,'center',0], dash:[5,FG,1,0,'center',0], tdec:[6,6,2,4,'center',0], pct:[6,0,1,9,'center',0], tpct:[6,6,2,9,'center',0] });
     const keys = Object.keys(X), sid = {}; keys.forEach((k,i)=>sid[k]=i);
     const xfs = keys.map(k=>{ const [f,fl,b,nf,h,w] = X[k]; return `<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0"${nf?' applyNumberFormat="1"':''} applyFont="1" applyFill="1" applyBorder="1"${h||w?` applyAlignment="1"><alignment${h?` horizontal="${h}"`:''} vertical="center"${w?' wrapText="1"':''}/></xf>`:'/>'}`; });
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3"><dxf><font><b/><color rgb="FFB91C1C"/></font><fill><patternFill><bgColor rgb="FFFDECEA"/></patternFill></fill></dxf><dxf><font><b/><color rgb="FF15803D"/></font><fill><patternFill><bgColor rgb="FFDCFCE7"/></patternFill></fill></dxf><dxf><font><b/><color rgb="FFB45309"/></font><fill><patternFill><bgColor rgb="FFFEF3C7"/></patternFill></fill></dxf></dxfs></styleSheet>`;
     const sheetXml = sh=>{
       const rows = sh.rows.map((r,ri)=>{ const ht = (sh.heights||{})[ri]; const cells = (r||[]).map((c,ci)=>{ if(c==null) return ''; const ref = col(ci)+(ri+1), s = sid[c.s||'def']||0;
-          if(c.v==null || c.v==='') return `<c r="${ref}" s="${s}"/>`; if(typeof c.v==='number' && isFinite(c.v)) return `<c r="${ref}" s="${s}"><v>${c.v}</v></c>`; return `<c r="${ref}" s="${s}" t="s"><v>${si(c.v)}</v></c>`; }).join('');
+          if(c.f){ const fx = `<f>${esc(c.f)}</f>`; if(typeof c.v==='number' && isFinite(c.v)) return `<c r="${ref}" s="${s}">${fx}<v>${c.v}</v></c>`; if(c.v!=null && c.v!=='') return `<c r="${ref}" s="${s}" t="str">${fx}<v>${esc(c.v)}</v></c>`; return `<c r="${ref}" s="${s}">${fx}</c>`; } if(c.v==null || c.v==='') return `<c r="${ref}" s="${s}"/>`; if(typeof c.v==='number' && isFinite(c.v)) return `<c r="${ref}" s="${s}"><v>${c.v}</v></c>`; return `<c r="${ref}" s="${s}" t="s"><v>${si(c.v)}</v></c>`; }).join('');
         return `<row r="${ri+1}"${ht?` ht="${ht}" customHeight="1"`:''}>${cells}</row>`; }).join('');
       const fr = sh.freeze ? `<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane${sh.freeze.c?` xSplit="${sh.freeze.c}"`:''} ySplit="${sh.freeze.r}" topLeftCell="${col(sh.freeze.c||0)}${sh.freeze.r+1}" activePane="${sh.freeze.c?'bottomRight':'bottomLeft'}" state="frozen"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>';
       const cols = sh.cols ? `<cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
       const mg = (sh.merges||[]).length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab?`<tabColor rgb="FF${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr>${fr}<sheetFormatPr defaultRowHeight="16"/>${cols}<sheetData>${rows}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${mg}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`; };
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab?`<tabColor rgb="FF${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr>${fr}<sheetFormatPr defaultRowHeight="16"/>${cols}<sheetData>${rows}</sheetData>${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${mg}${(sh.cf||[]).map((c,k)=>`<conditionalFormatting sqref="${c.ref}">${c.rules.map((r,ri)=>`<cfRule type="cellIs" dxfId="${r.dxf}" priority="${k*10+ri+1}" operator="${r.op}">${r.f.map(f=>`<formula>${esc(f)}</formula>`).join('')}</cfRule>`).join('')}</conditionalFormatting>`).join('')}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`; };
     sheets.forEach((sh,i)=>z.file(`xl/worksheets/sheet${i+1}.xml`, sheetXml(sh)));
     z.file('xl/sharedStrings.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${sst.length}" uniqueCount="${sst.length}">${sst.map(t=>`<si><t xml:space="preserve">${esc(t)}</t></si>`).join('')}</sst>`);
     z.file('xl/styles.xml', styles);
