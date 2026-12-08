@@ -1820,6 +1820,31 @@
   .acc-mm{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin:4px 0 8px;} .acc-mm > span{font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; padding-bottom:8px;} .acc-mm label{font-size:10px; font-weight:800; text-transform:uppercase; color:#6B7280; display:flex; flex-direction:column; gap:3px;} .acc-mm input{font-family:inherit; font-size:14px; font-weight:800; width:84px; padding:6px 8px; border:1.5px solid #F5C6C1; border-radius:8px; background:#FFFBEA;} .acc-mm em{font-style:normal; font-size:11px; color:#6B7280; padding-bottom:8px;}
   .acc-rt th small, .acc-t th small{display:block; font-weight:600; text-transform:none; letter-spacing:0; font-size:10px; color:#9CA3AF;} .acc-rt td, .acc-t td{padding:10px 8px;} .acc-bar{display:inline-block; width:calc(100% - 50px); vertical-align:middle; margin-right:6px;}
   .acc-rt td small, .acc-t td small{color:#9CA3AF; font-size:10.5px;} .acc-t .wd-b{width:50px;}
+  .rv-bar{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:10px 14px;}
+  .rv-bar label{display:flex; gap:6px; align-items:center; font-size:12px; font-weight:700; color:#374151;} .rv-bar select, .rv-bar input{font-family:inherit; font-size:12.5px; font-weight:700; padding:5px 8px; border:1px solid #D1D5DB; border-radius:7px; background:#fff;}
+  .rv-hint{font-size:11.5px; color:#6B7280; flex:1; min-width:120px;} .rv-hint.warn{color:#8A5A00; background:#FDF0CC; padding:6px 10px; border-radius:8px; font-weight:600;}
+  .rv-page{background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:24px 28px;}
+  .rv-head{display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px solid #A81F14; padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap;}
+  .rv-head .eyebrow{font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#A81F14;} .rv-head h2{margin:4px 0 2px; font-size:22px; font-weight:800; color:#5E120B;} .rv-head p{margin:0; font-size:12.5px; color:#6B7280;} .rv-logos{display:flex; gap:14px; align-items:center;} .rv-logos img{height:30px;} .rv-logos .jv{background:#111827; border-radius:6px; padding:5px 8px; height:20px;}
+  .rv-msg{background:linear-gradient(120deg,#5E120B,#A81F14); color:#fff; border-radius:14px; padding:16px 20px; margin-bottom:16px; display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center;}
+  .rv-msg .t{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.75;} .rv-msg .h{font-size:16.5px; font-weight:600; line-height:1.45; margin-top:4px;} .rv-msg .h b{color:#FFD86B;}
+  .rv-msg .pace{display:flex; gap:10px;} .rv-msg .pace div{background:rgba(255,255,255,.13); border-radius:10px; padding:8px 14px; text-align:center; min-width:110px;} .rv-msg .pace b{display:block; font-size:24px; font-weight:800; line-height:1.1;} .rv-msg .pace span{font-size:10.5px; opacity:.85;} .rv-msg .pace .need{background:#FFD86B; color:#5E120B;}
+  .rv-kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:18px;} .rv-k{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px;} .rv-k .l{font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6B7280;} .rv-k .v{font-size:24px; font-weight:800; color:#111827; margin-top:4px; line-height:1.1;} .rv-k .v small{font-size:12px; font-weight:600; color:#6B7280;} .rv-k .s{font-size:11px; color:#6B7280; margin-top:3px;}
+  .rv-k.hl{background:#A81F14; border-color:#A81F14;} .rv-k.hl .l, .rv-k.hl .s{color:rgba(255,255,255,.85);} .rv-k.hl .v, .rv-k.hl .v small{color:#fff;}
+  .rv-sum{background:#FFF7F6; border:1px solid #F5D3CF; border-left:5px solid #A81F14; border-radius:12px; padding:12px 18px; margin-bottom:16px; font-size:13px; line-height:1.65; color:#111827;} .rv-sum ul{margin:6px 0 0; padding-left:18px;}
+  .rv-sec{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#A81F14; margin:20px 0 10px; display:flex; align-items:center; gap:10px;} .rv-sec::after{content:""; flex:1; height:1px; background:#F5D3CF;}
+  .rv-two{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  table.rv-tb{width:100%; border-collapse:collapse; font-size:12.5px;} table.rv-tb th{background:#5E120B; color:#fff; font-size:11px; font-weight:700; padding:7px 8px; text-align:center; white-space:nowrap;} table.rv-tb th small{display:block; font-size:9.5px; font-weight:600; opacity:.75;}
+  table.rv-tb td{padding:7px 8px; border-bottom:1px solid #F1F1F3; text-align:center; white-space:nowrap; color:#374151;} table.rv-tb td:first-child, table.rv-tb th:first-child{text-align:left;} table.rv-tb tr.tot td{background:#F6E3E0; font-weight:800; border-top:2px solid #5E120B; color:#111827;}
+  .rv-p{display:inline-block; min-width:44px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;} .rv-p.ok{background:#DCFCE7; color:#15803D;} .rv-p.rit{background:#E0ECFB; color:#1F4E8C;} .rv-p.att{background:#FEF3C7; color:#92400E;} .rv-p.low{background:#FDECEA; color:#B91C1C;} .rv-p.nm{background:#F3F4F6; color:#6B7280;}
+  .rv-gbar{display:inline-block; height:8px; border-radius:4px; background:#DA291C; vertical-align:middle; margin-right:6px;}
+  .rv-act{border:1px solid #E5E7EB; border-radius:12px; padding:12px 16px; font-size:12.5px; line-height:1.55;} .rv-act ol{margin:0; padding-left:20px;} .rv-act li{margin:4px 0;}
+  .rv-notes{margin-top:10px; border:1px dashed #F5C6C1; border-radius:10px; padding:10px 12px; min-height:54px; font-size:12.5px; line-height:1.55; outline:none; white-space:pre-wrap;} .rv-notes:empty::before{content:attr(data-ph); color:#9CA3AF;} .rv-notes:focus{border-color:#A81F14; background:#FFFBFA;}
+  .rv-how{font-size:11px; color:#6B7280; line-height:1.6; border-top:1px solid #E5E7EB; margin-top:18px; padding-top:10px;}
+  .rv-pdf{position:fixed; left:-12000px; top:0; width:1400px; background:#fff;} .rv-pdf .rv-page{border:none; padding:0 4px;} .rv-pdf .rv-kpis{grid-template-columns:repeat(6,1fr) !important;} .rv-pdf .rv-two{grid-template-columns:1fr 1fr !important;} .rv-pdf .rv-notes:empty{display:none;} .rv-pdf .rv-notes{border:none; padding:4px 0 0;} .rv-pdf .rv-pb{page-break-before:always;}
+  @media (max-width:1100px){ .rv-kpis{grid-template-columns:repeat(3,1fr);} .rv-two{grid-template-columns:1fr;} .rv-msg{grid-template-columns:1fr;} }
+  @media print{ body.rv-printing .rail, body.rv-printing .pageheader, body.rv-printing .tabsrow, body.rv-printing .rv-bar, body.rv-printing footer, body.rv-printing .view:not(#view-relmes), body.rv-printing #rm-host, body.rv-printing .status-line{display:none !important;}
+    body.rv-printing .page{margin-left:0 !important; padding:0 !important;} body.rv-printing .rv-page{border:none; padding:0;} body.rv-printing *{-webkit-print-color-adjust:exact; print-color-adjust:exact;} body.rv-printing .rv-notes:empty{display:none;} body.rv-printing .rv-msg, body.rv-printing .rv-kpis, body.rv-printing .rv-sum, body.rv-printing table.rv-tb tr{break-inside:avoid;} body.rv-printing .rv-pb{break-before:page;} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3388,7 +3413,20 @@
 
   </div>
 
-  <div class="view" id="view-relmes"><div class="panel" id="rm-host"></div></div>
+  <div class="view" id="view-relmes">
+    <div class="rv-bar">
+      <label>Regional <select id="rv-reg" class="aa-sel"></select></label>
+      <div class="sd-seg" id="rv-per"><button type="button" data-p="mes" class="on">Mês</button><button type="button" data-p="sem">Semana</button></div>
+      <label id="rv-mes-l">Mês <select id="rv-mes" class="aa-sel"></select></label>
+      <label>Até o dia <input type="date" id="rv-dia" class="aa-sel"></label>
+      <div class="sd-seg" id="rv-base"><button type="button" data-b="fota" class="on">FOTA</button><button type="button" data-b="so">Sell-out</button></div>
+      <span class="rv-hint" id="rv-hint"></span>
+      <button type="button" class="sg-xl" id="rv-pdf">⬇ Baixar PDF</button>
+      <button type="button" class="btn-toggle" id="rv-print">🖨 Imprimir / salvar PDF</button>
+    </div>
+    <div class="rv-page" id="rv-page"></div>
+    <div class="panel" id="rm-host" style="margin-top:16px;"></div>
+  </div>
 
   <!-- ============ VISÃO POR BRANCH ============ -->
   <div class="view" id="view-branchview">
@@ -5075,7 +5113,146 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
   }
   // ---- Relatório do mês por branch (modelo do relatório Vivo) ----
+  let rvSt = {reg:'', per:'mes', mes:'', dia:'', base:'fota'};
+  function rvLoadLib(){ return new Promise((ok,bad)=>{ if(window.html2pdf) return ok(); const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = ()=> window.html2pdf ? ok() : bad(new Error('lib')); sc.onerror = ()=>bad(new Error('lib')); document.head.appendChild(sc); }); }
+  function rvPrintNow(){ document.body.classList.add('rv-printing'); try{ window.print(); }catch(e){} setTimeout(()=>document.body.classList.remove('rv-printing'), 500); }
+  async function rvDownloadPdf(){
+    const btn = document.getElementById('rv-pdf'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando PDF…';
+    const say = (t,bad)=>{ const hh = document.getElementById('rv-hint'); if(hh){ hh.textContent = t; hh.className = 'rv-hint'+(bad?' warn':''); } };
+    const nome = `Relatorio_Jovi_Claro_${rvSt.reg||'Brasil'}_${rvSt.per==='sem'?'semana':'mes'}_${rvSt.dia||DATA.meta.reference_date}.pdf`;
+    let box = null;
+    try{ await rvLoadLib();
+      box = document.createElement('div'); box.className = 'rv-pdf';
+      const cl = document.getElementById('rv-page').cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); cl.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
+      box.appendChild(cl); document.body.appendChild(box);
+      const blob = await window.html2pdf().set({ margin:[7,7,7,7], filename:nome, image:{type:'jpeg', quality:0.95}, html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:1440, scrollX:0, scrollY:0},
+        jsPDF:{unit:'mm', format:'a4', orientation:'landscape'}, pagebreak:{mode:['css'], avoid:['.rv-kpis','.rv-msg','.rv-sum','tr','.rv-act']} }).from(box).outputPdf('blob');
+      let saved = false, dl = null;
+      try{ if(window.claude && typeof window.claude.use==='function') dl = await window.claude.use('downloads'); }catch(e){}
+      if(dl){ try{ await dl.save({filename:nome, data:blob}); saved = true; say('✓ PDF salvo.'); }catch(e){ if(e && e.code==='declined'){ saved = true; say('Download cancelado.'); } } }
+      if(!saved){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); say('✓ PDF gerado — confira seus downloads.'); }
+    }catch(e){ console.error(e); say('Não deu para gerar o PDF por aqui — abrindo a impressão: escolha "Salvar como PDF".', true); rvPrintNow(); }
+    finally{ if(box) box.remove(); btn.disabled = false; btn.textContent = old; }
+  }
+  function renderRelClaro(){
+    const page = document.getElementById('rv-page'); if(!page) return;
+    const $ = id=>document.getElementById(id);
+    const REF = DATA.meta.reference_date, MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7), f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR'), fI = v=>Math.round(+v||0).toLocaleString('pt-BR');
+    const REGS = ['SP','SE','S','NE','N','MW'];
+    // meses disponíveis (6) e controles
+    const yms = []; for(let i=0;i<6;i++){ const d = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-1-i, 1)); yms.push(d.toISOString().slice(0,7)); }
+    if(!rvSt.mes || !yms.includes(rvSt.mes)) rvSt.mes = REF.slice(0,7);
+    const lastOfM = ym=>{ const e = new Date(Date.UTC(+ym.slice(0,4), +ym.slice(5,7), 0)).toISOString().slice(0,10); return e>REF ? REF : e; };
+    if(!rvSt.dia || rvSt.dia>REF) rvSt.dia = REF;
+    if(rvSt.per==='mes' && rvSt.dia.slice(0,7)!==rvSt.mes) rvSt.dia = lastOfM(rvSt.mes);
+    if(!page._w){ page._w = 1;
+      $('rv-reg').onchange = e=>{ rvSt.reg = e.target.value; renderRelClaro(); };
+      $('rv-mes').onchange = e=>{ rvSt.mes = e.target.value; rvSt.dia = lastOfM(rvSt.mes); renderRelClaro(); };
+      $('rv-dia').onchange = e=>{ if(e.target.value){ rvSt.dia = e.target.value>REF ? REF : e.target.value; rvSt.mes = rvSt.dia.slice(0,7); renderRelClaro(); } };
+      document.querySelectorAll('#rv-per [data-p]').forEach(b=>b.onclick = ()=>{ rvSt.per = b.dataset.p; if(rvSt.per==='sem'){ const wd = (new Date(REF+'T00:00:00Z').getUTCDay()+6)%7; rvSt.dia = wd===6 ? REF : addD(REF, -(wd+1)); } else rvSt.dia = REF; rvSt.mes = rvSt.dia.slice(0,7); renderRelClaro(); });
+      document.querySelectorAll('#rv-base [data-b]').forEach(b=>b.onclick = ()=>{ rvSt.base = b.dataset.b; renderRelClaro(); });
+      $('rv-pdf').onclick = ()=>rvDownloadPdf(); $('rv-print').onclick = ()=>rvPrintNow(); }
+    $('rv-reg').innerHTML = `<option value="">Brasil (todas)</option>`+REGS.map(g=>`<option${g===rvSt.reg?' selected':''}>${g}</option>`).join('');
+    $('rv-mes').innerHTML = yms.map(ym=>`<option value="${ym}"${ym===rvSt.mes?' selected':''}>${MES[+ym.slice(5,7)-1]}/${ym.slice(0,4)}${ym===REF.slice(0,7)?' (em andamento)':''}</option>`).join('');
+    $('rv-mes-l').style.display = rvSt.per==='mes' ? '' : 'none';
+    $('rv-dia').value = rvSt.dia; $('rv-dia').max = REF;
+    document.querySelectorAll('#rv-per [data-p]').forEach(b=>b.classList.toggle('on', b.dataset.p===rvSt.per));
+    document.querySelectorAll('#rv-base [data-b]').forEach(b=>b.classList.toggle('on', b.dataset.b===rvSt.base));
+    // período
+    const G = rvSt.reg, FO = rvSt.base==='fota', fim = rvSt.dia, ym = fim.slice(0,7), y = +ym.slice(0,4), mo = +ym.slice(5,7), dim = new Date(Date.UTC(y,mo,0)).getUTCDate();
+    let ini, pIni, pFim, nDias, perLab, tot;
+    if(rvSt.per==='sem'){ const wd = (new Date(fim+'T00:00:00Z').getUTCDay()+6)%7; ini = addD(fim,-wd); nDias = wd+1; pIni = addD(ini,-7); pFim = addD(fim,-7); tot = 7; perLab = `Semana ${isoWeekLabel(ini).replace('W','S')} · ${dd(ini)} a ${dd(addD(ini,6))}`; }
+    else { ini = ym+'-01'; nDias = +fim.slice(8,10); const pd = new Date(Date.UTC(y,mo-2,1)), pdim = new Date(Date.UTC(pd.getUTCFullYear(), pd.getUTCMonth()+1, 0)).getUTCDate(); pIni = pd.toISOString().slice(0,10); pFim = addD(pIni, Math.min(nDias,pdim)-1); tot = dim; perLab = `${MES[mo-1][0].toUpperCase()+MES[mo-1].slice(1)} ${y}`; }
+    const atual = rvSt.per==='sem' ? nDias<7 : nDias<dim, dLeft = tot - nDias;
+    // vendas por regional × modelo (FOTA ou sell-out total)
+    const norm = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
+    const M = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.metas) ? RAW_CLARO.metas[ym] : null;
+    const MODS = M ? M.rows.map(r=>r.p) : [];
+    const mOf = p=>{ const n = norm(p); return MODS.find(m=>{ const k = norm(m); return n.startsWith(k) || k.startsWith(n); }) || null; };
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const stBy = {}; DATA.stores.forEach(s=>{ if(!s.fechada) stBy[s.code] = s; });
+    const mk = ()=>{ const o = {}; REGS.forEach(g=>{ o[g] = {}; MODS.forEach(m=>o[g][m]=0); o[g]._ = 0; }); return o; };
+    const C = mk(), P = mk();
+    const add = (O, g, p, q)=>{ if(!O[g]) return; const m = mOf(p); O[g]._ += q; if(m) O[g][m] += q; };
+    const inR = (d,a,b)=>d>=a && d<=b;
+    if(FO) ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ const q = +r[3]||0, p = MODEL_TO_PRODUCT[r[2]]||r[2]; if(inR(r[0],ini,fim)) add(C,r[1],p,q); else if(inR(r[0],pIni,pFim)) add(P,r[1],p,q); });
+    else { (DATA.devSales||[]).forEach(x=>{ const s = stBy[x.k]; if(!s || !isDv(x.p)) return; if(inR(x.d,ini,fim)) add(C,s.regional,x.p,x.q); else if(inR(x.d,pIni,pFim)) add(P,s.regional,x.p,x.q); });
+      [].concat((DATA.retail&&DATA.retail.records)||[], (DATA.ecom&&DATA.ecom.records)||[]).forEach(r=>{ if(!isDv(r.p)) return; if(inR(r.d,ini,fim)) add(C,r.rg,r.p,+r.q||0); else if(inR(r.d,pIni,pFim)) add(P,r.rg,r.p,+r.q||0); }); }
+    const fac = rvSt.per==='sem' ? 7/dim : 1; // meta da semana = meta do mês × 7 / dias do mês
+    const tgt = (g,m)=>M ? (M.rows.find(r=>r.p===m)||{br:{}}).br[g]*fac || 0 : 0;
+    const regs = G ? [G] : REGS;
+    const sumG = g=>({t:MODS.reduce((a,m)=>a+tgt(g,m),0), r:C[g]._, rm:MODS.reduce((a,m)=>a+C[g][m],0), p:P[g]._});
+    const T0 = regs.reduce((a,g)=>a+sumG(g).t,0), R0 = regs.reduce((a,g)=>a+sumG(g).r,0), Rm0 = regs.reduce((a,g)=>a+sumG(g).rm,0), Rp = regs.reduce((a,g)=>a+sumG(g).p,0);
+    const proj = r=> atual && nDias>0 ? r/nDias*tot : r, esp = t=> atual ? t*nDias/tot : t;
+    const pc = (r,t)=> t ? Math.round(r/t*100)+'%' : '—';
+    const stOf = (r,t)=>{ if(!t) return 'nm'; if(r>=t) return 'ok'; if(!atual) return 'low'; const pj = proj(r); return pj>=t ? 'rit' : pj>=0.8*t ? 'att' : 'low'; };
+    const stTx = {ok:'Meta atingida', rit:'No ritmo', att:'Atenção', low:'Abaixo', nm:'Sem meta'};
+    const dv = (a,b)=> !b ? '' : `${a>=b?'▲ +':'▼ '}${f1((a-b)/b*100)}%`;
+    const rateNow = nDias ? Rm0/nDias : 0, rateNeed = atual && dLeft ? Math.max(0,T0-Rm0)/dLeft : 0;
+    // lojas (sempre lojas próprias, sell-out)
+    const lojas = DATA.stores.filter(s=>!s.fechada && (!G || s.regional===G));
+    const VL = {}; (DATA.devSales||[]).forEach(x=>{ if(!inR(x.d,ini,fim) || !isDv(x.p)) return; VL[x.k] = (VL[x.k]||0)+x.q; });
+    const nCom = lojas.filter(s=>VL[s.code]>0).length, semV = lojas.filter(s=>!(VL[s.code]>0)), semVE = semV.filter(s=>(s.estoque_loja||0)>0);
+    const jv = (document.querySelector('.hdr-jovi')||document.querySelector('img[alt="JOVI"]')||{}).src, cl = (document.querySelector('.brand-mark img')||{}).src;
+    const scope = G ? `Regional ${G}` : 'Brasil · todas as regionais';
+    const baseLab = FO ? 'FOTA (ativações)' : 'Sell-out (lojas + agente autorizado + e-commerce)';
+    let h = `<div class="rv-head"><div><div class="eyebrow">Jovi × Claro · ${scope}</div><h2>Resultado ${rvSt.per==='sem'?'da semana':'do mês'} — ${perLab}</h2><p>${atual?`Parcial até ${dd(fim)} (${rvSt.per==='sem'?'dia '+nDias+' de 7':'dia '+nDias+' de '+dim})`:`Período fechado até ${dd(fim)}`} · base: ${baseLab} · meta: planilha META da Claro${rvSt.per==='sem'?' (proporcional à semana)':''}</p></div><div class="rv-logos">${jv?`<img class="jv" src="${jv}" alt="JOVI">`:''}${cl?`<img src="${cl}" alt="Claro">`:''}</div></div>`;
+    if(T0){ const pj = Math.round(proj(Rm0)), gap = Math.max(0, T0-Rm0);
+      const msg = atual ? (pj>=T0 ? `No ritmo atual, ${rvSt.per==='sem'?'a semana':'o mês'} fecha em <b>${fI(pj)} un.</b> — <b>${pc(pj,T0)} da meta</b> de ${fI(T0)} un.`
+        : `No ritmo atual, ${rvSt.per==='sem'?'a semana':'o mês'} fecha em <b>${fI(pj)} un. (${pc(pj,T0)} da meta</b> de ${fI(T0)}). Para bater a meta faltam <b>${fI(gap)} un. em ${dLeft} dias</b> — <b>${f1(rateNeed)} un./dia</b>.`)
+        : `${rvSt.per==='sem'?'A semana':'O mês'} fechou com <b>${fI(Rm0)} un. — ${pc(Rm0,T0)} da meta</b> de ${fI(T0)} un.`;
+      h += `<div class="rv-msg"><div><div class="t">Mensagem principal</div><div class="h">${msg}</div></div>${atual&&gap>0?`<div class="pace"><div><b>${f1(rateNow)}</b><span>un./dia hoje</span></div><div class="need"><b>${f1(rateNeed)}</b><span>un./dia necessário</span></div></div>`:''}</div>`; }
+    const kk = (l,v,sb,hl)=>`<div class="rv-k${hl?' hl':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sb}</div></div>`;
+    const nOk = regs.filter(g=>stOf(sumG(g).rm, sumG(g).t)==='ok').length, nRit = regs.filter(g=>stOf(sumG(g).rm, sumG(g).t)==='rit').length;
+    const modsT = MODS.map(m=>({m, t:regs.reduce((a,g)=>a+tgt(g,m),0), r:regs.reduce((a,g)=>a+C[g][m],0), p:regs.reduce((a,g)=>a+P[g][m],0)})).filter(x=>x.t>0 || x.r>0);
+    h += `<div class="rv-kpis">${kk('Atingimento', T0?pc(Rm0,T0):'—', T0?`${fI(Rm0)} de ${fI(T0)} un. da meta`:'sem meta', true)}
+      ${kk('Realizado', fI(R0)+' <small>un.</small>', Rp?`${dv(R0,Rp)} vs ${rvSt.per==='sem'?'semana anterior':'mês anterior'} (${fI(Rp)})`:'—')}
+      ${kk(atual?'Projeção':'Fechamento', fI(Math.round(proj(Rm0)))+' <small>un.</small>', T0?`${pc(proj(Rm0),T0)} da meta`:'')}
+      ${atual&&T0?kk('Ritmo necessário', f1(rateNeed)+' <small>un./dia</small>', `hoje: ${f1(rateNow)} un./dia · ${dLeft} dias`):kk('Média por dia', f1(rateNow)+' <small>un./dia</small>', `${nDias} dias`)}
+      ${G ? kk('Modelos na meta', `${modsT.filter(x=>stOf(x.r,x.t)==='ok').length} <small>de ${modsT.filter(x=>x.t).length}</small>`, atual?`+ ${modsT.filter(x=>stOf(x.r,x.t)==='rit').length} no ritmo`:'') : kk('Regionais na meta', `${nOk} <small>de ${regs.length}</small>`, atual?`+ ${nRit} no ritmo para atingir`:'')}
+      ${kk('Lojas com venda', `${nCom} <small>de ${lojas.length}</small>`, `${semV.length} lojas próprias sem venda no período`)}</div>`;
+    // resumo
+    if(T0){ const E0 = esp(T0); const ord = regs.map(g=>({g,...sumG(g)})).filter(x=>x.t).sort((a,b)=>b.rm/b.t-a.rm/a.t); const mW = modsT.filter(x=>x.t).sort((a,b)=>a.r/a.t-b.r/b.t)[0];
+      h += `<div class="rv-sum"><b>Resumo${atual?' até '+dd(fim):''}:</b><ul>
+        <li>${atual?`Realizamos <b>${fI(Rm0)} de ${fI(T0)} un. (${pc(Rm0,T0)})</b> nos modelos da meta. Pelos dias corridos o esperado seria <b>${fI(E0)} un.</b> — estamos em <b>${pc(Rm0,E0)} do ritmo</b>.`:`Fechamos com <b>${fI(Rm0)} de ${fI(T0)} un. (${pc(Rm0,T0)})</b>.`}</li>
+        ${!G && ord.length>1?`<li>Melhor regional: <b>${ord[0].g}</b> (${pc(ord[0].rm,ord[0].t)}); mais distante: <b>${ord[ord.length-1].g}</b> (${pc(ord[ord.length-1].rm,ord[ord.length-1].t)}).</li>`:''}
+        ${mW?`<li>Modelo mais distante da meta: <b>${mW.m}</b> — ${fI(mW.r)} de ${fI(mW.t)} un. (${pc(mW.r,mW.t)}).</li>`:''}
+        <li><b>${semVE.length}</b> lojas próprias sem venda no período estão com estoque (${fI(semVE.reduce((a,s)=>a+(s.estoque_loja||0),0))} un.).</li></ul></div>`; }
+    // tabelas
+    const rowT = (lab, t, r, p)=>{ const st = stOf(r,t); return `<tr><td><b>${lab}</b></td><td>${fI(t)}</td><td><b>${fI(r)}</b></td><td>${pc(r,t)}</td><td>${fI(esp(t))}</td><td>${atual?fI(proj(r)):'—'}</td><td>${p?dv(r,p):'—'}</td><td><span class="rv-p ${st}">${stTx[st]}</span></td><td>${t?fI(Math.max(0,t-r)):'—'}</td><td>${atual&&t?f1(Math.max(0,t-r)/Math.max(1,dLeft)):'—'}</td></tr>`; };
+    const head = first=>`<thead><tr><th>${first}</th><th>Meta</th><th>Realizado</th><th>%</th><th>Esperado<small>até hoje</small></th><th>Projeção</th><th>vs ${rvSt.per==='sem'?'sem. ant.':'mês ant.'}</th><th>Status</th><th>Falta</th><th>Precisa<small>por dia</small></th></tr></thead>`;
+    const tReg = !G ? `<div><div class="rv-sec">Por regional</div><table class="rv-tb">${head('Regional')}<tbody>${regs.map(g=>{ const x = sumG(g); return rowT(g, x.t, x.rm, MODS.reduce((a,m)=>a+P[g][m],0)); }).join('')}<tr class="tot"><td>Total</td><td>${fI(T0)}</td><td>${fI(Rm0)}</td><td>${pc(Rm0,T0)}</td><td>${fI(esp(T0))}</td><td>${atual?fI(proj(Rm0)):'—'}</td><td>${dv(Rm0, modsT.reduce((a,x)=>a+x.p,0))}</td><td></td><td>${fI(Math.max(0,T0-Rm0))}</td><td>${atual?f1(rateNeed):'—'}</td></tr></tbody></table></div>` : '';
+    const tMod = `<div><div class="rv-sec">Por modelo${G?' · '+G:''}</div><table class="rv-tb">${head('Modelo')}<tbody>${modsT.map(x=>rowT(x.m, x.t, x.r, x.p)).join('')}<tr class="tot"><td>Total</td><td>${fI(T0)}</td><td>${fI(Rm0)}</td><td>${pc(Rm0,T0)}</td><td>${fI(esp(T0))}</td><td>${atual?fI(proj(Rm0)):'—'}</td><td>${dv(Rm0, modsT.reduce((a,x)=>a+x.p,0))}</td><td></td><td>${fI(Math.max(0,T0-Rm0))}</td><td>${atual?f1(rateNeed):'—'}</td></tr></tbody></table></div>`;
+    h += G ? tMod : `<div class="rv-two">${tReg}${tMod}</div>`;
+    // gap e próximos passos
+    if(T0){ const gapT = Math.max(0,T0-Rm0), gm = modsT.map(x=>({...x, g:Math.max(0,x.t-x.r)})).sort((a,b)=>b.g-a.g), gb = regs.map(g=>({g, ...sumG(g)})).map(x=>({...x, gap:Math.max(0,x.t-x.rm)})).sort((a,b)=>b.gap-a.gap), gMax = Math.max(1,...gb.map(x=>x.gap), ...gm.map(x=>x.g));
+      const acts = [];
+      if(semVE.length) acts.push(`<b>Ativar as ${semVE.length} lojas sem venda que têm estoque</b>${semVE.filter(s=>s.core).length?` (${semVE.filter(s=>s.core).length} são CORE)`:''} — exposição, oferta e acompanhamento do promotor/embaixador.`);
+      if(!G && gb[0] && gb[0].gap) acts.push(`<b>Plano para ${gb[0].g}</b>: maior falta para a meta (${fI(gb[0].gap)} un., ${pc(gb[0].rm,gb[0].t)} atingido).`);
+      if(gm[0] && gm[0].g) acts.push(`<b>Foco no ${gm[0].m}</b>: ${fI(gm[0].g)} das ${fI(gapT)} un. que faltam (${pc(gm[0].g,gapT)} do gap).`);
+      const zer = lojas.reduce((a,s)=>a+(s.allowed_products||[]).filter(p=>mOf(p) && !PHASE_OUT_PRODUCTS.has(p) && !((s.products||[]).find(o=>o.product===p)||{}).estoque).length,0), pos = lojas.reduce((a,s)=>a+(s.allowed_products||[]).filter(p=>mOf(p) && !PHASE_OUT_PRODUCTS.has(p)).length,0);
+      if(pos) acts.push(zer/pos>0.15 ? `<b>Repor ruptura</b>: ${zer} posições loja × modelo da meta zeradas (${Math.round(zer/pos*100)}%) — ver Sugestão de Envio.` : `<b>Abastecimento não é a restrição</b>: só ${Math.round(zer/pos*100)}% de ruptura nos modelos da meta.`);
+      let notes = ''; try{ notes = localStorage.getItem(`rvNotes_claro_${G||'BR'}_${rvSt.per}_${fim}`)||''; }catch(e){}
+      h += `<div class="rv-two"><div><div class="rv-sec">Onde está o gap</div><table class="rv-tb"><thead><tr><th>${G?'Modelo':'Regional / modelo'}</th><th>Falta</th><th style="width:45%"></th></tr></thead><tbody>
+        ${(G?[]:gb.filter(x=>x.gap).map(x=>`<tr><td><b>${x.g}</b></td><td>${fI(x.gap)}</td><td style="text-align:left"><span class="rv-gbar" style="width:${x.gap/gMax*100}%"></span></td></tr>`)).concat(gm.filter(x=>x.g).map(x=>`<tr><td>${x.m}</td><td>${fI(x.g)}</td><td style="text-align:left"><span class="rv-gbar" style="width:${x.g/gMax*100}%; background:#F59E0B"></span></td></tr>`)).join('') || '<tr><td colspan="3">Sem falta para a meta. 🎉</td></tr>'}</tbody></table></div>
+        <div><div class="rv-sec">Próximos passos</div><div class="rv-act"><ol>${acts.map(a=>`<li>${a}</li>`).join('')}</ol></div>
+          <div class="rv-notes" id="rv-notes" contenteditable="true" data-ph="✎ Clique para escrever comentários ou o plano de ação — aparece no PDF.">${notes.replace(/</g,'&lt;')}</div></div></div>`; }
+    // anexo: lojas
+    const LL = lojas.map(s=>({s, v:VL[s.code]||0, e:s.estoque_loja||0, t:s.transferencia||0})).sort((a,b)=>b.v-a.v);
+    const top = LL.filter(o=>o.v>0).slice(0,15), sv = LL.filter(o=>!o.v && o.e>0).sort((a,b)=>b.e-a.e).slice(0,15);
+    const prm = s=>s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'—';
+    h += `<div class="rv-pb"></div><div class="rv-two"><div><div class="rv-sec">Lojas que mais venderam${G?' · '+G:''}</div><table class="rv-tb"><thead><tr><th>Loja</th>${G?'':'<th>Reg.</th>'}<th>Promotor</th><th>Vendas</th><th>Estoque</th></tr></thead><tbody>${top.map(o=>`<tr><td>${o.s.name}</td>${G?'':`<td>${o.s.regional}</td>`}<td>${prm(o.s)}</td><td><b>${fI(o.v)}</b></td><td>${fI(o.e)}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table></div>
+      <div><div class="rv-sec">Lojas sem venda com estoque${G?' · '+G:''}</div><table class="rv-tb"><thead><tr><th>Loja</th>${G?'':'<th>Reg.</th>'}<th>Promotor</th><th>Estoque</th><th>Trânsito</th></tr></thead><tbody>${sv.map(o=>`<tr><td>${o.s.name}</td>${G?'':`<td>${o.s.regional}</td>`}<td>${prm(o.s)}</td><td><b>${fI(o.e)}</b></td><td>${fI(o.t)}</td></tr>`).join('')||'<tr><td colspan="5">Nenhuma 🎉</td></tr>'}</tbody></table>${semVE.length>15?`<div class="rv-how">+ ${semVE.length-15} lojas nessa situação.</div>`:''}</div></div>`;
+    h += `<div class="rv-how">Como ler: <b>Realizado</b> = ${FO?'ativações FOTA da Claro':'sell-out das lojas próprias + agente autorizado + e-commerce'} no período; <b>Meta</b> = planilha META da Claro${rvSt.per==='sem'?' × 7 ÷ dias do mês':''}; <b>Esperado</b> = meta proporcional aos dias corridos; <b>Status</b>: atingida · no ritmo (projeção ≥ meta) · atenção (80–99%) · abaixo. Lojas = lojas próprias (sell-out). Gerado em ${new Date().toLocaleDateString('pt-BR')}.</div>`;
+    page.innerHTML = h;
+    const nt = document.getElementById('rv-notes'); if(nt) nt.oninput = ()=>{ try{ localStorage.setItem(`rvNotes_claro_${G||'BR'}_${rvSt.per}_${fim}`, nt.innerText); }catch(e){} };
+    const hint = $('rv-hint'); hint.className = 'rv-hint'; hint.textContent = `${scope} · ${perLab} · até ${dd(fim)}`;
+  }
   function renderRelMes(){
+    try{ renderRelClaro(); }catch(e){ console.error('relclaro', e); }
     const host = document.getElementById('rm-host'); if(!host) return;
     const REF = DATA.meta.reference_date, day = +REF.slice(8,10), dim = DATA.meta.days_in_month||31, dRest = dim-day;
     const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
