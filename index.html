@@ -1851,11 +1851,11 @@
   .rvd-d{min-width:22px; font-weight:800;} .rvd-d.z{color:#D1D5DB; font-weight:400;} .rvd-t{background:#FFF5F4;} .rvd-e{background:#F3FAF5; color:#14532D;} .rvd-e.z{color:#B91C1C; font-weight:700;} .rvd-e.oc{color:#9CA3AF; font-style:italic; font-size:10.5px; background:#F9FAFB;}
   table.rvd-tb tr.tot td{background:#F6E3E0; font-weight:800; border-top:2px solid #5E120B;}
   .rv-pdf .rv-br-b{display:block !important;} @media print{ body.rv-printing .rv-br-b{display:block !important;} }
-  .rq-kpis{display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:10px; margin:12px 0 14px;}
-  .rq-k{border:1px solid #EDE3E1; border-radius:12px; padding:12px 14px; background:#fff;} .rq-k.main{background:linear-gradient(135deg,#7A0F0A,#C8102E); border:none; color:#fff;}
-  .rq-k > span{display:block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#8A6B67;} .rq-k.main > span{color:#FBD5D0;}
-  .rq-k b{display:block; font-size:24px; font-weight:800; color:#5E120B; margin:4px 0 2px; line-height:1.1;} .rq-k.main b{color:#fff; font-size:28px;} .rq-k b small{font-size:13px; font-weight:600;}
-  .rq-k em{font-style:normal; font-size:11.5px; color:#6B7280;} .rq-k.main em{color:#FDE8E5;} .rq-k.main .rq-v{background:rgba(255,255,255,.18); color:#fff;}
+  .rq-kpis{display:flex; flex-wrap:wrap; border:1px solid #EDE3E1; border-radius:12px; background:#fff; margin:12px 0 14px; overflow:hidden;}
+  .rq-k{flex:1 1 170px; padding:12px 16px; border-left:1px solid #F1E8E6; min-width:0;} .rq-k:first-child{border-left:none;} .rq-k.main{border-left:4px solid #C8102E; background:#FFF7F6;}
+  .rq-k > span{display:block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#8A6B67; white-space:nowrap;}
+  .rq-k b{display:block; font-size:22px; font-weight:800; color:#5E120B; margin:3px 0 3px; line-height:1.1;} .rq-k b small{font-size:12px; font-weight:600;}
+  .rq-k em{font-style:normal; font-size:11px; color:#6B7280; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .rq-k em .rq-v{font-size:10.5px; padding:1px 6px;}
   .rq-wrap{overflow-x:auto; border:1px solid #EDE3E1; border-radius:12px;}
   table.rq-tb{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums;}
   table.rq-tb th{background:#5E120B; color:#fff; font-size:11px; font-weight:700; padding:9px 7px; text-align:center; white-space:nowrap; vertical-align:bottom;} table.rq-tb th small{display:block; font-size:9.5px; font-weight:500; opacity:.75;}
@@ -1872,7 +1872,6 @@
   .rq-t{font-weight:700;} .rq-t.g{color:#0B7A3B;} .rq-t.a{color:#B45309;} .rq-t.r{color:#C0231A;} td.best{font-weight:800; color:#5E120B;}
   .rq-a{display:flex; gap:6px; justify-content:flex-end;} .rq-a button{font:inherit; font-size:12px; font-weight:700; width:26px; height:26px; padding:0; border-radius:7px; cursor:pointer; border:1px solid #E5D5D2; background:#fff; color:#8E1B11;} .rq-a button.rg-x{background:#C8102E; border-color:#C8102E; color:#fff;} .rq-a button:hover{filter:brightness(.95);}
   .rq-leg{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:#6B7280; margin-top:8px;} .rq-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px;} .rq-leg i.g{background:#0B7A3B;} .rq-leg i.a{background:#B45309;} .rq-leg i.r{background:#C0231A;}
-  @media (max-width:1100px){ .rq-kpis{grid-template-columns:repeat(2,1fr);} }
   #rg-cards.rg-cards{display:block;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
@@ -14146,11 +14145,11 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const lwLab = W(wks[wks.length-2]);
     host.innerHTML = `
       <div class="rq-kpis">
-        <div class="rq-k main"><span>Venda no mês · lojas próprias</span><b>${fmtInt(T.mes)} <small>un.</small></b><em>${pc(crT)} vs mesmos ${dMes} dias do mês anterior</em></div>
+        <div class="rq-k main"><span>Venda no mês</span><b>${fmtInt(T.mes)} <small>un.</small></b><em>${pc(crT)} vs mesmos ${dMes} dias</em></div>
         <div class="rq-k"><span>Projeção do mês</span><b>${fmtInt(T.proj)} <small>un.</small></b><em>no ritmo de ${f1(T.mes/dMes)} un./dia</em></div>
-        <div class="rq-k"><span>Melhor regional</span><b>${best?best.g:'—'}</b><em>${best?pc(best.cr)+' vs mês anterior':''}</em></div>
-        <div class="rq-k"><span>Mais caiu</span><b>${worst?worst.g:'—'}</b><em>${worst?pc(worst.cr)+' vs mês anterior':''}</em></div>
-        <div class="rq-k"><span>Mais ruptura</span><b>${rupW?rupW.g:'—'}</b><em>${rupW?`<span class="rq-v r">${f1(rupW.rup)}%</span> dos modelos zerados · ${rupW.lz} lojas`:''}</em></div>
+        <div class="rq-k"><span>Mais cresceu</span><b>${best?best.g:'—'}</b><em>${best?pc(best.cr)+' vs mês ant.':''}</em></div>
+        <div class="rq-k"><span>Mais caiu</span><b>${worst?worst.g:'—'}</b><em>${worst?pc(worst.cr)+' vs mês ant.':''}</em></div>
+        <div class="rq-k"><span>Mais ruptura</span><b>${rupW?rupW.g:'—'}</b><em>${rupW?`<span class="rq-v r">${f1(rupW.rup)}%</span> zerado · ${rupW.lz} lojas`:''}</em></div>
       </div>
       <div class="rq-wrap"><table class="rq-tb">
         <thead><tr><th class="l">Regional</th><th class="l" style="min-width:230px;">Venda no mês <small>barra clara = projeção</small></th><th>% do total</th><th>vs mês ant.</th><th>Projeção</th><th>Semanas <small>8 últimas · ${lwLab}</small></th>
