@@ -1531,6 +1531,23 @@
   .avb-r{padding:11px 4px; border-bottom:1px solid #F1F1F3;} .avb-r:last-child{border-bottom:0;} .avb-r > b{font-size:13.5px; color:#111827;}
   .avb-b{display:flex; align-items:center; gap:8px;} .avb-b > span{white-space:nowrap; font-size:13px; color:#111827; min-width:52px;} .avb-b small{color:#9CA3AF; font-size:11px; font-weight:500;}
   .avb-t{flex:1; height:10px; background:#F3F4F6; border-radius:5px; overflow:hidden;} .avb-t i{display:block; height:100%; background:#DA291C; border-radius:5px;} .avb-t.g i{background:#6B7280;}
+  .acb-k{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px;} .acb-k > div{display:flex; flex-direction:column; gap:2px; padding:10px 12px; border:1px solid #E5E7EB; border-radius:10px;}
+  .acb-k > div > span{font-size:10.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.04em;} .acb-k b{font-size:24px; font-weight:800; color:#111827; line-height:1.15;} .acb-k b.acb-r{color:#DA291C; text-align:left;} .acb-k b.acb-g{color:#4B5563;} .acb-k small{font-size:11.5px; color:#6B7280;}
+  .acb-p{display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px;} .acb-p.up{background:#E7F6EE; color:#047857;} .acb-p.dn{background:#FDECEA; color:#B91C1C;}
+  .acb-bar{margin:22px 4px 0;} .acb-trk{position:relative; height:22px; background:#F3F4F6; border-radius:6px;}
+  .acb-trk i{position:absolute; left:0; top:0; bottom:0; border-radius:6px;} .acb-trk i.rl{background:#DA291C;} .acb-trk i.pj{background:repeating-linear-gradient(135deg,#F5B5AF 0 6px,#FAD4D0 6px 12px);}
+  .acb-m{position:absolute; top:-5px; bottom:-5px; width:2px; margin-left:-1px; background:#374151;} .acb-m.ps{background:#9CA3AF;}
+  .acb-lb{position:relative; height:20px; margin-top:4px; font-size:10.5px; color:#6B7280;} .acb-lb span{position:absolute; transform:translateX(-50%); white-space:nowrap;} .acb-lb span:last-child{transform:translateX(-100%); font-weight:700; color:#374151;}
+  .acb-lg{display:flex; gap:16px; font-size:11.5px; color:#6B7280; margin-top:8px;} .acb-lg i{display:inline-block; width:12px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .acb-lg i.rl{background:#DA291C;} .acb-lg i.pj{background:repeating-linear-gradient(135deg,#F5B5AF 0 3px,#FAD4D0 3px 6px);} .acb-lg i.mk{width:2px; background:#374151;}
+  .acb-f{margin-top:12px; font-size:12.5px; color:#374151; background:#F9FAFB; border-radius:8px; padding:9px 12px;}
+  .gl-list{margin-top:10px;} .gl-h, .gl-r{display:grid; grid-template-columns:28px minmax(0,1fr) 96px 110px; gap:10px; align-items:center;}
+  .gl-h{font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.04em; padding:0 2px 6px; border-bottom:1px solid #E5E7EB;} .gl-h span:nth-child(3){text-align:center;}
+  .gl-r{padding:8px 2px; border-bottom:1px solid #F1F1F3;} .gl-r:last-child{border-bottom:0;}
+  .gl-n{display:inline-flex; width:22px; height:22px; border-radius:50%; align-items:center; justify-content:center; font-size:11px; font-weight:800;} .gl-n.up{background:#E7F6EE; color:#047857;} .gl-n.dn{background:#FDECEA; color:#B91C1C;}
+  .gl-s{min-width:0;} .gl-s b{display:block; font-size:12.5px; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .gl-s small{font-size:11px; color:#9CA3AF;}
+  .gl-v{text-align:center; font-size:12.5px; white-space:nowrap;}
+  .gl-d{display:flex; align-items:center; gap:8px;} .gl-t{flex:1; height:8px; background:#F3F4F6; border-radius:4px; overflow:hidden;} .gl-t i{display:block; height:100%; border-radius:4px;} .gl-t i.up{background:#10B981;} .gl-t i.dn{background:#DA291C;}
+  .gl-d b{font-size:13px; min-width:28px; text-align:right;} .gl-d b.up{color:#047857;} .gl-d b.dn{color:#B91C1C;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1934,9 +1951,9 @@
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Acumulado do mês</div></div>
-        <div class="panel-note">Unidades acumuladas no mês. Vermelho = realizado até hoje · preto pontilhado = projeção no ritmo atual · cinza tracejado = mês anterior, para comparar.</div>
-        <div class="chart-box-lg"><canvas id="chart-mensal-acum"></canvas></div>
-        <div id="mensal-acum-caption" class="panel-note" style="margin-top:10px;"></div>
+        <div class="panel-note">Quanto já vendemos no mês, onde chegamos no ritmo atual e quanto o mês anterior fez.</div>
+        <div id="mensal-acum-bars" class="acb"></div>
+        <div id="mensal-acum-caption" class="panel-note" style="margin-top:10px; display:none;"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Ativação e produtividade por regional</div></div>
@@ -1949,7 +1966,7 @@
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Participação de vendas por regional</div></div>
         <div class="panel-note">Fatia de cada regional no sell-out do mês vigente (canal Own Store).</div>
-        <div class="chart-box-lg"><canvas id="chart-mensal-share-pie"></canvas></div>
+        <div id="mensal-share-bars" style="--lw:60px; display:flex; flex-direction:column; gap:12px; margin-top:12px;"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Mix de modelos no mês</div></div>
@@ -1961,17 +1978,13 @@
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Ganhando mais</div></div>
-        <div class="panel-note">Lojas vendendo mais do que venderam nos mesmos dias do mês anterior, em unidades.</div>
-        <div class="table-scroll" style="max-height:420px;">
-          <table><thead><tr><th>Loja</th><th>Regional</th><th>Este mês</th><th>Mês ant. (dias equiv.)</th><th>Diferença</th></tr></thead><tbody id="mr-up-body"></tbody></table>
-        </div>
+        <div class="panel-note">Top 10 lojas que mais cresceram contra os mesmos dias do mês anterior (em unidades).</div>
+        <div class="gl-list" id="mr-up-body"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Perdendo mais</div></div>
-        <div class="panel-note">O mesmo ao contrário — essas são as ligações a fazer enquanto o mês ainda pode ser salvo.</div>
-        <div class="table-scroll" style="max-height:420px;">
-          <table><thead><tr><th>Loja</th><th>Regional</th><th>Este mês</th><th>Mês ant. (dias equiv.)</th><th>Diferença</th></tr></thead><tbody id="mr-down-body"></tbody></table>
-        </div>
+        <div class="panel-note">Top 10 lojas que mais caíram — as ligações a fazer enquanto o mês ainda pode ser salvo.</div>
+        <div class="gl-list" id="mr-down-body"></div>
       </div>
     </div>
 
@@ -8379,18 +8392,22 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         ctx.restore();
       }
     };
-    if(chartMensalAcum) chartMensalAcum.destroy();
-    chartMensalAcum = new Chart(document.getElementById('chart-mensal-acum'), {
-      type:'line',
-      data:{ labels, datasets:[
-        { label:`${meta.month_label} acumulado`, data:realVals, borderColor:BLUE, backgroundColor:'transparent', fill:false, tension:.25, pointRadius:0, borderWidth:2.4, spanGaps:false },
-        { label:`projeção a ${rate14.toFixed(1).replace('.',',')} un./dia (últimos ${window14}d)`, data:projVals, borderColor:'#2B2B2B', borderDash:[3,3], backgroundColor:'transparent', fill:false, tension:0, pointRadius:0, borderWidth:2, spanGaps:false },
-        { label:`${meta.prev_month_label} fechou em ${fmtInt(prevFullClose)}`, data:prevVals, borderColor:GRAY, borderDash:[6,4], backgroundColor:'transparent', fill:false, tension:.25, pointRadius:0, borderWidth:1.6, spanGaps:false },
-      ]},
-      plugins:[todayLinePlugin3],
-      options:{ layout:{padding:{top:14}}, plugins:{legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:8, boxHeight:8, padding:14, font:{size:10.5}}}},
-        scales:{ y:{beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5}}, x:{grid:{display:false}, ticks:{maxTicksLimit:8}} } }
-    });
+    { const box = document.getElementById('mensal-acum-bars'); if(box){
+      const real = w.cumulativeByDay[daysElapsed-1]||0, prevSame = prevCumByDay[daysElapsed-1]||0, rest = totalDays-daysElapsed;
+      const top = Math.max(1, prevFullClose, projTotal), P = v=>Math.min(100, v/top*100).toFixed(2);
+      const need = rest>0 ? Math.max(0, Math.ceil((prevFullClose-real)/rest)) : 0;
+      const f1 = v=>v.toFixed(1).replace('.',',');
+      const gp = projGrowth==null ? '' : `<span class="acb-p ${projGrowth>=0?'up':'dn'}">${projGrowth>=0?'▲ +':'▼ '}${String(Math.abs(projGrowth)).replace('.',',')}% vs ${meta.prev_month_label}</span>`;
+      box.innerHTML = `<div class="acb-k">
+          <div><span>Realizado</span><b class="acb-r">${fmtInt(real)}</b><small>até o dia ${daysElapsed} de ${totalDays}</small></div>
+          <div><span>Projeção do mês</span><b>${fmtInt(projTotal)}</b><small>${gp}</small></div>
+          <div><span>${meta.prev_month_label} fechou</span><b class="acb-g">${fmtInt(prevFullClose)}</b><small>até o dia ${daysElapsed}: ${fmtInt(prevSame)}</small></div></div>
+        <div class="acb-bar"><div class="acb-trk"><i class="pj" style="width:${P(projTotal)}%"></i><i class="rl" style="width:${P(real)}%"></i>
+          <span class="acb-m ps" style="left:${P(prevSame)}%"></span><span class="acb-m pf" style="left:${P(prevFullClose)}%"></span></div>
+          <div class="acb-lb"><span style="left:${P(prevSame)}%">${meta.prev_month_label} dia ${daysElapsed}</span><span style="left:${P(prevFullClose)}%">${meta.prev_month_label} fechado</span></div></div>
+        <div class="acb-lg"><span><i class="rl"></i>Realizado</span><span><i class="pj"></i>Projeção no ritmo atual</span><span><i class="mk"></i>Mês anterior</span></div>
+        <div class="acb-f">Ritmo atual <b>${f1(rate14)} un./dia</b> (últimos ${window14} dias) · para igualar ${meta.prev_month_label} precisa de <b>${fmtInt(need)} un./dia</b> nos ${rest} dias que faltam.</div>`;
+    } }
     document.getElementById('mensal-acum-caption').innerHTML = LANG==='en' ? `The dotted black line continues from today at the pace of the last ${window14} days. It reaches <b>${fmtInt(projTotal)} units</b>, ${growthCell(projGrowth)} over ${meta.prev_month_label}.` : `A linha preta pontilhada segue a partir de hoje no ritmo dos últimos ${window14} dias. Ela chega em <b>${fmtInt(projTotal)} un.</b>, ${growthCell(projGrowth)} sobre ${meta.prev_month_label}.`;
 
     // Ativação e produtividade por regional
@@ -8416,15 +8433,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       .sort((a,b)=>b.val-a.val).filter(x=>x.val>0);
     const shareTotalReg = Math.max(1, shareByReg.reduce((a,x)=>a+x.val,0));
     const sharePctReg = shareByReg.map(x=>Math.round(x.val/shareTotalReg*1000)/10);
-    if(chartMensalSharePie) chartMensalSharePie.destroy();
-    chartMensalSharePie = new Chart(document.getElementById('chart-mensal-share-pie'), {
-      type:'pie',
-      data:{ labels:shareByReg.map(x=>x.r), datasets:[{ data:shareByReg.map(x=>x.val), pctLabels:sharePctReg,
-        backgroundColor:shareByReg.map((_,i)=>REGIONAL_PALETTE[i%REGIONAL_PALETTE.length]), borderColor:'#fff', borderWidth:2 }]},
-      plugins:[pieSliceLabelPlugin],
-      options:{ plugins:{legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:8, boxHeight:8, padding:14, font:{size:10.5}}},
-        tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmtInt(ctx.raw)} un. (${sharePctReg[ctx.dataIndex]}%)`}}} }
-    });
+    { const host = document.getElementById('mensal-share-bars'); if(host){ const mx = Math.max(1,...shareByReg.map(x=>x.val));
+      host.innerHTML = shareByReg.map((x,i)=>`<div class="mx-row"><div class="mx-lab">${x.r}</div><div class="mx-trk"><i style="width:${Math.max(1.5,x.val/mx*100)}%; background:${i===0?'#DA291C':'#E8746B'};"></i></div><div class="mx-val"><b>${String(sharePctReg[i]).replace('.',',')}%</b><span>${fmtInt(x.val)} un.</span></div></div>`).join('')
+        + `<div class="mx-tot"><span>Total no mês</span><b>${fmtInt(shareTotalReg)} un.</b></div>`; } }
 
     // Mix de modelos no mês — lista com barras (HTML)
     { const MIXC = {'JOVI Y21 5G 256GB':'#DA291C','JOVI V70 5G 512GB':'#1F2937','JOVI X300 FE 5G 256GB':'#1A9463','JOVI X300 ULTRA 5G 512GB':'#2F80ED'};
@@ -8443,14 +8454,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const withMove = w.perStore.filter(p=>p.curPartial>0 || p.prevMatchedPartial>0);
     const up = [...withMove].sort((a,b)=>b.diff-a.diff).slice(0,10).filter(p=>p.diff>0);
     const down = [...withMove].sort((a,b)=>a.diff-b.diff).slice(0,10).filter(p=>p.diff<0);
-    function rowsFor(list){
-      return list.map(p=>`
-        <tr><td><div class="store-name">${p.name}</div><div class="store-code">${p.code}</div></td>
-        <td>${p.regional||'—'}</td><td>${fmtInt(p.curPartial)}</td><td>${fmtInt(p.prevMatchedPartial)}</td>
-        <td class="delta ${p.diff>0?'up':'down'}">${p.diff>0?'+':''}${fmtInt(p.diff)}</td></tr>`).join('');
+    const mxD = Math.max(1,...up.map(p=>p.diff),...down.map(p=>-p.diff));
+    function rowsFor(list, isUp){
+      return `<div class="gl-h"><span>#</span><span>Loja</span><span>Mês ant. → este mês</span><span>Diferença</span></div>` + list.map((p,i)=>`<div class="gl-r"><span class="gl-n ${isUp?'up':'dn'}">${i+1}</span>
+        <div class="gl-s"><b>${p.name}</b><small>${p.code} · ${p.regional||'—'}</small></div>
+        <div class="gl-v"><span class="ex-mu">${fmtInt(p.prevMatchedPartial)}</span> → <b>${fmtInt(p.curPartial)}</b></div>
+        <div class="gl-d"><div class="gl-t"><i class="${isUp?'up':'dn'}" style="width:${Math.round(Math.abs(p.diff)/mxD*100)}%"></i></div><b class="${isUp?'up':'dn'}">${p.diff>0?'+':''}${fmtInt(p.diff)}</b></div></div>`).join('');
     }
-    document.getElementById('mr-up-body').innerHTML = rowsFor(up) || `<tr><td colspan="5" style="text-align:center; padding:20px;" class="muted">Nenhuma loja com alta no período.</td></tr>`;
-    document.getElementById('mr-down-body').innerHTML = rowsFor(down) || `<tr><td colspan="5" style="text-align:center; padding:20px;" class="muted">Nenhuma loja com queda no período.</td></tr>`;
+    document.getElementById('mr-up-body').innerHTML = up.length ? rowsFor(up,true) : `<div class="muted" style="text-align:center; padding:20px;">Nenhuma loja com alta no período.</div>`;
+    document.getElementById('mr-down-body').innerHTML = down.length ? rowsFor(down,false) : `<div class="muted" style="text-align:center; padding:20px;">Nenhuma loja com queda no período.</div>`;
   }
 
   // ---------------- MODELOS NO MÊS ----------------
