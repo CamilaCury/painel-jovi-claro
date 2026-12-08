@@ -1630,6 +1630,9 @@
   .pd-mx td{padding:8px 6px;} .pd-mx td b{font-size:13.5px;} .pd-mx td small{display:block; font-size:10.5px; color:#6B7280; font-weight:500;}
   .pd-wd{display:grid; grid-template-columns:repeat(7,1fr); gap:12px; height:190px; margin-top:10px; align-items:end;} .pd-wc{display:flex; flex-direction:column; align-items:center; gap:4px; height:100%;} .pd-wc b{font-size:14px;}
   .pd-wb{flex:1; width:100%; max-width:60px; display:flex; align-items:flex-end; border-bottom:1px solid #E5E7EB;} .pd-wb i{display:block; width:100%; border-radius:6px 6px 0 0;} .pd-wl{font-size:12px; font-weight:700; color:#4B5563;}
+  .cr-sec{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; margin:14px 0 0; background:#fff;}
+  .cr-eqg{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px;} .cr-eq{border:1px solid #F1F1F3; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column;} .cr-eq b{font-size:22px;} .cr-eq span{font-size:12px; color:#374151;} .cr-eq small{font-size:11px; color:#9CA3AF;}
+  .cr-rz td{padding:6px 6px; font-size:12px;} .cr-rz td.l{font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis;} .cr-rz td.z{background:#FDECEA; color:#B91C1C; font-weight:800;} .cr-rz small{color:#9CA3AF; font-size:10.5px;} .cr-rz thead th{position:sticky; top:0; background:#fff; z-index:1;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3381,7 +3384,7 @@
             <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11.5px; color:var(--ink-500);">Semanas:</span>
               <input type="number" id="cr-line-weeks" min="3" max="26" value="8" style="width:56px; font-size:11.5px; padding:5px 8px; border-radius:6px; border:1px solid var(--line-2); background:var(--surface-0);"></div>
           </div>
-          <div class="chart-box-lg" style="height:230px;"><canvas id="chart-cr-line"></canvas></div>
+          <div id="cr-line-bars"></div><div style="display:none;"><canvas id="chart-cr-line"></canvas></div>
         </div>
         <div class="panel" style="padding:12px 14px;">
           <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -3389,10 +3392,11 @@
             <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11.5px; color:var(--ink-500);">Semanas:</span>
               <input type="number" id="cr-week-count" min="2" max="12" value="4" style="width:56px; font-size:11.5px; padding:5px 8px; border-radius:6px; border:1px solid var(--line-2); background:var(--surface-0);"></div>
           </div>
-          <div class="chart-box-lg" style="height:230px;"><canvas id="chart-cr-reg"></canvas></div>
+          <div id="cr-reg-tt"></div><div style="display:none;"><canvas id="chart-cr-reg"></canvas></div>
         </div>
       </div>
-      <div class="panel-title" style="font-size:13px; margin:4px 0 6px;">Por regional</div>
+      <div id="cr-extra"></div>
+      <div class="panel-title" style="font-size:13px; margin:16px 0 6px;">Por regional</div>
       <div class="table-scroll"><table id="cr-reg"><thead id="cr-reg-head"></thead><tbody id="cr-reg-body"></tbody></table></div>
       <div class="panel-title" id="cr-loja-title" style="font-size:13px; margin:16px 0 6px;">Por loja</div>
       <div class="cr-chips" id="cr-regchips"></div>
@@ -4782,6 +4786,65 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + rows.map(r=>{ const v = r.v, mx = Math.max(1,...v), col = r.color || '#DA291C';
         return `<tr class="${r.total?'tot':''}${r.muted?' mu':''}"><td class="l">${r.name}</td><td class="sp">${spark(v, r.total?'#111827':col)}</td>${v.map((q,i)=>{ const p = i ? pc(q,v[i-1]) : undefined, a = q/mx;
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
+  }
+  // ---- Lojas Core: core × resto, equipe, ruptura, alerta, mix ----
+  function renderCoreExtras(storesIn){
+    const host = document.getElementById('cr-extra'); if(!host) return;
+    const REF = DATA.meta.reference_date, day = +REF.slice(8,10);
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const m0 = REF.slice(0,8)+'01', pm0 = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-2, 1)).toISOString().slice(0,10), pm1 = addD(pm0, day-1);
+    const mLab = MN[+REF.slice(5,7)-1], pmLab = MN[+pm0.slice(5,7)-1];
+    const stores = storesIn.filter(s=>!s.fechada), core = stores.filter(s=>s.core), rest = stores.filter(s=>!s.core);
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const shN = p=>p.replace('JOVI ','').replace(' 5G','');
+    const codes = new Set(stores.map(s=>s.code)), C = {}, P = {}, CP = {}, RP = {};
+    const coreSet = new Set(core.map(s=>s.code));
+    (DATA.devSales||[]).forEach(x=>{ if(!codes.has(x.k) || !isDv(x.p) || x.d>REF) return; if(modelFilter && x.p!==modelFilter) return;
+      if(x.d>=m0){ C[x.k]=(C[x.k]||0)+x.q; const t = coreSet.has(x.k) ? CP : RP; t[x.p]=(t[x.p]||0)+x.q; } else if(x.d>=pm0 && x.d<=pm1) P[x.k]=(P[x.k]||0)+x.q; });
+    const sum = (L,src)=>L.reduce((a,st)=>a+(src[st.code]||0),0);
+    const cC = sum(core,C), cP = sum(core,P), rC = sum(rest,C), rP = sum(rest,P), f1 = v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
+    const pcv = (a,b)=> b>0 ? Math.round((a/b-1)*100) : (a>0?null:0);
+    const chp = (a,b)=>{ const v = pcv(a,b); return v===null ? '<span class="jr-p up">novo</span>' : v===0 ? '<span class="jr-p">=</span>' : `<span class="jr-p ${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v}%</span>`; };
+    const sec = (t,note,body)=>`<div class="cr-sec"><div class="panel-title" style="font-size:13px;">${t}</div><div class="panel-note">${note}</div>${body}</div>`;
+    let html = '';
+    // 1) core × resto
+    const pc = core.length ? cC/core.length : 0, pr = rest.length ? rC/rest.length : 0;
+    html += sec(`Core × resto da rede · ${mLab} até ${dd(REF)}`, `Contra os mesmos ${day} dias de ${pmLab}. Venda por loja = unidades ÷ todas as lojas do grupo.`,
+      `<div class="mt-top" style="grid-template-columns:repeat(4,1fr);"><div><span>Peso das Core na venda</span><b>${cC+rC?Math.round(cC/(cC+rC)*100):0}%</b><small>${core.length} de ${stores.length} lojas (${Math.round(core.length/Math.max(1,stores.length)*100)}% da rede)</small></div>
+        <div><span>Venda por loja · Core</span><b>${f1(pc)}</b><small>resto da rede: ${f1(pr)} · ${pr?f1(pc/pr)+'× mais':''}</small></div>
+        <div><span>Core vendeu</span><b>${fmtInt(cC)}</b><small>${chp(cC,cP)} vs ${fmtInt(cP)}</small></div>
+        <div><span>Resto vendeu</span><b>${fmtInt(rC)}</b><small>${chp(rC,rP)} vs ${fmtInt(rP)}</small></div></div>`);
+    // 2) equipe
+    const ft = core.filter(s=>s.promotor==='FULL TIME'), pt = core.filter(s=>s.promotor==='PART TIME'), np = core.filter(s=>s.promotor!=='FULL TIME'&&s.promotor!=='PART TIME'), em = core.filter(s=>s.embaixador);
+    const desc = core.filter(s=>s.promotor!=='FULL TIME'&&s.promotor!=='PART TIME'&&!s.embaixador).sort((a,b)=>(C[b.code]||0)-(C[a.code]||0));
+    const eq = (l,L,col)=>`<div class="cr-eq"><b style="color:${col}">${L.length}</b><span>${l}</span><small>${L.length?f1(sum(L,C)/L.length):'—'} un./loja</small></div>`;
+    html += sec('Equipe nas lojas Core', 'Quantas Core têm promotor e embaixador, e quanto vendem por loja em cada caso.',
+      `<div class="cr-eqg">${eq('promotor full time',ft,'#047857')}${eq('promotor part time',pt,'#B45309')}${eq('sem promotor',np,'#B91C1C')}${eq('com embaixador',em,'#DA291C')}</div>
+      <div class="jr-slh" style="margin-top:10px;">Core descobertas · sem promotor e sem embaixador (${desc.length})</div><div class="pm-zl">${desc.map(s=>`<span>${s.name.replace(/^L[SR] /,'')} <small>${s.regional} · ${C[s.code]||0} un.</small></span>`).join('') || '<span class="ex-mu" style="background:none;">nenhuma — todas as Core têm promotor ou embaixador</span>'}</div>`);
+    // 3) ruptura (loja × modelo)
+    const MOD = DATA.products.filter(p=>!p.is_accessory && isDv(p.product) && !PHASE_OUT_PRODUCTS.has(p.product) && core.some(s=>(s.allowed_products||[]).includes(p.product))).map(p=>p.product);
+    const sp = (st,p)=>(st.products||[]).find(y=>y.product===p)||{};
+    const RZ = core.map(s=>({s, z:MOD.filter(p=>(s.allowed_products||[]).includes(p) && !((sp(s,p).estoque||0)>0)).length})).sort((a,b)=>b.z-a.z || (C[b.s.code]||0)-(C[a.s.code]||0));
+    const nz = RZ.filter(r=>r.z).length;
+    html += sec('Ruptura nas lojas Core', `Estoque de cada modelo em linha nas Core. Vermelho = modelo do cluster zerado (${nz} de ${core.length} Core com algum modelo zerado). "—" = fora do cluster da loja. Entre parênteses, o trânsito.`,
+      `<div class="tt-wrap" style="max-height:420px; overflow:auto;"><table class="tt cr-rz"><thead><tr><th class="l">Loja</th><th>Regional</th>${MOD.map(p=>`<th>${shN(p).replace(/ \d+GB/,'')}</th>`).join('')}<th>Venda ${mLab}</th></tr></thead><tbody>`
+      + RZ.map(r=>`<tr><td class="l">${r.s.name}</td><td>${r.s.regional}</td>${MOD.map(p=>{ const inc = (r.s.allowed_products||[]).includes(p), e = sp(r.s,p).estoque||0, t = sp(r.s,p).transferencia||0;
+          return !inc ? '<td><span class="ex-mu">—</span></td>' : e>0 ? `<td>${e}${t?` <small>(+${t})</small>`:''}</td>` : `<td class="z">0${t?` <small>(+${t})</small>`:''}</td>`; }).join('')}<td><b>${C[r.s.code]||0}</b></td></tr>`).join('') + '</tbody></table></div>');
+    // 4) core em alerta
+    const AL = core.map(s=>{ const c = C[s.code]||0, p = P[s.code]||0, lin = (s.products||[]).filter(y=>!PHASE_OUT_PRODUCTS.has(y.product) && isDv(y.product)), est = lin.reduce((a,y)=>a+(y.estoque||0),0);
+        const z = (RZ.find(r=>r.s===s)||{}).z||0, why = [];
+        if(!est) why.push('sem estoque'); else if(z) why.push(`${z} modelo(s) zerado(s)`);
+        if(s.promotor!=='FULL TIME' && s.promotor!=='PART TIME') why.push('sem promotor');
+        return {s, c, p, est, why, low: c < pr, fall: p>=3 && c < p*0.7}; }).filter(a=>a.low || a.fall).sort((a,b)=>(a.c-a.p)-(b.c-b.p));
+    html += sec(`Core em alerta · ${mLab} até ${dd(REF)}`, `Core vendendo abaixo da média das lojas comuns (${f1(pr)} por loja) ou caindo mais de 30% contra ${pmLab} (mesmos dias). ${AL.length} lojas.`,
+      `<div class="gl-list">${AL.map(a=>`<div class="gl-r" style="grid-template-columns:minmax(0,1fr) 50px 110px minmax(0,1fr);"><div class="gl-s"><b>${a.s.name}</b><small>${a.s.code}${a.s.embaixador?' · embaixador':''}${a.s.promotor?' · promotor '+a.s.promotor.toLowerCase():''}</small></div><span class="ex-mu">${a.s.regional}</span><span><span class="ex-mu">${a.p}</span> → <b>${a.c}</b> ${a.c<a.p?'<span class="jr-p dn">caiu</span>':'<span class="jr-p">abaixo</span>'}</span><span>${a.why.length?a.why.map(w=>`<span class="ex-c ${w==='sem estoque'?'r':'y'}" style="margin:1px;">${w}</span>`).join(''):'<span class="ex-mu">estoque e equipe ok — olhar execução</span>'}</span></div>`).join('') || '<div class="ex-mu" style="padding:12px;">Nenhuma Core em alerta.</div>'}</div>`);
+    // 5) mix core × resto
+    const PR = [...new Set([...Object.keys(CP),...Object.keys(RP)])].sort((a,b)=>(CP[b]||0)+(RP[b]||0)-(CP[a]||0)-(RP[a]||0)), tc = Math.max(1,cC), tr = Math.max(1,rC);
+    html += sec(`Mix de modelos · Core × resto · ${mLab} até ${dd(REF)}`, 'Quanto cada modelo pesa na venda das Core e no resto da rede.',
+      `<div class="fo-l" style="margin-top:8px;"><span><i class="f"></i>Core</span><span><i class="s"></i>Resto da rede</span></div>` + PR.map(p=>{ const a = (CP[p]||0)/tc*100, b = (RP[p]||0)/tr*100;
+        return `<div class="fo-r" style="grid-template-columns:150px 1fr 150px;"><b>${shN(p)}</b><div class="fo-b"><i class="f" style="width:${a.toFixed(1)}%"></i><i class="s" style="width:${b.toFixed(1)}%"></i></div><span><b>${Math.round(a)}%</b> <small class="ex-mu">core · ${Math.round(b)}% resto</small></span></div>`; }).join(''));
+    host.innerHTML = html;
   }
   // ---- Produtividade (un. por loja ativa) ----
   let pdWin = 'mes';
@@ -12316,6 +12379,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const nota = `${W(kL[0])} (${dd(kL[0])}) a ${W(mon0)} (até ${dd(REF)})${parc?' · * semana em andamento':''}`;
     document.getElementById('cr-wk-note').textContent = `${fmtInt(core.length)} lojas Core · ${nota}`;
     document.getElementById('cr-wk-note2').textContent = `${W(kC[0])} (${dd(kC[0])}) a ${W(mon0)}${parc?'*':''}`;
+    { const box = document.getElementById('cr-line-bars'); if(box){ const vals = kL.map(k=>wk[k]||0), n = vals.length, mx = Math.max(1,...vals), H = 210, TOP = 44, LAB = 24, BA = H-TOP-LAB;
+        const pts = vals.map((v,i)=>({x:(i+0.5)/n*100, y:TOP+BA*(1-v/mx)}));
+        const gp = (v,p)=>{ if(!p) return '<span class="mvb-p">—</span>'; const d = Math.round((v-p)/p*100); return `<span class="mvb-p ${d>=0?'up':'dn'}">${d>=0?'▲ +':'▼ '}${Math.abs(d)}%</span>`; };
+        box.innerHTML = `<div class="mvb-wrap"><div class="mvb-cols" style="height:${H}px;">${kL.map((k,i)=>{ const cur = k===mon0&&parc; return `<div class="mvb-c${cur?' cur':''}"><div class="mvb-top" style="height:${TOP}px;"><b>${fmtInt(vals[i])}</b>${cur?'<span class="mvb-p">em andamento</span>':i?gp(vals[i],vals[i-1]):'<span class="mvb-p">—</span>'}</div><div class="mvb-bar"><i style="height:${(vals[i]/mx*100).toFixed(1)}%"></i></div><div class="mvb-l" style="height:${LAB}px;">${lab(k)}</div></div>`; }).join('')}</div>
+          <svg class="mvb-tr" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px;"><polyline points="${pts.slice(0, parc?-1:undefined).map(p=>p.x.toFixed(2)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#111827" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${pts.slice(0, parc?-1:undefined).map(p=>`<span class="mvb-dot" style="left:${p.x}%; top:${p.y}px;"></span>`).join('')}</div>`; } }
+    { const box = document.getElementById('cr-reg-tt'); if(box){ const rg = ['SP','SE','S','NE','N','MW'].filter(r=>wkReg[r]||core.some(s=>s.regional===r));
+        box.innerHTML = trendTable(rg.map(r=>({name:r, v:kC.map(k=>(wkReg[r]||{})[k]||0)})).concat([{name:'Total', total:true, v:kC.map(k=>wk[k]||0)}]), kC.map(lab), {first:'Regional'}); } }
     if(chartCrLine) chartCrLine.destroy();
     chartCrLine = new Chart(document.getElementById('chart-cr-line'), { type:'line',
       data:{ labels:kL.map(lab), datasets:[{ label:'Sell-out semanal (Core)', data:kL.map(k=>wk[k]||0), borderColor:BLUE, backgroundColor:BLUE,
@@ -12338,6 +12408,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const body = document.getElementById('cr-body'); if(!body) return;
     const core = stores.filter(s=>s.core);
     try{ crWeekly(core); }catch(e){ console.warn('core semanal', e); }
+    try{ renderCoreExtras(stores); }catch(e){ console.warn('core extras', e); }
     const meta = DATA.meta;
     const act = core.filter(s=>s.sales_month>0);
     const sum = (arr,f)=>arr.reduce((a,s)=>a+(f(s)||0),0);
