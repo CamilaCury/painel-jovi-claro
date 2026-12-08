@@ -1814,6 +1814,7 @@
   .wd-t em{font-style:normal; font-weight:800; font-size:11.5px;} .wd-t em.up{color:#15803D;} .wd-t em.dn{color:#C0231A;} .wd-ft{font-size:11px; color:#6B7280; margin-top:6px;}
   .sg-pc.mu{background:#F3F4F6; color:#6B7280;} .cd-ok{color:#15803D;} .cd-bad{color:#B91C1C;} .cd-mid{color:#B45309;}
   .acc-g1{grid-template-columns:1fr !important;} .acc-t tr.acc-r{cursor:pointer;} .acc-t tr.acc-r:hover td, .acc-t tr.acc-r.on td{background:#FFF5F4;} .acc-t tr.acc-d > td{padding:6px 10px 12px !important; background:#FFFAF9;}
+  .cds-t tr.cds-r{cursor:pointer;} .cds-t tr.cds-r:hover td, .cds-t tr.cds-r.on td{background:#FFF5F4;} .cds-t tr.cds-s td{font-size:12px; color:#4B5563; background:#FCFCFD; padding:5px 8px;} .cds-t tr.cds-s td:first-child{padding-left:22px;} .cds-t tr.cds-s.p td{color:#111827; font-weight:600;} .cds-t tr.cds-s small{color:#15803D; font-size:10.5px; margin-left:4px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2613,7 +2614,7 @@
 
   <!-- ============ CD / CDL ============ -->
   <div class="view" id="view-cd">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:0 0 10px;"><div class="panel-title" style="font-size:16px;">Estoque nos CDs Claro</div><button type="button" class="xlreg-btn" title="Excel formatado: resumo por regional, uma aba por regional (loja a loja, por modelo e por cor) e uma aba do CD">⬇ Excel por regional</button></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:0 0 10px;"><div class="panel-title" style="font-size:16px;">Estoque nos CDs Claro</div><button type="button" class="sg-xl" id="cd-xl" title="Excel só do CD: estoque por CD, canal (grupo de depósito) e modelo">⬇ Excel do CD</button></div>
     <div id="cd-simple"></div>
     <div style="margin:12px 0 0;"><button type="button" class="btn-toggle" id="cd-more">Mostrar detalhe completo (depósitos, CDL e regional Claro)</button></div>
     <div id="cd-full" style="display:none; margin-top:12px;">
@@ -7105,27 +7106,72 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="wd-ft">Média 4 semanas = média das 4 últimas semanas fechadas naquele dia · lojas + AA + e-commerce.</div>`;
     document.getElementById('wd2-m').onchange = e=>{ wdM2 = e.target.value; renderWkWd(); };
   }
+  async function exportCdCanal(btn){
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando Excel…';
+    try{
+      const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+      const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'')+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':'');
+      const gName = g=>String(g||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace('Ecommerce','E-commerce').replace('Pme','PME');
+      const all = (DATA.cdPivot||[]).filter(r=>!regionalFilter || r.jovi===regionalFilter);
+      const mods = [...new Set(all.flatMap(r=>Object.keys(r.byProduct||{}).filter(p=>(isDv(p)||/BUDS|TWS/i.test(p)) && r.byProduct[p]>0)))]
+        .sort((a,b)=>(/BUDS|TWS/i.test(a)?2:PHASE_OUT_PRODUCTS.has(a)?1:0)-(/BUDS|TWS/i.test(b)?2:PHASE_OUT_PRODUCTS.has(b)?1:0) || all.reduce((t,r)=>t+(r.byProduct[b]||0),0)-all.reduce((t,r)=>t+(r.byProduct[a]||0),0));
+      const SD = DATA.meta.stock_date || DATA.meta.reference_date, dd = SD.slice(8,10)+'/'+SD.slice(5,7)+'/'+SD.slice(0,4);
+      const T = (v,st)=>({v, s:st||'txt'}), Nn = (v,st)=>({v: v||'', s:st||'num'});
+      const tot = r=>mods.reduce((a,p)=>a+((r.byProduct||{})[p]||0),0);
+      const cent = [...new Set(all.map(r=>r.centro))].map(c=>{ const rs = all.filter(r=>r.centro===c).filter(r=>tot(r)>0).sort((x,y)=>(x.grupo==='ESTOQUE PRINCIPAL'?0:1)-(y.grupo==='ESTOQUE PRINCIPAL'?0:1) || tot(y)-tot(x)); return {c, rs, name:(rs[0]||{}).sap||c, jovi:(rs[0]||{}).jovi||'', t:rs.reduce((a,r)=>a+tot(r),0)}; }).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
+      const sheets = [];
+      { const rows = [[T(`Estoque Jovi nos CDs Claro por canal · ${dd}`,'title')],[T('Canal = grupo de depósito da Claro dentro do CD. Só o Estoque Principal abastece as lojas próprias.','sub')],[],
+          [T('CD','hd'),T('Código','hd'),T('Regional Jovi','hd'),T('Canal','hd'), ...mods.map(p=>T(sh(p),'hd')), T('Total','hd2')]];
+        cent.forEach(o=>{ o.rs.forEach(r=>rows.push([T(o.name,'txtb'),T(o.c,'txtc'),T(o.jovi,'txtc'),T(gName(r.grupo), r.grupo==='ESTOQUE PRINCIPAL'?'txtb':'txt'), ...mods.map(p=>Nn((r.byProduct||{})[p])), Nn(tot(r),'numb')]));
+          rows.push([T(`Total ${o.name}`,'ttxt'),T('','ttxt'),T('','ttxt'),T('','ttxt'), ...mods.map(p=>Nn(o.rs.reduce((a,r)=>a+((r.byProduct||{})[p]||0),0),'tnum')), Nn(o.t,'tnum')]); });
+        rows.push([T('TOTAL GERAL','ttxt'),T('','ttxt'),T('','ttxt'),T('','ttxt'), ...mods.map(p=>Nn(all.reduce((a,r)=>a+((r.byProduct||{})[p]||0),0),'tnum')), Nn(cent.reduce((a,o)=>a+o.t,0),'tnum')]);
+        sheets.push({name:'CD por canal', tab:'DA291C', rows, cols:[14,9,11,22, ...mods.map(()=>12), 10], heights:{0:24,3:30}, freeze:{r:4,c:4}}); }
+      { const G = {}; all.forEach(r=>{ const g = gName(r.grupo); const o = G[g] = G[g]||{}; mods.forEach(p=>o[p]=(o[p]||0)+((r.byProduct||{})[p]||0)); });
+        const gs = Object.keys(G).sort((a,b)=>mods.reduce((t,p)=>t+G[b][p],0)-mods.reduce((t,p)=>t+G[a][p],0));
+        const rows = [[T(`Resumo por canal · ${dd}`,'title')],[],[T('Canal','hd'), ...mods.map(p=>T(sh(p),'hd')), T('Total','hd2'), T('% do CD','hd')]];
+        const gt = cent.reduce((a,o)=>a+o.t,0);
+        gs.forEach(g=>{ const t = mods.reduce((a,p)=>a+G[g][p],0); rows.push([T(g,'txtb'), ...mods.map(p=>Nn(G[g][p])), Nn(t,'numb'), T(gt?(Math.round(t/gt*1000)/10).toLocaleString('pt-BR')+'%':'','txtc')]); });
+        rows.push([T('TOTAL','ttxt'), ...mods.map(p=>Nn(gs.reduce((a,g)=>a+G[g][p],0),'tnum')), Nn(gt,'tnum'), T('100%','ttxt')]);
+        sheets.push({name:'Resumo por canal', tab:'5E120B', rows, cols:[24, ...mods.map(()=>12), 10, 10], heights:{0:24,2:30}, freeze:{r:3,c:1}}); }
+      const blob = await xlBuild(sheets);
+      const r = await xlDownload(`Estoque_CD_Claro_por_canal_${SD}.xlsx`, blob);
+      btn.textContent = r==='ok' ? '✓ Excel baixado' : r==='declined' ? 'Download cancelado' : 'Aguardando confirmação…';
+    }catch(e){ console.error(e); btn.textContent = 'Não deu para gerar — tente de novo'; }
+    setTimeout(()=>{ btn.textContent = old; btn.disabled = false; }, 3000);
+  }
+  let cdsOpen = new Set();
   function renderCdSimple(){
     const host = document.getElementById('cd-simple'); if(!host) return;
     const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
     const sh = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
-    const rows = (DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL' && (!regionalFilter || r.jovi===regionalFilter));
-    const mods = [...new Set(rows.flatMap(r=>Object.keys(r.byProduct||{}).filter(p=>isDv(p) && r.byProduct[p]>0)))].filter(p=>!modelFilter || p===modelFilter)
-      .sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)?1:0)-(PHASE_OUT_PRODUCTS.has(b)?1:0) || rows.reduce((t,r)=>t+(r.byProduct[b]||0),0)-rows.reduce((t,r)=>t+(r.byProduct[a]||0),0));
-    const L = rows.map(r=>{ const st = DATA.stores.filter(s=>!s.fechada && String(s.cdl||'').split(' ')[0]===r.centro);
-      const q = p=>r.byProduct[p]||0, tot = mods.reduce((a,p)=>a+q(p),0), v30 = st.reduce((a,s)=>a+(s.products||[]).filter(o=>isDv(o.product) && (!modelFilter || o.product===modelFilter)).reduce((x,o)=>x+(o.sales_30||0),0),0);
+    const all = (DATA.cdPivot||[]).filter(r=>!regionalFilter || r.jovi===regionalFilter);
+    const cent = [...new Set(all.map(r=>r.centro))];
+    const mods = [...new Set(all.flatMap(r=>Object.keys(r.byProduct||{}).filter(p=>isDv(p) && r.byProduct[p]>0)))].filter(p=>!modelFilter || p===modelFilter)
+      .sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)?1:0)-(PHASE_OUT_PRODUCTS.has(b)?1:0) || all.reduce((t,r)=>t+(r.byProduct[b]||0),0)-all.reduce((t,r)=>t+(r.byProduct[a]||0),0));
+    const gName = g=>String(g||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace('Ecommerce','E-commerce').replace('Pme','PME');
+    const L = cent.map(c=>{ const rs = all.filter(r=>r.centro===c), r0 = rs.find(r=>r.grupo==='ESTOQUE PRINCIPAL') || rs[0];
+      const st = DATA.stores.filter(s=>!s.fechada && String(s.cdl||'').split(' ')[0]===c);
+      const qq = (r,p)=>(r.byProduct||{})[p]||0, q = p=>rs.reduce((a,r)=>a+qq(r,p),0);
+      const subs = rs.map(r=>({g:r.grupo, q:p=>qq(r,p), tot:mods.reduce((a,p)=>a+qq(r,p),0)})).filter(x=>x.tot>0).sort((x,y)=>(x.g==='ESTOQUE PRINCIPAL'?0:1)-(y.g==='ESTOQUE PRINCIPAL'?0:1) || y.tot-x.tot);
+      const tot = mods.reduce((a,p)=>a+q(p),0), pri = (subs.find(x=>x.g==='ESTOQUE PRINCIPAL')||{tot:0}).tot;
+      const lj = st.reduce((a,s)=>a+(s.products||[]).filter(o=>isDv(o.product) && (!modelFilter || o.product===modelFilter)).reduce((x,o)=>x+(o.estoque||0),0),0);
       const tr = st.reduce((a,s)=>a+(s.products||[]).filter(o=>isDv(o.product) && (!modelFilter || o.product===modelFilter)).reduce((x,o)=>x+(o.transferencia||0),0),0);
-      return {r, q, tot, v30, tr, n:st.length, dos: v30>0 ? Math.round(tot/(v30/30)) : null}; }).filter(o=>o.tot>0 || o.n>0).sort((a,b)=>b.tot-a.tot);
-    const T = L.reduce((a,o)=>({tot:a.tot+o.tot, v30:a.v30+o.v30, tr:a.tr+o.tr, n:a.n+o.n}),{tot:0,v30:0,tr:0,n:0}), dosT = T.v30 ? Math.round(T.tot/(T.v30/30)) : null;
-    const dc = d=>d==null?'mu':d<15?'bad':d<=45?'ok':'mid';
-    host.innerHTML = `<div class="tf-k" style="grid-template-columns:repeat(4,1fr);"><div><small>Estoque nos CDs</small><b>${fmtInt(T.tot)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>depósito principal · ${L.filter(o=>o.tot>0).length} CDs com peça</span></div>
-        <div><small>Cobertura do CD</small><b>${dosT==null?'—':dosT+' <em style="font-style:normal;font-size:13px;color:#4B5563;">dias</em>'}</b><span>estoque do CD ÷ venda das lojas que ele abastece</span></div>
-        <div><small>Indo para as lojas</small><b>${fmtInt(T.tr)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>trânsito CD → loja</span></div>
-        <div><small>Venda das lojas · 30 dias</small><b>${fmtInt(T.v30)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>${fmtInt(T.n)} lojas abastecidas</span></div></div>
-      <div class="panel" style="margin-top:12px;"><div class="panel-head"><div><div class="panel-title">Estoque por CD e modelo</div><div class="panel-note">Só o depósito principal de cada CD (o que pode ir para as lojas). Cobertura: <b class="cd-ok">verde</b> 15–45 dias · <b class="cd-bad">vermelho</b> abaixo de 15 · <b class="cd-mid">amarelo</b> acima de 45.</div></div></div>
-      <table class="sg-rt c"><thead><tr><th>CD</th><th>Regional</th>${mods.map(p=>`<th>${sh(p)}${PHASE_OUT_PRODUCTS.has(p)?'<br><small style="font-weight:600;text-transform:none;letter-spacing:0">phase out</small>':''}</th>`).join('')}<th>Total</th><th>Trânsito p/ lojas</th><th>Venda lojas 30d</th><th>Cobertura</th></tr></thead><tbody>
-      ${L.map(o=>`<tr><td><b>${o.r.sap||o.r.centro}</b> <small>${o.r.centro} · ${o.n} lojas</small></td><td>${o.r.jovi||'—'}</td>${mods.map(p=>`<td>${o.q(p)?fmtInt(o.q(p)):'<span class="muted">—</span>'}</td>`).join('')}<td><b>${fmtInt(o.tot)}</b></td><td>${o.tr?fmtInt(o.tr):'<span class="muted">—</span>'}</td><td>${fmtInt(o.v30)}</td><td><em class="sg-pc ${dc(o.dos)}">${o.dos==null?'sem venda':o.dos+' dias'}</em></td></tr>`).join('')}
-      <tr class="t"><td>Total</td><td></td>${mods.map(p=>`<td>${fmtInt(L.reduce((a,o)=>a+o.q(p),0))}</td>`).join('')}<td>${fmtInt(T.tot)}</td><td>${fmtInt(T.tr)}</td><td>${fmtInt(T.v30)}</td><td>${dosT==null?'—':dosT+' dias'}</td></tr></tbody></table></div>`;
+      return {c, name:(r0||{}).sap||c, jovi:(r0||{}).jovi||'—', q, subs, tot, pri, lj, tr, n:st.length}; }).filter(o=>o.tot>0 || o.n>0).sort((a,b)=>b.tot-a.tot);
+    const T = L.reduce((a,o)=>({tot:a.tot+o.tot, pri:a.pri+o.pri, tr:a.tr+o.tr, lj:a.lj+o.lj, n:a.n+o.n}),{tot:0,pri:0,tr:0,lj:0,n:0});
+    const G = {}; L.forEach(o=>o.subs.forEach(x=>{ G[x.g] = (G[x.g]||0)+x.tot; }));
+    const em = '<em style="font-style:normal;font-size:13px;color:#4B5563;">un</em>';
+    host.innerHTML = `<div class="tf-k" style="grid-template-columns:repeat(4,1fr);"><div><small>Estoque nos CDs</small><b>${fmtInt(T.tot)} ${em}</b><span>${Object.entries(G).sort((a,b)=>b[1]-a[1]).map(([g,v])=>`${gName(g)} ${fmtInt(v)}`).join(' · ')}</span></div>
+        <div><small>Indo para as lojas</small><b>${fmtInt(T.tr)} ${em}</b><span>trânsito CD → loja</span></div>
+        <div><small>Estoque nas lojas</small><b>${fmtInt(T.lj)} ${em}</b><span>${fmtInt(T.n)} lojas abastecidas pelos CDs</span></div>
+        <div><small>Total</small><b>${fmtInt(T.tot+T.tr+T.lj)} ${em}</b><span>CD + trânsito + lojas</span></div></div>
+      <div class="panel" style="margin-top:12px;"><div class="panel-head"><div><div class="panel-title">Estoque por CD e modelo</div><div class="panel-note">Clique no CD para abrir por canal (grupo de depósito da Claro: estoque principal, e-commerce, agente autorizado, corporativo...). Só o <b>estoque principal</b> abastece as lojas.</div></div><button type="button" class="btn-toggle" id="cds-all">${cdsOpen.size?'Fechar todos':'Abrir todos'}</button></div>
+      <table class="sg-rt c cds-t"><thead><tr><th>CD / canal</th><th>Regional</th>${mods.map(p=>`<th>${sh(p)}${PHASE_OUT_PRODUCTS.has(p)?'<br><small style="font-weight:600;text-transform:none;letter-spacing:0">phase out</small>':''}</th>`).join('')}<th>Total CD</th><th>Trânsito p/ lojas</th><th>Estoque nas lojas</th><th>CD + trânsito + lojas</th></tr></thead><tbody>
+      ${L.map(o=>{ const op = cdsOpen.has(o.c); return `<tr class="cds-r${op?' on':''}" data-c="${o.c}"><td><b>${op?'▾':'▸'} ${o.name}</b> <small>${o.c} · ${o.n} lojas${o.subs.length>1?' · '+o.subs.length+' canais':''}</small></td><td>${o.jovi}</td>${mods.map(p=>`<td>${o.q(p)?`<b>${fmtInt(o.q(p))}</b>`:'<span class="muted">—</span>'}</td>`).join('')}<td><b>${fmtInt(o.tot)}</b></td><td>${o.tr?fmtInt(o.tr):'<span class="muted">—</span>'}</td><td>${fmtInt(o.lj)}</td><td><b>${fmtInt(o.tot+o.tr+o.lj)}</b></td></tr>`
+        + (op ? o.subs.map(x=>`<tr class="cds-s${x.g==='ESTOQUE PRINCIPAL'?' p':''}"><td>↳ ${gName(x.g)}${x.g==='ESTOQUE PRINCIPAL'?' <small>abastece as lojas</small>':''}</td><td></td>${mods.map(p=>`<td>${x.q(p)?fmtInt(x.q(p)):'<span class="muted">—</span>'}</td>`).join('')}<td>${fmtInt(x.tot)}</td><td></td><td></td><td></td></tr>`).join('') : ''); }).join('')}
+      <tr class="t"><td>Total</td><td></td>${mods.map(p=>`<td>${fmtInt(L.reduce((a,o)=>a+o.q(p),0))}</td>`).join('')}<td>${fmtInt(T.tot)}</td><td>${fmtInt(T.tr)}</td><td>${fmtInt(T.lj)}</td><td>${fmtInt(T.tot+T.tr+T.lj)}</td></tr></tbody></table></div>`;
+    host.querySelectorAll('tr.cds-r').forEach(tr=>tr.onclick = ()=>{ const c = tr.dataset.c; cdsOpen.has(c) ? cdsOpen.delete(c) : cdsOpen.add(c); renderCdSimple(); });
+    document.getElementById('cds-all').onclick = ()=>{ if(cdsOpen.size) cdsOpen.clear(); else L.forEach(o=>cdsOpen.add(o.c)); renderCdSimple(); };
+    const xb = document.getElementById('cd-xl'); if(xb && !xb._w){ xb._w = 1; xb.onclick = ()=>exportCdCanal(xb); }
     const mb = document.getElementById('cd-more'); if(mb && !mb._w){ mb._w = 1; mb.onclick = ()=>{ const f = document.getElementById('cd-full'), on = f.style.display==='none'; f.style.display = on ? '' : 'none'; mb.textContent = on ? 'Esconder detalhe completo' : 'Mostrar detalhe completo (depósitos, CDL e regional Claro)'; }; }
   }
   function renderOverviewCh(stores){
