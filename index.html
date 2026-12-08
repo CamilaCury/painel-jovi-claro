@@ -1878,6 +1878,19 @@
   table.eq-tb tbody tr:hover td.eq-c{filter:brightness(.97);}
   table.pr-tb tr.grp th{background:#7A0F0A; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; padding:7px;} table.pr-tb tr:not(.grp) th{background:#8E1B11;}
   table.rq-tb .sep2{border-left:2px solid #D9C4C0;} table.rq-tb th.sep2{border-left:2px solid rgba(255,255,255,.35);}
+  .st-g3 > .panel{margin:0 !important;}
+  .st-sec{font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#8A6B67; margin:4px 0 8px;}
+  .st-vol{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; padding:4px 2px 0;} .st-vb{flex:1 1 40px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:40px;}
+  .st-vb-t{position:relative; width:100%; max-width:46px; height:120px; display:flex; align-items:flex-end; justify-content:center;} .st-vb-t .vd{position:absolute; bottom:0; left:0; right:0; background:#C8102E; border-radius:5px 5px 0 0;} .st-vb-t .vd.cur{background:#7A0F0A;}
+  .st-vb-t .pj{position:absolute; bottom:0; left:0; right:0; background:repeating-linear-gradient(135deg,#F6D5D0 0 5px,#FBE9E6 5px 10px); border:1px dashed #E07A6F; border-radius:5px 5px 0 0;}
+  .st-vb b{font-size:12px; color:#5E120B;} .st-vb span{font-size:10.5px; color:#6B7280;} .st-vb.on span{color:#C8102E; font-weight:800;} .st-vb.on b{text-decoration:underline;}
+  .st-vleg{flex-basis:100%; font-size:11px; color:#6B7280; margin-top:4px;}
+  .st-g3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px;} @media (max-width:1100px){ .st-g3{grid-template-columns:1fr;} }
+  .st-bl{display:flex; flex-direction:column; gap:7px; margin-top:10px;} .st-br{display:grid; grid-template-columns:minmax(0,1.3fr) 1fr 64px; gap:8px; align-items:center;}
+  .st-bk{font-size:12px; font-weight:600; color:#1F2937; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .st-bk i{font-style:normal; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:#F6E3E0; color:#8E1B11; font-size:10px; font-weight:800; margin-right:6px;}
+  .st-bt{height:10px; background:#F5F0EF; border-radius:5px; overflow:hidden;} .st-bt div{height:100%; background:#C8102E; border-radius:5px;} .st-br.o .st-bt div{background:#D1D5DB;} .st-br.o .st-bk{color:#6B7280; font-weight:500; padding-left:24px;}
+  .st-bv{text-align:right; line-height:1.1;} .st-bv b{font-size:12.5px; color:#5E120B; display:block;} .st-bv small{font-size:10.5px; color:#9CA3AF;}
+  table.st-tb td.st-h{font-weight:700; min-width:52px;} table.st-tb td.st-h.z{color:#D1D5DB; font-weight:400;} table.st-tb thead th{position:sticky; top:0; z-index:2;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2789,34 +2802,29 @@
 
   <!-- ============ SELL IN REVENDAS ============ -->
   <div class="view" id="view-revendas">
-    <div class="panel-head" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
-      <div>
-        <div class="panel-title">Sell-through · Agente Autorizado</div>
-        <div class="panel-note">Canal Agente Autorizado (Retail Store na base de sell-out), só aparelhos. Respeita os filtros de regional e modelo da barra lateral. O período vale para as três pizzas.</div>
+    <div class="panel">
+      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div><div class="panel-title">Sell-through · Agente Autorizado</div><div class="panel-note" id="st-note">Venda da Claro para os agentes autorizados (Retail Store na base de sell-out), só aparelhos. Respeita os filtros de regional e modelo.</div></div>
+        <div style="display:flex; align-items:center; gap:8px;"><label for="rv-period" style="font-size:12px; color:#6B7280;">Período</label><select id="rv-period" class="aa-sel"></select></div>
       </div>
-      <div class="filters" style="margin:0;"><label for="rv-period" style="font-size:12px; color:var(--ink-500); margin-right:6px;">Período</label><select id="rv-period"></select></div>
+      <div class="rq-kpis" id="st-kpis"></div>
+      <div class="st-sec">Volume mês a mês</div>
+      <div id="st-vol" class="st-vol"></div>
     </div>
-    <div class="kpi-strip" id="rv-kpis" style="margin-bottom:14px;"></div>
-    <div class="panel-note" id="rv-period-note" style="margin-bottom:8px; font-weight:600; color:var(--ink-700);"></div>
-    <div class="grid-3">
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por agente</div></div><div class="chart-box-lg"><canvas id="chart-rv-dealer"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por modelo</div></div><div class="chart-box-lg"><canvas id="chart-rv-model"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por regional</div></div><div class="chart-box-lg"><canvas id="chart-rv-reg"></canvas></div></div>
-    </div>
-    <div class="grid-2" style="margin-top:14px;">
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share dos agentes mês a mês</div></div><div class="panel-note">6 maiores agentes do ano; as demais somadas em Outras.</div><div class="chart-box-lg" style="height:290px;"><canvas id="chart-rv-dealer-month"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share dos modelos mês a mês</div></div><div class="panel-note">Participação de cada modelo no sell-through do Agente Autorizado.</div><div class="chart-box-lg" style="height:290px;"><canvas id="chart-rv-model-month"></canvas></div></div>
+    <div class="st-g3">
+      <div class="panel"><div class="panel-title">Por agente</div><div class="panel-note" id="st-n-dl"></div><div id="st-dl"></div></div>
+      <div class="panel"><div class="panel-title">Por modelo</div><div class="panel-note" id="st-n-md"></div><div id="st-md"></div></div>
+      <div class="panel"><div class="panel-title">Por regional</div><div class="panel-note" id="st-n-rg"></div><div id="st-rg"></div></div>
     </div>
     <div class="panel" style="margin-top:14px;">
-      <div class="panel-head"><div class="panel-title">Volume mensal do canal</div></div>
-      <div class="chart-box-lg" style="height:220px;"><canvas id="chart-rv-vol"></canvas></div>
+      <div class="panel-head"><div><div class="panel-title">Agentes mês a mês</div><div class="panel-note">Unidades por mês (6 últimos meses). Quanto mais forte a cor, maior o volume do agente no mês. Variação = mês atual contra os mesmos dias do mês anterior.</div></div></div>
+      <div id="st-tab"></div>
     </div>
     <div class="panel" style="margin-top:14px;">
-      <div class="panel-head"><div class="panel-title">Agentes mês a mês</div></div>
-      <div class="table-scroll" style="max-height:520px; margin-top:8px;">
-        <table><thead><tr id="rv-table-head"></tr></thead><tbody id="rv-table-body"></tbody></table>
-      </div>
+      <div class="panel-head"><div><div class="panel-title">Modelos mês a mês</div><div class="panel-note">Participação de cada modelo no sell-through do mês (cada coluna soma 100%).</div></div></div>
+      <div id="st-mod"></div>
     </div>
+    <div style="display:none;"><canvas id="chart-rv-dealer"></canvas><canvas id="chart-rv-model"></canvas><canvas id="chart-rv-reg"></canvas><canvas id="chart-rv-dealer-month"></canvas><canvas id="chart-rv-model-month"></canvas><canvas id="chart-rv-vol"></canvas><div id="rv-kpis"></div><div id="rv-period-note"></div><table><tr id="rv-table-head"></tr><tbody id="rv-table-body"></tbody></table></div>
   </div>
 
   <!-- ============ E-COMMERCE ============ -->
@@ -11243,85 +11251,61 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
   function renderRevendas(){
     if(!DATA.retail) return;
-    const months = DATA.retail.months;
-    const recsAll = rvScoped();
+    const months = DATA.retail.months, recsAll = rvScoped();
     const sel = document.getElementById('rv-period');
     if(!rvPeriod || (rvPeriod!=='ano' && !months.some(m=>m.label===rvPeriod))) rvPeriod = months[months.length-1].label;
     sel.innerHTML = [...months].reverse().map(m=>`<option value="${m.label}" ${rvPeriod===m.label?'selected':''}>${m.label}${m===months[months.length-1]?' (em andamento)':''}</option>`).join('')
       + `<option value="ano" ${rvPeriod==='ano'?'selected':''}>Acumulado ${months[0].label} a ${months[months.length-1].label}</option>`;
     sel.onchange = ()=>{ rvPeriod = sel.value; renderRevendas(); };
-
-    const per = rvPeriod==='ano' ? {start:months[0].start, end:months[months.length-1].end} : months.find(m=>m.label===rvPeriod);
-    const recs = recsAll.filter(r=>r.d>=per.start && r.d<=per.end);
-    const total = recs.reduce((a,r)=>a+r.q,0);
-
-    // KPIs (sempre do mês vigente vs. anterior, pra ler ritmo)
+    const per = rvPeriod==='ano' ? {start:months[0].start, end:months[months.length-1].end, label:'acumulado'} : months.find(m=>m.label===rvPeriod);
+    const recs = recsAll.filter(r=>r.d>=per.start && r.d<=per.end), total = recs.reduce((a,r)=>a+r.q,0);
     const cur = months[months.length-1], prev = months[months.length-2];
-    const m = DATA.meta;
-    const sumIn = (a,b)=>recsAll.filter(r=>r.d>=a && r.d<=b).reduce((x,r)=>x+r.q,0);
-    const curVal = sumIn(cur.start, cur.end);
-    const prevFull = prev ? sumIn(prev.start, prev.end) : 0;
-    const prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(m.days_elapsed, Number(prev.end.slice(8)))).padStart(2,'0') : null;
-    const prevSame = prev ? sumIn(prev.start, prevSameEnd) : 0;
-    const proj = m.days_elapsed>0 ? Math.round(curVal/m.days_elapsed*m.days_in_month) : curVal;
-    const ytd = recsAll.reduce((a,r)=>a+r.q,0);
-    const dealersPer = rvSum(recs,'dl');
-    const nDealers = Object.values(dealersPer).filter(v=>v>0).length;
-    const top = Object.entries(dealersPer).sort((a,b)=>b[1]-a[1])[0];
-    const top3 = Object.values(dealersPer).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0);
-    const g = (a,b)=> b>0 ? Math.round((a-b)/b*1000)/10 : null;
-    const kpi = (l,v,sub)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div>${sub?`<div class="kpi-sub" style="font-size:11.5px; color:var(--ink-500); margin-top:3px;">${sub}</div>`:''}</div>`;
-    document.getElementById('rv-kpis').innerHTML =
-      kpi(`Sell-through ${cur.label}`, fmtInt(curVal)+' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">un.</small>', `dia ${m.days_elapsed} de ${m.days_in_month} · ${growthCell(g(curVal,prevSame))} vs. mesmo período`) +
-      kpi('Projeção do mês', fmtInt(proj)+' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">un.</small>', prev?`${prev.label} fechou ${fmtInt(prevFull)} · ${growthCell(g(proj,prevFull))}`:'') +
-      kpi('Acumulado no ano', fmtInt(ytd)+' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">un.</small>', `${months[0].label} a ${cur.label}`) +
-      kpi('Agentes compradores', fmtInt(nDealers), `no período selecionado`) +
-      kpi('Maior agente', top?top[0]:'—', top&&total>0?`${(Math.round(top[1]/total*1000)/10).toString().replace('.',',')}% do período · ${fmtInt(top[1])} un.`:'') +
-      kpi('Concentração top 3', total>0?(Math.round(top3/total*1000)/10).toString().replace('.',',')+'%':'—', 'share das 3 maiores no período');
-
-    document.getElementById('rv-period-note').textContent = `${rvPeriod==='ano'?'Acumulado':rvPeriod} · ${fmtInt(total)} un.${regionalFilter?' · regional '+regionalFilter:''}${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}`;
-
-    // cores estáveis: revendas pelo ranking do ano, modelos/regionais fixos
-    const dealerRankYear = Object.entries(rvSum(recsAll,'dl')).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
-    const dealerColor = (k)=> k==='Outras' ? RV_OUTRAS : RV_PALETTE[Math.max(0,dealerRankYear.indexOf(k))%RV_PALETTE.length];
-    const modelOrder = Object.entries(rvSum(recsAll,'p')).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
-    const modelColor = (k)=> k==='Outras' ? RV_OUTRAS : RV_PALETTE[Math.max(0,modelOrder.indexOf(k))%RV_PALETTE.length];
-    const regOrder = ['SP','SE','NE','S','N','MW','N/D'];
-    const regColor = (k)=> RV_PALETTE[Math.max(0,regOrder.indexOf(k))%RV_PALETTE.length];
-
-    rvPie('dealer','chart-rv-dealer', rvTopN(dealersPer, 8), dealerColor);
-    rvPie('model','chart-rv-model', Object.entries(rvSum(recs,'p')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), modelColor);
-    rvPie('reg','chart-rv-reg', Object.entries(rvSum(recs,'rg')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), regColor);
-
-    // evolução do share mês a mês
-    const topDealersYear = dealerRankYear.slice(0,6);
-    rvStacked100('dealerMonth','chart-rv-dealer-month', months, recsAll, 'dl', topDealersYear, dealerColor);
-    rvStacked100('modelMonth','chart-rv-model-month', months, recsAll, 'p', modelOrder, modelColor);
-
-    // volume mensal (barra) do canal
-    rvDestroy('vol');
-    const volVals = months.map(mm=>sumIn(mm.start, mm.end));
-    const volEl = document.getElementById('chart-rv-vol');
-    if(volEl) rvCharts.vol = new Chart(volEl, { type:'bar',
-      data:{ labels:months.map(mm=>mm.label), datasets:[{ data:volVals, backgroundColor:months.map((mm,i)=>i===months.length-1?'#EC6F64':'#DA291C'), borderRadius:5, maxBarThickness:40, showLabels:true, labelColor:'#1F1F1F', labelFormat:v=>fmtInt(v) }]},
-      plugins:[dataLabelPlugin],
-      options:{ plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${fmtInt(ctx.raw)} un.`}}}, layout:{padding:{top:16}},
-        scales:{ x:{grid:{display:false}}, y:{beginAtZero:true, grid:{color:'#F0F0F1'}, ticks:{maxTicksLimit:5}} } } });
-
-    // tabela revenda x mês
-    const lastN = months.slice(-6);
-    const dealerRows = Object.entries(rvSum(recsAll,'dl')).sort((a,b)=>b[1]-a[1]);
-    const ytdTot = Math.max(1, ytd);
-    document.getElementById('rv-table-head').innerHTML = `<th>Agente</th><th>Regional</th>${lastN.map(mm=>`<th>${mm.label}</th>`).join('')}<th>Ano</th><th>Share ano</th><th>Share ${cur.label}</th><th title="${cur.label} até o dia ${m.days_elapsed} vs. mesmo período de ${prev?prev.label:''}">Var. mesmo período</th>`;
-    const curTot = Math.max(1, curVal);
-    document.getElementById('rv-table-body').innerHTML = dealerRows.map(([dl,v])=>{
-      const rr = recsAll.filter(r=>r.dl===dl);
-      const regs = [...new Set(rr.map(r=>r.rg))].filter(x=>x&&x!=='N/D').join(', ');
-      const vals = lastN.map(mm=>rr.filter(r=>r.d>=mm.start && r.d<=mm.end).reduce((a,r)=>a+r.q,0));
-      const c = rr.filter(r=>r.d>=cur.start && r.d<=cur.end).reduce((a,r)=>a+r.q,0);
-      const p = prev ? rr.filter(r=>r.d>=prev.start && r.d<=prevSameEnd).reduce((a,r)=>a+r.q,0) : 0;
-      return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${dealerColor(dl)};margin-right:7px;"></span><b>${dl}</b></td><td>${regs||'—'}</td>${vals.map(x=>`<td>${x?fmtInt(x):'<span class="muted">—</span>'}</td>`).join('')}<td><b>${fmtInt(v)}</b></td><td>${(Math.round(v/ytdTot*1000)/10).toString().replace('.',',')}%</td><td>${c?(Math.round(c/curTot*1000)/10).toString().replace('.',',')+'%':'<span class="muted">—</span>'}</td><td>${growthCell(g(c,p))}</td></tr>`;
-    }).join('') + `<tr class="row-total-fixed" style="font-weight:800;"><td>Total</td><td></td>${lastN.map(mm=>`<td>${fmtInt(sumIn(mm.start,mm.end))}</td>`).join('')}<td>${fmtInt(ytd)}</td><td>100%</td><td>100%</td><td>${growthCell(g(curVal,prevSame))}</td></tr>`;
+    const sumIn = (a,b,rr)=>(rr||recsAll).reduce((x,r)=>x+((r.d>=a && r.d<=b)?r.q:0),0);
+    const lastD = (DATA.retail.records||[]).reduce((m,r)=>r.d>m?r.d:m,''), dLast = lastD>=cur.start ? +lastD.slice(8,10) : 0;
+    const dim = new Date(Date.UTC(+cur.start.slice(0,4), +cur.start.slice(5,7), 0)).getUTCDate(), prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(dLast, +prev.end.slice(8))).padStart(2,'0') : null;
+    const curVal = sumIn(cur.start, cur.end), prevFull = prev ? sumIn(prev.start, prev.end) : 0, prevSame = prev && dLast ? sumIn(prev.start, prevSameEnd) : 0;
+    const proj = dLast>0 ? Math.round(curVal/dLast*dim) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
+    const dlPer = rvSum(recs,'dl'), dls = Object.entries(dlPer).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    const top3 = dls.slice(0,3).reduce((a,x)=>a+x[1],0);
+    const f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR'), pct = (a,b)=> b>0 ? f1(a/b*100)+'%' : '—';
+    const gv = (a,b)=> b>0 ? (a/b-1)*100 : null, chip = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="rq-v ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${f1(v)}%</span>`;
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    document.getElementById('st-note').innerHTML = `Venda da Claro para os agentes autorizados (Retail Store na base de sell-out), só aparelhos. <b>Dados até ${lastD?dd(lastD):'—'}</b> — essa base chega em lotes, então o mês atual pode estar incompleto.${regionalFilter?' · regional '+regionalFilter:''}${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}`;
+    document.getElementById('st-kpis').innerHTML = `
+      <div class="rq-k main"><span>Sell-through ${cur.label}</span><b>${fmtInt(curVal)} <small>un.</small></b><em>${chip(gv(curVal,prevSame))} vs 1 a ${dLast} de ${prev?prev.label:''}</em></div>
+      <div class="rq-k"><span>Projeção do mês</span><b>${fmtInt(proj)} <small>un.</small></b><em>${prev?`${prev.label} fechou ${fmtInt(prevFull)} · ${chip(gv(proj,prevFull))}`:''}</em></div>
+      <div class="rq-k"><span>Acumulado no ano</span><b>${fmtInt(ytd)} <small>un.</small></b><em>${months[0].label} a ${cur.label}</em></div>
+      <div class="rq-k"><span>Agentes compradores</span><b>${fmtInt(dls.length)}</b><em>${rvPeriod==='ano'?'no acumulado':'em '+per.label}</em></div>
+      <div class="rq-k"><span>Maior agente</span><b style="font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${dls[0]?dls[0][0]:''}">${dls[0]?dls[0][0]:'—'}</b><em>${dls[0]?`${pct(dls[0][1],total)} · ${fmtInt(dls[0][1])} un.`:''}</em></div>
+      <div class="rq-k"><span>Top 3 agentes</span><b>${pct(top3,total)}</b><em>do volume ${rvPeriod==='ano'?'no ano':'do período'}</em></div>`;
+    // volume mês a mês (barras)
+    const vol = months.map(mm=>({l:mm.label, v:sumIn(mm.start,mm.end), cur:mm===cur, sel:mm.label===rvPeriod})), mxV = Math.max(1,...vol.map(x=>x.v), proj);
+    document.getElementById('st-vol').innerHTML = vol.map(x=>`<div class="st-vb${x.sel?' on':''}"><div class="st-vb-t">${x.cur&&proj>x.v?`<div class="pj" style="height:${proj/mxV*100}%" title="projeção ${fmtInt(proj)}"></div>`:''}<div class="vd${x.cur?' cur':''}" style="height:${x.v/mxV*100}%"></div></div><b>${fmtInt(x.v)}</b><span>${x.l}${x.cur?'*':''}</span></div>`).join('')
+      + `<div class="st-vleg">* ${cur.label} parcial (dados até ${lastD?dd(lastD):'—'}) · barra clara = projeção ${fmtInt(proj)} un.</div>`;
+    // listas de share
+    const bars = (arr, tot, n)=>{ const top = arr.slice(0,n), rest = arr.slice(n).reduce((a,x)=>a+x[1],0); const L = rest>0 ? [...top, ['Outros ('+(arr.length-n)+')', rest, true]] : top; const mx = Math.max(1,...L.map(x=>x[1]));
+      return L.length ? `<div class="st-bl">${L.map(([k,v,o],i)=>`<div class="st-br${o?' o':''}"><div class="st-bk" title="${k}">${o?'':`<i>${i+1}</i>`}${k.replace('JOVI ','')}</div><div class="st-bt"><div style="width:${v/mx*100}%"></div></div><div class="st-bv"><b>${pct(v,tot)}</b><small>${fmtInt(v)}</small></div></div>`).join('')}</div>` : '<div class="muted" style="padding:16px 0;">Sem venda no período.</div>'; };
+    const lab = `${rvPeriod==='ano'?'Acumulado':per.label} · ${fmtInt(total)} un.`;
+    ['dl','md','rg'].forEach(k=>document.getElementById('st-n-'+k).textContent = lab);
+    document.getElementById('st-dl').innerHTML = bars(dls, total, 8);
+    document.getElementById('st-md').innerHTML = bars(Object.entries(rvSum(recs,'p')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), total, 8);
+    document.getElementById('st-rg').innerHTML = bars(Object.entries(rvSum(recs,'rg')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), total, 8);
+    // agentes mês a mês
+    const lastN = months.slice(-6), allDl = Object.entries(rvSum(recsAll,'dl')).sort((a,b)=>b[1]-a[1]);
+    const M = {}; recsAll.forEach(r=>{ const o = M[r.dl||'N/D'] || (M[r.dl||'N/D'] = {rg:new Set(), m:{}, c:0, p:0}); if(r.rg && r.rg!=='N/D') o.rg.add(r.rg); const mm = lastN.find(x=>r.d>=x.start && r.d<=x.end); if(mm) o.m[mm.label] = (o.m[mm.label]||0)+r.q; if(r.d>=cur.start && r.d<=cur.end) o.c += r.q; if(prev && r.d>=prev.start && r.d<=prevSameEnd) o.p += r.q; });
+    const mxC = Math.max(1, ...allDl.map(([k])=>Math.max(...lastN.map(mm=>M[k].m[mm.label]||0))));
+    const heat = v=>{ if(!v) return '<td class="st-h z">·</td>'; const a = Math.min(1,v/mxC); return `<td class="st-h" style="background:rgba(200,16,46,${(0.08+a*0.62).toFixed(2)}); color:${a>0.55?'#fff':'#5E120B'}">${fmtInt(v)}</td>`; };
+    const curTot = Math.max(1,curVal), ytdT = Math.max(1,ytd);
+    document.getElementById('st-tab').innerHTML = `<div class="rq-wrap" style="max-height:560px; overflow:auto;"><table class="rq-tb st-tb"><thead><tr><th>#</th><th class="l">Agente</th><th class="l">Regional</th>${lastN.map(mm=>`<th>${mm.label}${mm===cur?'*':''}</th>`).join('')}<th class="sep">Ano</th><th>Share ano</th><th>Share ${cur.label}</th><th>Variação</th></tr></thead>
+      <tbody>${allDl.map(([k,v],i)=>{ const o = M[k]; return `<tr><td class="muted">${i+1}</td><td class="l"><b>${k}</b></td><td class="l muted">${[...o.rg].join(', ')||'—'}</td>${lastN.map(mm=>heat(o.m[mm.label]||0)).join('')}<td class="sep"><b>${fmtInt(v)}</b></td><td>${pct(v,ytdT)}</td><td>${o.c?pct(o.c,curTot):'<span class="rq-m">—</span>'}</td><td>${o.p && !o.c ? '<span class="rq-s">ainda sem compra</span>' : chip(gv(o.c,o.p))}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td></td><td class="l">Total</td><td></td>${lastN.map(mm=>`<td>${fmtInt(sumIn(mm.start,mm.end))}</td>`).join('')}<td class="sep">${fmtInt(ytd)}</td><td>100%</td><td>100%</td><td>${chip(gv(curVal,prevSame))}</td></tr></tfoot></table></div>`;
+    // modelos mês a mês (% da coluna)
+    const mods = Object.entries(rvSum(recsAll,'p')).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
+    const MT = lastN.map(mm=>{ const o = {}; let t = 0; recsAll.forEach(r=>{ if(r.d>=mm.start && r.d<=mm.end){ o[r.p] = (o[r.p]||0)+r.q; t += r.q; } }); return {o,t}; });
+    const ph = v=>{ if(!v) return '<td class="st-h z">·</td>'; const a = Math.min(1,v/60); return `<td class="st-h" style="background:rgba(200,16,46,${(0.08+a*0.62).toFixed(2)}); color:${a>0.55?'#fff':'#5E120B'}">${f1(v)}%</td>`; };
+    document.getElementById('st-mod').innerHTML = `<div class="rq-wrap"><table class="rq-tb st-tb"><thead><tr><th class="l">Modelo</th>${lastN.map(mm=>`<th>${mm.label}${mm===cur?'*':''}</th>`).join('')}</tr></thead>
+      <tbody>${mods.filter(k=>MT.some(c=>c.o[k])).map(k=>`<tr><td class="l"><b>${k.replace('JOVI ','')}</b>${PHASE_OUT_PRODUCTS.has(k)?' <span class="rq-s">phase out</span>':''}</td>${MT.map(c=>ph(c.t?(c.o[k]||0)/c.t*100:0)).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td class="l">Total (un.)</td>${MT.map(c=>`<td>${fmtInt(c.t)}</td>`).join('')}</tr></tfoot></table></div>`;
   }
 
   // ---------------- E-COMMERCE (canal ecommerce, só aparelhos) ----------------
