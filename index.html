@@ -1786,6 +1786,20 @@
   .mt-n{display:grid; grid-template-columns:repeat(3,1fr);} .mt-n > div{padding:14px 14px; display:flex; flex-direction:column; gap:2px;} .mt-n > div + div{border-left:1px solid #F1F1F3;} .mt-n b{font-size:22px; font-weight:800;} .mt-n b i{font-style:normal; font-size:12px; font-weight:600; color:#4B5563;} .mt-n b.dn{color:#C0231A;} .mt-n b.up{color:#15803D;} .mt-n span{font-size:11.5px; color:#6B7280;}
   .mt-m{grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; padding:10px 18px 14px; border-top:1px solid #F1F1F3; background:#FCFCFD;} .mt-m span{font-size:12px; display:block; margin-bottom:4px;} .mt-m em{font-style:normal; font-size:11px; color:#6B7280;}
   @media (max-width:1200px){ .mt-box{grid-template-columns:1fr;} .mt-l{border-right:0; border-bottom:1px solid #F1F1F3;} }
+  .pageheader .stamp.st-ok{background:#16A34A !important; border-color:#22C55E !important;} .pageheader .stamp.st-ok span{color:#DCFCE7 !important;} .pageheader .stamp.st-ok b{color:#fff !important;}
+  .pageheader .stamp.st-old{background:rgba(245,158,11,.25) !important; border-color:#FBBF24 !important;}
+  .pageheader .header-trend > span{font-size:10.5px !important; letter-spacing:.06em !important;} .pageheader .header-trend .ht-k small{font-size:11.5px !important; font-weight:600; color:#374151 !important; opacity:1 !important;} .pageheader .header-trend .ht-k b{font-size:26px !important; color:#111827 !important;}
+  .pageheader #header-trend-note, .pageheader #header-sellin-note{font-size:12px !important; color:#374151 !important; margin-top:4px !important;} .pageheader #header-trend-note b, .pageheader #header-sellin-note b{color:#111827 !important;}
+  .pageheader .header-trend .ht-c span{font-size:11px !important; color:#111827 !important; font-weight:700 !important;}
+  #em-kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:0; background:#fff; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden;}
+  #em-kpis .kpi-card{border:0 !important; border-radius:0 !important; box-shadow:none !important; background:#fff !important; padding:12px 16px !important; border-right:1px solid #F1F1F3 !important; border-bottom:1px solid #F1F1F3 !important; min-height:0 !important;}
+  #em-kpis .kpi-card:nth-child(6n){border-right:0 !important;} #em-kpis .kpi-label{font-size:10px !important; font-weight:800 !important; letter-spacing:.06em !important; color:#6B7280 !important;} #em-kpis .kpi-value{font-size:22px !important; font-weight:800 !important; line-height:1.15 !important;} #em-kpis .kpi-value small, #em-kpis .kpi-value span{font-size:12px !important;} #em-kpis .kpi-note, #em-kpis .kpi-card > div:last-child{font-size:11px !important; color:#6B7280 !important;}
+  @media (max-width:1100px){ #em-kpis{grid-template-columns:repeat(3,1fr);} #em-kpis .kpi-card:nth-child(6n){border-right:1px solid #F1F1F3 !important;} #em-kpis .kpi-card:nth-child(3n){border-right:0 !important;} }
+  #view-estoquemodelo .table-scroll{border:1px solid #E5E7EB; border-radius:12px;} #view-estoquemodelo table thead th{background:#fff !important; color:#6B7280 !important; font-size:10px !important; font-weight:800 !important; letter-spacing:.04em; text-transform:uppercase; border-bottom:2px solid #A81F14 !important; padding:8px !important; vertical-align:bottom;}
+  #view-estoquemodelo table tbody td{border-bottom:1px solid #F1F1F3 !important; padding:8px !important;} #view-estoquemodelo table tbody tr:hover td{background:#FFF7F6 !important;} #view-estoquemodelo table tbody tr:nth-child(even) td{background:#FCFCFD;}
+  #view-estoquemodelo tfoot td, #view-estoquemodelo tfoot th{background:#F6E3E0 !important; color:#5E120B !important; font-weight:800 !important; border-top:2px solid #A81F14 !important;}
+  #view-estoquemodelo table td:nth-child(n+7):nth-child(-n+10), #view-estoquemodelo table th:nth-child(n+7):nth-child(-n+10){background-color:#FFF8F7;}
+  #view-estoquemodelo tfoot td *{color:#5E120B !important; background:transparent !important;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -5646,6 +5660,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         if(ck){ ck.hidden = !al.length; ck.textContent = al.length ? '⚠ '+al.join(' · ') : ''; ck.title = tip.join('\n'); } }catch(e){ console.warn('st-chk', e); }
       const now = new Date();
       document.getElementById('st-updated').textContent = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+      try{ const iso = d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const hoje = new Date(), ontem = new Date(Date.now()-864e5);
+        const sd = DATA.meta.stock_date || DATA.meta.reference_date, vd = DATA.meta.reference_date;
+        const mark = (id, ok, tip)=>{ const el = document.getElementById(id); if(!el) return; const box = el.closest('.stamp'); if(box){ box.classList.toggle('st-ok', ok); box.classList.toggle('st-old', !ok); box.title = tip; } };
+        const okE = sd>=iso(hoje), okV = vd>=iso(ontem);
+        mark('st-stock', okE, okE ? 'Estoque de hoje: atualizado' : 'Estoque não é de hoje: falta atualizar');
+        mark('st-sale', okV, okV ? 'Venda até ontem: atualizada' : 'Venda não chega até ontem: falta atualizar');
+        mark('st-updated', okE && okV, okE && okV ? 'Bases do dia carregadas' : 'Alguma base está atrasada'); }catch(e){}
       selectedStoreCode = null; selectedProduct = null;
       renderAll();
     }catch(e){
@@ -6969,14 +6990,40 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     { const det=document.getElementById('sf-det'); det.innerHTML = ''; }
     body.onclick = ev=>{ const tr = ev.target.closest('tr.sf-m'); if(!tr) return; sfSel = sfSel===tr.dataset.k ? null : tr.dataset.k; renderSfota();  };
   }
-  function renderOverview(stores){
+  // ---- todos os canais na Visão Geral: agente autorizado (sell-through) e e-commerce viram "lojas virtuais" por regional ----
+  function chVirtual(){
+    const REF = DATA.meta.reference_date, isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const ref0 = (DATA.stores.find(s=>(s.weekly_series||[]).length)||{weekly_series:[]}).weekly_series.map(w=>w.week_start);
+    const m0 = REF.slice(0,8)+'01', y = +REF.slice(0,4), mo = +REF.slice(5,7), day = +REF.slice(8,10);
+    const pm0 = new Date(Date.UTC(y, mo-2, 1)).toISOString().slice(0,10), pmEnd = addD(m0,-1), pmSame = addD(pm0, day-1);
+    const VS = {}, sales = [];
+    const add = (pref, lab, r)=>{ if(r.d>REF || !isDv(r.p)) return; const g = r.rg||'—', code = pref+'-'+g; const o = VS[code] || (VS[code] = {code, name:lab+' · '+g, regional:g, uf:'', cdl:'', virtual:true, canal:lab, fechada:false, promotor:null, embaixador:false, core:false, allowed_products:[], products:[], fora_cluster:[], estoque_loja:0, transferencia:0, stock_all:0, zerada:false, dos:null, _d:{}});
+      o._d[r.d] = (o._d[r.d]||0) + (+r.q||0); sales.push({k:code, d:r.d, p:r.p, q:+r.q||0, c:r.c||''}); };
+    ((DATA.retail&&DATA.retail.records)||[]).forEach(r=>add('AA','Agente autorizado',r));
+    ((DATA.ecom&&DATA.ecom.records)||[]).forEach(r=>add('EC','E-commerce',r));
+    const sum = (o,a,b)=>Object.entries(o._d).reduce((t,[d,q])=>t+(d>=a&&d<=b?q:0),0);
+    const stores = Object.values(VS).map(o=>{ o.sales_month = sum(o,m0,REF); o.sales_month_prev = sum(o,pm0,pmSame); o.sales_month_prev_full = sum(o,pm0,pmEnd);
+      o.sales_30 = sum(o,addD(REF,-29),REF); o.sales_15 = sum(o,addD(REF,-14),REF); o.sales_7 = sum(o,addD(REF,-6),REF); o.avg_daily_30 = o.sales_30/30;
+      o.growth_month = o.sales_month_prev ? Math.round((o.sales_month/o.sales_month_prev-1)*100) : 0; o.projection_month = Math.round(o.sales_month/day*(DATA.meta.days_in_month||30));
+      o.weekly_series = ref0.map(w=>({week_start:w, qty:sum(o,w,addD(w,6))})); o.daily_series_60d = Array.from({length:60},(_,i)=>{ const d = addD(REF,i-59); return {date:d, qty:o._d[d]||0}; });
+      delete o._d; return o; });
+    return {stores, sales};
+  }
+  function withAllCh(fn){ const keep = DATA, V = chVirtual(); DATA = Object.assign({}, keep, {stores: keep.stores.concat(V.stores), devSales: (keep.devSales||[]).concat(V.sales), __allch:true}); try{ return fn(V.stores); } finally { DATA = keep; } }
+  function renderOverview(stores0){
     try{ renderRelMes(); }catch(e){ console.warn('relmes', e); }
-    try{ renderDosAnalysis(stores); }catch(e){ console.warn('dos-an', e); }
+    try{ renderDosAnalysis(stores0); }catch(e){ console.warn('dos-an', e); }
     try{ renderResProj(); }catch(e){ console.warn('rp', e); }
-    renderWeekdayModelPanel();
-    try{ renderSfota(); }catch(e){ console.error('sfota', e); }
     try{ renderRj(); }catch(e){ console.error('rj', e); }
     try{ renderRgv(); }catch(e){ console.error('rgv', e); }
+    withAllCh(VST=>{ const vOk = v=>(!regionalFilter || v.regional===regionalFilter) && (typeof embFilter==='undefined' || !embFilter);
+      try{ renderWeekdayModelPanel(); }catch(e){ console.error('wd', e); }
+      try{ renderSfota(); }catch(e){ console.error('sfota', e); }
+      renderOverviewCh(stores0.concat(VST.filter(vOk)));
+    });
+  }
+  function renderOverviewCh(stores){
     // Vendas por Regional: mês vigente vs. mês anterior
     const regionalCur = {}, regionalPrev = {};
     stores.forEach(s=>{ const r=s.regional||'N/D'; regionalCur[r]=(regionalCur[r]||0)+s.sales_month; regionalPrev[r]=(regionalPrev[r]||0)+s.sales_month_prev_full; });
@@ -7067,11 +7114,11 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     gwWeekA.onchange = renderGrowthCompare;
     gwWeekB.onchange = renderGrowthCompare;
 
-    const withMove = stores.filter(s=> (s.sales_month>0 || s.sales_month_prev_full>0));
+    const withMove = stores.filter(s=> !s.virtual && (s.sales_month>0 || s.sales_month_prev_full>0));
     const diffFn = s=>s.sales_month - s.sales_month_prev_full;
     const up = [...withMove].sort((a,b)=>diffFn(b)-diffFn(a)).slice(0,10);
     const down = [...withMove].sort((a,b)=>diffFn(a)-diffFn(b)).slice(0,10);
-    const vol = [...stores].filter(s=>s.sales_month>=10).sort((a,b)=>b.sales_month-a.sales_month).slice(0,10);
+    const vol = [...stores].filter(s=>!s.virtual && s.sales_month>=10).sort((a,b)=>b.sales_month-a.sales_month).slice(0,10);
 
     if(chartRankUp) chartRankUp.destroy();
     chartRankUp = new Chart(document.getElementById('chart-rank-up'), {
@@ -9154,8 +9201,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const pct = (a,b)=>{ if(!b) return '<span class="rp-v">—</span>'; const v = (a/b-1)*100; return `<span class="rp-v ${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1).replace('.',',')}%</span>`; };
     const un = (a,b)=>b?`<span class="rp-u ${a-b>=0?'up':'dn'}">${sg(a-b)} un</span>`:'';
     // KPIs: lojas ativas e produtividade, com melhor/pior regional
-    const lojas = Object.values(stBy), nAt = Object.keys(actC).length, nAtP = Object.keys(actP).length;
-    const prod = nAt ? soCur/nAt : 0, prodP = nAtP ? soPrevD/nAtP : 0;
+    const lojas = Object.values(stBy);
+    // pontos de venda ativos = lojas próprias que venderam + agentes autorizados (revendas) que venderam + e-commerce
+    const aaC = new Set(), aaP = new Set(); let chC = 0, chP = 0, ecC = 0, ecP = 0;
+    CH.forEach(r=>{ if(!chOk(r)) return; const k = r.d.slice(0,7), d = +r.d.slice(8,10), q = +r.q||0, isAA = !!r.dl; if(k===ym){ chC += q; if(isAA) aaC.add(r.dl); else ecC += q; } else if(k===pym && d<=D){ chP += q; if(isAA) aaP.add(r.dl); else ecP += q; } });
+    const nAt = Object.keys(actC).length + aaC.size + (ecC>0?1:0), nAtP = Object.keys(actP).length + aaP.size + (ecP>0?1:0);
+    const prod = nAt ? (soCur+chC)/nAt : 0, prodP = nAtP ? (soPrevD+chP)/nAtP : 0;
     const RG = ['SP','SE','S','NE','N','MW'].filter(g=>lojas.some(s=>s.regional===g)).map(g=>{ const L = lojas.filter(s=>s.regional===g), a = L.filter(s=>actC[s.code]).length, u = L.reduce((x,s)=>x+(actC[s.code]||0),0); return {g, n:L.length, a, pa: L.length?a/L.length:0, pr: a?u/a:0}; });
     const bA = RG.slice().sort((a,b)=>b.pa-a.pa), bP = RG.slice().sort((a,b)=>b.pr-a.pr);
     const pp = v=>Math.round(v*100)+'%', f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
@@ -9187,10 +9238,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><select id="rp-mode"><option value="meta"${rpMode==='meta'?' selected':''}>Resultado + meta dos dias que faltam</option><option value="ritmo"${rpMode==='ritmo'?' selected':''}>Ritmo atual</option></select><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)}</small><div>${pct(proj,prevFull)} ${un(proj,prevFull)}</div><span>${lab(py,pm)} fechou em ${f(prevFull)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta do mês':''}</span></div></div></div></div>
-      <div class="rp-box"><div class="rp-h">KPIs · lojas próprias (sell-out)</div><div class="rp-g e">
-        <div class="rp-k"><small>Lojas ativas</small><b>${f(nAt)}</b><span><b>${pp(nAt/Math.max(1,lojas.length))}</b> das ${f(lojas.length)} lojas venderam no mês · ${f(nAtP)} no mesmo período de ${lab(py,pm)}</span>
+      <div class="rp-box"><div class="rp-h">KPIs · sell-out total</div><div class="rp-g e">
+        <div class="rp-k"><small>Pontos de venda ativos</small><b>${f(nAt)}</b><span>${f(Object.keys(actC).length)} lojas próprias (${pp(Object.keys(actC).length/Math.max(1,lojas.length))} das ${f(lojas.length)}) + ${f(aaC.size)} agentes autorizados${ecC?' + e-commerce':''} · ${f(nAtP)} no mesmo período de ${lab(py,pm)}</span>
           ${RG.length>1?`<em><span class="up">▲ ${bA[0].g} ${bA[0].a}/${bA[0].n} ${pp(bA[0].pa)}</span><span class="dn">▼ ${bA[bA.length-1].g} ${bA[bA.length-1].a}/${bA[bA.length-1].n} ${pp(bA[bA.length-1].pa)}</span></em>`:''}</div>
-        <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/loja</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
+        <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/ponto</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
           ${RG.length>1?`<em><span class="up">▲ ${bP[0].g} ${f1(bP[0].pr)}</span><span class="dn">▼ ${bP[bP.length-1].g} ${f1(bP[bP.length-1].pr)}</span></em>`:''}</div></div></div>`;
     document.getElementById('rp-mode').onchange = e=>{ rpMode = e.target.value; renderResProj(); };
     // ---- gráfico dia a dia ----
@@ -12697,7 +12748,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const necessidade = PHASE_OUT_PRODUCTS.has(modelo) ? 0 : Math.max(0, alvo-pos); // phase out: Claro não compra mais
       const reversa = Math.max(0, pos-alvo);
       const dos = so>0 ? (d+t)/(so/30) : null;
-      const cdq = cdStockModelo(modelo);
+      const cdc = String(s.cdl||'').split(' ')[0], cdq = (DATA.cdPivot||[]).filter(r=>r.centro===cdc && r.grupo==='ESTOQUE PRINCIPAL').reduce((a,r)=>a+((r.byProduct||{})[modelo]||0),0);
       return { modelo, s, pd, inCluster, d, t, so, necessidade, reversa, dos, cdq };
     }).filter(r=>r.inCluster || r.d>0 || r.t>0 || r.so>0))
       .sort((a,b)=> todos ? (modelos.indexOf(a.modelo)-modelos.indexOf(b.modelo)) || b.d-a.d : b.d-a.d);
@@ -12707,7 +12758,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
     document.getElementById('em-table-header').innerHTML =
       (todos?'<th>Modelo</th>':'') + `<th>Loja</th><th>Regional</th><th>Core</th><th>Cluster</th><th>Promotor Jovi</th><th>Embaixador</th>` +
-      `<th class="r">Estoque loja</th><th class="r">Trânsito</th><th class="r">Estoque + Trânsito</th><th class="r">Estoque CD</th>` +
+      `<th class="r">Estoque loja</th><th class="r">Trânsito</th><th class="r">Estoque + Trânsito</th><th class="r" title="Estoque principal do CD (CDL) que abastece a loja">Estoque CD<br><small style="font-weight:600;text-transform:none;letter-spacing:0">CD da loja</small></th>` +
       histLabels.map(l=>`<th class="r">${l}</th>`).join('') +
       `<th class="r">Média${histLabels.length?' '+histLabels.length+'M':''}</th><th class="r">Venda mês</th><th class="r">DoS</th>` +
       `<th class="r">Sugestão envio</th><th class="r">Sugestão reversa</th>`;
@@ -14927,7 +14978,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Reunião (nova)', ()=>renderReun()],
       ['Lojas core (estoque)', ()=>renderEstCore()],
       ['Visão geral', ()=>renderOverview(stores)],
-      ['Visão por modelo', ()=>renderModelOverviewTable()],
+      ['Visão por modelo', ()=>withAllCh(()=>renderModelOverviewTable())],
       ['KPIs de stock flow', ()=>renderStockflowKPIs(stores)],
       ['Visão mensal', ()=>renderMensalView()],
       ['Comparativo de meses', ()=>renderComparativoMeses(stores)],
