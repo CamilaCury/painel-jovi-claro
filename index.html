@@ -1929,6 +1929,9 @@
   .md-cb > div{display:grid; grid-template-columns:62px 1fr 44px; gap:6px; align-items:center; font-size:11px; margin:3px 0;} .md-cb span{color:#4B5563; font-weight:600;} .md-cb b{text-align:right;} .md-cbb{height:8px; background:#F3F4F6; border-radius:4px; overflow:hidden;} .md-cbb div{height:100%; border-radius:4px;}
   .md-sg{display:grid; grid-template-columns:22px 1fr; gap:6px; padding:6px 0; border-top:1px solid #F3ECEB;} .md-sg i{font-style:normal; font-size:14px;} .md-sg p{margin:0; font-size:11.5px; color:#374151; line-height:1.4;}
   .md-mapw{grid-template-columns:1fr 330px !important;}
+  .md-mwrap{position:relative;} .md-zm{position:absolute; top:10px; left:10px; display:flex; flex-direction:column; gap:4px;} .md-zm button{font:inherit; width:30px; height:30px; border-radius:8px; border:1px solid #D9CFCC; background:#fff; color:#5E120B; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.08);} .md-zm button:hover{background:#FFF1EF;}
+  .md-zh{position:absolute; bottom:8px; left:12px; font-size:10.5px; color:#8A8F98; background:rgba(255,255,255,.8); padding:2px 6px; border-radius:6px;}
+  .md-nr{display:grid; grid-template-columns:1fr auto; gap:0 8px; padding:5px 0; border-top:1px solid #F3ECEB; cursor:pointer;} .md-nr:hover{background:#FFF7F6;} .md-nr span{font-size:11.5px; font-weight:700; color:#1F2937; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .md-nr b{font-size:12px; color:#111827;} .md-nr small{grid-column:1/3; font-size:10.5px; color:#6B7280;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -2178,7 +2181,7 @@
         <button class="tab-btn" data-view="ecommerce">E-commerce</button>
         <button class="tab-btn" data-view="pme">PME</button>
         <button class="tab-btn" data-view="oppojovi">Jovi × Concorrentes</button>
-        <button class="tab-btn" data-view="midia">Oportunidades em loja</button>
+        <button class="tab-btn" data-view="midia">Oportunidade em mídia</button>
         <button class="tab-btn" data-view="relmes">Relatório do mês</button>
         <button class="tab-btn" data-view="branchview">Branch × Meta</button>
         <button class="tab-btn" data-view="abastecimento">Sugestão de Envio</button>
@@ -3444,7 +3447,7 @@
   <div class="view" id="view-midia">
     <div class="panel">
       <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
-        <div><div class="panel-title">Oportunidades em loja</div><div class="panel-note" id="md-note"></div></div>
+        <div><div class="panel-title">Oportunidade em mídia</div><div class="panel-note" id="md-note"></div></div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <label for="md-mod" style="font-size:12px; color:#6B7280;">Foco</label><select id="md-mod" class="aa-sel"></select>
           <label for="md-alvo" style="font-size:12px; color:#6B7280;">Público</label><select id="md-alvo" class="aa-sel"></select>
@@ -11399,7 +11402,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ---------------- OPORTUNIDADE DE MÍDIA EM LOJA (base de share Jovi × concorrentes) ----------------
-  let mdSt = {per:'last3', q:'', acao:'', n:20, reg:'', mod:'', sel:'', alvo:''};
+  let mdSt = {per:'last3', q:'', acao:'', n:20, reg:'', mod:'', sel:'', alvo:'', big:false};
   function renderMidia(){
     const host = document.getElementById('md-kpis'); if(!host) return;
     const SH = DATA.share;
@@ -11515,6 +11518,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <tbody>${show.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="l"><b>${o.s.name}</b><small class="rq-s" style="display:block;">${o.s.code} · ${o.s.uf||''}</small></td><td>${o.s.regional}</td><td class="sep"><b>${fmtInt(o.mk)}</b></td>${BO.map((b,k)=>cellB(o,b).replace('<td class="md-bc', k===0?'<td class="sep md-bc':'<td class="md-bc')).join('')}<td class="sep">${MOD?((o.estM)?`<b>${fmtInt(o.estM)}</b>`:'<b style="color:#C0231A">0</b>'):`<b style="color:#C8102E; font-size:14px;">+${fmtInt(o.jogo)}</b>`}</td>${MOD?'':`<td>${o.est?fmtInt(o.est):'<b style="color:#C0231A">0</b>'}</td>`}<td class="l"><span class="md-ac ${AC[o.acao][1]}">${acTxt[o.acao]}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="rq-leg" style="margin-top:6px;"><span>Cada marca: share na loja e unidades por período · <b>negrito sublinhado</b> = marca líder da loja · quanto mais forte a cor, maior o share da marca · Jovi em <b style="color:#C0231A">vermelho</b> quando abaixo da média da rede</span></div>
       ${F.length>show.length?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="md-more" style="cursor:pointer;">Mostrar mais ${Math.min(20,F.length-show.length)} lojas (de ${F.length-show.length})</button></div>`:''}`;
+    const mdKm = (a,b)=>{ const A = geoOf(a), B = geoOf(b); if(!A||!B) return null; const la1 = A[2]??A[0], lo1 = A[3]??A[1], la2 = B[2]??B[0], lo2 = B[3]??B[1]; const tr = x=>x*Math.PI/180, h = Math.sin(tr(la2-la1)/2)**2 + Math.cos(tr(la1))*Math.cos(tr(la2))*Math.sin(tr(lo2-lo1)/2)**2; return 2*6371*Math.asin(Math.sqrt(h)); };
+    const kmT = v=> v==null ? '' : v===0 ? 'mesma cidade' : fmtInt(v)+' km';
+    const nearOf = o=> ALL.filter(x=>x!==o && x.inCl).map(x=>({x, km:kmBetween(o.s.code, x.s.code)})).filter(z=>z.km!=null).sort((a,b)=>a.km-b.km || b.x.jogo-a.x.jogo).slice(0,5);
     const BCc = {JOVI:'#1E46E6', OPPO:'#008B5E', SAMSUNG:'#1428A0', MOTOROLA:'#5C6BC0', APPLE:'#555555'};
     const mdCard = o=>{
       const st = o.s, PR = (st.products||[]).filter(y=>!isAcc(y.product) && !/BUDS|TWS/i.test(y.product));
@@ -11538,12 +11544,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       return `<div class="md-card"><div class="md-ch"><div><b>${st.name}</b><small>${st.code} · ${st.uf||''} · ${st.regional} · ${o.prom?'promotor '+o.prom.toLowerCase():'sem promotor Jovi'}${o.oppoProm?' · OPPO tem promotor':''}</small></div><button type="button" class="md-x" title="Fechar">✕</button></div>
         <div class="md-ck"><div><span>Venda de celular</span><b>${fmtInt(o.mk)}</b></div><div><span>Jovi</span><b style="color:${o.sj>=shJ?'#0B7A3B':'#C0231A'}">${f1(o.sj)}%</b></div><div><span>Potencial</span><b style="color:#C8102E">+${fmtInt(o.jogo)}</b></div><div><span>Estoque Jovi</span><b>${fmtInt(o.est)}</b></div></div>
         <div class="md-cb">${brands.map(([b,v,u])=>`<div><span>${nice(b)}</span><div class="md-cbb"><div style="width:${Math.min(100,v/Math.max(1,brands[0][1])*100)}%; background:${BCc[b]||'#6B7280'}"></div></div><b>${f1(v)}%</b></div>`).join('')}</div>
-        <div class="md-mh" style="margin-top:10px;">Sugestões</div>${S.map(([ic,t])=>`<div class="md-sg"><i>${ic}</i><p>${t}</p></div>`).join('')}</div>`; };
+        <div class="md-mh" style="margin-top:10px;">Sugestões</div>${S.map(([ic,t])=>`<div class="md-sg"><i>${ic}</i><p>${t}</p></div>`).join('')}
+        <div class="md-mh" style="margin-top:10px;">Lojas mais perto <span style="font-weight:500; text-transform:none;">· distância entre cidades</span></div>${nearOf(o).map(z=>`<div class="md-nr" data-c="${z.x.s.code}"><span>${z.x.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</span><b>${kmT(z.km)}</b><small>Jovi ${f1(z.x.sj)}% · ${z.x.jogo>0?'+'+fmtInt(z.x.jogo)+' potencial':'acima da média'}</small></div>`).join('') || '<div class="rq-s">Sem localização para comparar.</div>'}</div>`; };
     // mapa: bolha = potencial (ou mercado no modo lançamento), cor = ação
     { const host2 = document.getElementById('md-map');
       if(host2 && typeof BR_UF!=='undefined'){
         const cx = Math.cos(15*Math.PI/180), Pj = (lat,lon)=>[lon*cx*100, -lat*100];
-        const seen = {}; const pos = o=>{ const g = geoOf(o.s.code); if(!g) return null; let q = Pj(g[2]??g[0], g[3]??g[1]); const key = q.map(v=>Math.round(v)).join(','); const n = seen[key] = (seen[key]||0)+1; if(n>1){ const ang = n*2.4, r = 6*Math.sqrt(n); q = [q[0]+Math.cos(ang)*r, q[1]+Math.sin(ang)*r]; } return q; };
+        const seen = {}; const pos = o=>{ const g = geoOf(o.s.code); if(!g) return null; let q = Pj(g[2]??g[0], g[3]??g[1]); const key = q.map(v=>Math.round(v)).join(','); const n = seen[key] = (seen[key]||0)+1; if(n>1){ const ang = n*2.4, r = 1.2*Math.sqrt(n); q = [q[0]+Math.cos(ang)*r, q[1]+Math.sin(ang)*r]; } return q; };
         const val = o=> AL ? o.al : MOD ? o.mk : o.jogo;
         const PTS = OP.map((o,i)=>({o, i, q:pos(o)})).filter(x=>x.q && val(x.o)>0);
         const mxV = Math.max(1,...PTS.map(x=>val(x.o)));
@@ -11553,17 +11560,34 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const vx = (a+c)/2-W/2, vy = (b+d)/2-H/2, k = W/((host2.clientWidth||1100));
         const ring = r=>'M'+r.map(([lo,la])=>{ const q = Pj(la,lo); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join('L')+'Z';
         const col = o=> o.acao==='ok' ? '#0B7A3B' : o.acao==='abastecer' ? '#D97706' : o.acao==='promotor' ? '#5E120B' : '#C8102E';
-        let svg = `<svg viewBox="${vx} ${vy} ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%; height:460px; display:block;"><rect x="${vx-W}" y="${vy-H}" width="${W*3}" height="${H*3}" fill="#EEF2F5"/>`;
+        const MH = mdSt.big ? 760 : 460;
+        let svg = `<svg viewBox="${vx} ${vy} ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%; height:${MH}px; display:block; cursor:grab; touch-action:none;" id="md-svg"><rect x="${vx-W}" y="${vy-H}" width="${W*3}" height="${H*3}" fill="#EEF2F5"/>`;
         svg += BR_UF.map(u=>`<path d="${u.r.map(ring).join('')}" fill="#FBFAF7" stroke="#C9C2B6" stroke-width="${1*k}"/>`).join('');
-        BR_UF.forEach(u=>{ const big = u.r.slice().sort((x,y)=>y.length-x.length)[0]||[]; if(!big.length) return; const lo = big.reduce((t,q)=>t+q[0],0)/big.length, la = big.reduce((t,q)=>t+q[1],0)/big.length; const q = Pj(la,lo); if(q[0]<vx||q[0]>vx+W||q[1]<vy||q[1]>vy+H) return; svg += `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#B8AFA2">${u.uf}</text>`; });
+        BR_UF.forEach(u=>{ const big = u.r.slice().sort((x,y)=>y.length-x.length)[0]||[]; if(!big.length) return; const lo = big.reduce((t,q)=>t+q[0],0)/big.length, la = big.reduce((t,q)=>t+q[1],0)/big.length; const q = Pj(la,lo); if(q[0]<vx||q[0]>vx+W||q[1]<vy||q[1]>vy+H) return; svg += `<text class="md-uf" x="${q[0]}" y="${q[1]}" data-fs="${13*k}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#B8AFA2">${u.uf}</text>`; });
+        const selO0 = mdSt.sel ? ALL.find(o=>o.s.code===mdSt.sel) : null;
+        if(selO0){ const a0 = pos(selO0) || (()=>{ const g = geoOf(selO0.s.code); return g ? Pj(g[2]??g[0], g[3]??g[1]) : null; })();
+          if(a0) nearOf(selO0).forEach(z=>{ const g = geoOf(z.x.s.code); if(!g) return; const b0 = Pj(g[2]??g[0], g[3]??g[1]); const mx = (a0[0]+b0[0])/2, my = (a0[1]+b0[1])/2;
+            svg += `<line x1="${a0[0]}" y1="${a0[1]}" x2="${b0[0]}" y2="${b0[1]}" stroke="#111827" stroke-width="${1.6*k}" stroke-dasharray="${5*k} ${3*k}" class="md-ln" data-w="${1.6*k}"/><circle cx="${b0[0]}" cy="${b0[1]}" r="${6*k}" data-r="${6*k}" data-sw="${1.5*k}" fill="none" stroke="#111827" stroke-width="${1.5*k}" pointer-events="none"/>
+              ${z.km>0?`<text class="md-km" x="${mx}" y="${my}" data-fs="${11*k}" font-size="${11*k}" font-weight="800" fill="#111827" stroke="#fff" stroke-width="${3*k}" paint-order="stroke" text-anchor="middle">${kmT(z.km)}</text>`:''}`; }); }
         [...PTS].sort((x,y)=>val(y.o)-val(x.o)).reverse().forEach(x=>{ const r = (5 + 17*Math.sqrt(val(x.o)/mxV))*k, top = x.i<10;
-          svg += `<circle cx="${x.q[0]}" cy="${x.q[1]}" r="${r}" fill="${col(x.o)}" fill-opacity="${top||mdSt.sel===x.o.s.code?0.9:0.55}" stroke="${mdSt.sel===x.o.s.code?'#111827':'#fff'}" stroke-width="${(mdSt.sel===x.o.s.code?3:1.4)*k}" class="md-pt" data-c="${x.o.s.code}" style="cursor:pointer;"><title>${x.i+1}º ${x.o.s.name} (${x.o.s.uf||''}) · ${MOD?`venda de celular ${fmtInt(x.o.mk)} un./período · ${mShort}: ${fmtInt(x.o.estM)} un.`:`potencial +${fmtInt(x.o.jogo)} un. · Jovi ${f1(x.o.sj)}% · OPPO ${f1(x.o.so)}%`} · ${acTxt[x.o.acao]}</title></circle>`;
-          if(top) svg += `<text x="${x.q[0]}" y="${x.q[1]+4*k}" text-anchor="middle" font-size="${11*k}" font-weight="800" fill="#fff" pointer-events="none">${x.i+1}</text>`; });
+          svg += `<circle cx="${x.q[0]}" cy="${x.q[1]}" r="${r}" data-r="${r}" fill="${col(x.o)}" fill-opacity="${top||mdSt.sel===x.o.s.code?0.9:0.55}" stroke="${mdSt.sel===x.o.s.code?'#111827':'#fff'}" stroke-width="${(mdSt.sel===x.o.s.code?3:1.4)*k}" data-sw="${(mdSt.sel===x.o.s.code?3:1.4)*k}" class="md-pt" data-c="${x.o.s.code}" style="cursor:pointer;"><title>${x.i+1}º ${x.o.s.name} (${x.o.s.uf||''}) · ${MOD?`venda de celular ${fmtInt(x.o.mk)} un./período · ${mShort}: ${fmtInt(x.o.estM)} un.`:`potencial +${fmtInt(x.o.jogo)} un. · Jovi ${f1(x.o.sj)}% · OPPO ${f1(x.o.so)}%`} · ${acTxt[x.o.acao]}</title></circle>`;
+          if(top) svg += `<text class="md-lb" data-y="${x.q[1]}" data-fs="${11*k}" x="${x.q[0]}" y="${x.q[1]+4*k}" text-anchor="middle" font-size="${11*k}" font-weight="800" fill="#fff" pointer-events="none">${x.i+1}</text>`; });
         svg += '</svg>';
         const top10 = OP.slice(0,10).map((o,i)=>`<div class="md-mt" data-c="${o.s.code}"><i style="background:${col(o)}">${i+1}</i><span>${o.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</span><b>${AL?fmtInt(o.al)+' un.':MOD?fmtInt(o.mk):'+'+fmtInt(o.jogo)}</b></div>`).join('');
         const selO = mdSt.sel ? ALL.find(o=>o.s.code===mdSt.sel) : null;
-        host2.innerHTML = `<div class="md-mapw">${svg}<div class="md-mside">${selO ? mdCard(selO) : `<div class="md-mh">Top 10 ${AL?'· mais venda '+alN:MOD?'· mais venda de celular':'· maior potencial'} <span style="font-weight:500; text-transform:none;">· clique para ver sugestões</span></div>${top10}`}<div class="rq-leg" style="margin-top:10px; flex-direction:column; gap:4px;"><span><i style="background:#C8102E"></i>${acTxt.midia}</span><span><i style="background:#5E120B"></i>${acTxt.promotor}</span><span><i style="background:#D97706"></i>${acTxt.abastecer}</span>${AL?'<span><i style="background:#0B7A3B"></i>Jovi acima da média</span>':''}</div></div></div>`;
-        host2.querySelectorAll('.md-pt, .md-mt').forEach(e=>e.onclick = ()=>{ mdSt.sel = e.dataset.c; renderMidia(); });
+        host2.innerHTML = `<div class="md-mapw"><div class="md-mwrap">${svg}<div class="md-zm"><button type="button" data-z="in" title="Aproximar">+</button><button type="button" data-z="out" title="Afastar">−</button><button type="button" data-z="reset" title="Voltar ao início">⟲</button><button type="button" data-z="big" title="${mdSt.big?'Diminuir o mapa':'Aumentar o mapa'}">${mdSt.big?'⤡':'⤢'}</button></div><div class="md-zh">roda do mouse para zoom · arraste para mover</div></div><div class="md-mside">${selO ? mdCard(selO) : `<div class="md-mh">Top 10 ${AL?'· mais venda '+alN:MOD?'· mais venda de celular':'· maior potencial'} <span style="font-weight:500; text-transform:none;">· clique para ver sugestões</span></div>${top10}`}<div class="rq-leg" style="margin-top:10px; flex-direction:column; gap:4px;"><span><i style="background:#C8102E"></i>${acTxt.midia}</span><span><i style="background:#5E120B"></i>${acTxt.promotor}</span><span><i style="background:#D97706"></i>${acTxt.abastecer}</span>${AL?'<span><i style="background:#0B7A3B"></i>Jovi acima da média</span>':''}</div></div></div>`;
+        { const sv = host2.querySelector('#md-svg'), V0 = [vx,vy,W,H]; let V = (mdSt.vb && mdSt.vbKey===`${regF}|${MOD}|${AL}|${mdSt.big}`) ? mdSt.vb.slice() : V0.slice();
+          const apply = ()=>{ sv.setAttribute('viewBox', V.join(' ')); const z = V0[2]/V[2], f = Math.max(1, z*0.85); sv.querySelectorAll('circle[data-r]').forEach(c=>{ c.setAttribute('r', c.dataset.r/f); if(c.dataset.sw) c.setAttribute('stroke-width', c.dataset.sw/f); }); sv.querySelectorAll('.md-lb').forEach(t=>{ const fs = t.dataset.fs/f; t.setAttribute('font-size', fs); t.setAttribute('y', +t.dataset.y + fs*0.36); }); sv.querySelectorAll('path').forEach(pth=>pth.setAttribute('stroke-width', k/z)); sv.querySelectorAll('.md-uf').forEach(t=>t.setAttribute('font-size', t.dataset.fs/f)); sv.querySelectorAll('.md-km').forEach(t=>{ t.setAttribute('font-size', t.dataset.fs/f); t.setAttribute('stroke-width', 3*k/f); }); sv.querySelectorAll('.md-ln').forEach(l=>{ l.setAttribute('stroke-width', l.dataset.w/f); l.setAttribute('stroke-dasharray', `${5*k/f} ${3*k/f}`); }); mdSt.vb = V.slice(); mdSt.vbKey = `${regF}|${MOD}|${AL}|${mdSt.big}`; };
+          const zoom = (fac, cxp, cyp)=>{ const nw = Math.min(V0[2]*1.5, Math.max(V0[2]/25, V[2]*fac)), nh = nw*V[3]/V[2]; const ux = cxp==null ? V[0]+V[2]/2 : cxp, uy = cyp==null ? V[1]+V[3]/2 : cyp; const rx = (ux-V[0])/V[2], ry = (uy-V[1])/V[3]; V = [ux-rx*nw, uy-ry*nh, nw, nh]; apply(); };
+          const toU = e=>{ const r = sv.getBoundingClientRect(), sc = Math.max(V[2]/r.width, V[3]/r.height), ox = (r.width - V[2]/sc)/2, oy = (r.height - V[3]/sc)/2; return [V[0]+(e.clientX-r.left-ox)*sc, V[1]+(e.clientY-r.top-oy)*sc, sc]; };
+          sv.addEventListener('wheel', e=>{ e.preventDefault(); const [ux,uy] = toU(e); zoom(e.deltaY<0 ? 0.8 : 1.25, ux, uy); }, {passive:false});
+          let drag = null; sv.addEventListener('pointerdown', e=>{ if(e.target.closest('.md-pt')) return; drag = {x:e.clientX, y:e.clientY, v:V.slice(), sc:toU(e)[2]}; sv.setPointerCapture(e.pointerId); sv.style.cursor = 'grabbing'; });
+          sv.addEventListener('pointermove', e=>{ if(!drag) return; V = [drag.v[0]-(e.clientX-drag.x)*drag.sc, drag.v[1]-(e.clientY-drag.y)*drag.sc, V[2], V[3]]; apply(); });
+          sv.addEventListener('pointerup', ()=>{ drag = null; sv.style.cursor = 'grab'; });
+          host2.querySelectorAll('.md-zm button').forEach(b=>b.onclick = ()=>{ const z = b.dataset.z; if(z==='in') zoom(0.6); else if(z==='out') zoom(1.6); else if(z==='reset'){ V = V0.slice(); apply(); } else { mdSt.big = !mdSt.big; mdSt.vb = null; renderMidia(); } });
+          if(mdSt.sel && !(mdSt.vb && mdSt.vbKey===`${regF}|${MOD}|${AL}|${mdSt.big}`)){ const c = sv.querySelector(`circle[data-c="${mdSt.sel}"]`); if(c){ const cx0 = +c.getAttribute('cx'), cy0 = +c.getAttribute('cy'); const nn = nearOf(ALL.find(o=>o.s.code===mdSt.sel)).map(z=>geoOf(z.x.s.code)).filter(Boolean).map(g=>Pj(g[2]??g[0], g[3]??g[1])); const dx = Math.max(8, ...nn.map(q=>Math.abs(q[0]-cx0))), dy = Math.max(6, ...nn.map(q=>Math.abs(q[1]-cy0))); let w2 = Math.min(V0[2], dx*2.6), h2 = Math.min(V0[3], dy*2.6); if(w2/h2 < V0[2]/V0[3]) w2 = h2*V0[2]/V0[3]; else h2 = w2*V0[3]/V0[2]; V = [cx0-w2/2, cy0-h2/2, w2, h2]; } }
+          apply(); }
+        host2.querySelectorAll('.md-pt, .md-mt, .md-nr').forEach(e=>e.onclick = ()=>{ mdSt.sel = e.dataset.c; mdSt.vb = null; renderMidia(); });
         const cl = host2.querySelector('.md-x'); if(cl) cl.onclick = ()=>{ mdSt.sel = ''; renderMidia(); };
         document.getElementById('md-map-n').textContent = `Cada bolha é uma loja${regF?' da '+regF:''}. Quanto maior a bolha, ${AL?`mais ${alN} a loja vende (público ${alN})`:MOD?`mais celular a loja vende (lojas com ${mShort} no cluster)`:'maior o potencial de venda a mais para a Jovi'}. Os números são o ranking da lista abaixo. Passe o mouse para ver a loja.`;
       } }
