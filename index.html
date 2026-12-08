@@ -4250,6 +4250,11 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     for(const key of nameIndexKeys){
       if(Math.abs(key.length - n.length) <= 3 && (key.startsWith(n) || n.startsWith(key))) return nameIndex[key];
     }
+    // sell-out às vezes vem sem o prefixo do cadastro (ex.: "Norte Shopping 2" = "LS RE NORTE SHOPPING 2")
+    for(const key of nameIndexKeys){
+      const k2 = key.replace(/^(LS|LR|QS|LJ)\s+[A-Z]{2}\s+/, '');
+      if(k2 && k2===n) return nameIndex[key];
+    }
     return undefined;
   }
 
