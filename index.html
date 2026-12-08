@@ -1661,21 +1661,6 @@
   .sx-rb{width:220px;} .sx-rb i{order:2;} .sx-rb b{order:1;}
   .sx-sep{display:flex; align-items:baseline; gap:10px; margin:22px 0 10px; padding-top:14px; border-top:2px solid #111827;} .sx-sep span{font-size:16px; font-weight:800;} .sx-sep small{font-size:12px; color:#9CA3AF;}
   @media (max-width:1100px){ .sx-kpis{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  .jr{background:#fff; border:1px solid #E5E7EB; border-radius:6px; padding:18px 22px 16px; margin-bottom:16px; font-family:Arial, 'Helvetica Neue', sans-serif; color:#111;}
-  .jr-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #D1D5DB; padding-bottom:10px; margin-bottom:14px;}
-  .jr-title{font-size:26px; font-weight:700; text-decoration:underline; text-underline-offset:5px;} .jr-logo{color:#1E46E6; font-weight:900; font-size:22px; letter-spacing:.02em; text-align:right; line-height:1;} .jr-logo small{display:block; font-size:9px; letter-spacing:.08em; color:#374151; font-weight:700;}
-  .jr-g1{display:grid; grid-template-columns:minmax(0,0.85fr) minmax(0,1.6fr); gap:20px; align-items:start;}
-  .jr-g2{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; margin-top:16px; align-items:start;}
-  .jr-hero{background:#3B5BDB; background:linear-gradient(135deg,#1E46E6,#4C6EF5); color:#fff; border-radius:10px; padding:18px 22px;}
-  .jr-big{font-size:46px; font-weight:800; line-height:1.05;} .jr-hs{font-size:16px; font-weight:700; margin-top:6px;} .jr-hl{font-size:13.5px; line-height:1.6; margin-top:12px; opacity:.95;}
-  .jr-hk{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.35);} .jr-hk span{font-size:11px; text-transform:uppercase; letter-spacing:.04em; opacity:.95;} .jr-hk b{display:block; font-size:20px; text-transform:none; letter-spacing:0;} .jr-hk i{display:block; font-style:normal; font-size:10.5px; text-transform:none; opacity:.8;}
-  .jr-cap{font-size:14.5px; font-weight:700; margin:0 0 6px;}
-  .jr-t{width:100%; border-collapse:collapse; font-size:13px; min-width:0 !important;} .jr-t th{background:#1E46E6; color:#fff; font-weight:700; padding:6px 8px; border:1px solid #111; text-align:center; text-transform:none; letter-spacing:0; font-size:13px;}
-  .jr-t td{padding:5px 8px; border:1px solid #111; text-align:right; font-variant-numeric:tabular-nums;} .jr-t td:first-child, .jr-t th:first-child{text-align:left;}
-  .jr-t tfoot td{background:#E8EEFD; font-weight:700;} .jr-t td.ok{color:#16A34A; font-weight:700;} .jr-t td.bad{color:#DC2626; font-weight:700;}
-  .jr-t tbody tr[data-t]{cursor:pointer;} .jr-t tbody tr[data-t]:hover td{background:#F1F5FF;} .jr-t td.jr-go{color:#1E46E6; font-size:11.5px; font-weight:700; white-space:nowrap; text-align:center;}
-  .jr-conc{margin-top:16px; background:#F3F6FD; border-radius:6px; padding:12px 16px; font-size:13px; line-height:1.55;} .jr-ct{text-decoration:underline; display:block; margin-bottom:4px;} .jr-conc p{margin:2px 0;}
-  @media (max-width:1100px){ .jr-g1, .jr-g2{grid-template-columns:1fr;} }
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -2780,12 +2765,15 @@
 
   <!-- ============ S&OE (reunião semanal com a Claro) ============ -->
   <div class="view active" id="view-rx">
-    <div hidden><div id="rx-sub"></div><div id="rx-prods"></div></div>
+    <div class="ex-top">
+      <div><div class="ex-title">Reunião Jovi · Claro</div><div class="ex-sub" id="rx-sub"></div></div>
+      <div class="ex-prods" id="rx-prods"></div>
+    </div>
     <div class="sx-mbar" id="rx-mbar"></div>
-    <div class="jr" id="rx-rep"></div>
-    <div hidden><div id="rx-mtit"></div><div id="rx-st1"></div></div>
+    <div class="sx-mt" id="rx-mtit"></div>
+    <div class="sx-kpis" id="rx-st1"></div>
     <div hidden><div id="rx-funil"></div><span id="rx-plsub"></span></div>
-    <div hidden><div id="rx-reg"></div></div>
+    <div class="ex-box"><div class="ex-h">Regionais no mês <small>clique numa regional para ver as lojas, o estoque de hoje e quanto enviar</small></div><div class="rx-scroll" id="rx-reg"></div></div>
     <div class="sx-sep"><span>Operação hoje</span><small>estoque, ruptura e equipe na foto de hoje</small></div>
     <div class="ex-box"><div class="ex-h">Produto <small>clique num modelo para filtrar a reunião</small></div><div class="rx-scroll" id="rx-prod"></div></div>
     <div class="ex-box" id="rx-embm"></div>
@@ -5279,70 +5267,6 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         document.getElementById('rx-reg').innerHTML = `<table class="ex-t sx-rt"><thead><tr><th>Regional</th><th>Sell-out</th><th>${prevM?(cur?`vs ${lab(prevM)}<small>mesmo período</small>`:`vs ${lab(prevM)}`):''}</th><th>% do total</th><th>FOTA</th><th>Sell-through</th><th>Meta lojas<small>${cur?`esperado ${Math.round(expct*100)}%`:'mês fechado'}</small></th><th></th></tr></thead><tbody>
           ${RG.filter(r=>r.rg!=='N/D').sort((a,b)=>b.so-a.so).map(r=>rr(r)).join('')}${RG.filter(r=>r.rg==='N/D').map(r=>rr(r)).join('')}</tbody><tfoot>${rr(Object.assign({rg:'Total'},T),true)}</tfoot></table>`;
         document.querySelectorAll('#rx-reg tr[data-t]').forEach(t=>t.onclick = ()=>{ rgR = t.dataset.t; if(rxProd) rgM = rxProd; const md = document.getElementById('rx-modal'); md.hidden = false; document.body.style.overflow = 'hidden'; renderRgv('rx-mbody'); });
-      }
-      // ===== relatório no formato Jovi (inspirado no "Sprint Black Friday") =====
-      { const yy = REF.slice(0,4), MSx = Array.from({length:+REF.slice(5,7)},(_,i)=>`${yy}-${String(i+1).padStart(2,'0')}`);
-        if(!rxMon || !MSx.includes(rxMon)) rxMon = REF.slice(0,7);
-        const lastDay = mk=>{ const [y,m] = mk.split('-').map(Number); return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10); };
-        const cur = rxMon===REF.slice(0,7), a0 = rxMon+'-01', a1 = cur ? REF : lastDay(rxMon);
-        const iM = MSx.indexOf(rxMon), prevM = iM>0 ? MSx[iM-1] : null;
-        const dimM = +lastDay(rxMon).slice(8,10), dEl = cur ? day : dimM, dRest = Math.max(0, dimM - dEl);
-        const MNF = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'], MNa = ['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];
-        const mNome = MNF[+rxMon.slice(5,7)-1], mAb = MNa[+rxMon.slice(5,7)-1];
-        const n0 = v=>fmtInt(v||0), p1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1})+'%';
-        const own = dev.filter(x=>x.d>=a0 && x.d<=a1);
-        const ownBy = (f)=>own.reduce((t,x)=>f(x)?t+x.q:t,0);
-        const OWN = ownBy(()=>true);
-        const metaMk = (RAW_CLARO.metas||{})[rxMon];
-        const metaRg = rg=>{ if(!metaMk) return 0; return Math.round(metaMk.rows.reduce((t,r)=>t+((!rxProd || bvModelOf(r.p)===bvModelOf(rxProd)) ? (r.br[rg]||0) : 0),0)); };
-        const META = REGS.reduce((t,rg)=>t+metaRg(rg),0);
-        const tPct = dEl/dimM, ating = META ? OWN/META : null;
-        const media = OWN/Math.max(1,dEl), nec = META && dRest ? Math.max(0,(META-OWN)/dRest) : null;
-        const stM = sum(ST,a0,a1), foM = sum(FT,a0,a1), soAll = OWN + SO.reduce((t,x)=> x.d>=a0 && x.d<=a1 && x.ch!=='LOJA' && x.ch!=='LOJAX' ? t+x.q : t, 0);
-        // modelos (colunas)
-        const mdl = PRODS.filter(p=>!PHASE_OUT_PRODUCTS.has(p) && (own.some(x=>x.p===p) || SO.some(x=>x.p===p && x.d>=a0 && x.d<=a1) || ST.some(x=>x.p===p && x.d>=a0 && x.d<=a1)));
-        const short = p=>SH(p).replace(/ \d+GB$/,'').replace(' ULTRA',' Ultra').replace(' PRO',' Pro');
-        const isOut = p=>!mdl.includes(p);
-        // tabela filial
-        const fil = REGS.map(rg=>{ const o = ownBy(x=>storeBy[x.k].regional===rg), m = metaRg(rg); const fo = sum(FT,a0,a1,x=>x.rg===rg), st = sum(ST,a0,a1,x=>x.rg===rg);
-          return {rg, o, m, fo, st, at: m? o/m : null, nd: m && dRest ? Math.max(0,(m-o)/dRest) : null}; });
-        const atCls = v=> v==null ? '' : (v>=tPct ? 'ok' : 'bad');
-        const filT = `<table class="jr-t"><thead><tr><th>Filial</th><th>Sell-out lojas</th><th>FOTA</th><th>Sell-through</th><th>Meta ${mAb}</th><th>Ating.</th><th>${cur?'Nec./dia':'Gap'}</th><th></th></tr></thead><tbody>
-          ${fil.map(r=>`<tr data-t="${r.rg}"><td>${r.rg}</td><td>${n0(r.o)}</td><td>${n0(r.fo)}</td><td>${n0(r.st)}</td><td>${r.m?n0(r.m):'—'}</td><td class="${atCls(r.at)}">${r.at==null?'—':p1(r.at*100)}</td><td>${cur?(r.nd==null?'—':n0(Math.ceil(r.nd))):(r.at==null?'—':(r.at*100-100>=0?'+':'')+p1(r.at*100-100).replace('%','pp'))}</td><td class="jr-go">lojas ›</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td>Total</td><td>${n0(OWN)}</td><td>${n0(foM)}</td><td>${n0(stM)}</td><td>${META?n0(META):'—'}</td><td class="${atCls(ating)}">${ating==null?'—':p1(ating*100)}</td><td>${cur?(nec==null?'—':n0(Math.ceil(nec))):(ating==null?'—':(ating*100-100>=0?'+':'')+p1(ating*100-100).replace('%','pp'))}</td><td></td></tr></tfoot></table>`;
-        // filial × modelo (lojas próprias)
-        const fm = REGS.map(rg=>{ const r = {rg}; mdl.forEach(p=>r[p]=ownBy(x=>storeBy[x.k].regional===rg && x.p===p)); r.out = ownBy(x=>storeBy[x.k].regional===rg && isOut(x.p)); r.t = ownBy(x=>storeBy[x.k].regional===rg); return r; });
-        const fmT = `<table class="jr-t"><thead><tr><th>Filial</th>${mdl.map(p=>`<th>${short(p)}</th>`).join('')}<th>Outros</th><th>Total</th></tr></thead><tbody>
-          ${fm.map(r=>`<tr><td>${r.rg}</td>${mdl.map(p=>`<td>${n0(r[p])}</td>`).join('')}<td>${n0(r.out)}</td><td><b>${n0(r.t)}</b></td></tr>`).join('')}</tbody>
-          <tfoot><tr><td>Total</td>${mdl.map(p=>`<td>${n0(fm.reduce((t,r)=>t+r[p],0))}</td>`).join('')}<td>${n0(fm.reduce((t,r)=>t+r.out,0))}</td><td>${n0(OWN)}</td></tr></tfoot></table>`;
-        // modelo × canal
-        const ch = (p,c)=> (c==='AA' ? ST : SO).reduce((t,x)=> x.d>=a0 && x.d<=a1 && (p==='__out'?isOut(x.p):x.p===p) && (c==='AA' || (c==='LOJA' ? (x.ch==='LOJA'||x.ch==='LOJAX') : c==='ECOM' ? x.ch==='ECOM' : (x.ch!=='LOJA'&&x.ch!=='LOJAX'&&x.ch!=='ECOM'))) ? t+x.q : t, 0);
-        const fop = p=>FT.reduce((t,x)=> x.d>=a0 && x.d<=a1 && (p==='__out'?isOut(x.p):x.p===p) ? t+x.q : t, 0);
-        const mrow = (p,lab)=>{ const l = ownBy(x=>p==='__out'?isOut(x.p):x.p===p), e = ch(p,'ECOM'), b = ch(p,'B2B'), a = ch(p,'AA'); return {lab, l, e:e+b, a, t:l+e+b+a, f:fop(p)}; };
-        const MC = mdl.map(p=>mrow(p,short(p))).concat([mrow('__out','Outros')]);
-        const mcT = `<table class="jr-t"><thead><tr><th>Modelo</th><th>Lojas próprias</th><th>E-commerce</th><th>Revenda (AA)</th><th>Total</th><th>FOTA</th></tr></thead><tbody>
-          ${MC.map(r=>`<tr><td>${r.lab}</td><td>${n0(r.l)}</td><td>${n0(r.e)}</td><td>${n0(r.a)}</td><td><b>${n0(r.t)}</b></td><td>${n0(r.f)}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td>Total</td>${['l','e','a','t','f'].map(k=>`<td>${n0(MC.reduce((t,r)=>t+r[k],0))}</td>`).join('')}</tr></tfoot></table>`;
-        // conclusões
-        const fs = fil.filter(r=>r.at!=null).sort((a,b)=>b.at-a.at); const top = fs[0], low = fs.slice(-2);
-        const mTop = MC.slice().sort((a,b)=>b.t-a.t).slice(0,2);
-        const prevOwn = prevM ? dev.reduce((t,x)=> x.d>=prevM+'-01' && x.d<=(cur? addD(prevM+'-01',day-1) : lastDay(prevM)) ? t+x.q : t, 0) : null;
-        const C = [];
-        C.push(`${cur?`01 a ${dd(REF)}`:`${mNome[0].toUpperCase()+mNome.slice(1)} fechado`} (lojas próprias): <b>${n0(OWN)} un.</b>${META?`, atingimento <b>${p1(ating*100)}</b> da meta de ${n0(META)}`:''}${cur?` vs. ${p1(tPct*100)} de tempo decorrido (${((ating||0)-tPct)*100>=0?'+':''}${p1(((ating||0)-tPct)*100).replace('%','pp')})`:''}${prevM&&prevOwn!=null?` · ${pc(OWN,prevOwn)>=0?'+':''}${Math.round(pc(OWN,prevOwn)||0)}% vs ${MNa[+prevM.slice(5,7)-1]}${cur?' no mesmo período':''}`:''}.`);
-        if(cur && nec!=null) C.push(`Média de <b>${n0(media)}/dia</b>; faltam ${dRest} dias e é preciso <b>${n0(Math.ceil(nec))}/dia</b> (${(nec/Math.max(0.01,media)).toLocaleString('pt-BR',{maximumFractionDigits:1})}× o ritmo atual) para bater a meta.`);
-        if(top) C.push(`Filiais: <b>${top.rg}</b> lidera com ${p1(top.at*100)} de atingimento; ${low.map(r=>`${r.rg} ${p1(r.at*100)}`).join(' e ')} têm o maior gap${cur?` (precisam de ${low.map(r=>n0(Math.ceil(r.nd||0))).join(' e ')} un./dia)`:''}.`);
-        C.push(`Canais: lojas próprias ${n0(MC.reduce((t,r)=>t+r.l,0))} · e-commerce ${n0(MC.reduce((t,r)=>t+r.e,0))} · revenda (AA) ${n0(stM)} · FOTA ${n0(foM)}. ${mTop.map(r=>`${r.lab} ${n0(r.t)}`).join(' + ')} somam ${MC.reduce((t,r)=>t+r.t,0)?Math.round((mTop[0].t+(mTop[1]?mTop[1].t:0))/MC.reduce((t,r)=>t+r.t,0)*100):0}% do volume.`);
-        document.getElementById('rx-rep').innerHTML = `
-          <div class="jr-head"><div class="jr-title">Reunião Jovi × Claro — Sell-out de ${mNome}${cur?` (até ${dd(REF)})`:''}</div><div class="jr-logo">JOVI<small>SMARTPHONE</small></div></div>
-          <div class="jr-g1">
-            <div class="jr-hero"><div class="jr-big">${n0(OWN)} un.</div><div class="jr-hs">Sell-out de ${mAb} (lojas próprias)</div>
-              <div class="jr-hl">${META?`Atingimento ${p1(ating*100)} (meta ${n0(META)} un.)<br>`:'Sem meta cadastrada para o mês<br>'}${cur?`Tempo decorrido ${p1(tPct*100)}, gap ${((ating||0)-tPct)*100>=0?'+':''}${p1(((ating||0)-tPct)*100).replace('%','pp')}<br>Média ${n0(media)}/dia${nec!=null?`; necessário ${n0(Math.ceil(nec))}/dia (${(nec/Math.max(0.01,media)).toLocaleString('pt-BR',{maximumFractionDigits:1})}×)`:''}`:`Mês fechado · média ${n0(media)}/dia`}</div>
-              <div class="jr-hk"><span>Sell-in<b>—</b><i>aguardando pedidos</i></span><span>Sell-through<b>${n0(stM)}</b></span><span>FOTA<b>${n0(foM)}</b></span><span>Sell-out total<b>${n0(soAll)}</b><i>lojas + e-com</i></span></div></div>
-            <div><div class="jr-cap">Filial — clique para ver as lojas, o estoque e quanto enviar</div>${filT}</div>
-          </div>
-          <div class="jr-g2"><div><div class="jr-cap">Filial × Modelo — sell-out lojas próprias (un.)</div>${fmT}</div><div><div class="jr-cap">Modelo × Canal (un.)</div>${mcT}</div></div>
-          <div class="jr-conc"><b class="jr-ct">Principais conclusões:</b>${C.map(t=>`<p>${t}</p>`).join('')}</div>`;
-        document.querySelectorAll('#rx-rep tr[data-t]').forEach(t=>t.onclick = ()=>{ rgR = t.dataset.t; if(rxProd) rgM = rxProd; const md = document.getElementById('rx-modal'); md.hidden = false; document.body.style.overflow = 'hidden'; renderRgv('rx-mbody'); });
       }
       const sumEl = document.getElementById('rx-sum'); if(sumEl) sumEl.innerHTML = sumEl.innerHTML.replace('<div class="rx-ch">Resumo da semana</div>','<div class="ex-h">Destaques</div>');
     }
