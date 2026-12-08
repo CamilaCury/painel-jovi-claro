@@ -5050,22 +5050,23 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const note = `Estoque: arquivo de ${R.dd(R.sd)} (Claro Estoque_Jovi.csv), só aparelhos · Última venda: sell-out diário do painel até ${R.dd(R.REF)} (Claro desde ${R.first?R.dd(R.first):'—'}). Lista = loja com estoque e ${R.N}+ dias sem vender aparelho.`;
       const sheets = [];
       { const rows = [[T(`Lojas com estoque Jovi e sem venda — por Regional JOVI (Claro) · atualizado em ${R.dd(R.sd)}`,'title')],[T(note,'sub')],[],
-          [T('Regional','hd'),T('Operadora','hd'),T('Lojas na lista','hd'),T('Estoque parado','hd'),...R.BANDS.map(b=>T(b,'hd2')),T('Nunca vendeu','hd2'),T('Novas na lista','hd'),T(`Saíram da lista (vs ${R.dd(R.C)})`,'hd')]];
-        const line = (g, L, O, tot)=>{ const st = tot?'tnum':'num'; return [T(g,tot?'ttxt':'txtb'),T('CLARO',tot?'ttxt':'txtc'),Nn(L.length,st),Nn(L.reduce((a,x)=>a+x.est,0),st),...R.BANDS.map(b=>Nn(L.filter(x=>x.fx===b).length,st)),Nn(L.filter(x=>x.ds==null).length,st),Nn(L.filter(x=>x.nova).length,st),Nn(O.length,st)]; };
+          [T('Regional','hd'),T('Operadora','hd'),T('Lojas na lista','hd'),T('Estoque parado','hd'),...R.BANDS.map(b=>T(b,'hd2')),T('Nunca vendeu','hd2'),T('Com promotor','hd'),T('Com embaixador','hd'),T('Novas na lista','hd'),T(`Saíram da lista (vs ${R.dd(R.C)})`,'hd')]];
+        const line = (g, L, O, tot)=>{ const st = tot?'tnum':'num'; return [T(g,tot?'ttxt':'txtb'),T('CLARO',tot?'ttxt':'txtc'),Nn(L.length,st),Nn(L.reduce((a,x)=>a+x.est,0),st),...R.BANDS.map(b=>Nn(L.filter(x=>x.fx===b).length,st)),Nn(L.filter(x=>x.ds==null).length,st),Nn(L.filter(x=>x.st.promotor==='FULL TIME'||x.st.promotor==='PART TIME').length,st),Nn(L.filter(x=>x.st.embaixador).length,st),Nn(L.filter(x=>x.nova).length,st),Nn(O.length,st)]; };
         R.REGS.forEach(g=>rows.push(line(g, R.L.filter(x=>x.st.regional===g), R.OUT.filter(x=>x.st.regional===g))));
         rows.push(line('TOTAL', R.L, R.OUT, true));
-        sheets.push({name:'Resumo', tab:'5E120B', rows, cols:[10,10,10,11,...R.BANDS.map(()=>10),11,10,14], heights:{0:24, 3:32}, freeze:{r:4,c:0}}); }
-      const hdr = [T('Regional','hd'),T('Operadora','hd'),T('Loja','hd'),T('Estoque Jovi','hd'),T('Trânsito','hd'),T('Dias sem venda','hd2'),T('Data da última venda','hd'),T('Modelo vendido por último','hd'),T('Aparelhos vendidos em '+R.REF.slice(0,4),'hd'),T('Faixa','hd2'),T(`Situação vs ${R.dd(R.C)}`,'hd'),T('Modelos em estoque','hd')];
-      const rowOf = x=>[T(x.st.regional||'—','txtc'),T('CLARO','txtc'),T(x.st.name,'txtb'),Nn(x.est),Nn(x.tr),x.ds==null?T('Nunca vendeu','bad'):Nn(x.ds, x.ds>=60?'zero':'num'),T(x.last?R.ddy(x.last):'—','txtc'),T(x.lastP||'','txtc'),Nn(x.y),T(x.fx, x.ds==null||x.ds>=60?'bad':x.ds>=30?'att':'txtc'),T(x.nova?'Nova na lista':`Já estava na lista de ${R.dd(R.C)}`, x.nova?'att':'txtc'),T(x.mods,'txt')];
-      const cols = [9,10,44,9,9,10,13,16,11,16,22,55];
-      const det = (name, title, L)=>{ const rows = [[T(title,'title')],[T(note,'sub')],[],hdr, ...L.map(rowOf)]; sheets.push({name, tab:'DA291C', rows, cols, heights:{0:24,3:32}, freeze:{r:4,c:3}, filter:`A4:L${4+Math.max(1,L.length)}`}); };
+        sheets.push({name:'Resumo', tab:'5E120B', rows, cols:[10,10,10,11,...R.BANDS.map(()=>10),11,11,12,10,14], heights:{0:24, 3:32}, freeze:{r:4,c:0}}); }
+      const prm = st=> st.promotor==='FULL TIME' ? 'Full time' : st.promotor==='PART TIME' ? 'Part time' : 'Sem promotor';
+      const hdr = [T('Regional','hd'),T('Operadora','hd'),T('Loja','hd'),T('Promotor','hd'),T('Embaixador','hd'),T('Estoque Jovi','hd'),T('Trânsito','hd'),T('Dias sem venda','hd2'),T('Data da última venda','hd'),T('Modelo vendido por último','hd'),T('Aparelhos vendidos em '+R.REF.slice(0,4),'hd'),T('Faixa','hd2'),T(`Situação vs ${R.dd(R.C)}`,'hd'),T('Modelos em estoque','hd')];
+      const rowOf = x=>[T(x.st.regional||'—','txtc'),T('CLARO','txtc'),T(x.st.name,'txtb'),T(prm(x.st), x.st.promotor==='FULL TIME'||x.st.promotor==='PART TIME'?'txtc':'nv'),T(x.st.embaixador?'Sim':'Não', x.st.embaixador?'core':'nv'),Nn(x.est),Nn(x.tr),x.ds==null?T('Nunca vendeu','bad'):Nn(x.ds, x.ds>=60?'zero':'num'),T(x.last?R.ddy(x.last):'—','txtc'),T(x.lastP||'','txtc'),Nn(x.y),T(x.fx, x.ds==null||x.ds>=60?'bad':x.ds>=30?'att':'txtc'),T(x.nova?'Nova na lista':`Já estava na lista de ${R.dd(R.C)}`, x.nova?'att':'txtc'),T(x.mods,'txt')];
+      const cols = [9,10,44,12,11,9,9,10,13,16,11,16,22,55];
+      const det = (name, title, L)=>{ const rows = [[T(title,'title')],[T(note,'sub')],[],hdr, ...L.map(rowOf)]; sheets.push({name, tab:'DA291C', rows, cols, heights:{0:24,3:32}, freeze:{r:4,c:5}, filter:`A4:N${4+Math.max(1,L.length)}`}); };
       R.REGS.forEach(g=>det(g, `Regional ${g}: lojas com estoque e ${R.N}+ dias sem venda (até ${R.dd(R.REF)})`, R.L.filter(x=>x.st.regional===g)));
       det('Todas', `Todas as regionais: lojas com estoque e ${R.N}+ dias sem venda (até ${R.dd(R.REF)})`, [...R.L].sort((a,b)=>R.REGS.indexOf(a.st.regional)-R.REGS.indexOf(b.st.regional)));
       { const O = [...R.OUT].sort((a,b)=>R.REGS.indexOf(a.st.regional)-R.REGS.indexOf(b.st.regional) || a.st.name.localeCompare(b.st.name));
         const rows = [[T(`Lojas que estavam na lista de ${R.dd(R.C)} e saíram em ${R.dd(R.REF)}`,'title')],[],
-          [T('Regional','hd'),T('Operadora','hd'),T('Loja','hd'),T('Motivo','hd'),T('Data da última venda','hd'),T(`Vendas no mês (até ${R.dd(R.REF)})`,'hd'),T(`Estoque em ${R.dd(R.sd)}`,'hd')],
-          ...O.map(x=>[T(x.st.regional||'—','txtc'),T('CLARO','txtc'),T(x.st.name,'txtb'),T(x.mot, x.mot==='Voltou a vender'?'ok':'bad'),T(x.last?R.ddy(x.last):'—','txtc'),Nn(x.m),Nn(x.est)])];
-        sheets.push({name:'Saíram da lista', tab:'1F6E4A', rows, cols:[9,10,44,18,14,14,12], heights:{0:24,2:32}, freeze:{r:3,c:0}}); }
+          [T('Regional','hd'),T('Operadora','hd'),T('Loja','hd'),T('Promotor','hd'),T('Embaixador','hd'),T('Motivo','hd'),T('Data da última venda','hd'),T(`Vendas no mês (até ${R.dd(R.REF)})`,'hd'),T(`Estoque em ${R.dd(R.sd)}`,'hd')],
+          ...O.map(x=>[T(x.st.regional||'—','txtc'),T('CLARO','txtc'),T(x.st.name,'txtb'),T(prm(x.st),'txtc'),T(x.st.embaixador?'Sim':'Não','txtc'),T(x.mot, x.mot==='Voltou a vender'?'ok':'bad'),T(x.last?R.ddy(x.last):'—','txtc'),Nn(x.m),Nn(x.est)])];
+        sheets.push({name:'Saíram da lista', tab:'1F6E4A', rows, cols:[9,10,44,12,11,18,14,14,12], heights:{0:24,2:32}, freeze:{r:3,c:0}}); }
       const blob = await xlBuild(sheets);
       const r = await xlDownload(`Lojas_com_estoque_sem_venda_por_regional_Claro_${R.dd(R.sd).replace('/','.')}.xlsx`, blob);
       btn.textContent = r==='ok' ? '✓ Excel baixado' : r==='declined' ? 'Download cancelado' : 'Aguardando confirmação…';
