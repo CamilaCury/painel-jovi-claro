@@ -1764,6 +1764,18 @@
   .rp-main select{font-family:inherit; font-size:12px; font-weight:700; color:#A81F14; border:1.5px solid #A81F14; border-radius:7px; padding:3px 6px; width:max-content; max-width:100%; margin:2px 0 4px;}
   .rp-side > div{padding:11px 16px;} .rp-side > div + div{border-top:1px solid #F1F1F3;} .rp-v{font-size:20px; font-weight:800;} .rp-v.up{color:#15803D;} .rp-v.dn{color:#C0231A;} .rp-u{font-size:12.5px; font-weight:700; margin-left:4px;} .rp-u.up{color:#15803D;} .rp-u.dn{color:#C0231A;}
   @media (max-width:1100px){ .rp-row{grid-template-columns:1fr;} }
+  #view-cd .cd-one > .panel{margin-top:0;} #view-cd table thead th{background:#fff; color:#6B7280; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; border-bottom:2px solid #A81F14 !important;}
+  #view-cd table tbody tr:hover td{background:#FFF7F6;} #view-cd table tbody td{border-bottom:1px solid #F1F1F3;} #view-cd tr.row-total-fixed td, #view-cd table tr[class*="tot"] td{background:#F6E3E0 !important; color:#5E120B; font-weight:800;}
+  #view-cd #cdl-table-body tr.selected td{background:#FBE4E1 !important; box-shadow:inset 3px 0 0 #DA291C;} #view-cd #cdl-table-body tr{cursor:pointer;}
+  #view-cd .cd-pivot tbody tr td:first-child{font-weight:700;} #view-cd .cd-pivot tbody tr:has(td:first-child:not(:empty)) td{} 
+  .rp-row{grid-template-columns:1fr 1fr 1fr !important;} .rp-h{background:#fff !important; color:#111827 !important; border-bottom:1px solid #E5E7EB; font-size:11px !important; letter-spacing:.14em !important;}
+  .rp-box{border-color:#D1D5DB !important;} .rp-main b{font-size:26px !important;} .rp-g.e{grid-template-columns:1fr 1fr;} .rp-k{padding:14px 16px; display:flex; flex-direction:column; gap:3px;} .rp-k + .rp-k{border-left:1px solid #F1F1F3;}
+  .rp-k small{font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#6B7280;} .rp-k > b{font-size:24px; font-weight:800;} .rp-k > b i{font-style:normal; font-size:13px; font-weight:600; color:#4B5563;} .rp-k span{font-size:11.5px; color:#4B5563;} .rp-k .up{color:#15803D;} .rp-k .dn{color:#C0231A;}
+  .rp-k em{font-style:normal; display:flex; justify-content:space-between; gap:6px; margin-top:auto; padding-top:7px; border-top:1px dashed #E5E7EB; font-size:11px; font-weight:800;}
+  .dd-h{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;} .dd-lg{display:flex; gap:14px; margin-top:4px; font-size:12.5px; font-weight:700;} .dd-lg i{display:inline-block; width:14px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle;}
+  .dd-logo{justify-self:center; background:#fff; border:1px solid #F0D6D2; border-radius:8px; padding:5px 12px;} .dd-logo img{height:26px; display:block;} .dd-logo.t{background:#DA291C; color:#fff; font-weight:800; font-size:18px;}
+  .dd-c{justify-self:end; display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700;} .dd-svg{width:100%; height:auto; display:block; margin-top:6px;} .dd-ft{font-size:12px; color:#4B5563; margin-top:4px; padding:8px 10px; background:#FAFAFB; border-radius:8px;} .dd-ft .up{color:#15803D;} .dd-ft .dn{color:#C0231A;}
+  @media (max-width:1200px){ .rp-row{grid-template-columns:1fr 1fr !important;} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2022,6 +2034,7 @@
   <!-- ============ VISÃO GERAL ============ -->
   <div class="view active" id="view-overview">
     <div class="rp-row" id="rp-row"></div>
+    <div class="panel dd-box" id="dd-chart" style="margin-bottom:14px;"></div>
     <div class="panel dq-panel" style="display:none;">
       <div class="panel-title">Destaques de hoje</div>
       <div class="panel-note" id="dq-note"></div>
@@ -2555,12 +2568,11 @@
 
   <!-- ============ CD / CDL ============ -->
   <div class="view" id="view-cd">
-    <div style="display:flex; justify-content:flex-end; margin:0 0 10px;"><button type="button" class="xlreg-btn" title="Excel formatado: resumo por regional, uma aba por regional (loja a loja, por modelo e por cor) e uma aba do CD">⬇ Excel por regional</button></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:0 0 10px;"><div class="panel-title" style="font-size:16px;">Estoque nos CDs Claro</div><button type="button" class="xlreg-btn" title="Excel formatado: resumo por regional, uma aba por regional (loja a loja, por modelo e por cor) e uma aba do CD">⬇ Excel por regional</button></div>
     <div class="kpi-strip" id="cd-kpi-strip" style="margin-bottom:14px;"></div>
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">Peças paradas no CD por produto</div></div>
-        <div id="bars-cd-product" class="bars" style="margin-top:10px;"></div>
+    <div class="cd-one">
+      <div class="panel" style="display:none;">
+        <div id="bars-cd-product"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Detalhe por CDL</div></div>
@@ -2572,7 +2584,7 @@
       </div>
     </div>
     <div class="panel" style="margin-top:14px;">
-      <div class="panel-head"><div class="panel-title">Estoque no CD por centro e grupo de depósito</div></div>
+      <div class="panel-head" style="align-items:center;"><div class="panel-title">Estoque no CD por centro e grupo de depósito</div><div class="sd-seg" id="cdp-mode"><button type="button" data-m="pri" class="on">Só estoque principal</button><button type="button" data-m="all">Todos os depósitos</button></div></div>
       <div class="panel-note">Tudo que não é LS / LR / QS (nem loja do cadastro). DoS CD = estoque do CD ÷ venda média diária dos últimos 30 dias (aparelhos, lojas próprias) das lojas que aquele CDL abastece. Com um modelo selecionado na barra lateral, mostra só a coluna e o DoS daquele modelo; com uma regional, só os CDs dela.</div>
       <div class="cd-pivot-wrap">
         <table class="cd-pivot"><thead><tr id="cd-pivot-head"></tr></thead><tbody id="cd-pivot-body"></tbody></table>
@@ -9085,7 +9097,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const end = ()=>{ if(drag && drag.moved){ drag = null; renderTransfer(); } else drag = null; };
     svgEl.addEventListener('mouseup', end); svgEl.addEventListener('mouseleave', end);
   }
-  let rpMode = 'meta';
+  let rpMode = 'meta', ddCmp = 'meta', ddAlign = true;
   function renderResProj(){
     const host = document.getElementById('rp-row'); if(!host) return;
     const REF = DATA.meta.reference_date, y = +REF.slice(0,4), mo = +REF.slice(5,7), D = +REF.slice(8,10), N = new Date(Date.UTC(y,mo,0)).getUTCDate();
@@ -9093,29 +9105,73 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const pm = mo===1 ? 12 : mo-1, py = mo===1 ? y-1 : y, PN = new Date(Date.UTC(py,pm,0)).getUTCDate();
     const ym = REF.slice(0,7), pym = `${py}-${String(pm).padStart(2,'0')}`;
     const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
-    const stBy = {}; DATA.stores.forEach(s=>{ if((!regionalFilter || s.regional===regionalFilter) && embOk(s)) stBy[s.code] = s; });
+    const stBy = {}; DATA.stores.forEach(s=>{ if(!s.fechada && (!regionalFilter || s.regional===regionalFilter) && embOk(s)) stBy[s.code] = s; });
     const mOk = p=>!modelFilter || p===modelFilter;
-    let cur = 0, prevD = 0, prevFull = 0;
+    let cur = 0, prevD = 0, prevFull = 0; const dayC = Array(N+1).fill(0), dayP = Array(PN+1).fill(0), actC = {}, actP = {}, byWd = Array(7).fill(0), nWd = Array(7).fill(0);
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }, d56 = addD(REF,-55);
     (DATA.devSales||[]).forEach(x=>{ if(!stBy[x.k] || !isDv(x.p) || !mOk(x.p) || x.d>REF) return; const k = x.d.slice(0,7), d = +x.d.slice(8,10);
-      if(k===ym) cur += x.q; else if(k===pym){ prevFull += x.q; if(d<=D) prevD += x.q; } });
-    // meta do mês (base de metas da Claro), por regional se filtrado
+      if(k===ym){ cur += x.q; dayC[d] += x.q; actC[x.k] = (actC[x.k]||0)+x.q; } else if(k===pym){ prevFull += x.q; dayP[d] += x.q; if(d<=D){ prevD += x.q; actP[x.k] = (actP[x.k]||0)+x.q; } }
+      if(x.d>=d56){ byWd[new Date(x.d+'T00:00:00Z').getUTCDay()] += x.q; } });
+    for(let i=0;i<56;i++){ nWd[new Date(addD(REF,-i)+'T00:00:00Z').getUTCDay()]++; }
     const M = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.metas) ? RAW_CLARO.metas[ym] : null;
     const norm = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
     const meta = M ? M.rows.filter(r=>!modelFilter || norm(modelFilter).startsWith(norm(r.p)) || norm(r.p).startsWith(norm(modelFilter))).reduce((a,r)=>a+(regionalFilter ? (r.br[regionalFilter]||0) : Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0)),0) : 0;
-    const metaD = meta*D/N, proj = rpMode==='ritmo' ? cur/D*N : cur + meta*(N-D)/N;
+    // meta por dia: meta do mês distribuída pelo peso de cada dia da semana (venda das últimas 8 semanas)
+    const wdW = byWd.map((v,i)=>nWd[i]?v/nWd[i]:0), wdOf = d=>new Date(Date.UTC(y,mo-1,d)).getUTCDay();
+    const sumW = Array.from({length:N},(_,i)=>wdW[wdOf(i+1)]).reduce((a,b)=>a+b,0)||1;
+    const metaDay = d=>meta*wdW[wdOf(d)]/sumW, metaD = Array.from({length:D},(_,i)=>metaDay(i+1)).reduce((a,b)=>a+b,0);
+    const proj = rpMode==='ritmo' ? cur/D*N : cur + (meta - metaD);
     const f = v=>fmtInt(Math.round(v)), sg = v=>(v>0?'+':v<0?'−':'')+fmtInt(Math.abs(Math.round(v)));
     const pct = (a,b)=>{ if(!b) return '<span class="rp-v">—</span>'; const v = (a/b-1)*100; return `<span class="rp-v ${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1).replace('.',',')}%</span>`; };
     const un = (a,b)=>b?`<span class="rp-u ${a-b>=0?'up':'dn'}">${sg(a-b)} un</span>`:'';
+    // KPIs: lojas ativas e produtividade, com melhor/pior regional
+    const lojas = Object.values(stBy), nAt = Object.keys(actC).length, nAtP = Object.keys(actP).length;
+    const prod = nAt ? cur/nAt : 0, prodP = nAtP ? prevD/nAtP : 0;
+    const RG = ['SP','SE','S','NE','N','MW'].filter(g=>lojas.some(s=>s.regional===g)).map(g=>{ const L = lojas.filter(s=>s.regional===g), a = L.filter(s=>actC[s.code]).length, u = L.reduce((x,s)=>x+(actC[s.code]||0),0); return {g, n:L.length, a, pa: L.length?a/L.length:0, pr: a?u/a:0}; });
+    const bA = RG.slice().sort((a,b)=>b.pa-a.pa), bP = RG.slice().sort((a,b)=>b.pr-a.pr);
+    const pp = v=>Math.round(v*100)+'%', f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
     const scope = [regionalFilter?'regional '+regionalFilter:'', modelFilter?modelFilter.replace('JOVI ',''):''].filter(Boolean).join(' · ');
     host.innerHTML = `<div class="rp-box"><div class="rp-h">Resultado${scope?' · '+scope:''}</div><div class="rp-g">
         <div class="rp-main"><small>Sell-out ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>dia 1 a ${D} de ${N} · lojas próprias</span></div>
-        <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un no mesmo período</span></div>
-          <div><small>vs meta até hoje</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até o dia '+D:'meta do mês não carregada'}</span></div></div></div></div>
+        <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un</span></div>
+          <div><small>vs meta</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até hoje':'meta do mês não carregada'}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">Projeção</div><div class="rp-g">
-        <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><select id="rp-mode"><option value="meta"${rpMode==='meta'?' selected':''}>Resultado + meta dos dias restantes</option><option value="ritmo"${rpMode==='ritmo'?' selected':''}>Ritmo atual (média/dia × ${N})</option></select><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
-        <div class="rp-side"><div><small>vs ${lab(py,pm)} fechado</small><div>${pct(proj,prevFull)} ${un(proj,prevFull)}</div><span>${lab(py,pm)} fechou em ${f(prevFull)} un</span></div>
-          <div><small>vs meta do mês</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta em '+lab(y,mo):''}</span></div></div></div></div>`;
+        <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><select id="rp-mode"><option value="meta"${rpMode==='meta'?' selected':''}>Resultado + meta dos dias que faltam</option><option value="ritmo"${rpMode==='ritmo'?' selected':''}>Ritmo atual</option></select><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
+        <div class="rp-side"><div><small>vs ${lab(py,pm)}</small><div>${pct(proj,prevFull)} ${un(proj,prevFull)}</div><span>${lab(py,pm)} fechou em ${f(prevFull)} un</span></div>
+          <div><small>vs meta</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta do mês':''}</span></div></div></div></div>
+      <div class="rp-box"><div class="rp-h">KPIs</div><div class="rp-g e">
+        <div class="rp-k"><small>Lojas ativas</small><b>${f(nAt)}</b><span><b>${pp(nAt/Math.max(1,lojas.length))}</b> das ${f(lojas.length)} lojas venderam no mês · ${f(nAtP)} no mesmo período de ${lab(py,pm)}</span>
+          ${RG.length>1?`<em><span class="up">▲ ${bA[0].g} ${bA[0].a}/${bA[0].n} ${pp(bA[0].pa)}</span><span class="dn">▼ ${bA[bA.length-1].g} ${bA[bA.length-1].a}/${bA[bA.length-1].n} ${pp(bA[bA.length-1].pa)}</span></em>`:''}</div>
+        <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/loja</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
+          ${RG.length>1?`<em><span class="up">▲ ${bP[0].g} ${f1(bP[0].pr)}</span><span class="dn">▼ ${bP[bP.length-1].g} ${f1(bP[bP.length-1].pr)}</span></em>`:''}</div></div></div>`;
     document.getElementById('rp-mode').onchange = e=>{ rpMode = e.target.value; renderResProj(); };
+    // ---- gráfico dia a dia ----
+    const dh = document.getElementById('dd-chart'); if(!dh) return;
+    const wdL = ['D','S','T','Q','Q','S','S'];
+    const pWdOf = d=>new Date(Date.UTC(py,pm-1,d)).getUTCDay();
+    const off = ddAlign ? ((wdOf(1) - pWdOf(1) + 7) % 7) : 0; // desloca o mês anterior para o mesmo dia da semana
+    const cmpVal = d=>{ if(ddCmp==='meta') return meta ? metaDay(d) : null; let pd = d + off; if(ddAlign && pd>7 && pd-7>=1 && off>3) pd -= 7; return pd>=1 && pd<=PN ? dayP[pd] : null; };
+    const cmpLab = ddCmp==='meta' ? `Meta ${lab(y,mo)}` : `${lab(py,pm)}${ddAlign?' (mesmo dia da semana)':''}`;
+    const vals = Array.from({length:N},(_,i)=>({d:i+1, c:i+1<=D?dayC[i+1]:null, k:cmpVal(i+1)}));
+    const mx = Math.max(1,...vals.map(v=>Math.max(v.c||0, v.k||0)));
+    const W = 1200, H = 330, L = 40, R = 10, T = 28, B = 46, cw = (W-L-R)/N, bw = Math.min(16, cw*0.38), sy = v=>T+(H-T-B)*(1-v/mx);
+    const tick = Math.pow(10, Math.floor(Math.log10(mx))), step = mx/tick>5 ? tick*2 : mx/tick>2 ? tick : tick/2;
+    let g = '';
+    for(let v=0; v<=mx*1.001; v+=step){ g += `<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#EEF0F3"/><text x="${L-6}" y="${sy(v)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(Math.round(v))}</text>`; }
+    vals.forEach(v=>{ const x0 = L + (v.d-1)*cw + cw/2, wd = wdOf(v.d), we = wd===0||wd===6;
+      if(v.k!=null){ g += `<rect x="${x0+1}" y="${sy(v.k)}" width="${bw}" height="${Math.max(0,H-B-sy(v.k))}" fill="#F7C3BD" rx="1.5"/>`; if(cw>24) g += `<text x="${x0+1+bw/2}" y="${sy(v.k)-4}" font-size="9.5" fill="#C2410C" text-anchor="middle">${fmtInt(Math.round(v.k))}</text>`; }
+      if(v.c!=null){ g += `<rect x="${x0-bw-1}" y="${sy(v.c)}" width="${bw}" height="${Math.max(0,H-B-sy(v.c))}" fill="#DA291C" rx="1.5"><title>${v.d}/${String(mo).padStart(2,'0')}: ${v.c} un${v.k!=null?' · '+cmpLab+': '+Math.round(v.k):''}</title></rect>`; g += `<text x="${x0-bw/2-1}" y="${sy(v.c)-4}" font-size="10" font-weight="800" fill="#7A170E" text-anchor="middle">${v.c}</text>`; }
+      g += `<text x="${x0}" y="${H-B+16}" font-size="11" fill="#4B5563" text-anchor="middle">${v.d}</text><text x="${x0}" y="${H-B+30}" font-size="9.5" fill="${we?'#DA291C':'#9CA3AF'}" text-anchor="middle" font-weight="${we?700:400}">${wdL[wd]}</text>`; });
+    const xt = L + D*cw; g += `<line x1="${xt}" x2="${xt}" y1="${T-6}" y2="${H-B}" stroke="#6B7280" stroke-dasharray="4 3"/><text x="${xt+4}" y="${T+2}" font-size="10" fill="#6B7280">hoje</text>`;
+    const logo = (document.querySelector('.brand-mark img')||{}).src || '';
+    const accC = dayC.slice(1,D+1).reduce((a,b)=>a+b,0), accK = vals.slice(0,D).reduce((a,v)=>a+(v.k||0),0);
+    dh.innerHTML = `<div class="dd-h"><div><div class="panel-title">Sell-out dia a dia</div><div class="dd-lg"><span><i style="background:#DA291C"></i>${lab(y,mo)}</span><span><i style="background:#F7C3BD"></i>${cmpLab}</span></div></div>
+        ${logo?`<div class="dd-logo"><img src="${logo}" alt="Claro"></div>`:'<div class="dd-logo t">Claro</div>'}
+        <div class="dd-c"><div class="sd-seg"><button type="button" data-c="mes" class="${ddCmp==='mes'?'on':''}">vs ${lab(py,pm)}</button><button type="button" data-c="meta" class="${ddCmp==='meta'?'on':''}">vs Meta</button></div>${ddCmp==='mes'?`<label><input type="checkbox" id="dd-al"${ddAlign?' checked':''}> mesmo dia da semana</label>`:''}</div></div>
+      <svg viewBox="0 0 ${W} ${H}" class="dd-svg">${g}</svg>
+      <div class="dd-ft">Acumulado até o dia ${D}: <b>${f(accC)} un</b> vs ${f(accK)} ${ddCmp==='meta'?'de meta':'no mês anterior'} ${accK?`<b class="${accC>=accK?'up':'dn'}">${accC>=accK?'+':'−'}${Math.abs(Math.round((accC/accK-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:''}${ddCmp==='meta'&&meta?` · meta por dia = meta do mês distribuída pelo peso de cada dia da semana (venda das últimas 8 semanas)`:''}</div>`;
+    dh.querySelectorAll('[data-c]').forEach(b=>b.onclick = ()=>{ ddCmp = b.dataset.c; renderResProj(); });
+    const al = document.getElementById('dd-al'); if(al) al.onchange = e=>{ ddAlign = e.target.checked; renderResProj(); };
   }
   function renderEstParado(){
     const host = document.getElementById('ep-kpis'); if(!host) return;
@@ -10462,6 +10518,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       tr.addEventListener('click', ()=>{ selectedCdl = tr.dataset.cdl; renderCD(); });
     });
 
+    setTimeout(()=>{ const sw = document.getElementById('cdp-mode'); if(!sw) return; const apply = ()=>{ const pri = (window.__cdpMode||'pri')==='pri'; sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.m===(window.__cdpMode||'pri')));
+        document.querySelectorAll('#cd-pivot-body tr').forEach(tr=>{ const c = tr.children[1]; const t = (tr.children[0]||{}).textContent||''; const isTot = /^Total/.test(t); tr.style.display = (!pri || isTot || !c || /ESTOQUE PRINCIPAL/i.test(c.textContent)) ? '' : 'none'; }); };
+      sw.querySelectorAll('button').forEach(b=>b.onclick = ()=>{ window.__cdpMode = b.dataset.m; apply(); }); apply(); }, 0);
     // ---- pivot: centro × grupo de depósito × modelo, com DoS por CD ----
     (function(){
       const head = document.getElementById('cd-pivot-head'), body = document.getElementById('cd-pivot-body');
@@ -11786,14 +11845,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     try{
       const SD = DATA.meta.stock_date || DATA.meta.reference_date, sdBR = SD.slice(8,10)+'/'+SD.slice(5,7)+'/'+SD.slice(0,4);
       const VD = DATA.meta.reference_date, vdBR = VD.slice(8,10)+'/'+VD.slice(5,7);
-      const short = p=>p.replace(/^JOVI /,'').replace(/ 5G/,'').replace(/ \d+GB$/,'').replace(/ 4G/,'').replace(/ \d+RAM/,'').replace('X300 ULTRA','X300 Ultra').replace('Y600 PRO','Y600 Pro').replace('V50 LITE','V50 Lite');
+      const short0 = p=>p.replace(/^JOVI /,'').replace(/ 5G/,'').replace(/ \d+GB$/,'').replace(/ 4G/,'').replace(/ \d+RAM/,'').replace('X300 ULTRA','X300 Ultra').replace('Y600 PRO','Y600 Pro').replace('V50 LITE','V50 Lite');
+      const short = p=>short0(p)+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':'');
       const REGS = ['SP','SE','S','NE','N','MW'].filter(r=>DATA.stores.some(s=>s.regional===r));
       const lojas = DATA.stores.filter(s=>!s.fechada);
       const isAcc = p=>(DATA.products||[]).some(x=>x.product===p && x.is_accessory);
-      const MODS = (DATA.productOrder || (DATA.products||[]).map(x=>x.product)).filter(p=>!isAcc(p) && lojas.some(s=>(s.products||[]).some(q=>q.product===p && ((q.estoque||0)+(q.transferencia||0)+(q.sales_30||0))>0 || (s.allowed_products||[]).includes(p))));
+      const inCl = (s,p)=>(s.allowed_products||[]).includes(p) || sgRawY(s,p);
+      const cdTot = p=>(DATA.regionals||[]).reduce((a,r)=>a+((r.cd_stock_by_product||{})[p]||0),0);
+      const MODS = (DATA.productOrder || (DATA.products||[]).map(x=>x.product)).filter(p=>!isAcc(p) && !/BUDS|TWS/i.test(p) && (cdTot(p)>0 || lojas.some(s=>inCl(s,p) || (s.products||[]).some(q=>q.product===p && ((q.estoque||0)+(q.transferencia||0)+(q.sales_30||0))>0))))
+        .sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)?1:0)-(PHASE_OUT_PRODUCTS.has(b)?1:0) || lojas.reduce((x,s)=>x+(((s.products||[]).find(q=>q.product===b)||{}).estoque||0),0) - lojas.reduce((x,s)=>x+(((s.products||[]).find(q=>q.product===a)||{}).estoque||0),0) || cdTot(b)-cdTot(a));
       const PRE = new Set([...(window.PRELAUNCH||[]), ...(typeof PHASE_OUT_PRODUCTS!=='undefined' ? PHASE_OUT_PRODUCTS : [])]);
       const q = (s,p)=>(s.products||[]).find(x=>x.product===p) || (()=>{ const f = (s.fora_cluster||[]).find(x=>x.product===p); return f ? {product:p, estoque:f.estoque||0, transferencia:f.transito||0, sales_30:f.sales_30||0, colors:(f.cores||[]).map(c=>({color:c.color, estoque:c.estoque||0, transferencia:c.transito||0})), _fora:true} : {}; })();
-      const inCl = (s,p)=>(s.allowed_products||[]).includes(p);
       const mIni = VD.slice(0,8)+'01', DIAS = +VD.slice(8,10); const MV = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d>=mIni && x.d<=VD){ const o = MV[x.k]||(MV[x.k]={}); o[x.p]=(o[x.p]||0)+(x.q||0); } });
       const mv = (s,p)=>((MV[s.code]||{})[p]||0);
       const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+VD.slice(5,7)-1];
@@ -11844,9 +11906,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         h1.push(C('Total','hdg'), C('','hdg'), C('','hdg'), C('','hdg')); h2.push(C('Estoque','hdg'), C('Trânsito','hdg'), C('Venda mês','hdg'), C('DoS (dias)','hdg')); merges.push(`${L1(fixed+MODS.length*K)}4:${L1(nc-1)}4`);
         for(let i=0;i<fixed;i++) merges.push(`${L1(i)}4:${L1(i)}5`); h2.forEach((c,i)=>{ if(c==null) h2[i] = C('', 'hd'); });
         rows.push(h1); rows.push(h2);
-        L.forEach(({s,e,t,v})=>{ const row = [C(s.code,'txt'), C(s.name,'txtb'), C(s.uf||'','txt'), C(s.core?'CORE':'','core'), C(s.promotor||'','txt')];
+        L.forEach(({s,e,t,v})=>{ const row = [C(s.code,'txt'), C(s.name,'txtb'), C(s.uf||'','txt'), C(s.core?'CORE':'','core'), C(s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'','txt')];
           MODS.forEach(p=>{ const x = q(s,p), es = x.estoque||0, cl = inCl(s,p);
-            row.push(C(cl?'Sim':'Não', cl?'txtc':'fora'), N(es, !cl ? (es? 'foranum':'num') : es<=0 && !PRE.has(p) ? 'zero' : 'num'), N(x.transferencia||0, !cl && x.transferencia ? 'foranum' : 'num'), N(mv(s,p))); });
+            row.push(C(cl?'Sim':'Não', cl?'txtc':'fora'), !cl && !es ? C('','fora') : N(es, !cl ? 'foranum' : es<=0 && !PRE.has(p) ? 'zero' : 'num'), (x.transferencia||0) ? N(x.transferencia, !cl ? 'foranum' : 'num') : C('', cl?'txt':'fora'), mv(s,p) ? N(mv(s,p)) : C('', cl?'txt':'fora')); });
           const d = dos(e,v); row.push(N(e,'numb'), N(t), N(v), d==null ? C(e?'sem venda':'—','nv') : N(d)); rows.push(row); });
         const totRow = (lab, f)=>{ const tr = [C('','ttxt'), C(lab,'ttxt'), C('','ttxt'), C('','ttxt'), C('','ttxt')]; let E=0,T=0,V=0;
           MODS.forEach(p=>{ let e=0,t=0,v=0; L.forEach(o=>{ if(!f(o.s,p)) return; e+=q(o.s,p).estoque||0; t+=q(o.s,p).transferencia||0; v+=mv(o.s,p); }); E+=e; T+=t; V+=v; tr.push(C('','ttxt'), N(e,'tnum'), N(t,'tnum'), N(v,'tnum')); });
@@ -11861,7 +11923,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           MC.forEach((p,i)=>{ const cs = CORES[p], c0 = h1.length, st = i%2?'hd':'hd2'; h1.push(C(short(p), st)); h2.push(C('Cluster','hd')); cs.forEach(c=>{ h1.push(C('', st)); h2.push(C(corNm(c),'hd')); }); merges.push(`${L1(c0)}${r0+1}:${L1(c0+cs.length)}${r0+1}`); });
           h1.push(C('Total','hdg')); h2.push(C('Estoque','hdg'));
           rows.push(h1); rows.push(h2);
-          L.forEach(({s,e})=>{ const row = [C(s.code,'txt'), C(s.name,'txtb'), C(s.uf||'','txt'), C(s.core?'CORE':'','core'), C(s.promotor||'','txt')];
+          L.forEach(({s,e})=>{ const row = [C(s.code,'txt'), C(s.name,'txtb'), C(s.uf||'','txt'), C(s.core?'CORE':'','core'), C(s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'','txt')];
             MC.forEach(p=>{ const cl = inCl(s,p); row.push(C(cl?'Sim':'Não', cl?'txtc':'fora'));
               CORES[p].forEach(c=>{ const v = cq(s,p,c).estoque||0; row.push(N(v, !cl ? (v?'foranum':'num') : v<=0 && !PRE.has(p) ? 'zero' : 'num')); }); });
             row.push(N(e,'numb')); rows.push(row); });
