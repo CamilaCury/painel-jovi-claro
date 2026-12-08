@@ -1761,7 +1761,7 @@
   .rp-h{text-align:center; font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:linear-gradient(90deg,#5E120B,#A81F14); padding:8px;}
   .rp-g{display:grid; grid-template-columns:1fr 1.15fr;} .rp-main{padding:16px 18px; border-right:1px solid #F1F1F3; display:flex; flex-direction:column; justify-content:center; gap:3px;}
   .rp-main small, .rp-side small{font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#6B7280;} .rp-main b{font-size:30px; font-weight:800; color:#111827; line-height:1.1;} .rp-main b i{font-style:normal; font-size:14px; font-weight:600; color:#4B5563;} .rp-main span, .rp-side span{font-size:11.5px; color:#6B7280;}
-  .rp-main select{font-family:inherit; font-size:12px; font-weight:700; color:#A81F14; border:1.5px solid #A81F14; border-radius:7px; padding:3px 6px; width:max-content; max-width:100%; margin:2px 0 4px;}
+  .rp-main select{font-family:inherit; font-size:12px; font-weight:700; color:#A81F14 !important; background:#fff !important; -webkit-appearance:menulist; appearance:menulist; border:1.5px solid #A81F14 !important; border-radius:7px; padding:3px 6px !important; width:max-content; max-width:100%; margin:2px 0 4px;} .rp-main select option{color:#111827; background:#fff;}
   .rp-side > div{padding:11px 16px;} .rp-side > div + div{border-top:1px solid #F1F1F3;} .rp-v{font-size:20px; font-weight:800;} .rp-v.up{color:#15803D;} .rp-v.dn{color:#C0231A;} .rp-u{font-size:12.5px; font-weight:700; margin-left:4px;} .rp-u.up{color:#15803D;} .rp-u.dn{color:#C0231A;}
   @media (max-width:1100px){ .rp-row{grid-template-columns:1fr;} }
   #view-cd .cd-one > .panel{margin-top:0;} #view-cd table thead th{background:#fff; color:#6B7280; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; border-bottom:2px solid #A81F14 !important;}
@@ -9132,7 +9132,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const pp = v=>Math.round(v*100)+'%', f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
     const scope = [regionalFilter?'regional '+regionalFilter:'', modelFilter?modelFilter.replace('JOVI ',''):''].filter(Boolean).join(' · ');
     host.innerHTML = `<div class="rp-box"><div class="rp-h">Resultado${scope?' · '+scope:''}</div><div class="rp-g">
-        <div class="rp-main"><small>Sell-out ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>dia 1 a ${D} de ${N} · lojas próprias</span></div>
+        <div class="rp-main"><small>Sell-out ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>aparelhos vendidos nas lojas próprias Claro · dia 1 a ${D} de ${N}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até hoje':'meta do mês não carregada'}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">Projeção</div><div class="rp-g">
