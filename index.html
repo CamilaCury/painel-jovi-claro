@@ -598,10 +598,10 @@
   .pr-ctrl{display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--ink-700);} .pr-ctrl label{display:flex; align-items:center; gap:6px; font-weight:600;}
   .pr-chips{display:flex; gap:6px; flex-wrap:wrap;}
   .pr-b{display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.03em; padding:2px 7px; border-radius:999px;}
-  .pr-b.ft{background:var(--blue-700); color:#fff;} .pr-b.pt{background:var(--blue-100); color:var(--blue-800);} .pr-b.op{background:#DDF3E3; color:#0A7A2A;}
+  .pr-b.ft{background:#DA291C; color:#fff;} .pr-b.pt{background:#FDECEA; color:#B91C1C;} .pr-b.op{background:#DDF3E3; color:#0A7A2A;}
   .pr-quad{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;}
   @media (max-width:900px){ .pr-quad{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  .pr-q{border:1px solid var(--line-2); border-radius:10px; padding:12px 14px; background:var(--surface-50); display:flex; flex-direction:column; gap:4px;}
+  .pr-q{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; background:#fff; border-top:3px solid #DA291C; display:flex; flex-direction:column; gap:4px;}
   .pr-q-t{font-size:11.5px; font-weight:800; color:var(--ink-700); text-transform:uppercase; letter-spacing:.03em;}
   .pr-q-n{font-size:24px; font-weight:800; color:var(--ink-900);} .pr-q-n small{font-size:12px; font-weight:500; color:var(--ink-500);}
   .pr-q-r{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-700);}
@@ -1633,6 +1633,8 @@
   .cr-sec{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; margin:14px 0 0; background:#fff;}
   .cr-eqg{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px;} .cr-eq{border:1px solid #F1F1F3; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column;} .cr-eq b{font-size:22px;} .cr-eq span{font-size:12px; color:#374151;} .cr-eq small{font-size:11px; color:#9CA3AF;}
   .cr-rz td{padding:6px 6px; font-size:12px;} .cr-rz td.l{font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis;} .cr-rz td.z{background:#FDECEA; color:#B91C1C; font-weight:800;} .cr-rz small{color:#9CA3AF; font-size:10.5px;} .cr-rz thead th{position:sticky; top:0; background:#fff; z-index:1;}
+  .prc-r{display:grid; grid-template-columns:110px 1fr 200px; gap:12px; align-items:center; padding:9px 2px; border-bottom:1px solid #F3F4F6; font-size:12.5px;} .prc-r:last-child{border-bottom:0;}
+  .prc-b{display:flex; height:20px; border-radius:6px; overflow:hidden; background:#F3F4F6;} .prc-b i{display:flex; align-items:center; justify-content:center; height:100%;} .prc-b em{font-style:normal; font-size:10.5px; font-weight:700; color:#fff;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3057,6 +3059,42 @@
         <table><thead><tr><th>Loja</th><th>Promotor Jovi</th><th>Promotor OPPO</th><th class="r">Mercado</th><th>Jovi × OPPO</th><th class="r">Share Jovi</th><th class="r">Share OPPO</th><th class="r">Jovi − OPPO</th><th class="r" id="oj-delta-h">Share Jovi vs 1º período</th></tr></thead><tbody id="oj-body"></tbody></table>
       </div>
     </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head" style="align-items:flex-end;">
+        <div><div class="panel-title">Ranking de vendas por loja — venda total × Jovi</div>
+          <div class="panel-note" id="rk-note"></div></div>
+        <div class="pr-ctrl">
+          <label>Período <select id="rk-period" class="aa-sel"></select></label>
+          <label>Meta de share Jovi <input type="number" id="rk-meta" class="aa-sel" value="5" min="0" max="100" step="0.5" style="width:62px;"> %</label>
+        </div>
+      </div>
+      <div class="pr-ctrl" style="margin-bottom:8px;">
+        <div class="pr-chips" id="rk-reg"></div>
+        <span style="width:1px; height:22px; background:var(--line);"></span>
+        <div class="pr-chips" id="rk-prom"></div>
+        <input type="text" id="rk-search" class="aa-sel" placeholder="Buscar loja..." style="width:170px;">
+        <select id="rk-sort" class="aa-sel"><option value="mk">Ordenar: maior venda total</option><option value="j">Ordenar: mais Jovi</option><option value="sj">Ordenar: maior share Jovi</option><option value="pot">Ordenar: maior potencial</option><option value="gap">Ordenar: maior distância da OPPO</option></select>
+        <button type="button" class="btn-toggle" id="rk-csv">Exportar Excel (CSV)</button>
+      </div>
+      <div class="table-scroll" style="max-height:640px;"><table class="aa-t" id="rk-table"><thead><tr id="rk-h"></tr></thead><tbody id="rk-b"></tbody></table></div>
+      <div class="panel-head" style="margin-top:16px;"><div><div class="panel-title">Evolução</div><div class="panel-note" id="rk-evo-note"></div></div></div>
+      <div class="chart-box-lg" style="height:280px;"><canvas id="chart-rk-evo"></canvas></div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head" style="align-items:flex-end;">
+        <div><div class="panel-title">Média por loja — venda Jovi e share</div><div class="panel-note" id="ml-note"></div></div>
+        <div class="pr-ctrl"><label>Períodos <select id="ml-n" class="aa-sel"><option value="3">Últimos 3</option><option value="6">Últimos 6</option><option value="0">Todos</option></select></label></div>
+      </div>
+      <div class="pr-ctrl" style="margin-bottom:8px;">
+        <div class="pr-chips" id="ml-reg"></div>
+        <input type="text" id="ml-search" class="aa-sel" placeholder="Buscar loja ou filial..." style="width:180px;">
+        <select id="ml-sort" class="aa-sel"><option value="j">Ordenar: maior média Jovi</option><option value="sh">Ordenar: maior share médio</option><option value="t">Ordenar: maior sell out da loja</option><option value="br">Ordenar: branch</option></select>
+        <button type="button" class="btn-toggle" id="ml-csv">Exportar Excel (CSV)</button>
+      </div>
+      <div class="table-scroll" style="max-height:620px;"><table class="ml-t"><thead><tr id="ml-h"></tr></thead><tbody id="ml-b"></tbody></table></div>
+    </div>
+
+
   </div>
 
   <!-- ============ VISÃO POR BRANCH ============ -->
@@ -3423,51 +3461,15 @@
       <div class="kpi-strip" id="pr-kpis" style="grid-template-columns:repeat(6,1fr); margin:4px 0 0;"></div>
     </div>
 
-    <div class="panel" style="margin-top:14px;">
-      <div class="panel-head" style="align-items:flex-end;">
-        <div><div class="panel-title">Ranking de vendas por loja — venda total × Jovi</div>
-          <div class="panel-note" id="rk-note"></div></div>
-        <div class="pr-ctrl">
-          <label>Período <select id="rk-period" class="aa-sel"></select></label>
-          <label>Meta de share Jovi <input type="number" id="rk-meta" class="aa-sel" value="5" min="0" max="100" step="0.5" style="width:62px;"> %</label>
-        </div>
-      </div>
-      <div class="pr-ctrl" style="margin-bottom:8px;">
-        <div class="pr-chips" id="rk-reg"></div>
-        <span style="width:1px; height:22px; background:var(--line);"></span>
-        <div class="pr-chips" id="rk-prom"></div>
-        <input type="text" id="rk-search" class="aa-sel" placeholder="Buscar loja..." style="width:170px;">
-        <select id="rk-sort" class="aa-sel"><option value="mk">Ordenar: maior venda total</option><option value="j">Ordenar: mais Jovi</option><option value="sj">Ordenar: maior share Jovi</option><option value="pot">Ordenar: maior potencial</option><option value="gap">Ordenar: maior distância da OPPO</option></select>
-        <button type="button" class="btn-toggle" id="rk-csv">Exportar Excel (CSV)</button>
-      </div>
-      <div class="table-scroll" style="max-height:640px;"><table class="aa-t" id="rk-table"><thead><tr id="rk-h"></tr></thead><tbody id="rk-b"></tbody></table></div>
-      <div class="panel-head" style="margin-top:16px;"><div><div class="panel-title">Evolução</div><div class="panel-note" id="rk-evo-note"></div></div></div>
-      <div class="chart-box-lg" style="height:280px;"><canvas id="chart-rk-evo"></canvas></div>
-    </div>
-    <div class="panel" style="margin-top:14px;">
-      <div class="panel-head" style="align-items:flex-end;">
-        <div><div class="panel-title">Média por loja — venda Jovi e share</div><div class="panel-note" id="ml-note"></div></div>
-        <div class="pr-ctrl"><label>Períodos <select id="ml-n" class="aa-sel"><option value="3">Últimos 3</option><option value="6">Últimos 6</option><option value="0">Todos</option></select></label></div>
-      </div>
-      <div class="pr-ctrl" style="margin-bottom:8px;">
-        <div class="pr-chips" id="ml-reg"></div>
-        <input type="text" id="ml-search" class="aa-sel" placeholder="Buscar loja ou filial..." style="width:180px;">
-        <select id="ml-sort" class="aa-sel"><option value="j">Ordenar: maior média Jovi</option><option value="sh">Ordenar: maior share médio</option><option value="t">Ordenar: maior sell out da loja</option><option value="br">Ordenar: branch</option></select>
-        <button type="button" class="btn-toggle" id="ml-csv">Exportar Excel (CSV)</button>
-      </div>
-      <div class="table-scroll" style="max-height:620px;"><table class="ml-t"><thead><tr id="ml-h"></tr></thead><tbody id="ml-b"></tbody></table></div>
-    </div>
-
-
-    <div class="grid-2" style="margin-top:14px;">
+    <div class="grid-2" style="margin-top:14px; display:none;">
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Produtividade por tipo de promotor</div>
         <div class="panel-note">Unidades Jovi por loja, mês a mês (últimos 6 meses). O mês em andamento entra pela projeção.</div></div></div>
         <div class="chart-box-lg" style="height:260px;"><canvas id="chart-pr-prod"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div><div class="panel-title">Jovi × concorrentes por tipo de promotor</div>
-        <div class="panel-note" id="pr-comp-note"></div></div></div>
-        <div class="chart-box-lg" style="height:260px;"><canvas id="chart-pr-comp"></canvas></div></div>
     </div>
 
+    <div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">Jovi × concorrentes por tipo de promotor</div>
+        <div class="panel-note" id="pr-comp-note"></div></div></div>
+        <div id="pr-comp-bars"></div><div style="display:none;"><canvas id="chart-pr-comp"></canvas></div></div>
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head"><div><div class="panel-title">Promotor Jovi × promotor OPPO</div>
         <div class="panel-note">As lojas divididas por quem tem promotor. Venda Jovi por loja no mês e share de cada marca na base de concorrentes da Claro.</div></div></div>
@@ -3478,6 +3480,11 @@
       <div class="panel-head"><div><div class="panel-title">Por regional</div>
         <div class="panel-note">Quantas lojas têm promotor e quanto cada grupo vende por loja no mês escolhido.</div></div></div>
       <div class="table-scroll" style="max-height:none;"><table class="aa-t"><thead><tr id="pr-reg-h"></tr></thead><tbody id="pr-reg-b"></tbody></table></div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head"><div><div class="panel-title">Part time que já vende como full time</div>
+        <div class="panel-note" id="pr-pt-note">Lojas com promotor part time que vendem igual ou mais que a média das lojas full time — candidatas a virar full time.</div></div></div>
+      <div class="gl-list" id="pr-pt"></div>
     </div>
 
     <div class="panel" style="margin-top:14px;">
@@ -4900,11 +4907,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const cnt = src=>F.map(([,a,b])=>stores.filter(st=>{ const q = src[st.code]||0; return q>=a && q<=b; }));
       const FC = cnt(C), FP = cnt(P), mx = Math.max(1,...FC.map(l=>l.length),...FP.map(l=>l.length));
       const lowP = stores.filter(st=>st.promotor==='FULL TIME' && (C[st.code]||0)<=2).sort((a,b)=>(C[a.code]||0)-(C[b.code]||0));
-      html += `<div class="grid-2" style="margin-top:14px;">` + panel(`Como as lojas se distribuem · ${W.lab}`, `Quantas lojas em cada faixa de venda, contra ${W.plab}.`,
+      html += `<div style="margin-top:14px;">` + panel(`Como as lojas se distribuem · ${W.lab}`, `Quantas lojas em cada faixa de venda, contra ${W.plab}.`,
         `<div class="pd-d">${F.map(([l],i)=>`<div class="pd-dr"><span>${l}</span><div class="pd-db"><i class="c" style="width:${(FC[i].length/mx*100).toFixed(1)}%"></i><i class="p" style="width:${(FP[i].length/mx*100).toFixed(1)}%"></i></div><b>${FC[i].length}</b><small>antes ${FP[i].length}</small></div>`).join('')}<div class="fo-l" style="margin-top:8px;"><span><i class="f"></i>${W.lab}</span><span><i class="s"></i>${W.plab}</span></div></div>`, 'margin-top:0;')
-        + panel(`Promotor full time vendendo pouco · ${W.lab}`, `Lojas com promotor full time e até 2 un. no período (${lowP.length} lojas) — onde vale olhar estoque e execução.`,
-        `<div class="pd-lp">${lowP.slice(0,15).map(st=>{ const lin = (st.products||[]).filter(y=>!PHASE_OUT_PRODUCTS.has(y.product) && isDv(y.product)), est = lin.reduce((a,y)=>a+(y.estoque||0),0);
-          return `<div class="gl-r" style="grid-template-columns:minmax(0,1fr) 44px 70px 90px;"><div class="gl-s"><b>${st.name}</b><small>${st.code}${st.embaixador?' · embaixador':''}</small></div><span class="ex-mu">${st.regional}</span><span><b>${C[st.code]||0}</b> <small class="ex-mu">antes ${P[st.code]||0}</small></span><span>${est?`estoque ${est}`:'<span class="ex-c r">sem estoque</span>'}</span></div>`; }).join('') || '<div class="ex-mu" style="padding:14px;">Nenhuma loja.</div>'}${lowP.length>15?`<div class="ex-mu" style="padding:6px 2px;">+${lowP.length-15} lojas</div>`:''}</div>`, 'margin-top:0;') + `</div>`; }
+         + `</div>`; }
     // 5) por modelo
     { const PR = DATA.products.filter(p=>!p.is_accessory && isDv(p.product) && !PHASE_OUT_PRODUCTS.has(p.product)).map(p=>p.product);
       const shN = p=>p.replace('JOVI ','').replace(' 5G','');
@@ -7567,7 +7572,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(SH && SH.periods && SH.periods.length){ per = SH.periods.slice().reverse().find(p=>midM(p)===M) || null; perExato = !!per; if(!per) per = SH.periods[SH.periods.length-1]; }
     const shRow = {}; if(per) per.rows.forEach(r=>{ if(r.key) shRow[r.key]=r; });
     const BR = SH ? SH.brands : [];
-    const BC = { JOVI:'#1E46E6', OPPO:'#0A8A4F', SAMSUNG:'#1428A0', APPLE:'#A2AAAD', MOTOROLA:'#5C2D91' };
+    const BC = { JOVI:'#DA291C', OPPO:'#1F2937', SAMSUNG:'#6B7280', APPLE:'#C4C8CF', MOTOROLA:'#9CA3AF' };
     const grupos = {FT:[], PT:[], SEM:[]}; stores.forEach(s=>grupos[tipoOf(s)].push(s));
     const media = (arr, fn) => arr.length ? arr.reduce((a,s)=>a+fn(s),0)/arr.length : 0;
     const prodM = t => media(grupos[t], vM)*fator;
@@ -7599,6 +7604,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     chartPrComp = new Chart(document.getElementById('chart-pr-comp'), { type:'bar',
       data:{ labels:['FT','PT','SEM'].map(t=>TN[t]), datasets: ordB.map(b=>({ label:b.charAt(0)+b.slice(1).toLowerCase(), data:['FT','PT','SEM'].map(t=>ST[t]._t?Math.round(ST[t][b]/ST[t]._t*1000)/10:0), backgroundColor:BC[b]||'#999', borderRadius:3, maxBarThickness:22, showLabels: b==='JOVI'||b==='OPPO', labelColor:BC[b], labelFormat:x=>f1(x)+'%' })) },
       plugins:[dataLabelPlugin], options:{ maintainAspectRatio:false, layout:{padding:{top:16}}, plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:9, font:{size:10.5}}}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${f1(c.raw)}%`}} }, scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}, ticks:{callback:x=>x+'%'}}, x:{grid:{display:false}} } } });
+    { const box = document.getElementById('pr-comp-bars'); if(box){ const T3 = ['FT','PT','SEM'];
+        box.innerHTML = `<div class="fo-l" style="margin:8px 0;">${ordB.map(b=>`<span><i style="background:${BC[b]}"></i>${b.charAt(0)+b.slice(1).toLowerCase()}</span>`).join('')}</div>` + T3.map(t=>{ const o = ST[t];
+          return `<div class="prc-r"><b>${TN[t]}</b><div class="prc-b">${ordB.map(b=>{ const v = o._t ? o[b]/o._t*100 : 0; return `<i title="${b}: ${f1(v)}%" style="flex:${v.toFixed(2)}; background:${BC[b]};">${v>=7?`<em>${Math.round(v)}%</em>`:''}</i>`; }).join('')}</div><span>Jovi <b style="color:#DA291C">${o._t?f1(o.JOVI/o._t*100):'—'}%</b> · OPPO <b>${o._t?f1(o.OPPO/o._t*100):'—'}%</b></span></div>`; }).join(''); } }
+    { const box = document.getElementById('pr-pt'); if(box){ const mFT = media(grupos.FT, vP), mPT = media(grupos.PT, vP); const L = grupos.PT.map(s=>({s, b:vP(s), a:vM(s)})).filter(x=>x.b>=mFT && x.b>0).sort((x,y)=>y.b-x.b);
+        document.getElementById('pr-pt-note').innerHTML = `Lojas part time que em ${nice(MP)} (mês fechado) venderam igual ou mais que a média das lojas full time (<b>${f1(mFT)}</b> un./loja; a média das part time foi ${f1(mPT)}) — candidatas a virar full time. ${L.length} lojas.`;
+        box.innerHTML = L.length ? `<div class="gl-h" style="grid-template-columns:minmax(0,1fr) 60px 150px 120px;"><span>Loja</span><span>Regional</span><span>Venda ${nice(MP)}</span><span>${nice(M)}${parcial?' (até dia '+meta.days_elapsed+')':''}</span></div>` + L.map(x=>`<div class="gl-r" style="grid-template-columns:minmax(0,1fr) 60px 150px 120px;"><div class="gl-s"><b>${x.s.name}</b><small>${x.s.code}${x.s.core?' · core':''}${x.s.embaixador?' · embaixador':''}</small></div><span class="ex-mu">${x.s.regional}</span><span><b>${fmtInt(x.b)}</b> <small class="ex-mu">${f1(x.b/Math.max(0.1,mFT))}× a média FT</small></span><span>${fmtInt(x.a)}</span></div>`).join('') : '<div class="ex-mu" style="padding:12px;">Nenhuma loja part time acima da média full time.</div>'; } }
     // quadrantes Jovi × OPPO
     const Q = [['Jovi e OPPO com promotor', s=>s.promotor && s.promotor_oppo], ['Só Jovi tem promotor', s=>s.promotor && !s.promotor_oppo], ['Só OPPO tem promotor', s=>!s.promotor && s.promotor_oppo], ['Nenhum promotor', s=>!s.promotor && !s.promotor_oppo]];
     document.getElementById('pr-quad').innerHTML = Q.map(([nome,fn])=>{ const L=stores.filter(fn); const o={_t:0}; BR.forEach(b=>o[b]=0); L.forEach(s=>{ const r=shRow[s.code]; if(!r) return; BR.forEach(b=>o[b]+=r.by[b]||0); o._t+=r.total; });
