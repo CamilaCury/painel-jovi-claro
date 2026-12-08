@@ -4884,11 +4884,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const host = document.getElementById('dos-an'); if(!host) return;
     const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
     const ok = p=> isDv(p) && (!modelFilter || p===modelFilter);
-    const stores = storesIn.filter(s=>!s.fechada);
-    const B = [['< 7 dias','#DA291C'],['7–30','#F5A623'],['30–60','#16A34A'],['60–90','#166534'],['> 90 dias','#8B909C'],['Sem venda 30d','#1F2937']].map(([l,c])=>({l,c,n:0,st:0}));
+    const stores = storesIn;
+    const B = [['< 7 dias','#5E120B'],['7–30','#B5170D'],['30–60','#DA291C'],['60–90','#F08A80'],['> 90 dias','#9CA3AF'],['Sem venda 30d','#374151'],['Sem estoque e sem venda','#E5E7EB']].map(([l,c])=>({l,c,n:0,st:0}));
     stores.forEach(st=>{ const P = (st.products||[]).filter(y=>ok(y.product)); const est = P.reduce((a,y)=>a+(y.estoque||0)+(y.transferencia||0),0), v = P.reduce((a,y)=>a+(y.sales_30||0),0);
-      if(!est && !v) return;
-      const i = !v ? 5 : (()=>{ const d = est/(v/30); return d<7?0:d<30?1:d<60?2:d<90?3:4; })(); B[i].n++; B[i].st += est; });
+      const i = (!est && !v) ? 6 : !v ? 5 : (()=>{ const d = est/(v/30); return d<7?0:d<30?1:d<60?2:d<90?3:4; })(); B[i].n++; B[i].st += est; });
     const N = B.reduce((a,b)=>a+b.n,0), ST = B.reduce((a,b)=>a+b.st,0);
     const pct = v=> N ? (Math.round(v/N*1000)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1})+'%' : '0%';
     // rosca em SVG
@@ -4897,9 +4896,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     let segs = '', labs = '';
     B.forEach(b=>{ if(!b.n) return; const a = b.n/N*2*Math.PI, a1 = ang + a - (b.n===N?0.0001:0);
       segs += `<path d="${arc(ang,a1)}" fill="${b.c}" stroke="#fff" stroke-width="2"><title>${b.l}: ${b.n} lojas (${pct(b.n)})</title></path>`;
-      if(b.n/N>=0.06){ const m = ang + a/2, r = (R0+R1)/2; labs += `<text x="${(cx+r*Math.cos(m)).toFixed(1)}" y="${(cy+r*Math.sin(m)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="#fff">${Math.round(b.n/N*100)}%</text>`; }
+      if(b.n/N>=0.06){ const m = ang + a/2, r = (R0+R1)/2; labs += `<text x="${(cx+r*Math.cos(m)).toFixed(1)}" y="${(cy+r*Math.sin(m)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${b.c==='#E5E7EB'||b.c==='#F08A80'?'#111827':'#fff'}">${Math.round(b.n/N*100)}%</text>`; }
       ang += a; });
-    host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Análise de DoS por loja</div><div class="panel-note">Lojas por dias de estoque (loja + trânsito) no ritmo de venda dos últimos 30 dias${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}${regionalFilter?' · regional '+regionalFilter:''}. "Sem venda 30d" = tem estoque e não vendeu nos últimos 30 dias.</div></div></div>
+    host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Análise de DoS por loja</div><div class="panel-note">Lojas por dias de estoque (loja + trânsito) no ritmo de venda dos últimos 30 dias${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}${regionalFilter?' · regional '+regionalFilter:''}. "Sem venda 30d" = tem estoque e não vendeu nos últimos 30 dias. Inclui todas as lojas do cadastro.</div></div></div>
       <div class="dsa"><svg viewBox="0 0 220 220" class="dsa-d">${segs}${labs}<text x="110" y="104" text-anchor="middle" font-size="22" font-weight="800" fill="#111827">${fmtInt(N)}</text><text x="110" y="124" text-anchor="middle" font-size="11" fill="#6B7280">lojas</text></svg>
         <table class="dsa-t"><thead><tr><th>DoS</th><th>Lojas</th><th>%</th><th>Estoque</th></tr></thead><tbody>
         ${B.map(b=>`<tr><td><i style="background:${b.c}"></i>${b.l}</td><td>${fmtInt(b.n)}</td><td>${pct(b.n)}</td><td>${fmtInt(b.st)}</td></tr>`).join('')}
