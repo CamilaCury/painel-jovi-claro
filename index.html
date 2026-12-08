@@ -11925,6 +11925,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     })(); }catch(e){ console.error('perf', e); }
     // loja a loja
     const lj = document.getElementById('cm-lj-b');
+    { const pn = lj.closest('.panel'); if(pn) pn.style.display = canal==='OWN' ? '' : 'none'; }
     if(canal!=='OWN'){ document.getElementById('cm-lj-h').innerHTML=''; lj.innerHTML = '<tr><td class="muted" style="padding:14px;">A comparação loja a loja é só do canal lojas próprias.</td></tr>'; document.getElementById('cm-lj-note').textContent=''; return; }
     const sA = grp(rA, r=>r.k), sB = grp(rB, r=>r.k);
     const q = (document.getElementById('cm-search').value||'').trim().toUpperCase(), sk = document.getElementById('cm-sort').value;
