@@ -1921,6 +1921,14 @@
   .md-mh{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#8A6B67; margin-bottom:6px;}
   .md-mt{display:grid; grid-template-columns:22px 1fr auto; gap:8px; align-items:center; padding:5px 0; border-bottom:1px solid #F3ECEB; font-size:12px;} .md-mt i{font-style:normal; width:20px; height:20px; border-radius:50%; color:#fff; font-size:10.5px; font-weight:800; display:grid; place-items:center;}
   .md-mt span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1F2937; font-weight:600;} .md-mt b{color:#C8102E;}
+  .md-a-ok{background:#E7F5EC; color:#0B7A3B;}
+  .md-pt:hover{fill-opacity:1;} .md-mt{cursor:pointer; border-radius:6px;} .md-mt:hover{background:#FFF7F6;}
+  .md-card{border:1px solid #EDE3E1; border-radius:12px; padding:12px; background:#fff; max-height:460px; overflow:auto;} .md-ch{display:flex; justify-content:space-between; gap:8px;} .md-ch b{font-size:13.5px; color:#5E120B; display:block;} .md-ch small{font-size:10.5px; color:#6B7280;}
+  .md-x{font:inherit; border:none; background:#F3F4F6; border-radius:50%; width:26px; height:26px; cursor:pointer; flex:none;}
+  .md-ck{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0;} .md-ck div{background:#FFF7F6; border-radius:8px; padding:6px;} .md-ck span{display:block; font-size:9.5px; color:#8A6B67; text-transform:uppercase; font-weight:700;} .md-ck b{font-size:15px; color:#1F2937;}
+  .md-cb > div{display:grid; grid-template-columns:62px 1fr 44px; gap:6px; align-items:center; font-size:11px; margin:3px 0;} .md-cb span{color:#4B5563; font-weight:600;} .md-cb b{text-align:right;} .md-cbb{height:8px; background:#F3F4F6; border-radius:4px; overflow:hidden;} .md-cbb div{height:100%; border-radius:4px;}
+  .md-sg{display:grid; grid-template-columns:22px 1fr; gap:6px; padding:6px 0; border-top:1px solid #F3ECEB;} .md-sg i{font-style:normal; font-size:14px;} .md-sg p{margin:0; font-size:11.5px; color:#374151; line-height:1.4;}
+  .md-mapw{grid-template-columns:1fr 330px !important;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -3439,6 +3447,7 @@
         <div><div class="panel-title">Oportunidades em loja</div><div class="panel-note" id="md-note"></div></div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <label for="md-mod" style="font-size:12px; color:#6B7280;">Foco</label><select id="md-mod" class="aa-sel"></select>
+          <label for="md-alvo" style="font-size:12px; color:#6B7280;">Público</label><select id="md-alvo" class="aa-sel"></select>
           <label for="md-per" style="font-size:12px; color:#6B7280;">Período</label><select id="md-per" class="aa-sel"></select>
           <button type="button" class="aa-sel" id="md-xl" style="cursor:pointer; background:#C8102E; color:#fff; border-color:#C8102E; font-weight:700;">⬇ Excel</button>
         </div>
@@ -11390,7 +11399,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ---------------- OPORTUNIDADE DE MÍDIA EM LOJA (base de share Jovi × concorrentes) ----------------
-  let mdSt = {per:'last3', q:'', acao:'', n:20, reg:'', mod:''};
+  let mdSt = {per:'last3', q:'', acao:'', n:20, reg:'', mod:'', sel:'', alvo:''};
   function renderMidia(){
     const host = document.getElementById('md-kpis'); if(!host) return;
     const SH = DATA.share;
@@ -11407,6 +11416,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     ms.innerHTML = `<option value="">Jovi geral (onde a Jovi perde para os concorrentes)</option>` + MODS.map(p=>`<option value="${p}" ${mdSt.mod===p?'selected':''}>Lançamento / foco: ${p.replace('JOVI ','')}</option>`).join('');
     ms.onchange = ()=>{ mdSt.mod = ms.value; mdSt.acao = ''; mdSt.n = 20; renderMidia(); };
     const MOD = mdSt.mod, mShort = MOD ? MOD.replace('JOVI ','') : '';
+    const AL = BR.includes(mdSt.alvo) ? mdSt.alvo : '', alN = AL ? AL.charAt(0)+AL.slice(1).toLowerCase() : '';
+    const as = document.getElementById('md-alvo');
+    as.innerHTML = `<option value="">Todas as marcas</option>` + BR.filter(b=>b!=='JOVI').map(b=>`<option value="${b}" ${AL===b?'selected':''}>Onde mais vende ${b.charAt(0)+b.slice(1).toLowerCase()}</option>`).join('');
+    as.onchange = ()=>{ mdSt.alvo = as.value; mdSt.n = 20; mdSt.sel = ''; renderMidia(); };
     const REGS0 = ['SP','SE','S','NE','N','MW'];
     const regF = regionalFilter || mdSt.reg;
     /* regionais: desenhadas mais abaixo como cards */
@@ -11429,8 +11442,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       else o.acao = o.gap<=0 ? 'ok' : o.est<=0 ? 'abastecer' : (o.oppoProm && !o.s.promotor) ? 'promotor' : 'midia';
     });
     const L = ALL.filter(o=>o.inCl && (!regF || o.s.regional===regF));
-    const OP = (MOD ? L.slice() : L.filter(o=>o.acao!=='ok')).sort(MOD ? (a,b)=>b.mk-a.mk : (a,b)=>b.jogo-a.jogo);
-    { const key = MOD ? (o=>o.mk) : (o=>o.jogo); const js = OP.map(key).sort((a,b)=>a-b), q75 = js[Math.floor(js.length*0.75)]||0, q40 = js[Math.floor(js.length*0.4)]||0; OP.forEach(o=>o.pri = key(o)>=q75 ? 3 : key(o)>=q40 ? 2 : 1); }
+    ALL.forEach(o=>o.al = AL ? (o.by[AL]||0)/nP : 0);
+    const OP = (MOD||AL ? L.slice() : L.filter(o=>o.acao!=='ok')).sort(AL ? (a,b)=>b.al-a.al : MOD ? (a,b)=>b.mk-a.mk : (a,b)=>b.jogo-a.jogo);
+    { const key = AL ? (o=>o.al) : MOD ? (o=>o.mk) : (o=>o.jogo); const js = OP.map(key).sort((a,b)=>a-b), q75 = js[Math.floor(js.length*0.75)]||0, q40 = js[Math.floor(js.length*0.4)]||0; OP.forEach(o=>o.pri = key(o)>=q75 ? 3 : key(o)>=q40 ? 2 : 1); }
     { const T = ALL.filter(o=>o.inCl), BC = {JOVI:'#1E46E6', OPPO:'#008B5E', SAMSUNG:'#1428A0', MOTOROLA:'#5C6BC0', APPLE:'#555555'};
       const BO = ['JOVI','OPPO','SAMSUNG','MOTOROLA','APPLE'].filter(b=>BR.includes(b));
       const rowsR = [...REGS0.map(g=>[g, T.filter(o=>o.s.regional===g)]).filter(([,R])=>R.length), ['', T]];
@@ -11445,9 +11459,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const AC = MOD
       ? {midia:['Pronta para mídia','md-a-m',`Tem ${mShort} na loja: material de lançamento, vitrine e destaque.`], promotor:['Mídia + promotor','md-a-p','A OPPO tem promotor e a Jovi não: mídia sozinha perde para o vendedor do concorrente.'], abastecer:['Enviar produto antes','md-a-a',`Modelo no cluster mas sem ${mShort} na loja: enviar antes de ativar a mídia.`]}
       : {midia:['Mídia em loja','md-a-m','Tem produto Jovi, falta visibilidade: material de PDV, vitrine, destaque de preço.'], promotor:['Mídia + promotor','md-a-p','A OPPO tem promotor e a Jovi não: mídia sozinha perde para o vendedor do concorrente.'], abastecer:['Abastecer antes','md-a-a','Loja sem estoque Jovi: primeiro enviar produto, depois mídia.']};
+    AC.ok = ['Jovi acima da média','md-a-ok','Jovi já vende acima da média aqui: mídia para manter.'];
     const totM = sum(L,o=>o.tot), shJr = totM ? sum(L,o=>o.j)/totM*100 : 0, shOr = totM ? sum(L,o=>o.o)/totM*100 : 0;
     const alta = OP.filter(o=>o.pri===3);
-    document.getElementById('md-note').innerHTML = MOD ? `Lojas com o <b>${mShort}</b> no cluster, das que mais vendem celular (todas as marcas) para as que menos vendem — onde a mídia de lançamento é mais vista. Base de share ${perLab}.` : `Lojas que vendem muito celular, mas onde a Jovi tem share abaixo da média da rede (${f1(shJ)}%) — os concorrentes estão levando a venda. Base de share ${perLab}.`;
+    document.getElementById('md-note').innerHTML = AL ? `Lojas onde mais se vende <b>${alN}</b>, da maior para a menor — o público que compra ${alN} é o alvo da mídia da Jovi. Base de share ${perLab}.` : MOD ? `Lojas com o <b>${mShort}</b> no cluster, das que mais vendem celular (todas as marcas) para as que menos vendem — onde a mídia de lançamento é mais vista. Base de share ${perLab}.` : `Lojas que vendem muito celular, mas onde a Jovi tem share abaixo da média da rede (${f1(shJ)}%) — os concorrentes estão levando a venda. Base de share ${perLab}.`;
     document.getElementById('md-how').innerHTML = MOD
       ? `<b>Lançamento ${mShort}:</b> lojas que têm o ${mShort} no cluster, ordenadas pelo <b>mercado</b> (quantos aparelhos a loja vende, somando todas as marcas): é onde a mídia de lançamento é vista por mais gente. A ação mostra se a loja já tem o produto para vender.`
       : `Comparamos o share da Jovi em cada loja com o <b>share médio da Jovi na rede (${f1(shJ)}%)</b>. Loja com muito mercado e Jovi abaixo da média = concorrente levando a venda. <b>Em jogo</b> = unidades a mais se a loja chegasse na média.`;
@@ -11489,23 +11504,47 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const promTxt = o=>`${o.prom ? 'Jovi '+o.prom.toLowerCase() : 'Jovi sem'}${o.oppoProm?' · <b style="color:#111827">OPPO tem</b>':''}`;
     document.getElementById('md-cnt').textContent = `· ${fmtInt(F.length)} lojas${mdSt.acao?' · '+AC[mdSt.acao][0]:''}${regF?' · '+regF:''}`;
     document.getElementById('md-tab-n').innerHTML = (MOD ? `Ordenadas pelo mercado da loja (fluxo de venda de aparelhos).` : `Ordenadas pelas unidades em jogo.`) + ` Mix: <i class="md-lg b-jovi"></i>Jovi <i class="md-lg b-oppo"></i>OPPO <i class="md-lg b-samsung"></i>Samsung <i class="md-lg b-motorola"></i>Motorola <i class="md-lg b-apple"></i>Apple`;
-    document.getElementById('md-tab-n').textContent = MOD ? 'Da loja com mais venda de celular para a com menos.' : 'Da loja com maior potencial para a Jovi para a com menor. Potencial = unidades a mais que a Jovi venderia se chegasse ao share médio dela na rede.';
-    const acTxt = {midia:MOD?'Mídia de lançamento':'Mídia em loja', promotor:'Mídia + promotor', abastecer:MOD?`Enviar ${mShort} antes`:'Abastecer antes'};
+    document.getElementById('md-tab-n').textContent = AL ? `Lojas onde mais se vende ${alN} — é onde está o público ${alN} para a mídia da Jovi.` : MOD ? 'Da loja com mais venda de celular para a com menos.' : 'Da loja com maior potencial para a Jovi para a com menor. Potencial = unidades a mais que a Jovi venderia se chegasse ao share médio dela na rede.';
+    const acTxt = {midia:MOD?'Mídia de lançamento':'Mídia em loja', promotor:'Mídia + promotor', abastecer:MOD?`Enviar ${mShort} antes`:'Abastecer antes', ok:'Jovi acima da média'};
     const BO = ['JOVI','OPPO','SAMSUNG','MOTOROLA','APPLE'].filter(b=>BR.includes(b)).concat(BR.filter(b=>!['JOVI','OPPO','SAMSUNG','MOTOROLA','APPLE'].includes(b)));
     const BCOL = {JOVI:'#1E46E6', OPPO:'#008B5E', SAMSUNG:'#1428A0', MOTOROLA:'#5C6BC0', APPLE:'#555555'};
-    const cellB = (o,b)=>{ const v = (o.by[b]||0)/o.tot*100, lead = o.lead===b, a = Math.min(1, v/50);
+    const cellB = (o,b)=>{ const v = (o.by[b]||0)/o.tot*100, lead = o.lead===b, a = Math.min(1, AL===b ? 1 : v/50);
       const c = BCOL[b]||'#6B7280', bg = `background:${c}${Math.round(10+a*40).toString(16).padStart(2,'0')}; box-shadow:${lead?`inset 0 -3px 0 ${c}`:'none'};`;
       return `<td class="md-bc${lead?' lead':''}${b==='JOVI'?' jv':''}" style="${bg}">${b==='JOVI'?`<span class="rq-t ${v>=shJ?'g':'r'}">${f1(v)}%</span>`:`${f1(v)}%`}<small>${fmtInt((o.by[b]||0)/nP)} un.</small></td>`; };
     document.getElementById('md-tab').innerHTML = `<div class="rq-wrap"><table class="rq-tb md-tb2"><thead><tr><th>#</th><th class="l">Loja</th><th>Regional</th><th class="sep">Venda de celular <small>todas as marcas / período</small></th>${BO.map((b,i)=>`<th class="${i===0?'sep ':''}" style="background:${BCOL[b]||'#6B7280'};">${nice(b)}${b==='JOVI'?` <small>média ${f1(shJ)}%</small>`:''}</th>`).join('')}<th class="sep">${MOD?`Estoque ${mShort}`:'Potencial Jovi <small>un. a mais / período</small>'}</th>${MOD?'':'<th>Estoque Jovi</th>'}<th class="l">O que fazer</th></tr></thead>
       <tbody>${show.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="l"><b>${o.s.name}</b><small class="rq-s" style="display:block;">${o.s.code} · ${o.s.uf||''}</small></td><td>${o.s.regional}</td><td class="sep"><b>${fmtInt(o.mk)}</b></td>${BO.map((b,k)=>cellB(o,b).replace('<td class="md-bc', k===0?'<td class="sep md-bc':'<td class="md-bc')).join('')}<td class="sep">${MOD?((o.estM)?`<b>${fmtInt(o.estM)}</b>`:'<b style="color:#C0231A">0</b>'):`<b style="color:#C8102E; font-size:14px;">+${fmtInt(o.jogo)}</b>`}</td>${MOD?'':`<td>${o.est?fmtInt(o.est):'<b style="color:#C0231A">0</b>'}</td>`}<td class="l"><span class="md-ac ${AC[o.acao][1]}">${acTxt[o.acao]}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="rq-leg" style="margin-top:6px;"><span>Cada marca: share na loja e unidades por período · <b>negrito sublinhado</b> = marca líder da loja · quanto mais forte a cor, maior o share da marca · Jovi em <b style="color:#C0231A">vermelho</b> quando abaixo da média da rede</span></div>
       ${F.length>show.length?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="md-more" style="cursor:pointer;">Mostrar mais ${Math.min(20,F.length-show.length)} lojas (de ${F.length-show.length})</button></div>`:''}`;
+    const BCc = {JOVI:'#1E46E6', OPPO:'#008B5E', SAMSUNG:'#1428A0', MOTOROLA:'#5C6BC0', APPLE:'#555555'};
+    const mdCard = o=>{
+      const st = o.s, PR = (st.products||[]).filter(y=>!isAcc(y.product) && !/BUDS|TWS/i.test(y.product));
+      const inCl = p=>(st.allowed_products||[]).includes(p), sh2 = p=>p.replace('JOVI ','').replace(/ 5G/,'');
+      const zer = PR.filter(y=>inCl(y.product) && !PHASE_OUT_PRODUCTS.has(y.product) && ((y.estoque||0)+(y.transferencia||0))<=0).map(y=>sh2(y.product));
+      const best = PR.filter(y=>(y.sales_4w||0)>0).sort((a,b)=>(b.sales_4w||0)-(a.sales_4w||0))[0];
+      const parado = PR.filter(y=>((y.estoque||0)+(y.transferencia||0))>=3 && !(y.sales_4w>0)).sort((a,b)=>(b.estoque||0)-(a.estoque||0))[0];
+      const brands = BR.map(b=>[b, (o.by[b]||0)/o.tot*100, (o.by[b]||0)/nP]).sort((a,b)=>b[1]-a[1]);
+      const comp = brands.filter(([b])=>b!=='JOVI');
+      const S = [];
+      if(MOD){ S.push(o.estM>0 ? ['📣',`<b>Mídia de lançamento do ${mShort}</b>: a loja já tem ${fmtInt(o.estM)} un. Vitrine, display e material de PDV.`] : ['📦',`<b>Enviar ${mShort} antes da mídia</b>: está no cluster mas a loja não tem peça.`]); }
+      else if(o.gap>0) S.push(['📣',`<b>Mídia em loja</b>: a loja vende ${fmtInt(o.mk)} celulares/período e a Jovi tem só ${f1(o.sj)}% (média ${f1(shJ)}%). Potencial de <b>+${fmtInt(o.jogo)} un.</b>`]);
+      else S.push(['✅',`<b>Jovi acima da média</b> nesta loja (${f1(o.sj)}%). Mídia aqui é para manter.`]);
+      if(o.oppoProm && !st.promotor) S.push(['🧑‍💼',`<b>Colocar promotor Jovi</b>: a OPPO tem promotor aqui e a Jovi não.`]);
+      else if(st.promotor==='PART TIME' && o.mk>=200) S.push(['🧑‍💼',`<b>Avaliar promotor full time</b>: hoje é part time numa loja que vende ${fmtInt(o.mk)} celulares/período.`]);
+      else if(!st.promotor && o.mk>=250) S.push(['🧑‍💼',`<b>Avaliar promotor</b>: loja grande (${fmtInt(o.mk)} celulares/período) sem promotor Jovi.`]);
+      if(zer.length) S.push(['📦',`<b>Abastecer</b> ${zer.join(', ')}: no cluster e sem estoque na loja.`]);
+      if(best){ const bz = ((best.estoque||0)+(best.transferencia||0))<=0; S.push(['⭐', bz ? `<b>${sh2(best.product)} é o que mais vende aqui</b> (${fmtInt(best.sales_4w)} un. em 4 semanas) e está zerado: repor antes de fazer mídia dele.` : `<b>Destacar o ${sh2(best.product)}</b> na mídia: é o Jovi que mais vende nesta loja (${fmtInt(best.sales_4w)} un. em 4 semanas) e tem ${fmtInt((best.estoque||0)+(best.transferencia||0))} un.`]); }
+      if(parado) S.push(['🔄',`<b>Girar o ${sh2(parado.product)}</b>: ${fmtInt((parado.estoque||0)+(parado.transferencia||0))} un. sem venda em 4 semanas — bom candidato para oferta/destaque.`]);
+      if(comp.length) S.push(['🎯',`<b>Concorrente a atacar</b>: ${nice(comp[0][0])} lidera com ${f1(comp[0][1])}%. ${o.so>o.sj?`A OPPO (${f1(o.so)}%) também está à frente da Jovi — preço e oferta da mesma faixa.`:''}`]);
+      return `<div class="md-card"><div class="md-ch"><div><b>${st.name}</b><small>${st.code} · ${st.uf||''} · ${st.regional} · ${o.prom?'promotor '+o.prom.toLowerCase():'sem promotor Jovi'}${o.oppoProm?' · OPPO tem promotor':''}</small></div><button type="button" class="md-x" title="Fechar">✕</button></div>
+        <div class="md-ck"><div><span>Venda de celular</span><b>${fmtInt(o.mk)}</b></div><div><span>Jovi</span><b style="color:${o.sj>=shJ?'#0B7A3B':'#C0231A'}">${f1(o.sj)}%</b></div><div><span>Potencial</span><b style="color:#C8102E">+${fmtInt(o.jogo)}</b></div><div><span>Estoque Jovi</span><b>${fmtInt(o.est)}</b></div></div>
+        <div class="md-cb">${brands.map(([b,v,u])=>`<div><span>${nice(b)}</span><div class="md-cbb"><div style="width:${Math.min(100,v/Math.max(1,brands[0][1])*100)}%; background:${BCc[b]||'#6B7280'}"></div></div><b>${f1(v)}%</b></div>`).join('')}</div>
+        <div class="md-mh" style="margin-top:10px;">Sugestões</div>${S.map(([ic,t])=>`<div class="md-sg"><i>${ic}</i><p>${t}</p></div>`).join('')}</div>`; };
     // mapa: bolha = potencial (ou mercado no modo lançamento), cor = ação
     { const host2 = document.getElementById('md-map');
       if(host2 && typeof BR_UF!=='undefined'){
         const cx = Math.cos(15*Math.PI/180), Pj = (lat,lon)=>[lon*cx*100, -lat*100];
         const seen = {}; const pos = o=>{ const g = geoOf(o.s.code); if(!g) return null; let q = Pj(g[2]??g[0], g[3]??g[1]); const key = q.map(v=>Math.round(v)).join(','); const n = seen[key] = (seen[key]||0)+1; if(n>1){ const ang = n*2.4, r = 6*Math.sqrt(n); q = [q[0]+Math.cos(ang)*r, q[1]+Math.sin(ang)*r]; } return q; };
-        const val = o=> MOD ? o.mk : o.jogo;
+        const val = o=> AL ? o.al : MOD ? o.mk : o.jogo;
         const PTS = OP.map((o,i)=>({o, i, q:pos(o)})).filter(x=>x.q && val(x.o)>0);
         const mxV = Math.max(1,...PTS.map(x=>val(x.o)));
         const base = (PTS.length ? PTS.map(x=>x.q) : [[-5000,1500],[-3500,3000]]);
@@ -11513,17 +11552,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const w = Math.max(c-a, 120), h = Math.max(d-b, 80), m = Math.max(w,h)*0.12, ar = (host2.clientWidth||1100)/460; let W = w+2*m, H = h+2*m; if(W/H<ar) W = H*ar; else H = W/ar;
         const vx = (a+c)/2-W/2, vy = (b+d)/2-H/2, k = W/((host2.clientWidth||1100));
         const ring = r=>'M'+r.map(([lo,la])=>{ const q = Pj(la,lo); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join('L')+'Z';
-        const col = o=> o.acao==='abastecer' ? '#D97706' : o.acao==='promotor' ? '#5E120B' : '#C8102E';
+        const col = o=> o.acao==='ok' ? '#0B7A3B' : o.acao==='abastecer' ? '#D97706' : o.acao==='promotor' ? '#5E120B' : '#C8102E';
         let svg = `<svg viewBox="${vx} ${vy} ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%; height:460px; display:block;"><rect x="${vx-W}" y="${vy-H}" width="${W*3}" height="${H*3}" fill="#EEF2F5"/>`;
         svg += BR_UF.map(u=>`<path d="${u.r.map(ring).join('')}" fill="#FBFAF7" stroke="#C9C2B6" stroke-width="${1*k}"/>`).join('');
         BR_UF.forEach(u=>{ const big = u.r.slice().sort((x,y)=>y.length-x.length)[0]||[]; if(!big.length) return; const lo = big.reduce((t,q)=>t+q[0],0)/big.length, la = big.reduce((t,q)=>t+q[1],0)/big.length; const q = Pj(la,lo); if(q[0]<vx||q[0]>vx+W||q[1]<vy||q[1]>vy+H) return; svg += `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#B8AFA2">${u.uf}</text>`; });
         [...PTS].sort((x,y)=>val(y.o)-val(x.o)).reverse().forEach(x=>{ const r = (5 + 17*Math.sqrt(val(x.o)/mxV))*k, top = x.i<10;
-          svg += `<circle cx="${x.q[0]}" cy="${x.q[1]}" r="${r}" fill="${col(x.o)}" fill-opacity="${top?0.9:0.55}" stroke="#fff" stroke-width="${1.4*k}"><title>${x.i+1}º ${x.o.s.name} (${x.o.s.uf||''}) · ${MOD?`venda de celular ${fmtInt(x.o.mk)} un./período · ${mShort}: ${fmtInt(x.o.estM)} un.`:`potencial +${fmtInt(x.o.jogo)} un. · Jovi ${f1(x.o.sj)}% · OPPO ${f1(x.o.so)}%`} · ${acTxt[x.o.acao]}</title></circle>`;
+          svg += `<circle cx="${x.q[0]}" cy="${x.q[1]}" r="${r}" fill="${col(x.o)}" fill-opacity="${top||mdSt.sel===x.o.s.code?0.9:0.55}" stroke="${mdSt.sel===x.o.s.code?'#111827':'#fff'}" stroke-width="${(mdSt.sel===x.o.s.code?3:1.4)*k}" class="md-pt" data-c="${x.o.s.code}" style="cursor:pointer;"><title>${x.i+1}º ${x.o.s.name} (${x.o.s.uf||''}) · ${MOD?`venda de celular ${fmtInt(x.o.mk)} un./período · ${mShort}: ${fmtInt(x.o.estM)} un.`:`potencial +${fmtInt(x.o.jogo)} un. · Jovi ${f1(x.o.sj)}% · OPPO ${f1(x.o.so)}%`} · ${acTxt[x.o.acao]}</title></circle>`;
           if(top) svg += `<text x="${x.q[0]}" y="${x.q[1]+4*k}" text-anchor="middle" font-size="${11*k}" font-weight="800" fill="#fff" pointer-events="none">${x.i+1}</text>`; });
         svg += '</svg>';
-        const top10 = OP.slice(0,10).map((o,i)=>`<div class="md-mt"><i style="background:${col(o)}">${i+1}</i><span>${o.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</span><b>${MOD?fmtInt(o.mk):'+'+fmtInt(o.jogo)}</b></div>`).join('');
-        host2.innerHTML = `<div class="md-mapw">${svg}<div class="md-mside"><div class="md-mh">Top 10 ${MOD?'· mais venda de celular':'· maior potencial'}</div>${top10}<div class="rq-leg" style="margin-top:10px; flex-direction:column; gap:4px;"><span><i style="background:#C8102E"></i>${acTxt.midia}</span><span><i style="background:#5E120B"></i>${acTxt.promotor}</span><span><i style="background:#D97706"></i>${acTxt.abastecer}</span></div></div></div>`;
-        document.getElementById('md-map-n').textContent = `Cada bolha é uma loja${regF?' da '+regF:''}. Quanto maior a bolha, ${MOD?`mais celular a loja vende (lojas com ${mShort} no cluster)`:'maior o potencial de venda a mais para a Jovi'}. Os números são o ranking da lista abaixo. Passe o mouse para ver a loja.`;
+        const top10 = OP.slice(0,10).map((o,i)=>`<div class="md-mt" data-c="${o.s.code}"><i style="background:${col(o)}">${i+1}</i><span>${o.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</span><b>${AL?fmtInt(o.al)+' un.':MOD?fmtInt(o.mk):'+'+fmtInt(o.jogo)}</b></div>`).join('');
+        const selO = mdSt.sel ? ALL.find(o=>o.s.code===mdSt.sel) : null;
+        host2.innerHTML = `<div class="md-mapw">${svg}<div class="md-mside">${selO ? mdCard(selO) : `<div class="md-mh">Top 10 ${AL?'· mais venda '+alN:MOD?'· mais venda de celular':'· maior potencial'} <span style="font-weight:500; text-transform:none;">· clique para ver sugestões</span></div>${top10}`}<div class="rq-leg" style="margin-top:10px; flex-direction:column; gap:4px;"><span><i style="background:#C8102E"></i>${acTxt.midia}</span><span><i style="background:#5E120B"></i>${acTxt.promotor}</span><span><i style="background:#D97706"></i>${acTxt.abastecer}</span>${AL?'<span><i style="background:#0B7A3B"></i>Jovi acima da média</span>':''}</div></div></div>`;
+        host2.querySelectorAll('.md-pt, .md-mt').forEach(e=>e.onclick = ()=>{ mdSt.sel = e.dataset.c; renderMidia(); });
+        const cl = host2.querySelector('.md-x'); if(cl) cl.onclick = ()=>{ mdSt.sel = ''; renderMidia(); };
+        document.getElementById('md-map-n').textContent = `Cada bolha é uma loja${regF?' da '+regF:''}. Quanto maior a bolha, ${AL?`mais ${alN} a loja vende (público ${alN})`:MOD?`mais celular a loja vende (lojas com ${mShort} no cluster)`:'maior o potencial de venda a mais para a Jovi'}. Os números são o ranking da lista abaixo. Passe o mouse para ver a loja.`;
       } }
     const more = document.getElementById('md-more'); if(more) more.onclick = ()=>{ mdSt.n += 20; renderMidia(); };
     const qi = document.getElementById('md-q'); if(qi && !qi.dataset.w){ qi.dataset.w = 1; qi.oninput = ()=>{ mdSt.q = qi.value; mdSt.n = 20; renderMidia(); }; }
