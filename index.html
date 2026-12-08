@@ -1693,7 +1693,7 @@
   .sd-t td{padding:7px 8px; text-align:center; border-bottom:1px solid #F1F1F3; white-space:nowrap;} .sd-t td.l b{display:block; font-size:12.5px; color:#111827;} .sd-t td.l small, .sd-t td small{display:block; font-size:10.5px; color:#9CA3AF;}
   .sd-t td.gs{background:#FFF6F5;} .sd-t td.gw{background:#FAFAFB;} .sd-t td.gd{background:#F3FAF5;} .sd-t td.b{font-weight:800;} .sd-t td.mu{color:#6B7280;}
   .sd-t td.tr{color:#B91C1C;} .sd-t td.ty{color:#B45309;} .sd-t td.tg{color:#047857;}
-  .sd-t tr.sd-tot td{position:sticky; top:80px; z-index:1; background:#F3F4F6 !important; font-weight:800; border-bottom:2px solid #D1D5DB;}
+  .sd-t tr.sd-tot td{position:sticky; bottom:0; z-index:1; background:#F6E3E0 !important; color:#5E120B; font-weight:800; border-top:2px solid #A81F14; border-bottom:0; padding:9px 8px;}
   .sd-t tbody tr:not(.sd-tot):hover td{background:#FFF5F4;}
   .sd-pr{font-size:10.5px; font-weight:800;} .sd-pr i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px;} .sd-pr.ft i{background:#16A34A;} .sd-pr.pt i{background:#F59E0B;}
   .sd-st{font-size:10.5px; font-weight:800;} .sd-st i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px;} .sd-st.r{color:#B91C1C;} .sd-st.r i{background:#DA291C;} .sd-st.y{color:#B45309;} .sd-st.y i{background:#F59E0B;} .sd-st.g{color:#047857;} .sd-st.g i{background:#16A34A;} .sd-st.k{color:#111827;} .sd-st.k i{background:#111827;}
@@ -1705,6 +1705,9 @@
   .sd-t th, .sd-t td{border-right:1px solid #ECECEF;} .sd-t th.e, .sd-t td.e{border-right:2px solid #D4B5B1;} .sd-t td{border-bottom:1px solid #E7E7EA;} .sd-t th:last-child, .sd-t td:last-child{border-right:0;}
   .sd-t tbody tr:nth-child(odd):not(.sd-tot) td.l, .sd-t tbody tr:nth-child(odd):not(.sd-tot) td:not([class]){background:#FCFCFD;}
   .sd-sp{display:flex; align-items:center; gap:4px; justify-content:center;} .sd-sp span{font-size:10px;}
+  .sd-t td.sd-cl{white-space:normal !important; min-width:230px; max-width:260px; line-height:1.7; text-align:left;} .sd-cl span{white-space:nowrap;} .sd-cl span{display:inline-block; font-size:9.5px; font-weight:700; padding:0 5px; border-radius:4px; margin:1px 2px; line-height:16px;}
+  .sd-cl .s{background:#FBE4E1; color:#7A170E;} .sd-cl .t{background:#FEF3C7; color:#92400E;} .sd-cl .z{background:#fff; color:#B91C1C; border:1px dashed #DA291C;}
+  .sd-t td.l .sd-core{margin-left:4px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3672,7 +3675,7 @@
         <button type="button" id="dl-copy">Copiar</button>
         <button type="button" id="sd-xl">Exportar Excel</button>
       </div>
-      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária das últimas 4 semanas fechadas. Status: zero peças ou menos de 3 com giro = Ruptura; sem venda no período = Excesso; até 30 dias = OK; 30 a 45 = Atenção; acima de 45 = Excesso. CD = estoque principal do CD que abastece a loja.</div>
+      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária das últimas 4 semanas fechadas. Status: zero peças ou menos de 3 com giro = Ruptura; sem venda no período = Excesso; até 30 dias = OK; 30 a 45 = Atenção; acima de 45 = Excesso. CD = estoque principal do CD que abastece a loja. Cluster: modelos da loja (sem phase out) — <span class="sd-cl"><span class="s">com estoque</span><span class="t">só trânsito</span><span class="z">zerado</span></span></div>
     </div>
       <div class="sd-scroll" id="sd-scroll">
         <table id="dl-table" class="sd-t">
@@ -13785,16 +13788,16 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const S = (f)=>fr.reduce((a,r)=>a+f(r),0), dv = fr.map(r=>r.dos).filter(v=>v!=null), dAvg = dv.length ? Math.round(dv.reduce((a,b)=>a+b,0)/dv.length) : null;
     const nStock = fr.filter(r=>r.status==='STOCK-OUT').length, nOver = fr.filter(r=>r.status==='OVERSTOCK').length;
     const stTag = st=>`<span class="sd-st ${st==='STOCK-OUT'?'r':st==='WARNING'?'y':st==='OK'?'g':'k'}"><i></i>${SD_PT[st]||st}</span>`;
-    const tot = `<tr class="sd-tot"><td class="l">${fmtInt(fr.length)} lojas</td><td colspan="6"><small>${nStock} em ruptura · ${nOver} em excesso</small></td><td class="gs">${fmtInt(S(r=>r.s.estoque_loja||0))}</td><td class="gs">${fmtInt(S(r=>r.s.transferencia||0))}</td><td class="gs b">${fmtInt(S(r=>(r.s.estoque_loja||0)+(r.s.transferencia||0)))}</td><td class="gs">—</td>
+    const tot = `<tr class="sd-tot"><td class="l">Total · ${fmtInt(fr.length)} lojas</td><td colspan="6"><small>${nStock} em ruptura · ${nOver} em excesso</small></td><td class="gs">${fmtInt(S(r=>r.s.estoque_loja||0))}</td><td class="gs">${fmtInt(S(r=>r.s.transferencia||0))}</td><td class="gs b">${fmtInt(S(r=>(r.s.estoque_loja||0)+(r.s.transferencia||0)))}</td><td class="gs">—</td>
       ${labels.map((_,i)=>`<td class="gw">${fmtInt(S(r=>r.per[i]))}</td>`).join('')}<td class="gw b">${fmtInt(S(r=>r.tot))}</td><td class="gw"></td><td class="gw">${f1n(S(r=>r.avgW))}</td>${sdAvg?`<td class="gw">${f1n(S(r=>r.avgD))}</td>`:''}<td class="gd b">${dAvg==null?'—':dAvg}</td><td class="gd"></td></tr>`;
-    $('dl-body').innerHTML = tot + fr.map(r=>{ const s = r.s, mxs = Math.max(1,...r.spark);
+    $('dl-body').innerHTML = fr.map(r=>{ const s = r.s, mxs = Math.max(1,...r.spark);
       const n = r.spark.length, pts = r.spark.map((v,i)=>[(i/Math.max(1,n-1)*100+2), (26-v/mxs*22)]), a4 = r.spark.slice(-4).reduce((a,b)=>a+b,0), b4 = r.spark.slice(-8,-4).reduce((a,b)=>a+b,0), up = a4>=b4, col = up?'#0B7A3B':'#C0231A';
       const sp = n>1 ? `<div class="sd-sp"><svg width="104" height="30" viewBox="0 0 104 30"><path d="M${pts[0][0]},28 L${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${pts[n-1][0]},28 Z" fill="#DA291C" opacity=".10"/><polyline fill="none" stroke="#DA291C" stroke-width="1.7" stroke-linejoin="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle cx="${pts[n-1][0]}" cy="${pts[n-1][1].toFixed(1)}" r="2.6" fill="#DA291C" stroke="#fff" stroke-width="1"/></svg><span style="color:${col}">${up?'▲':'▼'}</span></div>` : '';
-      return `<tr><td class="l"><b>${s.name}</b>${embTag(s)}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td><td>${s.cluster||'—'}</td><td title="${r.clu.join('\n')}"><b>${r.clu.length}</b> <small style="display:inline">modelos</small>${s.core?' <span class="sd-core">CORE</span>':''}</td>
+      return `<tr><td class="l"><b>${s.name}</b>${embTag(s)}${s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td><td>${s.cluster||'—'}</td><td class="sd-cl">${r.clu.map(p=>{ const o = (s.products||[]).find(x=>x.product===p)||{}, e = o.estoque||0, t = o.transferencia||0; return `<span class="${e>0?'s':t>0?'t':'z'}" title="${p}: ${e} em loja · ${t} em trânsito">${sdShort(p)}</span>`; }).join('')}</td>
         <td>${r.prom==='—'?'<span class="muted">—</span>':`<span class="sd-pr ${r.prom==='Full time'?'ft':'pt'}"><i></i>${r.prom}</span>`}</td>
         <td class="gs">${fmtInt(s.estoque_loja||0)}</td><td class="gs">${fmtInt(s.transferencia||0)}</td><td class="gs b">${fmtInt((s.estoque_loja||0)+(s.transferencia||0))}</td><td class="gs mu">${fmtInt(r.cd)}</td>
         ${r.per.map(v=>`<td class="gw">${fmtInt(v)}</td>`).join('')}<td class="gw b">${fmtInt(r.tot)}</td><td class="gw">${sp}</td><td class="gw">${f1n(r.avgW)}</td>${sdAvg?`<td class="gw">${f1n(r.avgD)}</td>`:''}
-        <td class="gd b ${r.status==='STOCK-OUT'?'tr':r.status==='WARNING'?'ty':r.status==='OK'?'tg':''}">${r.dos!=null?fmtInt(r.dos):(r.inf?'90+':'—')}</td><td class="gd">${stTag(r.status)}</td></tr>`; }).join('');
+        <td class="gd b ${r.status==='STOCK-OUT'?'tr':r.status==='WARNING'?'ty':r.status==='OK'?'tg':''}">${r.dos!=null?fmtInt(r.dos):(r.inf?'90+':'—')}</td><td class="gd">${stTag(r.status)}</td></tr>`; }).join('') + tot;
     // eventos
     $('sd-head').querySelectorAll('th[data-k]').forEach(t=>t.onclick = ()=>{ const k = t.dataset.k; sdSort = sdSort.k===k ? {k, d:-sdSort.d} : {k, d: k==='loja'?1:-1}; renderDetalheLojas(baseStores()); });
     $('sd-head').querySelectorAll('select[data-f]').forEach(x=>x.onchange = ()=>{ sdF[x.dataset.f] = x.value; renderDetalheLojas(baseStores()); });
@@ -13807,12 +13810,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     { const ends = new Set(); let c = 0; $('sd-head').querySelectorAll('tr.g1 th').forEach(t=>{ c += +(t.getAttribute('colspan')||1); ends.add(c); });
       document.querySelectorAll('#sd-head tr, #dl-body tr').forEach(tr=>{ let i = 0; [...tr.children].forEach(td=>{ i += +(td.getAttribute('colspan')||1); if(ends.has(i)) td.classList.add('e'); }); }); }
     $('sd-xl').onclick = ()=>{ const head = ['Loja','Código','Regional','Branch Claro','UF','CD','Modelos no cluster','Core','Promotor','Estoque loja','Trânsito','Estoque total','CD'].concat(labels, ['Total','Média −4s/semana','Média −4s/dia','DoS','Status']);
-      const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl, r.clu.join(', '), r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status])));
+      const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl, r.clu.map(sdShort).join(', '), r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status])));
       saveCsv(`store_detail_claro_${REF}.csv`, csvOf(out)); };
   }
   function sdClu(s){ const L = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.lojas) || null; if(!L) return (s.allowed_products||[]);
     const h = L.header, ic = h.indexOf('CÓD. LOJA'), row = (sdClu._m || (sdClu._m = Object.fromEntries(L.rows.map(r=>[String(r[ic]), r]))))[String(s.code)];
-    if(!row) return (s.allowed_products||[]); return h.map((c,i)=>/^JOVI /.test(c) && String(row[i]).toUpperCase()==='Y' && !PHASE_OUT_PRODUCTS.has(c) ? c.replace(/^JOVI /,'').replace(/ 5G| \d+GB/g,'') : null).filter(Boolean); }
+    if(!row) return (s.allowed_products||[]); return h.map((c,i)=>/^JOVI /.test(c) && String(row[i]).toUpperCase()==='Y' && !PHASE_OUT_PRODUCTS.has(c) ? c : null).filter(Boolean); }
+  const sdShort = p=>p.replace(/^JOVI /,'').replace(/ 5G| \d+GB/g,'');
   const SD_PT = {'STOCK-OUT':'RUPTURA', WARNING:'ATENÇÃO', OK:'OK', OVERSTOCK:'EXCESSO'};
   function f1n(v){ return (Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}); }
   ['dl-search','dl-status','dl-weeks'].forEach(id=>{
