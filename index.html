@@ -2131,6 +2131,7 @@
         <button class="tab-btn" data-view="revendas">AA · Sell-through</button>
         <button class="tab-btn" data-view="aaso">AA · Sell-out × Concorrentes</button>
         <button class="tab-btn" data-view="ecommerce">E-commerce</button>
+        <button class="tab-btn" data-view="pme">PME</button>
         <button class="tab-btn" data-view="oppojovi">Jovi × Concorrentes</button>
         <button class="tab-btn" data-view="relmes">Relatório do mês</button>
         <button class="tab-btn" data-view="branchview">Branch × Meta</button>
@@ -2825,6 +2826,23 @@
       <div id="st-mod"></div>
     </div>
     <div style="display:none;"><canvas id="chart-rv-dealer"></canvas><canvas id="chart-rv-model"></canvas><canvas id="chart-rv-reg"></canvas><canvas id="chart-rv-dealer-month"></canvas><canvas id="chart-rv-model-month"></canvas><canvas id="chart-rv-vol"></canvas><div id="rv-kpis"></div><div id="rv-period-note"></div><table><tr id="rv-table-head"></tr><tbody id="rv-table-body"></tbody></table></div>
+  </div>
+
+  <div class="view" id="view-pme">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">PME · Corporativo</div><div class="panel-note" id="pme-note"></div></div></div>
+      <div class="rq-kpis" id="pme-kpis"></div>
+      <div class="st-sec">Venda mês a mês</div>
+      <div id="pme-vol" class="st-vol"></div>
+    </div>
+    <div class="st-g3" style="grid-template-columns:1fr 1fr;">
+      <div class="panel"><div class="panel-title">Venda no ano por modelo</div><div class="panel-note" id="pme-n-md"></div><div id="pme-md"></div></div>
+      <div class="panel"><div class="panel-title">Venda no ano por regional</div><div class="panel-note" id="pme-n-rg"></div><div id="pme-rg"></div></div>
+    </div>
+    <div class="st-g3" style="grid-template-columns:1fr 1fr;">
+      <div class="panel"><div class="panel-title">Estoque no depósito PME</div><div class="panel-note">Grupo de depósito CORPORATIVO PME na base de estoque da Claro, por centro e modelo.</div><div id="pme-est"></div></div>
+      <div class="panel"><div class="panel-title">Vendas do ano, uma a uma</div><div class="panel-note">Cada linha é uma venda registrada no canal B2B/PME da base de sell-out.</div><div id="pme-list"></div></div>
+    </div>
   </div>
 
   <!-- ============ E-COMMERCE ============ -->
@@ -6690,7 +6708,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Falta de Produto', ['clustermodelo','rupevol','vendaperdida']],
       ['Estoque', ['estoquemodelo','detalhelojas','estparado','clustererrado','abastecimento','cd','acessorios']],
       ['Regionais', ['relmes','regional','branchview']],
-      ['Canais', ['revendas','aaso','ecommerce']],
+      ['Canais', ['revendas','aaso','ecommerce','pme']],
       ['Concorrência', ['oppojovi']],
       ['ⓘ Legenda', ['metodo']],
     ];
@@ -11308,6 +11326,48 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <tfoot><tr><td class="l">Total (un.)</td>${MT.map(c=>`<td>${fmtInt(c.t)}</td>`).join('')}</tr></tfoot></table></div>`;
   }
 
+  // ---------------- PME (canal B2B da base de sell-out + depósito CORPORATIVO PME) ----------------
+  function renderPme(){
+    const host = document.getElementById('pme-kpis'); if(!host) return;
+    const SH = RAW_CLARO.sellout.header, ix = n=>SH.indexOf(n);
+    const iC = ix('Canal Type'), iB = ix('Branch'), iM = ix('model_description'), iM0 = ix('Model'), iCor = ix('Color'), iSt = ix('Store Name'), iUF = ix('UF'), iQ = ix('Sellout (including resellers)');
+    const REF = DATA.meta.reference_date, ym = REF.slice(0,7), yr = REF.slice(0,4);
+    const V = RAW_CLARO.sellout.rows.filter(r=>r[iC]==='B2B' && String(r[0]).slice(0,10)<=REF && (!regionalFilter || r[iB]===regionalFilter))
+      .map(r=>({d:String(r[0]).slice(0,10), rg:r[iB]||'—', m:String(r[iM]||r[iM0]||'—'), cor:r[iCor]||'', st:r[iSt]||'', uf:r[iUF]||'', q:+r[iQ]||0}));
+    const EH = RAW_CLARO.estoque.header, ex = n=>EH.indexOf(n), eG = ex('GRUPO_DEPOSITO'), eD = ex('DT_REGISTRO'), eF = ex('NU_FISICO'), eT = ex('QT_MATERIAL_TRANSITO'), eMd = ex('DSC_MODELO_GERENCIAL'), eR = ex('REGIONAL_SAP'), eCt = ex('NU_CENTRO'), eL = ex('DSC_LOCALIZACAO');
+    const pd = v=>{ const t = String(v||''); return /^\d{2}\/\d{2}\/\d{4}/.test(t) ? t.slice(6,10)+'-'+t.slice(3,5)+'-'+t.slice(0,2) : t.slice(0,10); };
+    const ER = RAW_CLARO.estoque.rows, lastE = ER.reduce((m,r)=>{ const d = pd(r[eD]); return d>m?d:m; },'');
+    const E = ER.filter(r=>pd(r[eD])===lastE && /PME/i.test(String(r[eG]||''))).map(r=>({ct:String(r[eCt]||''), loc:String(r[eL]||''), uf:String(r[eR]||''), m:String(r[eMd]||'').replace(/^JOVI\s+/i,''), q:(+r[eF]||0)+(+r[eT]||0)})).filter(x=>x.q>0);
+    const sumQ = a=>a.reduce((x,r)=>x+r.q,0), fI = fmtInt, dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(2,4);
+    const vMes = sumQ(V.filter(r=>r.d.slice(0,7)===ym)), vAno = sumQ(V.filter(r=>r.d.slice(0,4)===yr)), est = sumQ(E);
+    const DW = dosWin(), v4 = sumQ(V.filter(r=>r.d>=DW.ini && r.d<=DW.fim)), dos = dosStd(est, v4);
+    const lastV = V.reduce((m,r)=>r.d>m?r.d:m,''), months = [...new Set(V.filter(r=>r.d.slice(0,4)===yr).map(r=>r.d.slice(0,7)))];
+    const ML = k=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+k.slice(5,7)-1];
+    document.getElementById('pme-note').innerHTML = `Canal <b>B2B</b> da base de sell-out (vendas para pequenas e médias empresas) e o depósito <b>CORPORATIVO PME</b> da base de estoque. Volume baixo: poucas vendas por mês.${regionalFilter?' · regional '+regionalFilter:''}`;
+    const mDias = lastV ? Math.round((new Date(REF+'T00:00:00Z')-new Date(lastV+'T00:00:00Z'))/86400000) : null;
+    host.innerHTML = `
+      <div class="rq-k main"><span>Venda em ${ML(ym)}/${ym.slice(2,4)}</span><b>${fI(vMes)} <small>un.</small></b><em>até ${dd(REF)}</em></div>
+      <div class="rq-k"><span>Venda no ano</span><b>${fI(vAno)} <small>un.</small></b><em>${months.length} meses com venda</em></div>
+      <div class="rq-k"><span>Estoque PME</span><b>${fI(est)} <small>un.</small></b><em>base de ${lastE?dd(lastE):'—'}</em></div>
+      <div class="rq-k"><span>DoS</span><b>${dos==null?(est?'sem venda':'—'):dos+' <small>dias</small>'}</b><em>${fI(v4)} un. nas 4 últimas semanas</em></div>
+      <div class="rq-k"><span>Última venda</span><b>${lastV?dd(lastV):'—'}</b><em>${mDias==null?'':mDias===0?'hoje':'há '+mDias+' dias'}</em></div>`;
+    // mês a mês do ano
+    const allM = []; for(let i=1;i<=+ym.slice(5,7);i++) allM.push(yr+'-'+String(i).padStart(2,'0'));
+    const VM = allM.map(k=>({k, v:sumQ(V.filter(r=>r.d.slice(0,7)===k))})), mx = Math.max(1,...VM.map(x=>x.v));
+    document.getElementById('pme-vol').innerHTML = VM.map(x=>`<div class="st-vb${x.k===ym?' on':''}"><div class="st-vb-t" style="height:80px;"><div class="vd${x.k===ym?' cur':''}" style="height:${x.v/mx*100}%"></div></div><b>${x.v||'·'}</b><span>${ML(x.k)}</span></div>`).join('');
+    const grp = (arr,key)=>{ const o = {}; arr.forEach(r=>o[r[key]] = (o[r[key]]||0)+r.q); return Object.entries(o).sort((a,b)=>b[1]-a[1]); };
+    const bars = (L,tot)=>{ const m = Math.max(1,...L.map(x=>x[1])); return L.length ? `<div class="st-bl">${L.map(([k,v],i)=>`<div class="st-br"><div class="st-bk"><i>${i+1}</i>${k}</div><div class="st-bt"><div style="width:${v/m*100}%"></div></div><div class="st-bv"><b>${fI(v)} un.</b><small>${tot?Math.round(v/tot*100)+'%':''}</small></div></div>`).join('')}</div>` : '<div class="muted" style="padding:12px 0;">Sem venda no ano.</div>'; };
+    const VA = V.filter(r=>r.d.slice(0,4)===yr);
+    document.getElementById('pme-n-md').textContent = document.getElementById('pme-n-rg').textContent = `${yr} · ${fI(vAno)} un.`;
+    document.getElementById('pme-md').innerHTML = bars(grp(VA,'m'), vAno);
+    document.getElementById('pme-rg').innerHTML = bars(grp(VA,'rg'), vAno);
+    // estoque
+    const EC = {}; E.forEach(x=>{ const k = x.ct+'|'+x.m; const o = EC[k] || (EC[k] = {ct:x.ct, loc:x.loc, uf:x.uf, m:x.m, q:0}); o.q += x.q; });
+    const EL = Object.values(EC).sort((a,b)=>b.q-a.q);
+    document.getElementById('pme-est').innerHTML = EL.length ? `<div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb"><thead><tr><th class="l">Centro</th><th class="l">UF</th><th class="l">Modelo</th><th>Estoque</th></tr></thead><tbody>${EL.map(o=>`<tr><td class="l"><b>${o.ct}</b>${o.loc?` <span class="rq-s">${o.loc}</span>`:''}</td><td class="l">${o.uf}</td><td class="l">${o.m}</td><td><b>${fI(o.q)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td class="l">Total</td><td></td><td></td><td>${fI(est)}</td></tr></tfoot></table></div>` : '<div class="muted" style="padding:12px 0;">Sem estoque Jovi no depósito PME.</div>';
+    document.getElementById('pme-list').innerHTML = VA.length ? `<div class="rq-wrap" style="margin-top:10px; max-height:360px; overflow:auto;"><table class="rq-tb st-tb"><thead><tr><th class="l">Data</th><th class="l">Modelo</th><th class="l">Cor</th><th class="l">Ponto</th><th>UF</th><th>Regional</th><th>Un.</th></tr></thead><tbody>${[...VA].sort((a,b)=>b.d<a.d?-1:1).map(r=>`<tr><td class="l">${dd(r.d)}</td><td class="l"><b>${r.m}</b></td><td class="l">${r.cor}</td><td class="l">${r.st}</td><td>${r.uf}</td><td>${r.rg}</td><td><b>${r.q}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted" style="padding:12px 0;">Sem venda no ano.</div>';
+  }
+
   // ---------------- E-COMMERCE (canal ecommerce, só aparelhos) ----------------
   let ecPeriod = null;
   function renderEcommerce(){
@@ -15538,6 +15598,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Sell-through Agente Autorizado', ()=>renderRevendas()],
       ['Sell out Agente Autorizado', ()=>renderAASellout()],
       ['E-commerce', ()=>renderEcommerce()],
+      ['PME', ()=>renderPme()],
       ['Cluster errado', ()=>renderClusterErrado()],
       ['Cluster por modelo', ()=>renderCluster()],
       ['Evolução ruptura', ()=>renderRupEvol()],
