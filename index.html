@@ -1717,6 +1717,7 @@
   .ept-dest{display:block; font-weight:800; font-size:12px; color:#166534;} .ept-none{font-size:11.5px; color:#9CA3AF;}
   .sd-t.ept .ep-st{font-size:10.5px; padding:3px 9px; white-space:nowrap;}
   .ept-tr{display:inline-block; font-size:11px; font-weight:800; color:#fff; background:#DA291C; border-radius:5px; padding:1px 7px;} .ept-gh{color:#047857;} .ept-gl{color:#9CA3AF;}
+  .ept-rev{display:block; font-weight:800; font-size:12px; color:#7A170E;} .sd-t.ept td.gd small{display:block; margin-bottom:3px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2790,7 +2791,7 @@
     <div class="panel" style="margin-top:14px;" id="rel-ssv"></div>
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Por modelo</div><div class="panel-note"><span class="ep-lg p60"></span>parado 60+ <span class="ep-lg p30"></span>parado 30–60 <span class="ep-lg ok"></span>girando / chegou há pouco</div></div></div><div id="ep-mod" class="ep-bars"></div></div>
-      <div class="panel"><div class="panel-head"><div><div class="panel-title">Por regional</div><div class="panel-note">Unidades em loja. Clique numa regional para abrir as lojas embaixo.</div></div></div><div class="table-scroll" style="max-height:none;"><table class="re-tb ep-rtb" id="ep-reg"></table></div></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title">Por regional</div><div class="panel-note">Unidades em loja. Clique numa regional para abrir as lojas embaixo. <b>→ Lojas</b> = remanejar para loja da regional que vende o modelo; <b>↩ CD</b> = reversa para o CD.</div></div><button type="button" class="ex-add" id="ep-rev-xl" style="margin:0; white-space:nowrap;">⬇ Excel da reversa</button></div><div class="table-scroll" style="max-height:none;"><table class="re-tb ep-rtb" id="ep-reg"></table></div></div>
     </div>
     <div class="panel ep-regdet" id="ep-regdet" style="margin-top:14px; display:none;">
       <div class="panel-head" style="align-items:center;"><div><div class="panel-title" id="ep-regdet-t"></div><div class="panel-note" id="ep-regdet-n"></div></div>
@@ -5324,6 +5325,45 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const ni = host.querySelector('#rel-n'); ni.onchange = ()=>{ relN = Math.max(1, Math.min(365, +ni.value||15)); renderRelSsv(); };
     const ci = host.querySelector('#rel-c'); ci.onchange = ()=>{ if(ci.value) { relCmp = ci.value; renderRelSsv(); } };
     host.querySelector('#rel-xl').onclick = ()=>exportRelSsv(host.querySelector('#rel-xl'));
+  }
+  async function exportReversa(btn){
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando Excel…';
+    try{
+      const {PS, REGS, sh} = window.__epPlan || {PS:[], REGS:[]}, REF = DATA.meta.reference_date, dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+      const T = (v,st)=>({v, s:st||'txt'}), Nn = (v,st)=>({v, s:st||'num'});
+      const prm = st=> st.promotor==='FULL TIME' ? 'Full time' : st.promotor==='PART TIME' ? 'Part time' : 'Sem promotor';
+      const note = `Estoque em loja e sell-out até ${dd(REF)}. Parado 60+ = sem venda do modelo na loja em 60 dias; 30–60 = sem venda em 30 dias (com estoque há 30+ dias). Regra: a peça parada vai para loja da MESMA regional que tem o modelo no cluster, vende o modelo e está com menos de 30 dias de cobertura (estoque + trânsito < venda 30d), priorizando mesmo CDL e mesma UF. O que sobra do parado 60+ volta ao CD da loja (reversa); do 30–60 fica e é reavaliado.`;
+      const L = []; PS.forEach(r=>(r.mv||[]).forEach(m=>L.push({r, m})));
+      const q = (l,t)=>l.filter(x=>x.m.tipo===t).reduce((a,x)=>a+x.m.q,0);
+      const sheets = [];
+      { const rows = [[T(`Inteligência de reversa e remanejamento — Claro · ${dd(REF)}`,'title')],[T(note,'sub')],[],
+          [T('Regional','hd'),T('Peças paradas','hd'),T('Parado 60+','hd2'),T('Parado 30–60','hd2'),T('→ Remanejar p/ lojas','hd'),T('↩ Reversa p/ CD','hd'),T('Manter (reavaliar)','hd'),T('Lojas de origem','hd'),T('Lojas de destino','hd')]];
+        const line = (g, l, tot)=>{ const st = tot?'tnum':'num', rs = [...new Set(l.map(x=>x.r))];
+          return [T(g, tot?'ttxt':'txtb'), Nn(rs.reduce((a,r)=>a+r.e,0),st), Nn(rs.filter(r=>r.st==='p60').reduce((a,r)=>a+r.e,0),st), Nn(rs.filter(r=>r.st==='p30').reduce((a,r)=>a+r.e,0),st), Nn(q(l,'rem'),st), Nn(q(l,'rev'),st), Nn(q(l,'kp'),st), Nn(new Set(l.map(x=>x.r.s.code)).size,st), Nn(new Set(l.filter(x=>x.m.tipo==='rem').map(x=>x.m.to.code)).size,st)]; };
+        REGS.forEach(g=>rows.push(line(g, L.filter(x=>x.r.s.regional===g))));
+        rows.push(line('TOTAL', L, true));
+        rows.push([],[T('Por modelo','hd')],[T('Modelo','hd'),T('Peças paradas','hd'),T('Parado 60+','hd2'),T('Parado 30–60','hd2'),T('→ Remanejar p/ lojas','hd'),T('↩ Reversa p/ CD','hd'),T('Manter (reavaliar)','hd'),T('Lojas de origem','hd'),T('Lojas de destino','hd')]);
+        [...new Set(PS.map(r=>r.p))].sort((a,b)=>PS.filter(r=>r.p===b).reduce((x,r)=>x+r.e,0)-PS.filter(r=>r.p===a).reduce((x,r)=>x+r.e,0)).forEach(p=>rows.push(line(sh(p)+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':''), L.filter(x=>x.r.p===p))));
+        sheets.push({name:'Resumo', tab:'5E120B', rows, cols:[22,12,11,11,16,14,14,12,12], heights:{0:24, 3:32}, freeze:{r:4,c:0}}); }
+      const hdr = ['Regional','Ação','Qtd','Modelo','Loja origem','Código origem','UF origem','CDL origem','Promotor origem','Embaixador','Situação','Peças paradas na loja','Última venda','Loja destino / CD','Código destino','UF destino','Mesmo CDL','Venda 30d destino','Estoque + trânsito destino'].map(h=>T(h,'hd'));
+      const ac = m=>m.tipo==='rem'?'Remanejar':m.tipo==='rev'?'Reversa CD':'Manter (reavaliar)';
+      const rowOf = ({r,m})=>[T(r.s.regional,'txtc'), T(ac(m), m.tipo==='rem'?'ok':m.tipo==='rev'?'bad':'nv'), Nn(m.q), T(sh(r.p)+(r.po?' (phase out)':''),'txtb'), T(r.s.name,'txtb'), T(r.s.code,'txtc'), T(r.s.uf||'','txtc'), T(r.s.cdl||'','txtc'), T(prm(r.s),'txtc'), T(r.s.embaixador?'Sim':'Não','txtc'), T(r.stLab, r.st==='p60'?'bad':'txtc'), Nn(r.e), T(r.last?dd(r.last):'Nunca vendeu', r.last?'txtc':'bad'),
+        T(m.tipo==='rem'?m.to.name : m.tipo==='rev'?'CD '+(r.s.cdl||'—'):'—', 'txtb'), T(m.tipo==='rem'?m.to.code:(r.s.cdl||'').split(' ')[0],'txtc'), T(m.tipo==='rem'?(m.to.uf||''):'','txtc'), T(m.tipo==='rem'?(m.cdl?'Sim':'Não'):'','txtc'), m.tipo==='rem'?Nn(m.v):T(''), m.tipo==='rem'?Nn(m.have):T('')];
+      const ordA = {rem:0, rev:1, kp:2};
+      const cols = [9,16,7,18,40,11,8,14,13,11,16,11,12,40,11,9,9,11,12];
+      const det = (name, title, l)=>{ l = l.slice().sort((a,b)=>ordA[a.m.tipo]-ordA[b.m.tipo] || a.r.s.name.localeCompare(b.r.s.name) || a.r.p.localeCompare(b.r.p));
+        sheets.push({name, tab: name==='Todas'?'1F2937':'DA291C', rows:[[T(title,'title')],[T(note,'sub')],[],hdr, ...l.map(rowOf)], cols, heights:{0:24,3:32}, freeze:{r:4,c:3}, filter:`A4:S${4+Math.max(1,l.length)}`}); };
+      REGS.forEach(g=>det(g, `Regional ${g}: reversa e remanejamento das peças paradas (até ${dd(REF)})`, L.filter(x=>x.r.s.regional===g)));
+      det('Todas', `Todas as regionais: reversa e remanejamento das peças paradas (até ${dd(REF)})`, L);
+      { const C = {}; L.filter(x=>x.m.tipo==='rev').forEach(({r,m})=>{ const k = (r.s.cdl||'—')+'|'+r.p; const o = C[k] = C[k]||{cdl:r.s.cdl||'—', g:r.s.regional, p:r.p, q:0, lj:new Set()}; o.q += m.q; o.lj.add(r.s.name); });
+        const rows = [[T(`Reversa para o CD — por CDL e modelo (até ${dd(REF)})`,'title')],[],[T('Regional','hd'),T('CDL','hd'),T('Modelo','hd'),T('Qtd','hd'),T('Lojas','hd'),T('Lojas de origem','hd')],
+          ...Object.values(C).sort((a,b)=>REGS.indexOf(a.g)-REGS.indexOf(b.g) || a.cdl.localeCompare(b.cdl) || b.q-a.q).map(o=>[T(o.g,'txtc'),T(o.cdl,'txtb'),T(sh(o.p),'txtb'),Nn(o.q),Nn(o.lj.size),T([...o.lj].join(' · '))])];
+        sheets.push({name:'Reversa por CD', tab:'7A170E', rows, cols:[9,16,18,8,8,90], heights:{0:24,2:28}, freeze:{r:3,c:0}}); }
+      const blob = await xlBuild(sheets);
+      const r = await xlDownload(`Reversa_remanejamento_Claro_${dd(REF).slice(0,5).replace('/','.')}.xlsx`, blob);
+      btn.textContent = r==='ok' ? '✓ Excel baixado' : r==='declined' ? 'Download cancelado' : 'Aguardando confirmação…';
+    }catch(e){ console.error(e); btn.textContent = 'Não deu para gerar — tente de novo'; }
+    setTimeout(()=>{ btn.textContent = old; btn.disabled = false; }, 3000);
   }
   async function exportRelSsv(btn){
     const old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando Excel…';
@@ -8888,11 +8928,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // destino: loja aberta com o modelo no cluster, zerada, mesmo CDL primeiro, depois mesma regional, maior venda 30d do modelo
     const zer = {}; DATA.stores.forEach(s=>{ if(s.fechada) return; (s.allowed_products||[]).forEach(p=>{ const x = (s.products||[]).find(y=>y.product===p); if(!x || (x.estoque||0)<=0) (zer[p]=zer[p]||[]).push({s, v:(V[s.code+'|'+p]||{}).v30||0, t:x?(x.transferencia||0):0}); }); });
     Object.values(zer).forEach(l=>l.sort((a,b)=>b.v-a.v));
-    const used = {};
-    const parados = allRows.filter(r=>r.st==='p60'||r.st==='p30').sort((a,b)=>(a.st==='p60'?0:1)-(b.st==='p60'?0:1) || b.e-a.e);
-    parados.forEach(r=>{ const cand = (zer[r.p]||[]).filter(z=>z.t===0 && z.s.code!==r.s.code && !used[z.s.code+'|'+r.p]);
-      const d = cand.find(z=>z.v>0 && z.s.cdl && z.s.cdl===r.s.cdl && z.s.regional===r.s.regional) || cand.find(z=>z.v>0 && z.s.regional===r.s.regional) || cand.find(z=>z.s.regional===r.s.regional);
-      if(d){ r.dest = d; used[d.s.code+'|'+r.p] = 1; } });
+    // inteligência de reversa: peça parada vai para loja da mesma regional que trabalha o modelo, vende e está com pouca cobertura (30 dias);
+    // o que sobrar: parado 60+ volta ao CD da loja (reversa), parado 30–60 fica e é reavaliado
+    const parados = allRows.filter(r=>r.st==='p60'||r.st==='p30');
+    const byPG = {}; parados.forEach(r=>{ (byPG[r.p+'|'+r.s.regional] = byPG[r.p+'|'+r.s.regional]||[]).push(r); r.rem = r.e; r.mv = []; r.dest = null; });
+    Object.entries(byPG).forEach(([key,src])=>{ const [p,g] = key.split('|'), PO = PHASE_OUT_PRODUCTS.has(p), orig = new Set(src.map(r=>r.s.code));
+      const dst = DATA.stores.filter(s=>!s.fechada && s.regional===g && (s.allowed_products||[]).includes(p) && !orig.has(s.code)).map(s=>{
+          const x = (s.products||[]).find(y=>y.product===p)||{}, v = (V[s.code+'|'+p]||{}).v30||0, have = (x.estoque||0)+(x.transferencia||0);
+          return {s, v, have, need: v>0 ? Math.max(0, Math.ceil(v)-have) : (have===0 && !PO ? 1 : 0)}; })
+        .filter(d=>d.need>0).sort((x,y)=>y.v-x.v || x.have-y.have);
+      dst.forEach(d=>{ const order = src.filter(r=>r.rem>0).sort((x,y)=>(x.s.cdl===d.s.cdl?0:1)-(y.s.cdl===d.s.cdl?0:1) || (x.s.uf===d.s.uf?0:1)-(y.s.uf===d.s.uf?0:1) || (x.st==='p60'?0:1)-(y.st==='p60'?0:1) || y.rem-x.rem);
+        for(const r of order){ if(d.need<=0) break; const q = Math.min(d.need, r.rem); r.rem -= q; d.need -= q; r.mv.push({tipo:'rem', to:d.s, q, v:d.v, have:d.have, cdl: d.s.cdl===r.s.cdl}); if(!r.dest) r.dest = {s:d.s, v:d.v}; } });
+      src.forEach(r=>{ if(r.rem>0){ r.mv.push(r.st==='p60' ? {tipo:'rev', q:r.rem} : {tipo:'kp', q:r.rem}); r.rem = 0; } }); });
+    const mvQ = (l,t)=>l.reduce((a,r)=>a+(r.mv||[]).filter(m=>m.tipo===t).reduce((x,m)=>x+m.q,0),0);
     // escopo dos filtros laterais
     const inScope = r=>(!regionalFilter || r.s.regional===regionalFilter) && embOk(r.s) && (!modelFilter || r.p===modelFilter) && (epPO || !r.po);
     const S = allRows.filter(inScope), PS = S.filter(r=>r.st==='p60'||r.st==='p30');
@@ -8905,7 +8953,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + k('Peças paradas 30–60 dias', fmtInt(p30)+' un.', `${pc(p30,tot)} do estoque em loja`)
       + k('Total parado', fmtInt(p60+p30)+' un.', `de ${fmtInt(tot)} un. em loja (${pc(p60+p30,tot)})`)
       + k('Lojas com estoque parado', fmtInt(lojas), `${PS.length} modelos parados nessas lojas`)
-      + k('Com destino sugerido', fmtInt(comDest), 'loja zerada no modelo, mesma regional');
+      + k('Remanejar / reversa', `${fmtInt(mvQ(PS,'rem'))} <small style="font-size:13px">→ lojas</small> · ${fmtInt(mvQ(PS,'rev'))} <small style="font-size:13px">↩ CD</small>`, `${fmtInt(mvQ(PS,'kp'))} un. 30–60 ficam para reavaliar`);
     // por modelo
     const prods = [...new Set(S.map(r=>r.p))].sort((a,b)=>sum(S.filter(r=>r.p===b&&r.st!=='gira'&&r.st!=='novo'),r=>r.e)-sum(S.filter(r=>r.p===a&&r.st!=='gira'&&r.st!=='novo'),r=>r.e));
     const mx = Math.max(1,...prods.map(p=>sum(S.filter(r=>r.p===p),r=>r.e)));
@@ -8914,17 +8962,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="ep-trk"><i class="p60" style="width:${a/mx*100}%"></i><i class="p30" style="width:${b/mx*100}%"></i><i class="ok" style="width:${(t-a-b)/mx*100}%"></i></div>
         <div class="ep-val"><b>${fmtInt(a+b)}</b> <span class="muted">de ${fmtInt(t)} · ${pc(a+b,t)}</span></div></div>`; }).join('') || '<div class="muted">Sem estoque.</div>';
     // por regional
-    const RG = REGS.filter(g=>!regionalFilter || g===regionalFilter).map(g=>{ const l = S.filter(r=>r.s.regional===g); return {g, t:sum(l,r=>r.e), a:sum(l.filter(r=>r.st==='p60'),r=>r.e), b:sum(l.filter(r=>r.st==='p30'),r=>r.e), lj:new Set(l.filter(r=>r.st==='p60'||r.st==='p30').map(r=>r.s.code)).size, d:l.filter(r=>r.dest).length}; });
-    const T = RG.reduce((x,r)=>({t:x.t+r.t,a:x.a+r.a,b:x.b+r.b,lj:x.lj+r.lj,d:x.d+r.d}),{t:0,a:0,b:0,lj:0,d:0});
+    const RG = REGS.filter(g=>!regionalFilter || g===regionalFilter).map(g=>{ const l = S.filter(r=>r.s.regional===g); return {g, t:sum(l,r=>r.e), a:sum(l.filter(r=>r.st==='p60'),r=>r.e), b:sum(l.filter(r=>r.st==='p30'),r=>r.e), lj:new Set(l.filter(r=>r.st==='p60'||r.st==='p30').map(r=>r.s.code)).size, d:l.filter(r=>r.dest).length, rm:mvQ(l,'rem'), rv:mvQ(l,'rev'), kp:mvQ(l,'kp')}; });
+    const T = RG.reduce((x,r)=>({t:x.t+r.t,a:x.a+r.a,b:x.b+r.b,lj:x.lj+r.lj,d:x.d+r.d,rm:x.rm+r.rm,rv:x.rv+r.rv,kp:x.kp+r.kp}),{t:0,a:0,b:0,lj:0,d:0,rm:0,rv:0,kp:0});
     const regDet = g=>{ const l = S.filter(r=>r.s.regional===g && (r.st==='p60'||r.st==='p30')); const by = {};
       l.forEach(r=>{ const o = by[r.s.code] = by[r.s.code]||{s:r.s, a:0, b:0, it:[]}; if(r.st==='p60') o.a+=r.e; else o.b+=r.e; o.it.push(r); });
       const L = Object.values(by).sort((x,y)=>(y.a+y.b)-(x.a+x.b));
       if(!L.length) return '<div class="muted" style="padding:10px;">Nenhuma loja com estoque parado.</div>';
       return `<table class="ep-sub"><thead><tr><th>Loja</th><th>Modelos parados</th><th>60+</th><th>30–60</th><th>Total</th></tr></thead><tbody>${L.map(o=>`<tr><td><div class="clz-loja">${o.s.name}${embTag(o.s)}</div><div class="clz-sub">${o.s.code}${o.s.uf?' · '+o.s.uf:''}</div></td>
-        <td>${o.it.sort((x,y)=>y.e-x.e).map(r=>`<span class="ep-chip ${r.st}" title="${r.stLab}${r.dest?' → '+r.dest.s.name:''}">${sh(r.p)} <b>${r.e}</b>${r.dest?' →':''}</span>`).join('')}</td>
+        <td>${o.it.sort((x,y)=>y.e-x.e).map(r=>`<span class="ep-chip ${r.st}" title="${r.stLab}${(r.mv||[]).map(m=>m.tipo==='rem'?' → '+m.q+' '+m.to.name:m.tipo==='rev'?' ↩ '+m.q+' CD':'').join('')}">${sh(r.p)} <b>${r.e}</b>${(r.mv||[]).some(m=>m.tipo==='rem')?' →':(r.mv||[]).some(m=>m.tipo==='rev')?' ↩':''}</span>`).join('')}</td>
         <td class="ep-r"><b>${o.a||'—'}</b></td><td class="ep-a"><b>${o.b||'—'}</b></td><td><b>${o.a+o.b}</b></td></tr>`).join('')}</tbody></table>`; };
-    const rr = (r,lab,cls)=>`<tr${cls?' class="'+cls+'"':' class="ep-rg'+(epOpen.has(lab)?' on':'')+'" data-g="'+lab+'"'}><td class="re-l">${cls?'':`<span class="ep-car">${epOpen.has(lab)?'▾':'▸'}</span>`}${lab}</td><td>${fmtInt(r.t)}</td><td><b class="ep-r">${fmtInt(r.a)}</b></td><td><b class="ep-a">${fmtInt(r.b)}</b></td><td><b>${pc(r.a+r.b,r.t)}</b></td><td>${fmtInt(r.lj)}</td><td>${fmtInt(r.d)}</td></tr>`;
-    document.getElementById('ep-reg').innerHTML = '<thead><tr><th>Regional</th><th>Em loja</th><th>Parado 60+</th><th>Parado 30–60</th><th>% parado</th><th>Lojas</th><th>Com destino</th></tr></thead><tbody>'
+    const rr = (r,lab,cls)=>`<tr${cls?' class="'+cls+'"':' class="ep-rg'+(epOpen.has(lab)?' on':'')+'" data-g="'+lab+'"'}><td class="re-l">${cls?'':`<span class="ep-car">${epOpen.has(lab)?'▾':'▸'}</span>`}${lab}</td><td>${fmtInt(r.t)}</td><td><b class="ep-r">${fmtInt(r.a)}</b></td><td><b class="ep-a">${fmtInt(r.b)}</b></td><td><b>${pc(r.a+r.b,r.t)}</b></td><td>${fmtInt(r.lj)}</td><td><b style="color:#047857">${fmtInt(r.rm)}</b></td><td><b style="color:#7A170E">${fmtInt(r.rv)}</b></td><td class="muted">${fmtInt(r.kp)}</td></tr>`;
+    document.getElementById('ep-reg').innerHTML = '<thead><tr><th>Regional</th><th>Em loja</th><th>Parado 60+</th><th>Parado 30–60</th><th>% parado</th><th>Lojas</th><th title="Peças paradas que vão para outra loja da regional">→ Lojas</th><th title="Peças paradas 60+ sem loja que precise: voltam ao CD">↩ CD</th><th title="Paradas 30–60 sem destino: ficam e reavalia">Manter</th></tr></thead><tbody>'
       + RG.map(r=>rr(r,r.g)).join('') + rr(T,'Total','re-tot') + '</tbody>';
     const gSel = [...epOpen][0]; const pan = document.getElementById('ep-regdet');
     if(gSel && RG.some(r=>r.g===gSel)){ const r = RG.find(x=>x.g===gSel); pan.style.display = '';
@@ -8940,22 +8988,23 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(q) D = D.filter(r=>(r.s.name+' '+r.s.code+' '+r.p).toLowerCase().includes(q));
     D = D.slice().sort((a,b)=>({p60:0,p30:1,novo:2,gira:3}[a.st]-{p60:0,p30:1,novo:2,gira:3}[b.st]) || (b.dias??999)-(a.dias??999) || b.e-a.e);
     window.__epRows = D;
+    window.__epPlan = {PS, REGS, sh}; const xb = document.getElementById('ep-rev-xl'); if(xb && !xb._w){ xb._w = 1; xb.onclick = ()=>exportReversa(xb); }
     const stB = r=>`<span class="ep-st ${r.st}">${r.stLab}</span>`;
     document.getElementById('ep-n').textContent = `${D.length} linhas · ${fmtInt(sum(D,r=>r.e))} un.`;
     const gK = {}; DATA.stores.forEach(x=>(x.products||[]).forEach(o=>{ const k = x.regional+'|'+o.product, g = gK[k]||(gK[k]={v:0,n:0}); g.v += o.sales_30||0; if((o.estoque||0)+(o.sales_30||0)>0) g.n++; }));
     const giro = r=>{ const g = gK[r.s.regional+'|'+r.p]; return g && g.n ? g.v/g.n : 0; };
     const trOf = r=>(((r.s.products||[]).find(o=>o.product===r.p))||{}).transferencia||0;
     const tE = sum(D,r=>r.e), t60 = sum(D.filter(r=>r.st==='p60'),r=>r.e), t30 = sum(D.filter(r=>r.st==='p30'),r=>r.e), tDest = D.filter(r=>r.dest).length;
-    document.getElementById('ep-det').innerHTML = `<thead><tr class="g1"><th class="l e" colspan="3">Loja</th><th class="gs e" colspan="4">Estoque parado</th><th class="gw e" colspan="6">Venda do modelo</th><th class="gd">Destino sugerido</th></tr>
-      <tr class="g2"><th class="l">Loja</th><th>Regional</th><th class="e">Promotor</th><th class="gs l">Modelo</th><th class="gs">Status</th><th class="gs">Peças</th><th class="gs e" title="Peças do mesmo modelo a caminho desta loja">Trânsito</th><th class="gw">Última venda</th><th class="gw">Estoque desde</th><th class="gw">30d</th><th class="gw">60d</th><th class="gw">90d</th><th class="gw e" title="Venda média por loja nos últimos 30 dias, nas lojas da mesma regional que trabalham o modelo">Giro na regional<br><small style="font-weight:600;text-transform:none;letter-spacing:0">un./loja · 30d</small></th><th class="gd l">Loja zerada que vende</th></tr></thead><tbody>`
+    document.getElementById('ep-det').innerHTML = `<thead><tr class="g1"><th class="l e" colspan="3">Loja</th><th class="gs e" colspan="4">Estoque parado</th><th class="gw e" colspan="6">Venda do modelo</th><th class="gd">Reversa / remanejamento</th></tr>
+      <tr class="g2"><th class="l">Loja</th><th>Regional</th><th class="e">Promotor</th><th class="gs l">Modelo</th><th class="gs">Status</th><th class="gs">Peças</th><th class="gs e" title="Peças do mesmo modelo a caminho desta loja">Trânsito</th><th class="gw">Última venda</th><th class="gw">Estoque desde</th><th class="gw">30d</th><th class="gw">60d</th><th class="gw">90d</th><th class="gw e" title="Venda média por loja nos últimos 30 dias, nas lojas da mesma regional que trabalham o modelo">Giro na regional<br><small style="font-weight:600;text-transform:none;letter-spacing:0">un./loja · 30d</small></th><th class="gd l">Ação sugerida</th></tr></thead><tbody>`
       + D.slice(0,400).map(r=>`<tr><td class="l"><b>${r.s.name}</b>${embTag(r.s)}${r.s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.fora?' · <span style="color:#C0231A; display:inline">fora do cluster</span>':''}</small></td>
         <td><span class="ept-rg">${r.s.regional}</span></td><td class="e">${r.s.promotor?`<span class="sd-pr ${r.s.promotor==='FULL TIME'?'ft':'pt'}"><i></i>${r.s.promotor==='FULL TIME'?'Full time':'Part time'}</span>`:'<span class="muted">—</span>'}</td>
         <td class="gs l"><b class="ept-m">${sh(r.p)}</b>${r.po?' <span class="ept-po">phase out</span>':''}</td><td class="gs">${stB(r)}</td><td class="gs b">${fmtInt(r.e)}</td><td class="gs e">${trOf(r)?`<span class="ept-tr" title="Ainda tem peça chegando nesta loja parada">+${fmtInt(trOf(r))}</span>`:'<span class="muted">—</span>'}</td>
         <td class="gw">${r.last?`<b>${dd(r.last)}</b><small>há ${r.dias} dias</small>`:'<span class="ept-nv">nunca vendeu</span>'}</td><td class="gw mu">${r.since}</td>
         ${[r.v30,r.v60,r.v90].map(v=>`<td class="gw${v?'':' mu'}">${v||'0'}</td>`).join('')}<td class="gw e">${(()=>{ const g = giro(r); return `<b class="${g>=2?'ept-gh':g>=0.5?'':'ept-gl'}">${f1n(g)}</b>`; })()}</td>
-        <td class="gd l">${r.dest?`<span class="ept-dest">→ ${r.dest.s.name}</span><small>Código ${r.dest.s.code} · zerada · vende ${r.dest.v}/30d</small>`:(r.st==='p60'||r.st==='p30'?'<span class="ept-none">sem loja zerada na regional</span>':'<span class="muted">—</span>')}</td></tr>`).join('')
+        <td class="gd l">${(r.mv||[]).length ? r.mv.map(m=>m.tipo==='rem' ? `<span class="ept-dest">→ ${m.q} un. ${m.to.name}</span><small>Código ${m.to.code}${m.cdl?' · mesmo CDL':''} · vende ${m.v}/30d · tem ${m.have}</small>` : m.tipo==='rev' ? `<span class="ept-rev">↩ ${m.q} un. reversa CD ${(r.s.cdl||'').split(' ')[0]}</span>` : `<span class="ept-none">${m.q} un. mantém · reavaliar</span>`).join('') : '<span class="muted">—</span>'}</td></tr>`).join('')
       + (D.length>400?`<tr><td colspan="14" class="clz-empty">Mostrando 400 de ${D.length}. Use a busca ou exporte o Excel para ver tudo.</td></tr>`:'')
-      + (D.length?`<tr class="sd-tot"><td class="l">Total · ${fmtInt(new Set(D.map(r=>r.s.code)).size)} lojas</td><td></td><td class="e"></td><td class="gs l">${fmtInt(D.length)} linhas</td><td class="gs"><span style="font-size:10.5px; color:#7A170E;">60+: ${fmtInt(t60)} · 30–60: ${fmtInt(t30)}</span></td><td class="gs">${fmtInt(tE)}</td><td class="gs e">${fmtInt(sum(D,trOf))}</td><td class="gw" colspan="2"></td><td class="gw">${fmtInt(sum(D,r=>r.v30||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v60||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v90||0))}</td><td class="gw e"></td><td class="gd l">${fmtInt(tDest)} com destino</td></tr>`:'<tr><td colspan="14" class="clz-empty">Nada aqui 🎉</td></tr>') + '</tbody>';
+      + (D.length?`<tr class="sd-tot"><td class="l">Total · ${fmtInt(new Set(D.map(r=>r.s.code)).size)} lojas</td><td></td><td class="e"></td><td class="gs l">${fmtInt(D.length)} linhas</td><td class="gs"><span style="font-size:10.5px; color:#7A170E;">60+: ${fmtInt(t60)} · 30–60: ${fmtInt(t30)}</span></td><td class="gs">${fmtInt(tE)}</td><td class="gs e">${fmtInt(sum(D,trOf))}</td><td class="gw" colspan="2"></td><td class="gw">${fmtInt(sum(D,r=>r.v30||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v60||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v90||0))}</td><td class="gw e"></td><td class="gd l">→ ${fmtInt(mvQ(D,'rem'))} lojas · ↩ ${fmtInt(mvQ(D,'rev'))} CD</td></tr>`:'<tr><td colspan="14" class="clz-empty">Nada aqui 🎉</td></tr>') + '</tbody>';
   }
 
   // ---------------- SUGESTÃO DE ENVIO (modelo do Excel "Sugestão de abastecimento") ----------------
