@@ -1972,6 +1972,7 @@
   .rm-b{display:flex; align-items:center; gap:8px; justify-content:center;} .rm-t{position:relative; width:90px; height:8px; background:#F1EEEE; border-radius:4px;} .rm-t i{position:absolute; left:0; top:0; bottom:0; border-radius:4px;} .rm-t em{position:absolute; top:-3px; bottom:-3px; width:2px; background:#D97706;}
   .rm-b b{min-width:44px; text-align:right; font-size:12.5px;} .rm-b b.ok{color:#0B7A3B;} .rm-b b.mid{color:#B45309;} .rm-b b.bad{color:#C0231A;}
   table.rm-tb tfoot td{background:#F8EDEB; font-weight:800; border-top:2px solid #5E120B;}
+  .emb-cnt{display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:rgba(0,0,0,.08); font-size:10.5px; font-weight:800;} #emb-lj-f button.on .emb-cnt{background:rgba(255,255,255,.3);}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -3143,7 +3144,7 @@
     <div class="panel" style="margin-bottom:14px;">
       <div class="panel-head" style="align-items:center;"><div><div class="panel-title">As 30 lojas com embaixador</div>
         <div class="panel-note">Ordenadas pelo ganho de venda por dia. Estoque = modelos em linha na loja; "zerados" = modelos em linha do cluster sem estoque na loja (V50, V50 Lite e Y29S são phase out e não contam). Clique no título da coluna para reordenar.</div></div>
-        <div class="re-seg" id="emb-lj-f"><button type="button" data-f="" class="on">Todas</button><button type="button" data-f="up">Crescendo</button><button type="button" data-f="down">Caindo</button><button type="button" data-f="rup">Com ruptura</button></div></div>
+        <div class="re-seg" id="emb-lj-f"><button type="button" data-f="" class="on">Todas</button><button type="button" data-f="up">Crescendo</button><button type="button" data-f="down">Caindo</button><button type="button" data-f="zero">Sem venda</button><button type="button" data-f="rup">Com ruptura</button></div></div>
       <div class="table-scroll" style="max-height:620px;"><table class="clz-tb emb-lj" id="emb-ini-lojas"></table></div>
     </div>
     <details class="emb-hist">
@@ -15765,7 +15766,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const est = lin.reduce((a,x)=>a+(x.estoque||0),0), tr = lin.reduce((a,x)=>a+(x.transferencia||0),0);
       const zer = (s.allowed_products||[]).filter(p=>!PHASE_OUT_PRODUCTS.has(p) && !(DATA.products.find(x=>x.product===p)||{}).is_accessory && !(((s.products||[]).find(y=>y.product===p)||{}).estoque>0)).map(p=>p.replace('JOVI ','').replace(' 5G','').split(' ')[0]);
       return {s, o, pb, pa, gain: pa-pb, g: pb>0?(pa/pb-1)*100:null, est, tr, zer, dos: pa>0 ? est/pa : null}; });
-    if(embLjF==='up') L = L.filter(r=>r.gain>0); if(embLjF==='down') L = L.filter(r=>r.gain<0); if(embLjF==='rup') L = L.filter(r=>r.zer.length);
+    L.forEach(r=>{ const ds = Object.keys(r.o.d||{}).filter(d=>(r.o.d[d]||0)>0).sort(); r.last = ds.length ? ds[ds.length-1] : null; });
+    { const LL = L, cnt = {'':LL.length, up:LL.filter(r=>r.gain>0).length, down:LL.filter(r=>r.gain<0).length, zero:LL.filter(r=>!r.o.a).length, rup:LL.filter(r=>r.zer.length).length}, lab = {'':'Todas', up:'Crescendo', down:'Caindo', zero:'Sem venda', rup:'Com ruptura'};
+      document.querySelectorAll('#emb-lj-f button').forEach(b=>{ b.innerHTML = `${lab[b.dataset.f]} <span class="emb-cnt">${cnt[b.dataset.f]}</span>`; }); }
+    if(embLjF==='up') L = L.filter(r=>r.gain>0); if(embLjF==='down') L = L.filter(r=>r.gain<0); if(embLjF==='rup') L = L.filter(r=>r.zer.length); if(embLjF==='zero') L = L.filter(r=>!r.o.a);
     const SORTS = {ganho:(a,b)=>b.gain-a.gain, depois:(a,b)=>b.pa-a.pa, vendido:(a,b)=>b.o.a-a.o.a, estoque:(a,b)=>a.est-b.est, dos:(a,b)=>(a.dos??1e9)-(b.dos??1e9), loja:(a,b)=>a.s.name.localeCompare(b.s.name)};
     L.sort(SORTS[embLjSort]||SORTS.ganho);
     const th = (k,l,c)=>`<th class="${c||''} emb-sort${embLjSort===k?' on':''}" data-k="${k}">${l}</th>`;
@@ -15773,7 +15777,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + L.map((r,i)=>`<tr><td class="c clz-n">${i+1}</td><td><div class="clz-loja">${r.s.name}</div><div class="clz-sub">${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.s.core?' · core':''}</div></td><td class="c"><span class="clz-rg">${r.s.tim_branch||'—'}</span><div class="clz-sub">Jovi ${r.s.regional}</div></td>
         <td>${r.s.promotor?`<span class="emb-pr">${r.s.promotor.toLowerCase()}</span>`:'<span class="muted">sem promotor</span>'}</td>
         <td class="c">${f2(r.pb)} → <b>${f2(r.pa)}</b></td><td class="c"><b style="color:${r.gain>0?'#0B7A3B':r.gain<0?'#C0231A':'#6b7280'};">${r.gain>0?'+':''}${f2(r.gain)}</b><div class="clz-sub">${r.g==null?(r.pa>0?'nova venda':'—'):(r.g>0?'+':'')+f1(r.g)+'%'}</div></td>
-        <td class="c">${spark(r.o)}</td><td class="c"><b>${r.o.a}</b> un.</td><td class="c">${r.est}${r.tr?` <span class="muted">· ${r.tr}</span>`:''}</td>
+        <td class="c">${spark(r.o)}</td><td class="c"><b style="${r.o.a?'':'color:#C0231A'}">${r.o.a}</b> un.<div class="clz-sub">${r.last?'última: '+r.last.slice(8,10)+'/'+r.last.slice(5,7):'sem venda nos últimos dias'}</div></td><td class="c">${r.est}${r.tr?` <span class="muted">· ${r.tr}</span>`:''}</td>
         <td class="c">${r.dos==null?'<span class="muted">—</span>':`<b style="color:${r.dos<10?'#C0231A':r.dos<20?'#B5470B':'#0B7A3B'};">${Math.round(r.dos)}</b>`}</td>
         <td>${r.zer.length?r.zer.map(z=>`<span class="clz-st r" style="padding:2px 8px; margin:1px;">${z}</span>`).join(''):'<span class="clz-st g" style="padding:2px 8px;">ok</span>'}</td></tr>`).join('')
       + (L.length?'':'<tr><td colspan="11" class="clz-empty">Nenhuma loja nesse filtro.</td></tr>') + '</tbody>';
