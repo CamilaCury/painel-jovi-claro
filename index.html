@@ -1626,6 +1626,9 @@
   .pd-d{margin-top:10px;} .pd-dr{display:grid; grid-template-columns:80px 1fr 36px 70px; gap:10px; align-items:center; padding:5px 0; font-size:12.5px;} .pd-dr small{color:#9CA3AF; font-size:11px;}
   .pd-db{display:flex; flex-direction:column; gap:3px;} .pd-db i{display:block; height:8px; border-radius:4px;} .pd-db i.c{background:#DA291C;} .pd-db i.p{background:#9CA3AF;}
   .pd-lp{margin-top:8px;}
+  .pd-mx td{padding:8px 6px;} .pd-mx td b{font-size:13.5px;} .pd-mx td small{display:block; font-size:10.5px; color:#6B7280; font-weight:500;}
+  .pd-wd{display:grid; grid-template-columns:repeat(7,1fr); gap:12px; height:190px; margin-top:10px; align-items:end;} .pd-wc{display:flex; flex-direction:column; align-items:center; gap:4px; height:100%;} .pd-wc b{font-size:14px;}
+  .pd-wb{flex:1; width:100%; max-width:60px; display:flex; align-items:flex-end; border-bottom:1px solid #E5E7EB;} .pd-wb i{display:block; width:100%; border-radius:6px 6px 0 0;} .pd-wl{font-size:12px; font-weight:700; color:#4B5563;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -4838,6 +4841,30 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         + panel(`Promotor full time vendendo pouco · ${W.lab}`, `Lojas com promotor full time e até 2 un. no período (${lowP.length} lojas) — onde vale olhar estoque e execução.`,
         `<div class="pd-lp">${lowP.slice(0,15).map(st=>{ const lin = (st.products||[]).filter(y=>!PHASE_OUT_PRODUCTS.has(y.product) && isDv(y.product)), est = lin.reduce((a,y)=>a+(y.estoque||0),0);
           return `<div class="gl-r" style="grid-template-columns:minmax(0,1fr) 44px 70px 90px;"><div class="gl-s"><b>${st.name}</b><small>${st.code}${st.embaixador?' · embaixador':''}</small></div><span class="ex-mu">${st.regional}</span><span><b>${C[st.code]||0}</b> <small class="ex-mu">antes ${P[st.code]||0}</small></span><span>${est?`estoque ${est}`:'<span class="ex-c r">sem estoque</span>'}</span></div>`; }).join('') || '<div class="ex-mu" style="padding:14px;">Nenhuma loja.</div>'}${lowP.length>15?`<div class="ex-mu" style="padding:6px 2px;">+${lowP.length-15} lojas</div>`:''}</div>`, 'margin-top:0;') + `</div>`; }
+    // 5) por modelo
+    { const PR = DATA.products.filter(p=>!p.is_accessory && isDv(p.product) && !PHASE_OUT_PRODUCTS.has(p.product)).map(p=>p.product);
+      const shN = p=>p.replace('JOVI ','').replace(' 5G','');
+      const byM = (a,b,p)=>{ const o = {}; dev.forEach(x=>{ if(x.p===p && x.d>=a && x.d<=b) o[x.k]=(o[x.k]||0)+x.q; }); return o; };
+      const RM = PR.map(p=>{ const c = byM(W.a,W.b,p), q = byM(W.pa,W.pb,p), cl = stores.filter(st=>(st.allowed_products||[]).includes(p)), ce = cl.filter(st=>((st.products||[]).find(y=>y.product===p)||{}).estoque>0);
+        const g = grp(cl,c), gp = grp(cl,q); return {p, g, gp, cl:cl.length, ce:ce.length}; }).filter(r=>r.cl).sort((a,b)=>b.g.u-a.g.u);
+      const mx = Math.max(0.1,...RM.map(r=>r.g.prod));
+      html += panel(`Produtividade por modelo · ${W.lab}`, 'Para cada modelo: unidades por loja que vendeu o modelo, e quantas lojas do cluster venderam e têm estoque.',
+        `<div class="pd-h" style="grid-template-columns:150px minmax(0,1.4fr) 130px 150px 150px;"><span>Modelo</span><span>Un. por loja que vendeu</span><span>vs ${W.plab}</span><span>Lojas que venderam</span><span>Lojas com estoque</span></div>`
+        + RM.map(r=>`<div class="pd-r" style="grid-template-columns:150px minmax(0,1.4fr) 130px 150px 150px;"><b>${shN(r.p)}</b><div class="mt-b"><div class="mt-trk"><i style="width:${(r.g.prod/mx*100).toFixed(1)}%; background:#DA291C"></i></div><em>${f1(r.g.prod)}</em></div><span>${chp(r.g.prod,r.gp.prod)}</span><span><b>${r.g.act}</b> <small>de ${r.cl} (${Math.round(r.g.act/r.cl*100)}%)</small></span><span><b>${r.ce}</b> <small>de ${r.cl} (${Math.round(r.ce/r.cl*100)}%)</small></span></div>`).join('')); }
+    // 6) regional × promotor
+    { const T = [['Full time',s=>s.promotor==='FULL TIME'],['Part time',s=>s.promotor==='PART TIME'],['Sem promotor',s=>s.promotor!=='FULL TIME'&&s.promotor!=='PART TIME'],['Com embaixador',s=>s.embaixador],['Sem embaixador',s=>!s.embaixador]];
+      const cell = L=>{ const g = grp(L,C); if(!g.n) return '<td><span class="ex-mu">—</span></td>'; const a = g.prod/Math.max(0.1,net.prod); return `<td style="background:${a>=1?`rgba(16,185,129,${Math.min(0.35,(a-1)*0.5+0.06).toFixed(2)})`:`rgba(218,41,28,${Math.min(0.35,(1-a)*0.5+0.04).toFixed(2)})`}"><b>${f1(g.prod)}</b><small>${g.act}/${g.n} lojas</small></td>`; };
+      html += panel(`Regional × tipo de loja · ${W.lab}`, `Un. por loja que vendeu. Verde = acima da média da rede (${f1(net.prod)}), vermelho = abaixo. Embaixo, lojas que venderam / lojas do grupo.`,
+        `<div class="tt-wrap"><table class="tt pd-mx"><thead><tr><th class="l">Regional</th>${T.map(t=>`<th>${t[0]}</th>`).join('')}<th>Total</th></tr></thead><tbody>`
+        + REGS.map(g=>{ const L = stores.filter(st=>st.regional===g); return `<tr><td class="l">${g}</td>${T.map(t=>cell(L.filter(t[1]))).join('')}${cell(L)}</tr>`; }).join('')
+        + `<tr class="tot"><td class="l">Rede</td>${T.map(t=>cell(stores.filter(t[1]))).join('')}${cell(stores)}</tr></tbody></table></div>`); }
+    // 7) dia da semana
+    { const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], a8 = addD(REF,-55), tot = [0,0,0,0,0,0,0], nd = [0,0,0,0,0,0,0];
+      for(let d = a8; d<=REF; d = addD(d,1)) nd[new Date(d+'T00:00:00Z').getUTCDay()]++;
+      dev.forEach(x=>{ if(x.d>=a8) tot[new Date(x.d+'T00:00:00Z').getUTCDay()] += x.q; });
+      const av = tot.map((t,i)=>nd[i]?t/nd[i]:0), ord = [1,2,3,4,5,6,0], mx = Math.max(0.1,...av), md = av.reduce((a,b)=>a+b,0)/7;
+      html += panel('Venda por dia da semana', `Média de unidades por dia nas últimas 8 semanas (${dd(a8)} a ${dd(REF)}). Mostra em que dia a rede mais vende — bom para escala de promotor.`,
+        `<div class="pd-wd">${ord.map(i=>`<div class="pd-wc"><b>${f1(av[i])}</b><span class="jr-p ${av[i]>=md?'up':'dn'}" style="font-size:10px;">${av[i]>=md?'+':''}${Math.round((av[i]/md-1)*100)}%</span><div class="pd-wb"><i style="height:${(av[i]/mx*100).toFixed(1)}%; background:${av[i]>=md?'#DA291C':'#F2A29B'}"></i></div><span class="pd-wl">${WD[i]}</span></div>`).join('')}</div>`); }
     host.innerHTML = html;
     host.querySelectorAll('[data-pw]').forEach(b=>b.onclick = ()=>{ pdWin = b.dataset.pw; renderProdExtras(); });
   }
