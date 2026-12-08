@@ -1891,6 +1891,13 @@
   .st-bt{height:10px; background:#F5F0EF; border-radius:5px; overflow:hidden;} .st-bt div{height:100%; background:#C8102E; border-radius:5px;} .st-br.o .st-bt div{background:#D1D5DB;} .st-br.o .st-bk{color:#6B7280; font-weight:500; padding-left:24px;}
   .st-bv{text-align:right; line-height:1.1;} .st-bv b{font-size:12.5px; color:#5E120B; display:block;} .st-bv small{font-size:10.5px; color:#9CA3AF;}
   table.st-tb td.st-h{font-weight:700; min-width:52px;} table.st-tb td.st-h.z{color:#D1D5DB; font-weight:400;} table.st-tb thead th{position:sticky; top:0; z-index:2;}
+  .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
+  .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
+  .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
+  .md-mix{display:flex; height:12px; width:150px; border-radius:4px; overflow:hidden; background:#F3F4F6;} .md-mix i{display:block; height:100%;}
+  .b-jovi{background:#C8102E;} .b-oppo{background:#1F2937;} .b-samsung{background:#6B7280;} .b-motorola{background:#9CA3AF;} .b-apple{background:#D1D5DB;}
+  .md-lg{display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:-1px;}
+  table.md-tb td small.rq-s{display:block;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2133,6 +2140,7 @@
         <button class="tab-btn" data-view="ecommerce">E-commerce</button>
         <button class="tab-btn" data-view="pme">PME</button>
         <button class="tab-btn" data-view="oppojovi">Jovi × Concorrentes</button>
+        <button class="tab-btn" data-view="midia">Oportunidade de mídia</button>
         <button class="tab-btn" data-view="relmes">Relatório do mês</button>
         <button class="tab-btn" data-view="branchview">Branch × Meta</button>
         <button class="tab-btn" data-view="abastecimento">Sugestão de Envio</button>
@@ -3395,6 +3403,28 @@
   </div>
 
   <!-- ============ OPPO × JOVI ============ -->
+  <div class="view" id="view-midia">
+    <div class="panel">
+      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div><div class="panel-title">Oportunidade de mídia em loja</div><div class="panel-note" id="md-note"></div></div>
+        <div style="display:flex; align-items:center; gap:8px;"><label for="md-per" style="font-size:12px; color:#6B7280;">Período</label><select id="md-per" class="aa-sel"></select><button type="button" class="aa-sel" id="md-xl" style="cursor:pointer; background:#C8102E; color:#fff; border-color:#C8102E; font-weight:700;">⬇ Excel</button></div>
+      </div>
+      <div class="rq-kpis" id="md-kpis"></div>
+      <div class="md-how"><b>Como ler:</b> comparamos o share da Jovi em cada loja com o share médio da Jovi na rede. Onde a loja vende bastante aparelho e a Jovi está bem abaixo da média, os concorrentes estão levando a venda. <b>Em jogo</b> = unidades que a Jovi venderia a mais se chegasse ao share médio. <b>Ação:</b> <span class="md-ac md-a-m">Mídia em loja</span> tem produto e falta visibilidade · <span class="md-ac md-a-p">Mídia + promotor</span> a OPPO tem promotor na loja e a Jovi não · <span class="md-ac md-a-a">Abastecer antes</span> loja sem estoque Jovi, mídia não converte sem produto.</div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-title">Por regional</div><div class="panel-note">Onde está o maior volume em jogo.</div>
+      <div id="md-reg" style="margin-top:10px;"></div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div><div class="panel-title">Lojas com oportunidade <span class="rq-s" id="md-cnt"></span></div><div class="panel-note">Ordenadas pelas unidades em jogo. Barra de mix: <i class="md-lg b-jovi"></i>Jovi <i class="md-lg b-oppo"></i>OPPO <i class="md-lg b-samsung"></i>Samsung <i class="md-lg b-motorola"></i>Motorola <i class="md-lg b-apple"></i>Apple</div></div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div class="sd-seg" id="md-ac"><button type="button" data-a="">Todas</button><button type="button" data-a="midia">Mídia em loja</button><button type="button" data-a="promotor">Mídia + promotor</button><button type="button" data-a="abastecer">Abastecer antes</button></div><input type="text" id="md-q" class="aa-sel" placeholder="Buscar loja, código ou UF..." style="width:200px;"></div>
+      </div>
+      <div id="md-tab" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
   <div class="view" id="view-oppojovi">
     <div class="panel-head" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
       <div>
@@ -6703,7 +6733,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque', ['estoquemodelo','detalhelojas','estparado','clustererrado','abastecimento','cd','acessorios']],
       ['Regionais', ['relmes','regional','branchview']],
       ['Canais', ['revendas','aaso','ecommerce','pme']],
-      ['Concorrência', ['oppojovi']],
+      ['Concorrência', ['oppojovi','midia']],
       ['ⓘ Legenda', ['metodo']],
     ];
     const tabs = document.getElementById('tabs'), gbar = document.getElementById('tgroups'); if(!tabs || !gbar) return;
@@ -11320,6 +11350,85 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <tfoot><tr><td class="l">Total (un.)</td>${MT.map(c=>`<td>${fmtInt(c.t)}</td>`).join('')}</tr></tfoot></table></div>`;
   }
 
+  // ---------------- OPORTUNIDADE DE MÍDIA EM LOJA (base de share Jovi × concorrentes) ----------------
+  let mdSt = {per:'last3', q:'', acao:'', n:40};
+  function renderMidia(){
+    const host = document.getElementById('md-kpis'); if(!host) return;
+    const SH = DATA.share;
+    if(!SH || !SH.periods || !SH.periods.length){ host.innerHTML = '<div class="muted" style="padding:14px;">Sem base de share de marcas carregada.</div>'; return; }
+    const P = SH.periods, BR = SH.brands, nice = b=>b.charAt(0)+b.slice(1).toLowerCase();
+    const sel = document.getElementById('md-per');
+    const opts = [['last3','Últimos 3 períodos'], ...P.map((p,i)=>[String(i), `${p.short}${p.dates?' · '+p.dates:''}${p.parcial?' (parcial)':''}`]).reverse()];
+    sel.innerHTML = opts.map(([v,l])=>`<option value="${v}" ${mdSt.per===v?'selected':''}>${l}</option>`).join('');
+    sel.onchange = ()=>{ mdSt.per = sel.value; renderMidia(); };
+    const idx = mdSt.per==='last3' ? P.map((_,i)=>i).slice(-3) : [+mdSt.per], nP = idx.length;
+    const perLab = idx.map(i=>P[i].short).join(' + '), lastP = P[P.length-1];
+    // soma por loja nos períodos escolhidos
+    const storeBy = {}; DATA.stores.forEach(s=>storeBy[s.code]=s);
+    const A = {};
+    idx.forEach(i=>P[i].rows.forEach(r=>{ if(!r.key || !storeBy[r.key]) return; const o = A[r.key] || (A[r.key] = {s:storeBy[r.key], by:{}, tot:0}); BR.forEach(b=>o.by[b] = (o.by[b]||0)+(r.by[b]||0)); o.tot += r.total||0; }));
+    const isAcc = p=>!!(DATA.products.find(x=>x.product===p)||{}).is_accessory;
+    let L = Object.values(A).filter(o=>!o.s.fechada && o.tot>0 && (!regionalFilter || o.s.regional===regionalFilter));
+    const sum = (a,f)=>a.reduce((x,o)=>x+f(o),0);
+    const totM = sum(L,o=>o.tot), totJ = sum(L,o=>o.by.JOVI||0), totO = sum(L,o=>o.by.OPPO||0);
+    const shJ = totM ? totJ/totM*100 : 0, shO = totM ? totO/totM*100 : 0;
+    const mkSorted = L.map(o=>o.tot).sort((a,b)=>a-b), mkP50 = mkSorted[Math.floor(mkSorted.length*0.5)]||0;
+    L.forEach(o=>{
+      o.j = o.by.JOVI||0; o.o = o.by.OPPO||0; o.sj = o.j/o.tot*100; o.so = o.o/o.tot*100;
+      const lead = BR.map(b=>[b,o.by[b]||0]).sort((a,b)=>b[1]-a[1])[0]; o.lead = lead[0]; o.slead = lead[1]/o.tot*100;
+      o.gap = shJ - o.sj; o.jogo = Math.max(0, o.tot*(shJ-o.sj)/100)/nP;   // un. por período que a Jovi ganharia chegando na média da rede
+      o.est = (o.s.products||[]).reduce((a,y)=>isAcc(y.product)?a:a+(y.estoque||0)+(y.transferencia||0),0);
+      o.prom = o.s.promotor==='FULL TIME'?'Full time':o.s.promotor==='PART TIME'?'Part time':'';
+      o.oppoProm = !!o.s.promotor_oppo;
+      o.acao = o.gap<=0 ? 'ok' : o.est<=0 ? 'abastecer' : (o.oppoProm && !o.s.promotor) ? 'promotor' : 'midia';
+      o.pri = o.acao==='ok' ? 0 : (o.tot>=mkP50 && o.gap>=shJ*0.5) ? 3 : (o.tot>=mkP50 || o.gap>=shJ*0.5) ? 2 : 1;
+    });
+    const OP = L.filter(o=>o.acao!=='ok').sort((a,b)=>b.jogo-a.jogo);
+    { const js = OP.map(o=>o.jogo).sort((a,b)=>a-b), q75 = js[Math.floor(js.length*0.75)]||0, q40 = js[Math.floor(js.length*0.4)]||0; OP.forEach(o=>o.pri = o.jogo>=q75 ? 3 : o.jogo>=q40 ? 2 : 1); }
+    const jogoT = sum(OP,o=>o.jogo), alta = OP.filter(o=>o.pri===3);
+    const f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
+    document.getElementById('md-note').innerHTML = `Base de share da Claro (sell-out por loja e marca: ${BR.map(nice).join(', ')}). Período: <b>${perLab}</b>${nP>1?' (média por período)':''}. Último período da base: <b>${lastP.short}${lastP.dates?' · '+lastP.dates:''}</b> — quando chegar uma base nova de share, a aba atualiza sozinha.${regionalFilter?' · regional '+regionalFilter:''}`;
+    host.innerHTML = `
+      <div class="rq-k main"><span>Unidades em jogo</span><b>${fmtInt(jogoT)} <small>un./período</small></b><em>se as lojas abaixo chegassem no share médio Jovi</em></div>
+      <div class="rq-k"><span>Share Jovi na rede</span><b>${f1(shJ)}%</b><em>${fmtInt(totJ/nP)} de ${fmtInt(totM/nP)} un./período</em></div>
+      <div class="rq-k"><span>Share OPPO</span><b>${f1(shO)}%</b><em>${shO>shJ?`<span class="rq-v r">OPPO +${f1(shO-shJ)} pp</span>`:`<span class="rq-v g">Jovi +${f1(shJ-shO)} pp</span>`}</em></div>
+      <div class="rq-k"><span>Lojas abaixo da média</span><b>${fmtInt(OP.length)}</b><em>de ${fmtInt(L.length)} lojas com venda</em></div>
+      <div class="rq-k"><span>Prioridade alta</span><b>${fmtInt(alta.length)}</b><em>25% das lojas com mais unidades em jogo</em></div>`;
+    // por regional
+    const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>L.some(o=>o.s.regional===g));
+    const RG = REGS.map(g=>{ const R = L.filter(o=>o.s.regional===g), m = sum(R,o=>o.tot), j = sum(R,o=>o.j), op = sum(R,o=>o.o), ops = R.filter(o=>o.acao!=='ok'); return {g, n:R.length, m, sj: m?j/m*100:0, so: m?op/m*100:0, nOp:ops.length, jogo:sum(ops,o=>o.jogo), alta:ops.filter(o=>o.pri===3).length}; }).sort((a,b)=>b.jogo-a.jogo);
+    const mxJ = Math.max(1,...RG.map(r=>r.jogo));
+    document.getElementById('md-reg').innerHTML = `<div class="rq-wrap"><table class="rq-tb"><thead><tr><th class="l">Regional</th><th>Lojas</th><th>Mercado <small>un./período</small></th><th>Share Jovi</th><th>Share OPPO</th><th class="sep">Lojas abaixo da média</th><th>Prioridade alta</th><th class="l" style="min-width:200px;">Unidades em jogo <small>un./período</small></th></tr></thead>
+      <tbody>${RG.map(r=>`<tr><td class="l"><b>${r.g}</b></td><td>${r.n}</td><td>${fmtInt(r.m/nP)}</td><td><span class="rq-t ${r.sj>=shJ?'g':'r'}">${f1(r.sj)}%</span></td><td>${f1(r.so)}%</td><td class="sep">${r.nOp}</td><td>${r.alta?`<b style="color:#C0231A">${r.alta}</b>`:'0'}</td><td class="l"><div class="rq-bar" style="width:140px;"><div class="vd" style="width:${r.jogo/mxJ*100}%"></div></div><span class="rq-n">${fmtInt(r.jogo)}</span></td></tr>`).join('')}</tbody></table></div>`;
+    // ranking de lojas
+    const AC = {midia:['Mídia em loja','md-a-m'], promotor:['Mídia + promotor','md-a-p'], abastecer:['Abastecer antes','md-a-a']};
+    const q = mdSt.q.trim().toLowerCase();
+    const F = OP.filter(o=>(!mdSt.acao || o.acao===mdSt.acao) && (!q || (o.s.name+' '+o.s.code+' '+(o.s.uf||'')).toLowerCase().includes(q)));
+    const show = F.slice(0, mdSt.n);
+    const priTag = p=> p===3 ? '<span class="md-pri h">Alta</span>' : p===2 ? '<span class="md-pri m">Média</span>' : '<span class="md-pri l">Baixa</span>';
+    const mix = o=>`<div class="md-mix" title="${BR.map(b=>`${nice(b)} ${f1((o.by[b]||0)/o.tot*100)}%`).join(' · ')}">${BR.map(b=>{ const w = (o.by[b]||0)/o.tot*100; return w>0?`<i class="b-${b.toLowerCase()}" style="width:${w}%"></i>`:''; }).join('')}</div>`;
+    document.getElementById('md-cnt').textContent = `${fmtInt(F.length)} lojas`;
+    document.getElementById('md-tab').innerHTML = `<div class="rq-wrap"><table class="rq-tb md-tb"><thead><tr><th>#</th><th class="l">Loja</th><th>Regional</th><th>Promotor</th><th class="sep">Mercado <small>un./período</small></th><th class="l" style="min-width:150px;">Mix de marcas</th><th>Jovi</th><th>OPPO</th><th>Líder</th><th class="sep">Gap Jovi <small>vs média ${f1(shJ)}%</small></th><th>Em jogo <small>un./período</small></th><th class="sep">Estoque Jovi <small>loja + trânsito</small></th><th>Prioridade</th><th>Ação</th></tr></thead>
+      <tbody>${show.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="l"><b>${o.s.name}</b> <span class="rq-s">${o.s.code}${o.s.uf?' · '+o.s.uf:''}</span></td><td>${o.s.regional}</td><td>${o.prom||'<span class="rq-m">—</span>'}${o.oppoProm?'<small class="rq-s" style="display:block;">OPPO tem promotor</small>':''}</td>
+        <td class="sep"><b>${fmtInt(o.tot/nP)}</b></td><td class="l">${mix(o)}</td><td><span class="rq-t r">${f1(o.sj)}%</span><small class="rq-s">${fmtInt(o.j/nP)} un.</small></td><td>${f1(o.so)}%<small class="rq-s">${fmtInt(o.o/nP)} un.</small></td><td>${nice(o.lead)}<small class="rq-s">${f1(o.slead)}%</small></td>
+        <td class="sep"><b style="color:#C0231A">−${f1(o.gap)} pp</b></td><td><b>${fmtInt(o.jogo)}</b></td><td class="sep">${o.est?fmtInt(o.est):'<b style="color:#C0231A">0</b>'}</td><td>${priTag(o.pri)}</td><td><span class="md-ac ${AC[o.acao][1]}">${AC[o.acao][0]}</span></td></tr>`).join('')}</tbody></table></div>
+      ${F.length>show.length?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="md-more" style="cursor:pointer;">Mostrar mais ${Math.min(40,F.length-show.length)} lojas (de ${F.length-show.length})</button></div>`:''}`;
+    const more = document.getElementById('md-more'); if(more) more.onclick = ()=>{ mdSt.n += 40; renderMidia(); };
+    const qi = document.getElementById('md-q'); if(qi && !qi.dataset.w){ qi.dataset.w = 1; qi.oninput = ()=>{ mdSt.q = qi.value; mdSt.n = 40; renderMidia(); }; }
+    document.querySelectorAll('#md-ac button').forEach(b=>{ b.classList.toggle('on', b.dataset.a===mdSt.acao); b.onclick = ()=>{ mdSt.acao = b.dataset.a; mdSt.n = 40; renderMidia(); }; });
+    const xb = document.getElementById('md-xl');
+    if(xb) xb.onclick = async ()=>{ const old = xb.textContent; xb.disabled = true; xb.textContent = 'Gerando Excel…';
+      try{ const T2 = (v,st)=>({v, s:st||'txt'}), N2 = (v,st)=>({v, s:st||'num'});
+        const r1 = [[T2('Oportunidade de mídia em loja · Jovi × concorrentes · Claro','title')],[T2(`Base de share ${perLab}${nP>1?' (média por período)':''} · share médio Jovi ${f1(shJ)}% · em jogo = un. que a Jovi ganharia chegando no share médio`,'sub')],[],
+          ['Prioridade','Ação','Regional','Código','Loja','UF','Promotor Jovi','Promotor OPPO','Mercado (un./período)','Jovi (un.)','Share Jovi %','OPPO (un.)','Share OPPO %','Marca líder','Share líder %','Gap vs média (pp)','Em jogo (un./período)','Estoque Jovi (loja + trânsito)'].map(h=>T2(h,'hd')),
+          ...F.map(o=>[T2(o.pri===3?'Alta':o.pri===2?'Média':'Baixa','txtc'),T2(AC[o.acao][0],'txtc'),T2(o.s.regional,'txtc'),T2(o.s.code,'txtc'),T2(o.s.name,'txtb'),T2(o.s.uf||'','txtc'),T2(o.prom||'—','txtc'),T2(o.oppoProm?'Sim':'Não','txtc'),N2(Math.round(o.tot/nP)),N2(Math.round(o.j/nP)),N2(Math.round(o.sj*10)/10,'dec'),N2(Math.round(o.o/nP)),N2(Math.round(o.so*10)/10,'dec'),T2(nice(o.lead),'txtc'),N2(Math.round(o.slead*10)/10,'dec'),N2(Math.round(o.gap*10)/10,'dec'),N2(Math.round(o.jogo),'numb'),N2(o.est)])];
+        const r2 = [[T2('Oportunidade por regional','title')],[],['Regional','Lojas','Mercado (un./período)','Share Jovi %','Share OPPO %','Lojas abaixo da média','Prioridade alta','Em jogo (un./período)'].map(h=>T2(h,'hd')),
+          ...RG.map(r=>[T2(r.g,'txtb'),N2(r.n),N2(Math.round(r.m/nP)),N2(Math.round(r.sj*10)/10,'dec'),N2(Math.round(r.so*10)/10,'dec'),N2(r.nOp),N2(r.alta),N2(Math.round(r.jogo),'numb')])];
+        const blob = await xlBuild([{name:'Lojas', tab:'DA291C', rows:r1, cols:[10,16,9,9,40,6,12,12,13,10,11,10,11,12,11,13,14,14], heights:{0:24,3:30}, freeze:{r:4,c:5}, filter:`A4:R${4+Math.max(1,F.length)}`},{name:'Por regional', tab:'5E120B', rows:r2, cols:[10,8,14,12,12,14,12,14], heights:{0:24,2:30}}]);
+        xlDownload(`Oportunidade_Midia_Claro_${DATA.meta.reference_date}.xlsx`, blob);
+      }catch(e){ console.error(e); alert('Não consegui gerar o Excel.'); } finally { xb.disabled = false; xb.textContent = old; } };
+  }
+
   // ---------------- PME (canal B2B da base de sell-out + depósito CORPORATIVO PME) ----------------
   function renderPme(){
     const host = document.getElementById('pme-kpis'); if(!host) return;
@@ -15568,6 +15677,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Sell-through Agente Autorizado', ()=>renderRevendas()],
       ['Sell out Agente Autorizado', ()=>renderAASellout()],
       ['E-commerce', ()=>renderEcommerce()],
+      ['Mídia', ()=>renderMidia()],
       ['PME', ()=>renderPme()],
       ['Cluster errado', ()=>renderClusterErrado()],
       ['Cluster por modelo', ()=>renderCluster()],
