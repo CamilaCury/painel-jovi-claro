@@ -1721,6 +1721,8 @@
   .fc-n{font-size:10.5px; font-weight:800; color:#B91C1C; background:#FDECEA; border-radius:5px; padding:2px 7px; white-space:nowrap;} .fc-sem{font-size:10.5px; font-weight:700; color:#92400E; background:#FEF3C7; border-radius:5px; padding:2px 7px;}
   .fc-inc{display:block; font-weight:800; font-size:12px; color:#1D4ED8;} .fc-bar{display:block; font-weight:800; font-size:12px; color:#B45309;}
   .fc-h{font-size:12.5px; font-weight:800; padding:7px 10px; border-radius:8px; margin-bottom:6px;} .fc-h.inc{background:#EAF1FF; color:#1D4ED8;} .fc-h.out{background:#FDECEA; color:#B91C1C;} .fc-h b{float:right;}
+  .fc-qg{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;} .fc-q{border:1px solid #F0D6D2; border-left:4px solid #A81F14; border-radius:10px; padding:10px 12px; background:#FFFAF9;} .fc-q small{display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#7A170E;} .fc-q b{font-size:18px;} .fc-q > b{display:block; margin:3px 0;} .fc-q span{display:block; font-size:11.5px; color:#4B5563; line-height:1.45;} .fc-q span b{font-size:11.5px; color:#111827;}
+  @media (max-width:1300px){ .fc-qg{grid-template-columns:repeat(3,1fr);} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3159,6 +3161,7 @@
       <div class="panel"><div class="panel-head"><div class="panel-title">Peças fora do cluster por modelo</div></div><div class="panel-note">Estoque em loja + trânsito.</div><div id="cl-bars-model" class="bars" style="margin-top:10px;"></div></div>
       <div class="panel"><div class="panel-head"><div class="panel-title">Peças fora do cluster por regional</div></div><div class="panel-note">Estoque em loja + trânsito, aberto por modelo. À direita: lojas afetadas, peças ainda em trânsito, em loja fechada e quantos modelos estão vendendo em lojas fora do cluster.</div><div id="cl-bars-reg" class="bars" style="margin-top:10px;"></div></div>
     </div>
+    <div class="panel" style="margin-top:14px;" id="fc-qr"></div>
     <div class="panel" style="margin-top:14px;" id="fc-rev"></div>
     <div class="panel sd-box" style="margin-top:14px;">
       <div class="sd-bar">
@@ -10513,6 +10516,24 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div><div class="fc-h out">− Avaliar tirar do cluster <b>${tirar.length}</b></div><div class="table-scroll" style="max-height:260px;"><table class="ep-sub"><thead><tr><th>Loja</th><th>Reg.</th><th>Modelo</th><th>Estoque</th><th>Última venda</th><th>Giro regional</th></tr></thead><tbody>${tirar.map(t=>`<tr><td><div class="clz-loja">${t.s.name}</div><div class="clz-sub">${t.s.code}</div></td><td>${t.s.regional}</td><td><b>${sh(t.p)}</b></td><td>${t.e}</td><td>${t.last?t.last.slice(8,10)+'/'+t.last.slice(5,7):'<span class="ep-r">nunca</span>'}</td><td>${f1n(t.g)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nenhuma.</td></tr>'}</tbody></table></div></div>
       </div>`;
     window.__fc.inc = inc; window.__fc.tirar = tirar;
+    // ---- quanto representa ----
+    { const pc = (a,b)=>b?(Math.round(a/b*1000)/10).toLocaleString('pt-BR')+'%':'—';
+      const SS = DATA.stores.filter(st=>!st.fechada && (!regionalFilter || st.regional===regionalFilter) && embOk(st));
+      const estLoja = SS.reduce((a,st)=>a+(st.estoque_loja||0),0), trTot = SS.reduce((a,st)=>a+(st.transferencia||0),0);
+      const fcE = all.reduce((a,x)=>a+x.f.estoque,0), fcT = all.reduce((a,x)=>a+x.f.transito,0), nLj = new Set(all.map(x=>x.s.code)).size;
+      const A = inc, aV = A.reduce((a,x)=>a+x.v.v30,0), aP = [...new Set(A.map(x=>x.f.product))];
+      const v30p = p=>SS.reduce((a,st)=>a+vOf(st.code,p).v30,0), vTot = SS.reduce((a,st)=>a+(st.products||[]).filter(o=>!o.is_accessory).reduce((x,o)=>x+vOf(st.code,o.product).v30,0),0);
+      const pV = aP.reduce((a,p)=>a+v30p(p),0), cluN = p=>SS.filter(st=>(st.allowed_products||[]).includes(p)).length;
+      const tE = tirar.reduce((a,t)=>a+t.e,0);
+      const box = (t,v,sub)=>`<div class="fc-q"><small>${t}</small><b>${v}</b><span>${sub}</span></div>`;
+      const host = document.getElementById('fc-qr');
+      if(host) host.innerHTML = `<div class="panel-title" style="margin-bottom:8px;">Quanto isso representa</div><div class="fc-qg">`
+        + box('Estoque fora do cluster', `${fmtInt(fcE)} un.`, `<b>${pc(fcE,estLoja)}</b> do estoque em loja (${fmtInt(estLoja)} un.) · ${fmtInt(nLj)} lojas = <b>${pc(nLj,SS.length)}</b> das ${fmtInt(SS.length)} lojas`)
+        + box('Trânsito para loja fora do cluster', `${fmtInt(fcT)} un.`, `<b>${pc(fcT,trTot)}</b> do trânsito total (${fmtInt(trTot)} un.) · dá para barrar`)
+        + box('Incluídos como Y pelo painel', `${fmtInt(A.length)} loja×modelo`, A.length ? `venderam <b>${fmtInt(aV)} un.</b> em 30 dias = <b>${pc(aV,pV)}</b> da venda de ${aP.map(sh).join(', ')} nas lojas próprias e <b>${pc(aV,vTot)}</b> da venda total · cluster ${aP.map(p=>`${sh(p)}: ${fmtInt(cluN(p)-A.filter(x=>x.f.product===p).length)} → ${fmtInt(cluN(p))} lojas`).join(', ')}` : 'nenhuma loja vendendo fora do cluster')
+        + box('O que fazer com o estoque fora', `${fmtInt(fcE+fcT)} un.`, `→ remanejar <b>${fmtInt(mq(all,'rem'))}</b> (${pc(mq(all,'rem'),fcE)}) · ↩ reversa CD <b>${fmtInt(mq(all,'rev'))}</b> (${pc(mq(all,'rev'),fcE)}) · ⛔ barrar <b>${fmtInt(mq(all,'bar'))}</b>`)
+        + box('Avaliar tirar do cluster', `${fmtInt(tirar.length)} loja×modelo`, `<b>${fmtInt(tE)} un.</b> paradas = <b>${pc(tE,estLoja)}</b> do estoque em loja, sem venda há 90 dias`)
+        + `</div>`; }
     const xb = document.getElementById('cl-xl'); if(xb && !xb._w){ xb._w = 1; xb.onclick = ()=>exportForaCluster(xb); }
   }
   async function exportForaCluster(btn){
