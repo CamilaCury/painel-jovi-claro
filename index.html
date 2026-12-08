@@ -1489,6 +1489,7 @@
   .rj-mx .rj-mb{width:44px; margin-right:6px;} .rj-mx .rj-n{display:inline-block; min-width:40px; text-align:right;} .rj-mx .rj-n2{display:inline-block; min-width:30px; text-align:right;} .rj-mx td, .rj-mx th{padding:8px 7px !important; white-space:nowrap;} .rj-mx th{white-space:normal; line-height:1.25;} .rj-mx .rj-pie{width:14px; height:14px; margin-right:4px;}
   .sf-tb tr.sf-dr > td, .sf-tt tr.sf-dr > td{padding:4px 0 12px 0 !important; text-align:left !important; white-space:normal !important; background:#fff !important; cursor:default;} .sf-tb tr.sf-dr .sf-dwrap{margin-top:6px;} .sf-tt tr.sf-dr .sf-ls{margin-top:6px;}
   #sf-team .sf-k{max-width:520px;}
+  .mixm button{padding:4px 9px !important; font-size:11.5px !important;}
   .rj-z{color:#D1D5DB;} .rj-mx td:nth-child(2), .rj-mx td:nth-child(3), .rj-mx td:nth-child(4){color:#6B7280;}
   .rj-lg{display:flex; gap:16px; justify-content:flex-end; font-size:11px; color:#6B7280; margin:0 4px 6px;} .rj-lg i{display:inline-block; width:10px; height:7px; border-radius:3px; margin-right:5px; vertical-align:middle;} .rj-lg i.e{background:#DA291C;} .rj-lg i.o{background:#9CA3AF;}
   .rjs-g{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:12px;}
@@ -1519,13 +1520,13 @@
   .rk-t td{vertical-align:middle;} .rk-t td:nth-child(2), .rk-t th:nth-child(2){text-align:left !important;} .rk-t td:nth-child(1), .rk-t th:nth-child(1){text-align:center !important; width:40px;} .rk-t td:nth-child(2) .ex-mu{display:block;} .rk-sp{display:block;} .rk-lb{font-size:11px; font-weight:700; color:#9CA3AF; text-transform:uppercase; align-self:center; margin-right:2px;}
   .rk-sec{font-size:15px; font-weight:800; color:#111827; margin:18px 2px 10px; padding-top:12px; border-top:2px solid #111827;}
   @media (max-width:1100px){ .rk-cards{grid-template-columns:repeat(3,1fr);} }
-  .mvb-cols{display:flex; align-items:stretch; gap:14px; height:260px; padding:6px 4px 0;}
-  .mvb-c{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; height:100%; max-width:180px; margin:0 auto;}
-  .mvb-top{display:flex; flex-direction:column; align-items:center; gap:3px; margin-bottom:6px; font-size:13px; color:#111827;} .mvb-top b{font-size:14px;}
+  .mvb-cols{display:flex; align-items:stretch; gap:0; height:260px; padding:6px 4px 0;}
+  .mvb-c{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; height:100%; padding:0 8px; box-sizing:border-box;}
+  .mvb-top{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; padding-bottom:6px; box-sizing:border-box; font-size:13px; color:#111827;} .mvb-top b{font-size:14px;}
   .mvb-p{font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; background:#F3F4F6; color:#6B7280; white-space:nowrap;} .mvb-p.up{background:#E7F6EE; color:#047857;} .mvb-p.dn{background:#FDECEA; color:#B91C1C;}
   .mvb-bar{flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid #E5E7EB;} .mvb-bar i{max-width:64px;} .mvb-bar i{display:block; width:100%; background:#DA291C; border-radius:6px 6px 0 0;}
   .mvb-c.cur .mvb-bar i{background:repeating-linear-gradient(135deg,#F28B82 0 6px,#F5A39C 6px 12px);}
-  .mvb-l{height:24px; font-size:11.5px; font-weight:700; color:#4B5563; padding:6px 0 0; display:flex; flex-direction:column; align-items:center; position:relative; top:0;} .mvb-l small{font-weight:500; color:#9CA3AF; font-size:10px;}
+  .mvb-l{box-sizing:border-box; height:24px; font-size:11.5px; font-weight:700; color:#4B5563; padding:6px 0 0; display:block; text-align:center; white-space:nowrap; position:relative; top:0;} .mvb-l small{font-weight:600; color:#B91C1C; font-size:10.5px;}
   .avb{margin-top:10px;} .avb-h, .avb-r{display:grid; grid-template-columns:72px 1.4fr 1fr; gap:14px; align-items:center;}
   .avb-h{font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.05em; padding:0 4px 6px; border-bottom:1px solid #E5E7EB;}
   .avb-r{padding:11px 4px; border-bottom:1px solid #F1F1F3;} .avb-r:last-child{border-bottom:0;} .avb-r > b{font-size:13.5px; color:#111827;}
@@ -1548,6 +1549,17 @@
   .gl-v{text-align:center; font-size:12.5px; white-space:nowrap;}
   .gl-d{display:flex; align-items:center; gap:8px;} .gl-t{flex:1; height:8px; background:#F3F4F6; border-radius:4px; overflow:hidden;} .gl-t i{display:block; height:100%; border-radius:4px;} .gl-t i.up{background:#10B981;} .gl-t i.dn{background:#DA291C;}
   .gl-d b{font-size:13px; min-width:28px; text-align:right;} .gl-d b.up{color:#047857;} .gl-d b.dn{color:#B91C1C;}
+  .mvb-wrap{position:relative;} .mvb-tr{position:absolute; left:4px; right:4px; top:6px; width:calc(100% - 8px); pointer-events:none; overflow:visible;}
+  .mvb-dot{position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#111827; border:2px solid #fff; box-shadow:0 0 0 1px #111827; pointer-events:none; transform:translate(4px,6px);} .mvb-dot.pj{background:#fff;}
+  .mvb-bar{position:relative;} .mvb-bar em{position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:64px; border:2px dashed #E8746B; border-bottom:0; border-radius:6px 6px 0 0; box-sizing:border-box; background:#FFF5F4;}
+  .mvb-bar em span{position:absolute; left:50%; transform:translateX(-50%); bottom:6px; font-size:10.5px; font-weight:700; color:#B91C1C; white-space:nowrap; font-style:normal; z-index:2;}
+  .mvb-c.cur .mvb-bar i{position:relative; z-index:1; background:#DA291C;} .mvb-top small{font-size:11px; color:#6B7280; font-weight:600;}
+  .mvb-lg{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; font-size:11.5px; color:#6B7280; margin-top:6px;} .mvb-lg i{display:inline-block; width:12px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .mvb-lg i.ln{height:2px; background:#111827; vertical-align:3px;} .mvb-lg i.pj{border:2px dashed #E8746B; background:#FFF5F4; box-sizing:border-box;} .mvb-lg i.rl{background:#DA291C;}
+  .cmc{margin-top:6px;} .cmc-r{display:grid; gap:10px; align-items:end; padding:10px 12px; border-bottom:1px solid #F1F1F3;} .cmc-r > b{align-self:center; font-size:13px; color:#111827;}
+  .cmc-h{align-items:center; padding:6px 12px; font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.03em; border-bottom:1px solid #E5E7EB;} .cmc-h span{text-align:center;} .cmc-h span:first-child{text-align:left;} .cmc-h span:last-child{text-align:right;}
+  .cmc-c{display:flex; flex-direction:column; align-items:center; gap:4px;} .cmc-b{height:44px; width:100%; max-width:46px; display:flex; align-items:flex-end;} .cmc-b i{display:block; width:100%; border-radius:4px 4px 0 0;}
+  .cmc-v{display:flex; flex-direction:column; align-items:center; line-height:1.2;} .cmc-v b{font-size:12.5px; color:#111827;} .cmc-v small{font-size:10.5px; font-weight:700; color:#6B7280;} .cmc-v small.up{color:#047857;} .cmc-v small.dn{color:#B91C1C;}
+  .cmc-r .cmb-d{align-self:center;} .cmc-t{background:#F9FAFB; border-radius:8px; border-bottom:0; margin-top:4px;} .cmc-n{font-size:11.5px; color:#6B7280; margin-top:8px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1938,7 +1950,7 @@
       <div class="panel-head">
         <div>
           <div class="panel-title">Vendas por mês</div>
-          <div class="panel-note">Sell-out mês a mês (canal Own Store), com a variação vs. o mês anterior em cima de cada barra.</div>
+          <div class="panel-note">Sell-out mês a mês (canal Own Store), com a variação vs. o mês anterior e a linha de tendência. O mês atual mostra a projeção no ritmo atual.</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" id="mensal-months-quarter" class="badge badge-blue" style="cursor:pointer; border:none; font-size:11.5px; padding:5px 11px;">Trimestre</button>
@@ -1969,8 +1981,8 @@
         <div id="mensal-share-bars" style="--lw:60px; display:flex; flex-direction:column; gap:12px; margin-top:12px;"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div class="panel-title">Mix de modelos no mês</div></div>
-        <div class="panel-note">Participação de cada modelo no sell-out do mês vigente.</div>
+        <div class="panel-head" style="align-items:center;"><div class="panel-title">Mix de modelos no mês</div><div class="ex-prods mixm" id="mensal-mix-m"></div></div>
+        <div class="panel-note">Participação de cada modelo no sell-out do mês (lojas próprias). Escolha o mês nos botões · * = mês atual.</div>
         <div class="mx-list" id="mensal-mix"></div>
       </div>
     </div>
@@ -2063,7 +2075,7 @@
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Por regional Jovi</div><div class="panel-note">Número em cada barra = unidades; acima da barra do mês base, a variação % sobre o mês comparado (▲ ganho, ▼ perda).</div></div></div><div class="chart-box-lg" style="height:270px;"><canvas id="chart-cm-reg"></canvas></div></div>
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Por modelo</div><div class="panel-note">Número em cada barra = unidades; acima da barra do mês base, a variação % sobre o mês comparado (▲ ganho, ▼ perda).</div></div></div><div class="chart-box-lg" style="height:270px;"><canvas id="chart-cm-mod"></canvas></div></div>
     </div>
-    <div class="panel" style="margin-top:14px;"><div class="panel-head"><div class="panel-title">Acumulado dia a dia</div><div class="panel-note">Venda acumulada de cada mês pelo dia do mês. No último dia com venda: o acumulado dos dois meses e a variação % do mês base sobre o comparado.</div></div><div class="chart-box-lg" style="height:240px;"><canvas id="chart-cm-acum"></canvas></div></div>
+    <div class="panel" style="margin-top:14px; display:none;"><div class="panel-head"><div class="panel-title">Acumulado dia a dia</div><div class="panel-note">Venda acumulada de cada mês pelo dia do mês. No último dia com venda: o acumulado dos dois meses e a variação % do mês base sobre o comparado.</div></div><div class="chart-box-lg" style="height:240px;"><canvas id="chart-cm-acum"></canvas></div></div>
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel"><div class="panel-head"><div class="panel-title">Regional</div></div><div class="table-scroll" style="margin-top:8px;"><table class="aa-t"><thead><tr id="cm-reg-h"></tr></thead><tbody id="cm-reg-b"></tbody></table></div></div>
       <div class="panel"><div class="panel-head"><div class="panel-title">Modelo</div></div><div class="table-scroll" style="margin-top:8px;"><table class="aa-t"><thead><tr id="cm-mod-h"></tr></thead><tbody id="cm-mod-b"></tbody></table></div></div>
@@ -8303,6 +8315,26 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   // ---------------- PARTICIPAÇÃO POR REGIONAL (share) ----------------
   const SHARE_COLORS = { SP:'#DA291C', SE:'#3D3D3D', NE:'#1BAF7A', S:'#E4B21A', N:'#E4568F', MW:'#1A9463' };
   // ---------------- ACUMULADO DO MÊS + ATIVAÇÃO/PRODUTIVIDADE + GANHANDO/PERDENDO ----------------
+  let mixYM = null;
+  function renderMixMes(){
+    const host = document.getElementById('mensal-mix'), bt = document.getElementById('mensal-mix-m'); if(!host) return;
+    const REF = DATA.meta.reference_date, curYM = REF.slice(0,7), MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const acc = p=> /BUDS|TWS/i.test(p) || (DATA.products.find(x=>x.product===p)||{}).is_accessory;
+    const yms = [...new Set((DATA.devSales||[]).filter(x=>x.d<=REF).map(x=>x.d.slice(0,7)))].sort().slice(-6);
+    if(!mixYM || !yms.includes(mixYM)) mixYM = curYM;
+    const T = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d.slice(0,7)!==mixYM || x.d>REF || acc(x.p)) return; T[x.p]=(T[x.p]||0)+x.q; });
+    const MIXC = {'JOVI Y21 5G 256GB':'#DA291C','JOVI V70 5G 512GB':'#1F2937','JOVI X300 FE 5G 256GB':'#1A9463','JOVI X300 ULTRA 5G 512GB':'#2F80ED','JOVI Y600 PRO 5G 256GB':'#E8746B'};
+    const L = Object.entries(T).filter(e=>e[1]>0).sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a[0])-PHASE_OUT_PRODUCTS.has(b[0])) || b[1]-a[1]);
+    const tot = Math.max(1, L.reduce((a,e)=>a+e[1],0)), mx = Math.max(1,...L.map(e=>e[1]));
+    const pc = v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1})+'%';
+    if(bt){ bt.innerHTML = yms.map(ym=>`<button type="button" data-ym="${ym}" class="${ym===mixYM?'on':''}">${MN[+ym.slice(5,7)-1]}/${ym.slice(2,4)}${ym===curYM?'*':''}</button>`).join('');
+      bt.querySelectorAll('[data-ym]').forEach(b=>b.onclick = ()=>{ mixYM = b.dataset.ym; renderMixMes(); }); }
+    host.innerHTML = L.map(([p,q])=>{ const po = PHASE_OUT_PRODUCTS.has(p); const c = po ? '#C4C8CF' : (MIXC[p]||'#9aa1af'); const sh = p.replace('JOVI ','').replace(' 5G','');
+        return `<div class="mx-row${po?' po':''}"><div class="mx-lab">${sh}${po?' <span class="mx-po">phase out</span>':''}</div>
+          <div class="mx-trk"><i style="width:${Math.max(1.5, q/mx*100)}%; background:${c};"></i></div>
+          <div class="mx-val"><b>${pc(q/tot*100)}</b><span>${fmtInt(q)} un.</span></div></div>`; }).join('')
+      + `<div class="mx-tot"><span>Total ${MN[+mixYM.slice(5,7)-1]}/${mixYM.slice(2,4)}${mixYM===curYM?` (até ${REF.slice(8,10)}/${REF.slice(5,7)})`:''}</span><b>${fmtInt(L.length?tot:0)} un.</b></div>`;
+  }
   let chartMensalAcum = null, chartMensalAtivacao = null, chartMensalSharePie = null, chartMensalMixPie = null, chartMensalMonths = null;
   let mensalMonthsRange = 'quarter'; // 'quarter' | 'all'
   function renderMensalExtras(stores, w){
@@ -8341,9 +8373,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return v>0 ? 100 : null;
       });
       const box = document.getElementById('mensal-months-bars'); if(!box) return;
-      const mx = Math.max(1,...vals), last = months.length-1;
-      box.innerHTML = `<div class="mvb-cols">${months.map((m,i)=>{ const g = growthPct[i], h = Math.round(vals[i]/mx*100);
-        return `<div class="mvb-c${i===last?' cur':''}"><div class="mvb-top"><b>${fmtInt(vals[i])}</b>${i===last?'<span class="mvb-p">mês em andamento</span>':g==null?'<span class="mvb-p">—</span>':`<span class="mvb-p ${g>=0?'up':'dn'}">${g>=0?'▲ +':'▼ '}${String(Math.abs(g)).replace('.',',')}%</span>`}</div><div class="mvb-bar"><i style="height:${Math.max(h, vals[i]?2:0)}%"></i></div><div class="mvb-l">${m.label}</div></div>`; }).join('')}</div>`;
+      const last = months.length-1, curOpen = w && w.daysElapsed < w.totalDays;
+      const proj = curOpen && w.daysElapsed>0 ? Math.round(vals[last]/w.daysElapsed*w.totalDays) : null;
+      const pg = proj!=null && vals[last-1]>0 ? Math.round((proj-vals[last-1])/vals[last-1]*1000)/10 : null;
+      const mx = Math.max(1,...vals, proj||0), n = months.length;
+      const H = 260, TOP = 50, LAB = 24, BA = H-TOP-LAB;   // altura da área das barras
+      const tv = vals.map((v,i)=> i===last && proj!=null ? proj : v);
+      const pts = tv.map((v,i)=>({x:(i+0.5)/n*100, y:TOP + BA*(1 - v/mx)}));
+      const gp = g=> g==null ? '<span class="mvb-p">—</span>' : `<span class="mvb-p ${g>=0?'up':'dn'}">${g>=0?'▲ +':'▼ '}${String(Math.abs(g)).replace('.',',')}%</span>`;
+      box.innerHTML = `<div class="mvb-wrap"><div class="mvb-cols" style="height:${H}px;">${months.map((m,i)=>{ const isP = i===last && proj!=null;
+        return `<div class="mvb-c${isP?' cur':''}"><div class="mvb-top" style="height:${TOP}px;">${isP?`<b>${fmtInt(proj)}<small> proj.</small></b>${gp(pg)}`:`<b>${fmtInt(vals[i])}</b>${gp(growthPct[i])}`}</div>
+          <div class="mvb-bar">${isP?`<em style="height:${(proj/mx*100).toFixed(2)}%"></em>`:''}<i style="height:${Math.max(vals[i]/mx*100, vals[i]?1:0).toFixed(2)}%"></i></div><div class="mvb-l" style="height:${LAB}px;">${m.label}${isP?` <small>· realizado ${fmtInt(vals[i])} até dia ${w.daysElapsed}</small>`:''}</div></div>`; }).join('')}</div>
+        <svg class="mvb-tr" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px;"><polyline points="${pts.map(p=>p.x.toFixed(2)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="${''}" vector-effect="non-scaling-stroke"/>${proj!=null&&n>1?`<polyline points="${pts[last-1].x.toFixed(2)},${pts[last-1].y.toFixed(1)} ${pts[last].x.toFixed(2)},${pts[last].y.toFixed(1)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`:''}</svg>
+        ${pts.map((p,i)=>`<span class="mvb-dot${i===last&&proj!=null?' pj':''}" style="left:${p.x}%; top:${p.y}px;"></span>`).join('')}</div>
+        <div class="mvb-lg"><span><i class="ln"></i>Tendência</span>${proj!=null?`<span><i class="pj"></i>Projeção de ${months[last].label} no ritmo atual (${(vals[last]/w.daysElapsed).toFixed(1).replace('.',',')} un./dia)</span><span><i class="rl"></i>Realizado até hoje</span>`:''}</div>`;
     })();
 
     // Acumulado do mês: real até hoje, projeção pelo ritmo dos últimos 14 dias, e a curva real do mês anterior
@@ -8437,18 +8480,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       host.innerHTML = shareByReg.map((x,i)=>`<div class="mx-row"><div class="mx-lab">${x.r}</div><div class="mx-trk"><i style="width:${Math.max(1.5,x.val/mx*100)}%; background:${i===0?'#DA291C':'#E8746B'};"></i></div><div class="mx-val"><b>${String(sharePctReg[i]).replace('.',',')}%</b><span>${fmtInt(x.val)} un.</span></div></div>`).join('')
         + `<div class="mx-tot"><span>Total no mês</span><b>${fmtInt(shareTotalReg)} un.</b></div>`; } }
 
-    // Mix de modelos no mês — lista com barras (HTML)
-    { const MIXC = {'JOVI Y21 5G 256GB':'#DA291C','JOVI V70 5G 512GB':'#1F2937','JOVI X300 FE 5G 256GB':'#1A9463','JOVI X300 ULTRA 5G 512GB':'#2F80ED'};
-      const mixProds = DATA.products.filter(p=>!p.is_accessory && p.sales_month>0).sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a.product)-PHASE_OUT_PRODUCTS.has(b.product)) || b.sales_month-a.sales_month);
-      const mixTotal = Math.max(1, mixProds.reduce((a,p)=>a+p.sales_month,0)); const mx = Math.max(1, ...mixProds.map(p=>p.sales_month));
-      const pc = v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1})+'%';
-      const host = document.getElementById('mensal-mix');
-      if(host) host.innerHTML = mixProds.map(p=>{ const po = PHASE_OUT_PRODUCTS.has(p.product); const c = po ? '#C4C8CF' : (MIXC[p.product]||'#9aa1af'); const sh = p.product.replace('JOVI ','').replace(' 5G','');
-        return `<div class="mx-row${po?' po':''}"><div class="mx-lab">${sh}${po?' <span class="mx-po">phase out</span>':''}</div>
-          <div class="mx-trk"><i style="width:${Math.max(1.5, p.sales_month/mx*100)}%; background:${c};"></i></div>
-          <div class="mx-val"><b>${pc(p.sales_month/mixTotal*100)}</b><span>${fmtInt(p.sales_month)} un.</span></div></div>`; }).join('')
-        + `<div class="mx-tot"><span>Total no mês</span><b>${fmtInt(mixTotal)} un.</b></div>`;
-    }
+    renderMixMes();
 
     // Ganhando mais / Perdendo mais
     const withMove = w.perStore.filter(p=>p.curPartial>0 || p.prevMatchedPartial>0);
@@ -11536,6 +11568,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const pl = p=> p===undefined ? '' : `<span class="cmb-p ${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'▲ +':p<0?'▼ ':'')+String(p).replace('.',',')+'%'}</span>`;
         const leg = M.map((ym,i)=>`<span><i style="background:${shade(i,M.length)}"></i>${cLab(ym)}</span>`).join('');
         const tot = M.length ? `<div class="cmb-tot"><b>Total</b> ${M.map((ym,i)=>`${i?'<span class="cmb-ar">→</span>':''}<span>${cLab(ym)} <b>${fmtInt(TT[ym]||0)}</b></span>`).join('')} ${M.length>1?pl(pctc(TT[M[M.length-1]]||0, TT[M[M.length-2]]||0)):''}</div>` : '';
+        { const tb = document.getElementById('cm-rm-b'); const sc = tb && tb.closest('.table-scroll'); if(sc) sc.style.display = M.length>2 ? 'none' : ''; }
+        if(M.length>2){
+          const rowsAll = rgs.map(g=>({g, v:M.map(ym=>(P[g]||{})[ym]||0)})).concat([{g:'Total', v:M.map(ym=>TT[ym]||0), t:true}]);
+          box.innerHTML = `<div class="cmc"><div class="cmc-r cmc-h" style="grid-template-columns:70px repeat(${M.length},1fr) 110px;"><span>Regional</span>${M.map(ym=>`<span>${cLab(ym)}</span>`).join('')}<span>Último × anterior</span></div>`
+            + rowsAll.map(r=>{ const mxr = Math.max(1,...r.v);
+              return `<div class="cmc-r${r.t?' cmc-t':''}" style="grid-template-columns:70px repeat(${M.length},1fr) 110px;"><b>${r.g}</b>${r.v.map((x,i)=>{ const p = i ? pctc(x, r.v[i-1]) : undefined;
+                return `<div class="cmc-c"><div class="cmc-b"><i style="height:${Math.max(x?4:0, x/mxr*100).toFixed(1)}%; background:${shade(i,M.length)}"></i></div><div class="cmc-v"><b>${fmtInt(x)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</div></div>`; }).join('')}<div class="cmb-d">${pl(pctc(r.v[r.v.length-1], r.v[r.v.length-2]))}</div></div>`; }).join('') + `</div><div class="cmc-n">Cada linha tem a sua própria escala, para mostrar a tendência da regional. O número embaixo é a venda e a % é a variação contra o mês anterior da seleção.</div>`;
+          return;
+        }
         box.innerHTML = !M.length ? '' : `<div class="cmb-top">${tot}<div class="cmb-lg">${leg}</div></div>` + rgs.map(g=>{ const v = M.map(ym=>(P[g]||{})[ym]||0);
           return `<div class="cmb-r"><div class="cmb-n">${g}</div><div class="cmb-bs">${v.map((x,i)=>`<div class="cmb-b"><i style="width:calc((100% - 50px) * ${(x/mxV).toFixed(4)}); min-width:${x?3:0}px; background:${shade(i,M.length)}"></i><span>${fmtInt(x)}</span></div>`).join('')}</div><div class="cmb-d">${M.length>1?pl(pctc(v[v.length-1], v[v.length-2])):''}</div></div>`; }).join('');
       } }
