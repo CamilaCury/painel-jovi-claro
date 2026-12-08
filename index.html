@@ -1994,9 +1994,13 @@
   .ag-fs button{border:1px solid #E5D9D7; background:#fff; border-radius:20px; padding:6px 12px; font-size:12.5px; font-weight:600; color:#374151; cursor:pointer;} .ag-fs button.on{background:#C8102E; border-color:#C8102E; color:#fff;} .ag-fs button.red:not(.on){color:#C0231A; border-color:#F3B4B0;}
   .ag-chip{display:inline-flex; align-items:center; gap:6px; background:#5E120B; color:#fff; border-radius:20px; padding:5px 6px 5px 12px; font-size:12px; font-weight:700;} .ag-chip button{border:0; background:rgba(255,255,255,.2); color:#fff; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:11px;}
   .ag-tot{font-size:12.5px; color:#4B5563; margin:0 0 8px;} .ag-tot b{color:#C8102E;}
-  table.ag-tb td{padding:7px 6px; font-size:12.5px;} table.ag-tb td.mono{font-family:'IBM Plex Mono',monospace; font-size:12px;} table.ag-tb td.sm{font-size:11.5px; color:#6B7280;} table.ag-tb tr.ag-op td{background:#FFFCF5;}
+  table.ag-tb td{padding:7px 5px; font-size:12px;} table.ag-tb td.l{white-space:normal;} table.ag-tb th{padding:8px 5px;} table.ag-tb td.mono{font-family:'IBM Plex Mono',monospace; font-size:12px;} table.ag-tb td.sm{font-size:11.5px; color:#6B7280;} table.ag-tb tr.ag-op td{background:#FFFCF5;}
   .ag-st{display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px; white-space:nowrap;} .ag-st.g{background:#E7F5EC; color:#0B7A3B;} .ag-st.a{background:#FFF1D6; color:#9A5B00;} .ag-st.b{background:#E6F0FA; color:#1D4E89;} .ag-st.r{background:#FDECEA; color:#C0231A;}
   .ag-re{display:inline-block; margin-left:5px; font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:#9A5B00; background:#FFF1D6; padding:1px 6px; border-radius:10px;}
+  .ag-mb{display:flex; height:10px; background:#F7F3F2; border-radius:5px; overflow:hidden;} .ag-mb i{display:block; height:100%;} .ag-mb i.e{background:#5E120B;} .ag-mb i.t{background:#F4A3A8;}
+  table.ag-mt tr[data-m]{cursor:pointer;} table.ag-mt tr[data-m]:hover td{background:#FFF7F6;} table.ag-mt tr.on td{background:#FBEDEB;} table.ag-mt td{padding:7px 6px;}
+  .ag-lt{display:inline-block; font-weight:800; font-size:12px; padding:2px 8px; border-radius:20px;} .ag-lt.g{background:#E7F5EC; color:#0B7A3B;} .ag-lt.a{background:#FFF1D6; color:#9A5B00;} .ag-lt.r{background:#FDECEA; color:#C0231A;}
+  table.ag-mt tr[data-g]{cursor:pointer;} table.ag-mt tr[data-g]:hover td{background:#FFF7F6;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -11707,7 +11711,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   // ---------------- OPORTUNIDADE DE MÍDIA EM LOJA (base de share Jovi × concorrentes) ----------------
   let mdSt = {per:'last3', q:'', acao:'', n:20, reg:'', mod:'', sel:'', alvo:'', big:false};
   // ---------------- Entregas e agendas (Dispatch Tracking) ----------------
-  let agSt = {st:'T', reg:'', mod:'', q:'', dia:'', n:150};
+  let agSt = {st:'', reg:'', mod:'', q:'', dia:'', mes:'', dst:'', trp:'', n:150};
   function renderAgenda(){
     const host = document.getElementById('ag-tb'); if(!host) return;
     const SD = typeof SELLIN_CLARO!=='undefined' ? SELLIN_CLARO : {rows:[]};
@@ -11717,7 +11721,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const DW = ['dom','seg','ter','qua','qui','sex','sáb'], dw = iso=>DW[new Date(iso+'T12:00:00').getDay()];
     const fileRef = (SD.ref||'').split('.').map((x,i)=>i?pad(+x):x).join('-');
     const L = SD.rows.map(r=>{ const ag = r[1]||r[11]||'', st = r[6]==='E' ? 'E' : (ag && ag<HOJE ? 'V' : ag===HOJE ? 'H' : 'T');
-      return {ent:r[0], ag, mod:r[2], q:r[3], rg:r[4]||'—', dst:r[5], nf:r[7], col:r[8], po:r[9]||'', bpm:r[10]||'', ag1:r[11]||'', tr:r[12]||'', desc:r[13]||r[2], st, re: r[11] && ag && ag!==r[11]}; });
+      return {ent:r[0], ag, mod:r[2], q:r[3], rg:r[4]||'—', dst:r[5], nf:r[7], col:r[8], po:r[9]||'', bpm:r[10]||'', ag1:r[11]||'', tr:r[12]||'', desc:r[13]||r[2], st, re: r[11] && ag && ag!==r[11], lt: r[8] ? Math.round(((r[0]||HOJE) > r[8] ? (new Date(r[0]||HOJE)-new Date(r[8])) : 0)/864e5) : null}; });
     const isDev = o=>o.mod!=='BUDS';
     const sumQ = a=>a.reduce((t,o)=>t+o.q,0);
     const TR = L.filter(o=>o.st!=='E'), EN = L.filter(o=>o.st==='E');
@@ -11733,7 +11737,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + K(`Agenda hoje · ${ddm(HOJE)}`, fmtInt(sumQ(hoje)), `${nNF(hoje)} NFs`)
       + K('Próximos 7 dias', fmtInt(sumQ(prox.filter(o=>o.ag>HOJE))), `${nNF(prox.filter(o=>o.ag>HOJE))} NFs agendadas`)
       + K('Agenda vencida', `<span style="color:${venc.length?'#C0231A':'#0B7A3B'}">${fmtInt(sumQ(venc))}</span>`, venc.length ? `${nNF(venc)} NFs com agenda passada e sem entrega` : 'nenhuma NF atrasada')
-      + K('Coleta → entrega', lt==null?'—':`${(Math.round(lt*10)/10).toLocaleString('pt-BR')} dias`, `média ${yr} · ${reag} de ${ENy.length} NFs reagendadas`) }</div>`;
+      + K('Lead time · coleta → entrega', lt==null?'—':`${(Math.round(lt*10)/10).toLocaleString('pt-BR')} dias`, `média ${yr} · ${reag} de ${ENy.length} NFs reagendadas`) }</div>`;
     // calendário: 7 dias para trás + 7 para frente
     const days = Array.from({length:15},(_,i)=>addD(HOJE,i-7));
     const byDay = d=>({e: sumQ(EN.filter(o=>o.ent===d)), t: sumQ(TR.filter(o=>o.ag===d)), nf: nNF(L.filter(o=>(o.st==='E'?o.ent:o.ag)===d))});
@@ -11743,40 +11747,78 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="ag-cal">${vq?`<div class="ag-d venc${agSt.dia==='V'?' on':''}" data-d="V"><em>antes</em><span>vencidas</span><div class="ag-bw"><i class="v" style="height:100%"></i></div><b>${fmtInt(vq)}</b><small>${nNF(venc)} NFs</small></div>`:''}${CD.map(c=>{ const tot = c.e+c.t, h = tot/mx*100, we = /sáb|dom/.test(dw(c.d));
         return `<div class="ag-d${c.d===HOJE?' hj':''}${c.d<HOJE?' pas':''}${we?' we':''}${agSt.dia===c.d?' on':''}" data-d="${c.d}"><em>${c.d===HOJE?'hoje':dw(c.d)}</em><span>${ddm(c.d)}</span>
           <div class="ag-bw">${tot?`<i class="t" style="height:${c.t/mx*100}%"></i><i class="e" style="height:${c.e/mx*100}%"></i>`:''}</div><b>${tot?fmtInt(tot):'<span class="rq-m">—</span>'}</b><small>${c.nf?c.nf+' NFs':''}</small></div>`; }).join('')}</div>`;
-    document.querySelectorAll('#ag-cal .ag-d').forEach(el=>el.onclick = ()=>{ const d = el.dataset.d; agSt.dia = agSt.dia===d ? '' : d; if(agSt.dia) agSt.st = ''; agSt.n = 150; renderAgenda(); });
+    document.querySelectorAll('#ag-cal .ag-d').forEach(el=>el.onclick = ()=>{ const d = el.dataset.d; agSt.dia = agSt.dia===d ? '' : d; if(agSt.dia){ agSt.st = ''; agSt.mes = ''; } agSt.n = 150; renderAgenda(); });
+    { const MNa = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], nM = +HOJE.slice(5,7);
+      const MM = Array.from({length:nM},(_,i)=>`${yr}-${pad(i+1)}`).map(mk=>{ const e = EN.filter(o=>o.ent.slice(0,7)===mk), t = TR.filter(o=>o.ag.slice(0,7)===mk);
+        const lt2 = e.filter(o=>o.col).map(o=>(new Date(o.ent)-new Date(o.col))/864e5);
+        const byM = {}; e.concat(t).filter(isDev).forEach(o=>byM[o.mod]=(byM[o.mod]||0)+o.q);
+        return {mk, e:sumQ(e.filter(isDev)), b:sumQ(e.filter(o=>!isDev(o))), t:sumQ(t.filter(isDev)), nf:nNF(e.concat(t)), po:new Set(e.concat(t).map(o=>o.po)).size, re:e.filter(o=>o.re).length, ne:e.length, lt: lt2.length ? lt2.reduce((a,b)=>a+b,0)/lt2.length : null, byM}; });
+      const mxM = Math.max(1,...MM.map(r=>r.e+r.t)), TOT = MM.reduce((a,r)=>({e:a.e+r.e,b:a.b+r.b,t:a.t+r.t,nf:a.nf+r.nf,re:a.re+r.re,ne:a.ne+r.ne}),{e:0,b:0,t:0,nf:0,re:0,ne:0});
+      const MODS2 = ['Y21','V70','Y600 PRO','X300 FE','X300 ULTRA','V50 LITE','V50','Y29S'].filter(m=>MM.some(r=>r.byM[m]));
+      const f1a = v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR');
+      document.getElementById('ag-cal').insertAdjacentHTML('beforeend', `<div class="ag-ch" style="margin-top:16px;"><b>${yr} mês a mês · entregue na Claro</b><span>aparelhos pela data de entrega (em trânsito pela data da agenda) · clique num mês para ver as NFs</span></div>
+        <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-mt"><thead><tr><th class="l">Mês</th><th class="l" style="min-width:160px;"></th><th>Entregue</th><th>Em trânsito</th><th>NFs</th><th>POs</th>${MODS2.map(m=>`<th class="${m===MODS2[0]?'sep':''}">${m.replace('X300 ULTRA','X300 Ultra').replace('V50 LITE','V50 Lite').replace('Y29S','Y29s')}</th>`).join('')}<th class="sep">Coleta → entrega</th><th>Reagendadas</th></tr></thead>
+        <tbody>${MM.slice().reverse().map(r=>`<tr data-m="${r.mk}" class="${agSt.mes===r.mk?'on':''}"><td class="l"><b>${MNa[+r.mk.slice(5,7)-1]}/${r.mk.slice(2,4)}</b></td>
+          <td class="l"><div class="ag-mb"><i class="e" style="width:${r.e/mxM*100}%"></i><i class="t" style="width:${r.t/mxM*100}%"></i></div></td>
+          <td><b>${r.e?fmtInt(r.e):'<span class="rq-m">—</span>'}</b>${r.b?`<small class="rq-s" style="display:block;">+${fmtInt(r.b)} Buds</small>`:''}</td><td>${r.t?`<b style="color:#B4232C">${fmtInt(r.t)}</b>`:'<span class="rq-m">—</span>'}</td><td>${r.nf||'—'}</td><td>${r.po||'—'}</td>
+          ${MODS2.map((m,i)=>`<td class="${i===0?'sep':''}">${r.byM[m]?fmtInt(r.byM[m]):'<span class="rq-m">—</span>'}</td>`).join('')}
+          <td class="sep">${r.lt==null?'—':f1a(r.lt)+' d'}</td><td>${r.ne?`${r.re} <span class="rq-m">de ${r.ne}</span>`:'—'}</td></tr>`).join('')}
+          <tr class="rm-tot"><td class="l"><b>Total ${yr}</b></td><td></td><td><b>${fmtInt(TOT.e)}</b>${TOT.b?`<small class="rq-s" style="display:block;">+${fmtInt(TOT.b)} Buds</small>`:''}</td><td><b>${fmtInt(TOT.t)}</b></td><td><b>${TOT.nf}</b></td><td><b>${new Set(L.map(o=>o.po)).size}</b></td>
+          ${MODS2.map((m,i)=>`<td class="${i===0?'sep':''}"><b>${fmtInt(MM.reduce((a,r)=>a+(r.byM[m]||0),0))}</b></td>`).join('')}<td class="sep"><b>${lt==null?'—':f1a(lt)+' d'}</b></td><td><b>${TOT.re}</b> <span class="rq-m">de ${TOT.ne}</span></td></tr></tbody></table></div>`);
+      document.querySelectorAll('#ag-cal .ag-mt tr[data-m]').forEach(tr=>tr.onclick = ()=>{ agSt.mes = agSt.mes===tr.dataset.m ? '' : tr.dataset.m; if(agSt.mes){ agSt.dia = ''; agSt.st = ''; } agSt.n = 150; renderAgenda(); document.getElementById('ag-f').scrollIntoView({behavior:'smooth', block:'start'}); }); }
+    { const RG = ['SP','SE','S','NE','N','MW'].map(g=>{ const e = EN.filter(o=>o.rg===g && o.ent.slice(0,4)===yr), t = TR.filter(o=>o.rg===g), l2 = e.filter(o=>o.lt!=null).map(o=>o.lt);
+        const byM = {}; e.concat(t).filter(isDev).forEach(o=>byM[o.mod]=(byM[o.mod]||0)+o.q);
+        return {g, e:sumQ(e.filter(isDev)), b:sumQ(e.filter(o=>!isDev(o))), t:sumQ(t.filter(isDev)), nf:nNF(e.concat(t)), dst:new Set(e.concat(t).map(o=>o.dst)).size, lt:l2.length?l2.reduce((a,b)=>a+b,0)/l2.length:null, mn:l2.length?Math.min(...l2):null, mx:l2.length?Math.max(...l2):null, re:e.filter(o=>o.re).length, ne:e.length, byM}; }).filter(r=>r.e||r.t);
+      const mxR = Math.max(1,...RG.map(r=>r.e+r.t)), MODS3 = ['Y21','V70','Y600 PRO','X300 FE','X300 ULTRA','V50 LITE','Y29S'].filter(m=>RG.some(r=>r.byM[m]));
+      const f1b = v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR'), ltc = v=> v==null ? '' : v<=4 ? 'g' : v<=6 ? 'a' : 'r';
+      document.getElementById('ag-cal').insertAdjacentHTML('beforeend', `<div class="ag-ch" style="margin-top:16px;"><b>${yr} por regional Jovi</b><span>lead time = dias da coleta até a entrega no CD da Claro · clique numa regional para ver as NFs</span></div>
+        <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-mt ag-rt"><thead><tr><th class="l">Regional</th><th class="l" style="min-width:140px;"></th><th>Entregue</th><th>Em trânsito</th><th>NFs</th><th>CDs Claro</th>${MODS3.map((m,i)=>`<th class="${i===0?'sep':''}">${m.replace('X300 ULTRA','X300 Ultra').replace('V50 LITE','V50 Lite').replace('Y29S','Y29s')}</th>`).join('')}<th class="sep">Lead time<small>média</small></th><th>Mín – máx</th><th>Reagendadas</th></tr></thead>
+        <tbody>${RG.sort((a,b)=>(b.e+b.t)-(a.e+a.t)).map(r=>`<tr data-g="${r.g}" class="${agSt.reg===r.g?'on':''}"><td class="l"><b>${r.g}</b></td><td class="l"><div class="ag-mb"><i class="e" style="width:${r.e/mxR*100}%"></i><i class="t" style="width:${r.t/mxR*100}%"></i></div></td>
+          <td><b>${fmtInt(r.e)}</b>${r.b?`<small class="rq-s" style="display:block;">+${fmtInt(r.b)} Buds</small>`:''}</td><td>${r.t?`<b style="color:#B4232C">${fmtInt(r.t)}</b>`:'<span class="rq-m">—</span>'}</td><td>${r.nf}</td><td>${r.dst}</td>
+          ${MODS3.map((m,i)=>`<td class="${i===0?'sep':''}">${r.byM[m]?fmtInt(r.byM[m]):'<span class="rq-m">—</span>'}</td>`).join('')}
+          <td class="sep"><span class="ag-lt ${ltc(r.lt)}">${f1b(r.lt)} d</span></td><td class="rq-s">${r.mn==null?'—':r.mn+' – '+r.mx+' d'}</td><td>${r.re} <span class="rq-m">de ${r.ne}</span></td></tr>`).join('')}</tbody></table></div>`);
+      document.querySelectorAll('#ag-cal .ag-rt tr[data-g]').forEach(tr=>tr.onclick = ()=>{ agSt.reg = agSt.reg===tr.dataset.g ? '' : tr.dataset.g; agSt.n = 150; renderAgenda(); document.getElementById('ag-f').scrollIntoView({behavior:'smooth', block:'start'}); }); }
     // filtros
     const REGS = ['SP','SE','S','NE','N','MW'], MODS = [...new Set(L.map(o=>o.mod))].sort();
     const cnt = {'':L.length, T:TR.length, E:EN.length, V:venc.length};
-    const SB = [['T','Em trânsito'],['V','Agenda vencida'],['E','Entregues'],['','Todas']];
+    const SB = [['',`Todas ${yr}`],['T','Em trânsito'],['V','Agenda vencida'],['E','Entregues']];
     document.getElementById('ag-f').innerHTML = `<div class="ag-fs">${SB.map(([k,l])=>`<button type="button" class="${agSt.st===k && !agSt.dia?'on':''}${k==='V'&&cnt.V?' red':''}" data-s="${k}">${l} <span class="emb-cnt">${cnt[k]}</span></button>`).join('')}</div>
       <select id="ag-rg" class="aa-sel"><option value="">Todas as regionais</option>${REGS.map(r=>`<option ${agSt.reg===r?'selected':''}>${r}</option>`).join('')}</select>
       <select id="ag-md" class="aa-sel"><option value="">Todos os modelos</option>${MODS.map(m=>`<option value="${m}" ${agSt.mod===m?'selected':''}>${m==='BUDS'?'Buds':m}</option>`).join('')}</select>
+      <select id="ag-ms" class="aa-sel"><option value="">Todos os meses</option>${Array.from({length:+HOJE.slice(5,7)},(_,i)=>`${yr}-${pad(i+1)}`).reverse().map(mk=>`<option value="${mk}" ${agSt.mes===mk?'selected':''}>${['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mk.slice(5,7)-1]}/${mk.slice(2,4)}</option>`).join('')}</select>
+      <select id="ag-ds" class="aa-sel"><option value="">Todos os destinos</option>${[...new Set(L.map(o=>o.dst))].sort().map(d=>`<option ${agSt.dst===d?'selected':''}>${d}</option>`).join('')}</select>
+      <select id="ag-tp" class="aa-sel"><option value="">Todas as transportadoras</option>${[...new Set(L.map(o=>o.tr.toUpperCase()))].filter(Boolean).sort().map(d=>`<option ${agSt.trp===d?'selected':''}>${d}</option>`).join('')}</select>
       <input id="ag-q" class="aa-sel" placeholder="Buscar PO, NF, BPM ou destino" value="${agSt.q.replace(/"/g,'&quot;')}" style="min-width:230px;">
-      ${agSt.dia?`<span class="ag-chip">${agSt.dia==='V'?'Agenda vencida':'Dia '+ddm(agSt.dia)} <button type="button" id="ag-cl">✕</button></span>`:''}`;
+      ${agSt.dia?`<span class="ag-chip">${agSt.dia==='V'?'Agenda vencida':'Dia '+ddm(agSt.dia)} <button type="button" id="ag-cl">✕</button></span>`:''}${(agSt.mes||agSt.reg||agSt.mod||agSt.dst||agSt.trp||agSt.q)?`<button type="button" class="aa-sel" id="ag-lp" style="cursor:pointer;">Limpar filtros</button>`:''}`;
+    const lp = document.getElementById('ag-lp'); if(lp) lp.onclick = ()=>{ Object.assign(agSt,{st:'', reg:'', mod:'', q:'', dia:'', mes:'', dst:'', trp:'', n:150}); renderAgenda(); };
     document.querySelectorAll('#ag-f [data-s]').forEach(b=>b.onclick = ()=>{ agSt.st = b.dataset.s; agSt.dia = ''; agSt.n = 150; renderAgenda(); });
+    document.getElementById('ag-ms').onchange = e=>{ agSt.mes = e.target.value; if(agSt.mes) agSt.dia = ''; agSt.n = 150; renderAgenda(); };
+    document.getElementById('ag-ds').onchange = e=>{ agSt.dst = e.target.value; agSt.n = 150; renderAgenda(); };
+    document.getElementById('ag-tp').onchange = e=>{ agSt.trp = e.target.value; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-rg').onchange = e=>{ agSt.reg = e.target.value; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-md').onchange = e=>{ agSt.mod = e.target.value; agSt.n = 150; renderAgenda(); };
     const qi = document.getElementById('ag-q'); qi.oninput = ()=>{ agSt.q = qi.value; agSt.n = 150; clearTimeout(qi.__t); qi.__t = setTimeout(()=>{ renderAgenda(); const q2 = document.getElementById('ag-q'); q2.focus(); q2.setSelectionRange(q2.value.length,q2.value.length); }, 250); };
-    const cl = document.getElementById('ag-cl'); if(cl) cl.onclick = ()=>{ agSt.dia = ''; agSt.st = 'T'; renderAgenda(); };
+    const cl = document.getElementById('ag-cl'); if(cl) cl.onclick = ()=>{ agSt.dia = ''; agSt.mes = ''; agSt.st = ''; renderAgenda(); };
     const qq = agSt.q.trim().toUpperCase();
-    let F = L.filter(o=> agSt.dia ? (agSt.dia==='V' ? o.st==='V' : (o.st==='E'?o.ent:o.ag)===agSt.dia) : (agSt.st==='' ? true : agSt.st==='T' ? o.st!=='E' : o.st===agSt.st))
-      .filter(o=>(!agSt.reg || o.rg===agSt.reg) && (!agSt.mod || o.mod===agSt.mod) && (!qq || [o.po,o.nf,o.bpm,o.dst].some(x=>String(x).toUpperCase().includes(qq))));
+    const stOk = o=> agSt.st==='' ? true : agSt.st==='T' ? o.st!=='E' : o.st===agSt.st;
+    let F = L.filter(o=> agSt.mes ? ((o.st==='E'?o.ent:o.ag).slice(0,7)===agSt.mes && stOk(o)) : agSt.dia ? (agSt.dia==='V' ? o.st==='V' : (o.st==='E'?o.ent:o.ag)===agSt.dia) : (agSt.st==='' ? true : agSt.st==='T' ? o.st!=='E' : o.st===agSt.st))
+      .filter(o=>(!agSt.reg || o.rg===agSt.reg) && (!agSt.mod || o.mod===agSt.mod) && (!agSt.dst || o.dst===agSt.dst) && (!agSt.trp || o.tr.toUpperCase()===agSt.trp) && (!qq || [o.po,o.nf,o.bpm,o.dst].some(x=>String(x).toUpperCase().includes(qq))));
     F.sort((a,b)=> (a.st==='E')-(b.st==='E') || (a.st==='E' ? (b.ent.localeCompare(a.ent)) : a.ag.localeCompare(b.ag)) || a.po.localeCompare(b.po) || String(a.nf).localeCompare(String(b.nf),undefined,{numeric:true}));
     const STL = {E:['Entregue','g'], H:['Agenda hoje','a'], T:['Em trânsito','b'], V:['Agenda vencida','r']};
     const rowsH = F.slice(0,agSt.n).map(o=>`<tr class="${o.st==='E'?'':'ag-op'}"><td class="l mono">${o.po||'—'}</td><td>${ddm(o.col)}</td><td><b>${fmtInt(o.q)}</b></td><td><b>${o.mod==='BUDS'?'Buds':o.mod}</b></td><td class="l">${o.desc}</td><td class="l">${o.dst}</td><td>${o.rg}</td><td class="mono sm">${o.bpm||'—'}</td><td class="mono">${o.nf||'—'}</td><td class="sm">${o.tr}</td>
-      <td class="sep">${o.re?`<s class="rq-m">${ddm(o.ag1)}</s> `:''}<b>${ddm(o.ag)}</b>${o.re?'<span class="ag-re">reagendada</span>':''}</td><td>${o.ent?`<b>${ddm(o.ent)}</b>`:'<span class="rq-m">—</span>'}</td><td><span class="ag-st ${STL[o.st][1]}">${STL[o.st][0]}</span></td></tr>`).join('');
+      <td class="sep">${o.re?`<s class="rq-m">${ddm(o.ag1)}</s> `:''}<b>${ddm(o.ag)}</b>${o.re?'<span class="ag-re">reagendada</span>':''}</td><td>${o.ent?`<b>${ddm(o.ent)}</b>`:'<span class="rq-m">—</span>'}</td><td>${o.lt==null?'<span class="rq-m">—</span>':o.st==='E'?`<span class="ag-lt ${o.lt<=4?'g':o.lt<=6?'a':'r'}">${o.lt} d</span>`:`<span class="rq-s">há ${o.lt} d</span>`}</td><td><span class="ag-st ${STL[o.st][1]}">${STL[o.st][0]}</span></td></tr>`).join('');
     host.innerHTML = `<div class="ag-tot">Linhas filtradas <b>${fmtInt(F.length)}</b> · NFs <b>${fmtInt(nNF(F))}</b> · peças <b>${fmtInt(sumQ(F))}</b>${F.some(o=>!isDev(o))?` <span class="rq-m">(${fmtInt(sumQ(F.filter(isDev)))} aparelhos)</span>`:''}</div>
-      <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-tb"><thead><tr><th class="l">PO</th><th>Coleta</th><th>Qtd</th><th>Modelo</th><th class="l">Descrição</th><th class="l">Destino (CD Claro)</th><th>Regional Jovi</th><th>BPM</th><th>NF</th><th>Transp.</th><th class="sep">Agenda</th><th>Entrega</th><th>Status</th></tr></thead>
-      <tbody>${rowsH || '<tr><td colspan="13" class="rq-m" style="padding:18px;">Nenhuma NF nesse filtro.</td></tr>'}</tbody></table></div>
+      <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-tb"><thead><tr><th class="l">PO</th><th>Coleta</th><th>Qtd</th><th>Modelo</th><th class="l">Descrição</th><th class="l">Destino (CD Claro)</th><th>Regional Jovi</th><th>BPM</th><th>NF</th><th>Transp.</th><th class="sep">Agenda</th><th>Entrega</th><th>Lead time<small>coleta → entrega</small></th><th>Status</th></tr></thead>
+      <tbody>${rowsH || '<tr><td colspan="14" class="rq-m" style="padding:18px;">Nenhuma NF nesse filtro.</td></tr>'}</tbody></table></div>
       ${F.length>agSt.n?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="ag-more" style="cursor:pointer;">Mostrar mais (${fmtInt(F.length-agSt.n)} restantes)</button></div>`:''}`;
     const mo = document.getElementById('ag-more'); if(mo) mo.onclick = ()=>{ agSt.n += 300; renderAgenda(); };
     const xb = document.getElementById('ag-xl');
     if(xb) xb.onclick = async ()=>{ const old = xb.textContent; xb.disabled = true; xb.textContent = 'Gerando Excel…';
       try{ const T2 = (v,st)=>({v, s:st||'txt'}), N2 = (v,st)=>({v, s:st||'num'});
-        const r1 = [[T2('Pedidos Claro · entregas e agendas','title')],[T2(`Dispatch ${SD.arquivo||''} · filtro: ${agSt.dia?(agSt.dia==='V'?'agenda vencida':'dia '+ddm(agSt.dia)):(SB.find(x=>x[0]===agSt.st)||['','Todas'])[1]}${agSt.reg?' · '+agSt.reg:''}${agSt.mod?' · '+agSt.mod:''} · ${fmtInt(sumQ(F))} peças`)],[],
-          ['PO','Coleta','Qtd','Modelo','Descrição','Destino (CD Claro)','Regional Jovi','BPM','NF','Transportadora','1ª agenda','Agenda','Entrega','Status'].map(h=>T2(h,'hd')),
-          ...F.map(o=>[T2(o.po,'txtc'),T2(ddy(o.col),'txtc'),N2(o.q),T2(o.mod==='BUDS'?'Buds':o.mod,'txtc'),T2(o.desc),T2(o.dst),T2(o.rg,'txtc'),T2(o.bpm,'txtc'),T2(o.nf,'txtc'),T2(o.tr,'txtc'),T2(ddy(o.ag1),'txtc'),T2(ddy(o.ag),'txtc'),T2(ddy(o.ent),'txtc'),T2(STL[o.st][0],'txtc')])];
-        const blob = await xlBuild([{name:'Entregas', tab:'DA291C', rows:r1, cols:[13,11,7,10,30,22,9,24,8,14,11,11,11,14], heights:{0:24,3:28}, freeze:{r:4,c:1}, filter:`A4:N${4+Math.max(1,F.length)}`}]);
+        const r1 = [[T2('Pedidos Claro · entregas e agendas','title')],[T2(`Dispatch ${SD.arquivo||''} · filtro: ${[agSt.mes?'mês '+agSt.mes:'', agSt.dst, agSt.trp].filter(Boolean).join(' · ')} ${agSt.dia?(agSt.dia==='V'?'agenda vencida':'dia '+ddm(agSt.dia)):(SB.find(x=>x[0]===agSt.st)||['','Todas'])[1]}${agSt.reg?' · '+agSt.reg:''}${agSt.mod?' · '+agSt.mod:''} · ${fmtInt(sumQ(F))} peças`)],[],
+          ['PO','Coleta','Qtd','Modelo','Descrição','Destino (CD Claro)','Regional Jovi','BPM','NF','Transportadora','1ª agenda','Agenda','Entrega','Lead time (dias)','Status'].map(h=>T2(h,'hd')),
+          ...F.map(o=>[T2(o.po,'txtc'),T2(ddy(o.col),'txtc'),N2(o.q),T2(o.mod==='BUDS'?'Buds':o.mod,'txtc'),T2(o.desc),T2(o.dst),T2(o.rg,'txtc'),T2(o.bpm,'txtc'),T2(o.nf,'txtc'),T2(o.tr,'txtc'),T2(ddy(o.ag1),'txtc'),T2(ddy(o.ag),'txtc'),T2(ddy(o.ent),'txtc'),o.st==='E'&&o.lt!=null?N2(o.lt):T2(o.lt!=null?'em trânsito há '+o.lt+' d':'','txtc'),T2(STL[o.st][0],'txtc')])];
+        const blob = await xlBuild([{name:'Entregas', tab:'DA291C', rows:r1, cols:[13,11,7,10,30,22,9,24,8,14,11,11,11,12,14], heights:{0:24,3:28}, freeze:{r:4,c:1}, filter:`A4:O${4+Math.max(1,F.length)}`}]);
         xlDownload(`Entregas_Agendas_Claro_${HOJE}.xlsx`, blob);
       }catch(e){ console.error(e); alert('Não consegui gerar o Excel.'); } finally { xb.disabled = false; xb.textContent = old; } };
   }
