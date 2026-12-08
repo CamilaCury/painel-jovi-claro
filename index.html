@@ -1500,6 +1500,13 @@
   .rjs-h{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:12.5px; color:#374151; background:#F9FAFB; border-radius:8px; padding:8px 12px;}
   .rjs-h i{font-style:normal; font-weight:700;} .rjs-ok{color:#047857;} .rjs-bad{color:#B91C1C;} .rjs-e{color:#DA291C;}
   @media (max-width:1100px){ .rjs-g{grid-template-columns:repeat(2,1fr);} }
+  .cmb{margin-top:8px;} .cmb-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 12px; background:#F9FAFB; border-radius:8px; margin-bottom:6px; font-size:12.5px; color:#374151;}
+  .cmb-tot{display:flex; align-items:center; gap:8px; flex-wrap:wrap;} .cmb-ar{color:#9CA3AF;}
+  .cmb-lg{display:flex; gap:14px; font-size:11.5px; color:#6B7280;} .cmb-lg i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+  .cmb-r{display:grid; grid-template-columns:56px 1fr 96px; align-items:center; gap:12px; padding:9px 12px; border-bottom:1px solid #F1F1F3;} .cmb-r:last-child{border-bottom:0;}
+  .cmb-n{font-weight:800; font-size:13px; color:#111827;} .cmb-bs{display:flex; flex-direction:column; gap:4px;}
+  .cmb-b{display:flex; align-items:center; gap:8px; height:14px;} .cmb-b i{display:block; height:12px; border-radius:3px;} .cmb-b span{font-size:12px; font-weight:700; color:#374151; font-variant-numeric:tabular-nums;}
+  .cmb-d{text-align:right;} .cmb-p{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:10px; background:#F3F4F6; color:#374151;} .cmb-p.up{background:#E7F6EE; color:#047857;} .cmb-p.dn{background:#FDECEA; color:#B91C1C;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2012,7 +2019,7 @@
     </div>
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head"><div class="panel-title">Por regional · meses selecionados</div><div class="panel-note" id="cm-rm-note">Escolha os meses nos botões acima. Cada mês mostra a variação % sobre o mês anterior da seleção.</div></div>
-      <div class="chart-box-lg" style="height:280px;"><canvas id="chart-cm-rm"></canvas></div>
+      <div id="cm-rm-bars" class="cmb"></div>
       <div class="table-scroll" style="margin-top:10px;"><table class="aa-t"><thead><tr id="cm-rm-h"></tr></thead><tbody id="cm-rm-b"></tbody></table></div>
     </div>
     <div class="grid-2" style="margin-top:14px;">
@@ -11451,10 +11458,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const rowR = (nome, vals, bold)=> `<tr${bold?' class="row-total-fixed" style="font-weight:800;"':''}><td><b>${nome}</b></td>${M.map((ym,i)=>cell(vals[ym]||0, i===0?undefined:pctc(vals[ym]||0, vals[M[i-1]]||0))).join('')}<td>${(TT[M[M.length-1]]||0)>0?(Math.round((vals[M[M.length-1]]||0)/TT[M[M.length-1]]*1000)/10).toString().replace('.',',')+'%':'—'}</td></tr>`;
       document.getElementById('cm-rm-b').innerHTML = M.length ? rgs.map(g=>rowR(g, P[g])).join('') + rowR('Total', TT, true) : '';
       const shade = (i,n)=>{ if(n<=1) return BLUE; const l = 82 - (i/(n-1))*46; return `hsl(4, 76%, ${Math.round(l)}%)`; };
-      cmChart('chart-cm-rm', { type:'bar', data:{ labels:rgs, datasets:M.map((ym,i)=>({ label:cLab(ym), data:rgs.map(g=>(P[g]||{})[ym]||0), backgroundColor:shade(i,M.length), borderRadius:3, maxBarThickness:28,
-          deltaOf: M.length<=4 ? (j=>{ if(i===0) return null; const g=rgs[j]; const p=pctc((P[g]||{})[ym]||0, (P[g]||{})[M[i-1]]||0); return p; }) : undefined })) },
-        plugins:[crDeltaPlugin], options:{ layout:{padding:{top:M.length>1?32:18}}, plugins:{legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:9, font:{size:10.5}}}, tooltip:{callbacks:{label:c=>{ const i=c.datasetIndex, g=c.label; const p = i>0 ? pctc(c.raw, (P[g]||{})[M[i-1]]||0) : null; return `${c.dataset.label}: ${fmtInt(c.raw)} un.${i>0&&p!==null?` (${p>0?'+':''}${String(p).replace('.',',')}%)`:''}`; }}}},
-          scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}}, x:{grid:{display:false}} } } });
+      { const box = document.getElementById('cm-rm-bars'); if(box){
+        const mxV = Math.max(1, ...rgs.map(g=>Math.max(...M.map(ym=>(P[g]||{})[ym]||0))));
+        const pl = p=> p===undefined ? '' : `<span class="cmb-p ${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'▲ +':p<0?'▼ ':'')+String(p).replace('.',',')+'%'}</span>`;
+        const leg = M.map((ym,i)=>`<span><i style="background:${shade(i,M.length)}"></i>${cLab(ym)}</span>`).join('');
+        const tot = M.length ? `<div class="cmb-tot"><b>Total</b> ${M.map((ym,i)=>`${i?'<span class="cmb-ar">→</span>':''}<span>${cLab(ym)} <b>${fmtInt(TT[ym]||0)}</b></span>`).join('')} ${M.length>1?pl(pctc(TT[M[M.length-1]]||0, TT[M[M.length-2]]||0)):''}</div>` : '';
+        box.innerHTML = !M.length ? '' : `<div class="cmb-top">${tot}<div class="cmb-lg">${leg}</div></div>` + rgs.map(g=>{ const v = M.map(ym=>(P[g]||{})[ym]||0);
+          return `<div class="cmb-r"><div class="cmb-n">${g}</div><div class="cmb-bs">${v.map((x,i)=>`<div class="cmb-b"><i style="width:calc((100% - 50px) * ${(x/mxV).toFixed(4)}); min-width:${x?3:0}px; background:${shade(i,M.length)}"></i><span>${fmtInt(x)}</span></div>`).join('')}</div><div class="cmb-d">${M.length>1?pl(pctc(v[v.length-1], v[v.length-2])):''}</div></div>`; }).join('');
+      } }
     }
     const periodo = ym => `${lab(ym)}${lim(ym)<dim(ym)?` (dia 1–${lim(ym)})`:''}`;
     const nomeCanal = {OWN:'lojas próprias', ECOM:'e-commerce', RETAIL:'Agente Autorizado (sell-through)', ALL:'todos os canais'}[canal];
