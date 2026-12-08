@@ -1873,6 +1873,11 @@
   .rq-a{display:flex; gap:6px; justify-content:flex-end;} .rq-a button{font:inherit; font-size:12px; font-weight:700; width:26px; height:26px; padding:0; border-radius:7px; cursor:pointer; border:1px solid #E5D5D2; background:#fff; color:#8E1B11;} .rq-a button.rg-x{background:#C8102E; border-color:#C8102E; color:#fff;} .rq-a button:hover{filter:brightness(.95);}
   .rq-leg{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:#6B7280; margin-top:8px;} .rq-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px;} .rq-leg i.g{background:#0B7A3B;} .rq-leg i.a{background:#B45309;} .rq-leg i.r{background:#C0231A;}
   #rg-cards.rg-cards{display:block;}
+  .eq-d{font-weight:700;} .eq-d.r{color:#C0231A;} .eq-d.g{color:#0B7A3B;}
+  table.eq-tb td.eq-c{font-weight:800;} td.eq-c.g{background:#DCF2E3; color:#0B6B33;} td.eq-c.a{background:#FDF0D5; color:#8A5A00;} td.eq-c.r{background:#FBE1DE; color:#A61B12;}
+  table.eq-tb tbody tr:hover td.eq-c{filter:brightness(.97);}
+  table.pr-tb tr.grp th{background:#7A0F0A; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; padding:7px;} table.pr-tb tr:not(.grp) th{background:#8E1B11;}
+  table.rq-tb .sep2{border-left:2px solid #D9C4C0;} table.rq-tb th.sep2{border-left:2px solid rgba(255,255,255,.35);}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3534,8 +3539,12 @@
         <div class="rgx" id="rg-so"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div><div class="panel-title">Cobertura por regional (dias de estoque)</div><div class="panel-note">Quantos dias o estoque dura no ritmo de venda dos últimos 30 dias: loja, + trânsito, + CD da regional. Faixa verde = 30 a 60 dias; linha = média da rede.</div></div></div>
+        <div class="panel-head"><div><div class="panel-title">Estoque × sell-out por regional</div><div class="panel-note">Quanto cada regional tem do estoque da rede (lojas + trânsito + CD da regional) comparado com quanto ela vende, nas 4 últimas semanas fechadas. Lojas próprias.</div></div></div>
         <div class="rgx" id="rg-dos"></div>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <div class="panel-head"><div><div class="panel-title">Promotores por regional</div><div class="panel-note">Lojas, estoque (loja + trânsito), sell-out das 4 últimas semanas fechadas e DoS por tipo de promotor. Lojas próprias.</div></div></div>
+        <div id="rg-prom"></div>
       </div>
     </div>
     <div style="display:none;"><select id="reg-month"></select><canvas id="chart-regional-sales"></canvas><canvas id="chart-regional-dos"></canvas></div>
@@ -14080,16 +14089,37 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + `<div class="rgx-tot">Total: <b>${fmtInt(tot)} un.</b>${parc?` · projeção <b>${fmtInt(R.reduce((a,r)=>a+r.proj,0))}</b>`:''} · ${ML(prevYM)}: ${fmtInt(R.reduce((a,r)=>a+r.pFull,0))} un.</div>`;
     // ---------- cobertura por regional: loja + trânsito + CD em dias de venda ----------
     const cb = document.getElementById('rg-dos'); if(!cb) return;
-    const C = rows.map(r=>{ const d = r.o.d30/30; return {g:r.g, d, loja: d>0? r.est/d : null, tr: d>0? r.tr/d : 0, cd: d>0? r.cd/d : 0}; }).sort((a,b)=>(b.loja??1e9)-(a.loja??1e9));
-    const tE = rows.reduce((a,r)=>a+r.est,0), tD = rows.reduce((a,r)=>a+r.o.d30/30,0), rede = tD>0 ? tE/tD : null;
-    const mxD = Math.max(90, ...C.map(c=>(c.loja||0)+c.tr+c.cd)) * 1.05, X = v=>Math.min(100, v/mxD*100);
-    const st = v=> v==null ? ['gray','sem venda'] : v<20 ? ['r','risco de ruptura'] : v<30 ? ['a','baixo'] : v<=60 ? ['g','saudável'] : v<=90 ? ['a','alto'] : ['r','excesso'];
-    cb.innerHTML = `<div class="rgd-scale"><div class="rgd-zone" style="left:${X(30)}%; width:${X(60)-X(30)}%;"><span>faixa ideal 30–60 dias</span></div></div>`
-      + C.map(c=>{ const [k,l] = st(c.loja); return `<div class="rgx-row"><div class="rgx-l"><b>${c.g}</b><span>${f1(c.d)} un./dia</span></div>
-        <div class="rgx-track rgd-tr"><div class="rgd-z" style="left:${X(30)}%; width:${X(60)-X(30)}%;"></div><div class="rgd-zl" style="left:${X(30)}%; width:${X(60)-X(30)}%;"></div>${rede?`<div class="rgd-a" style="left:${X(rede)}%;"></div>`:''}
-          <div class="rgd-seg loja" style="width:${X(c.loja||0)}%;"><span>${c.loja==null?'—':Math.round(c.loja)}</span></div><div class="rgd-seg tr" style="width:${X(c.tr)}%;"></div><div class="rgd-seg cd" style="width:${X(c.cd)}%;"></div></div>
-        <div class="rgx-r"><span class="rg-c ${k}">${l}</span><div class="rgx-p">+${Math.round(c.tr)} trâns. · +${Math.round(c.cd)} CD</div></div></div>`; }).join('')
-      + `<div class="rgd-leg"><span><i class="loja"></i>Estoque em loja (dias)</span><span><i class="tr"></i>+ trânsito</span><span><i class="cd"></i>+ CD da regional</span><span><i class="zn"></i>30–60 dias</span>${rede?`<span><i class="av"></i>média da rede: ${Math.round(rede)} dias</span>`:''}</div>`;
+    const {wks, W} = ctx, i4 = [wks.length-5, wks.length-4, wks.length-3, wks.length-2];
+    const E = rows.map(r=>{ const so = i4.reduce((a,i)=>a+r.o.wk[i],0), loja = r.est + r.tr, chain = loja + r.cd; return {g:r.g, n:r.n, loja, chain, so}; });
+    const tC = E.reduce((a,e)=>a+e.chain,0) || 1, tS = E.reduce((a,e)=>a+e.so,0) || 1, tL = E.reduce((a,e)=>a+e.loja,0), tN = E.reduce((a,e)=>a+e.n,0);
+    const dos = (st,so)=> so>0 ? Math.round(st/(so/28)) : null;
+    const dc = v=> v==null ? 'z' : v<60 ? 'g' : v<90 ? 'a' : 'r';
+    const pf = v=>v.toFixed(1).replace('.',',');
+    const row = (lab,n,ch,so,lj,tot)=>{ const ps = ch/tC*100, pv = so/tS*100, dl = ps-pv, d1 = dos(lj,so), d2 = dos(ch,so);
+      return `<tr${tot?' class="tot"':''}><td class="l"><b>${lab}</b></td><td>${fmtInt(n)}</td><td class="sep">${fmtInt(ch)}</td><td>${pf(ps)}%</td><td class="sep">${fmtInt(so)}</td><td>${pf(pv)}%</td>
+        <td class="sep">${tot?'—':`<span class="eq-d ${dl>0.05?'r':dl<-0.05?'g':''}">${dl>0?'+':''}${pf(dl)} pp</span>`}</td><td class="sep eq-c ${dc(d1)}">${d1??'—'}</td><td class="eq-c ${dc(d2)}">${d2??'—'}</td></tr>`; };
+    E.sort((a,b)=>b.so-a.so);
+    cb.innerHTML = `<div class="rq-wrap"><table class="rq-tb eq-tb"><thead><tr><th class="l">Regional</th><th>Lojas</th><th class="sep">Estoque <small>loja + trânsito + CD</small></th><th>% do estoque</th><th class="sep">Sell-out <small>${W(wks[i4[0]])}–${W(wks[i4[3]])}</small></th><th>% do sell-out</th><th class="sep">Delta <small>% estoque − % venda</small></th><th class="sep">DoS loja</th><th>DoS com CD</th></tr></thead>
+      <tbody>${E.map(e=>row(e.g,e.n,e.chain,e.so,e.loja)).join('')}</tbody><tfoot>${row('Rede',tN,tC,tS,tL,true)}</tfoot></table></div>
+      <div class="rq-leg"><span><i class="g"></i>abaixo de 60 dias</span><span><i class="a"></i>60 a 89</span><span><i class="r"></i>90 ou mais</span><span>· Delta <b style="color:#C0231A">+</b> = a regional tem mais estoque do que a parte dela na venda (sobra) · <b style="color:#0B7A3B">−</b> = menos estoque do que vende (pode faltar) · DoS = estoque ÷ venda média por dia das 4 semanas</span></div>`;
+    // ---------- promotores por regional ----------
+    const pb = document.getElementById('rg-prom');
+    if(pb){ const d0 = wks[i4[0]], d1 = (()=>{ const d = new Date(wks[i4[3]]+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+6); return d.toISOString().slice(0,10); })(), SO = {};
+      (DATA.devSales||[]).forEach(x=>{ if(x.d<d0 || x.d>d1) return; if(modelFilter && x.p!==modelFilter) return; SO[x.k] = (SO[x.k]||0)+x.q; });
+      const isAcc = p=>!!(DATA.products.find(x=>x.product===p)||{}).is_accessory;
+      const stk = s=>(s.products||[]).reduce((a,x)=> (isAcc(x.product) || (modelFilter && x.product!==modelFilter)) ? a : a+(x.estoque||0)+(x.transferencia||0), 0);
+      const tp = s=>{ const v = String(s.promotor||'').toUpperCase(); return v.includes('FULL') ? 'f' : v.includes('PART') ? 'p' : 's'; };
+      const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>!regionalFilter || g===regionalFilter);
+      const L = DATA.stores.filter(s=>!s.fechada && embOk(s));
+      const agg = list=>{ const o = {n:list.length, e:0, v:0}; list.forEach(s=>{ o.e += stk(s); o.v += SO[s.code]||0; }); o.dos = o.v>0 ? Math.round(o.e/(o.v/28)) : null; return o; };
+      const P = REGS.map(g=>{ const Lg = L.filter(s=>s.regional===g); return {g, n:Lg.length, f:agg(Lg.filter(s=>tp(s)==='f')), p:agg(Lg.filter(s=>tp(s)==='p')), s:agg(Lg.filter(s=>tp(s)==='s'))}; }).sort((a,b)=>b.n-a.n);
+      const T = {g:'Rede', n:L.filter(s=>REGS.includes(s.regional)).length}; ['f','p','s'].forEach(k=>T[k] = agg(L.filter(s=>REGS.includes(s.regional) && tp(s)===k)));
+      const grp = (o,first)=>`<td class="${first?'sep2':'sep2'}">${fmtInt(o.n)}</td><td>${o.n?fmtInt(o.e):'—'}</td><td>${o.n?fmtInt(o.v):'—'}</td><td class="eq-c ${o.n?dc(o.dos):'z'}">${o.n?(o.dos??'—'):'—'}</td>`;
+      const ln = (r,tot)=>`<tr${tot?' class="tot"':''}><td class="l"><b>${r.g}</b></td><td>${fmtInt(r.n)}</td>${grp(r.f)}${grp(r.p)}${grp(r.s)}</tr>`;
+      const sub = '<th class="sep2">Lojas</th><th>Estoque</th><th>Sell-out</th><th>DoS loja</th>';
+      pb.innerHTML = `<div class="rq-wrap"><table class="rq-tb eq-tb pr-tb"><thead><tr class="grp"><th></th><th></th><th colspan="4" class="sep2">Full time</th><th colspan="4" class="sep2">Part time</th><th colspan="4" class="sep2">Sem promotor</th></tr>
+        <tr><th class="l">Regional</th><th>Lojas</th>${sub}${sub}${sub}</tr></thead><tbody>${P.map(r=>ln(r)).join('')}</tbody><tfoot>${ln(T,true)}</tfoot></table></div>
+        <div class="rq-leg"><span><i class="g"></i>abaixo de 60 dias</span><span><i class="a"></i>60 a 89</span><span><i class="r"></i>90 ou mais</span><span>· sell-out ${W(wks[i4[0]])}–${W(wks[i4[3]])} · DoS = (loja + trânsito) ÷ venda média por dia das 4 semanas</span></div>`; }
   }
   function renderRegCards(){
     const host = document.getElementById('rg-cards'); if(!host) return;
@@ -14171,7 +14201,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <td class="sep">${f2(prodT)}</td><td>${Math.round(ativT)}%</td><td>${f1(rupT)}%</td><td class="sep">${fmtInt(T.est)}<small class="rq-s">+${fmtInt(T.tr)}</small></td><td>${dosT==null?'—':Math.round(dosT)+' d'}</td><td>${fmtInt(T.cd)}</td><td></td></tr></tfoot>
       </table></div>
       <div class="rq-leg"><span><i class="g"></i>bom</span><span><i class="a"></i>atenção</span><span><i class="r"></i>crítico</span><span>⚑ filtra o painel pela regional · ⬇ baixa as lojas em Excel · <b>negrito</b> = melhor venda/loja/dia · DoS ideal 20–60 dias · ruptura = modelos em linha do cluster zerados na loja</span></div>`;
-    try{ renderRegCharts(rows, {REF, f1, dd}); }catch(e){ console.warn('rg charts', e); }
+    try{ renderRegCharts(rows, {REF, f1, dd, wks, W}); }catch(e){ console.warn('rg charts', e); }
     host.querySelectorAll('.rg-x').forEach(b=>b.onclick = e=>{ e.stopPropagation(); exportRegional(b.dataset.r); });
     host.querySelectorAll('.rg-f').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const code = regionalFilter===b.dataset.r ? '' : b.dataset.r; const t = document.querySelector(`#regional-bar button[data-code="${code}"]`); if(t) t.click(); else { regionalFilter = code||null; renderAll(); } });
   }
