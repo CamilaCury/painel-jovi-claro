@@ -1650,6 +1650,12 @@
   .pd2-v{display:flex; align-items:center; gap:8px; justify-content:center;} .pd2-v b{min-width:34px; text-align:right;} .pd2-t{width:110px; height:8px; background:#F3F4F6; border-radius:4px; overflow:hidden;} .pd2-t i{display:block; height:100%; border-radius:4px;}
   .pd2-k{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px;} .pd2-k > div{border:1px solid #E5E7EB; border-left:3px solid #DA291C; border-radius:8px; padding:8px 12px; display:flex; flex-direction:column; gap:2px;} .pd2-k b{font-size:20px; color:#111827;} .pd2-k b small{font-size:12px; color:#9CA3AF; font-weight:600;} .pd2-k span{font-size:12px; color:#4B5563;}
   .pd2-rg td{padding:7px 10px;} .pd2-w{color:#B45309 !important; font-style:italic;}
+  .pd2-per2{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;} .pd2-per2 span{font-size:11.5px; color:#374151; background:#F3F4F6; border-radius:8px; padding:4px 10px;} .pd2-per2 i{font-style:normal; font-weight:800; color:#fff; background:#1F2937; border-radius:5px; padding:1px 6px; margin-right:4px; font-size:10.5px;}
+  .pd2-main{background:#FAFAFB; border-radius:12px; overflow:hidden; border:1px solid #EEF0F2;} .pd2-main thead th{padding:10px; border-bottom:0; background:#F3F4F6;}
+  .pd2-h{font-family:"IBM Plex Sans",system-ui,sans-serif; display:inline-block; font-size:12px; font-weight:800; letter-spacing:0; text-transform:none; color:#fff; border-radius:999px; padding:4px 14px;} .pd2-h.ft{background:#DA291C;} .pd2-h.pt{background:#F08A80;} .pd2-h.se{background:#6B7280;}
+  .pd2-main td{border-bottom:1px solid #EEF0F2;} .pd2-main td:first-child{font-weight:700; color:#1F2937;} .pd2-main tbody tr:nth-child(odd) td{background:#fff;} .pd2-main tr.hl td{background:#FDECEA !important;}
+  .pd2-k > div{background:#FFF5F4; border-color:#F8D5D1;} .pd2-k b{color:#B91C1C;}
+  .pd2-rg{background:#FAFAFB; border-radius:12px; overflow:hidden; border:1px solid #EEF0F2;} .pd2-rg thead th{background:#1F2937; color:#fff; border-bottom:0; font-family:"IBM Plex Sans",system-ui,sans-serif; text-transform:none; font-size:11.5px; letter-spacing:0;} .pd2-rg tbody tr:nth-child(odd) td{background:#fff;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -7638,8 +7644,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const xp = x=> x==null ? '—' : x>=1.15 ? `<span class="jr-p up">${f1(x)}× mais</span>` : x<=0.87 ? `<span class="jr-p dn">${Math.round((1-x)*100)}% menos</span>` : '<span class="jr-p">parecido</span>';
         box.innerHTML = `<div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">A diferença que o promotor faz</div>
             <div class="panel-note">Comparação entre lojas com e sem promotor${modelo?' · '+modelo.replace('JOVI ',''):''}${regionalFilter?' · regional '+regionalFilter:''}. A loja com promotor costuma ser maior, então o efeito real pode ser um pouco menor.</div></div>
-            <div class="pd2-per"><span>Venda</span><b>${per3}</b><small>média mensal dos ${fech.length} últimos meses fechados</small><span style="margin-top:6px;">Share</span><b>${per?per.short:'—'}</b><small>${per&&per.dates?per.dates:''} · base de concorrentes Claro</small></div></div>
-          <table class="pd2"><thead><tr><th></th><th>Full time</th><th>Part time</th><th>Sem promotor</th></tr></thead><tbody>
+            </div></div>
+          <div class="pd2-per2"><span><i>Venda</i> ${per3} · média mensal dos ${fech.length} últimos meses fechados</span><span><i>Share</i> ${per?per.short:'—'}${per&&per.dates?' ('+per.dates+')':''} · base de concorrentes Claro</span></div>
+          <table class="pd2 pd2-main"><thead><tr><th></th><th><span class="pd2-h ft">Full time</span></th><th><span class="pd2-h pt">Part time</span></th><th><span class="pd2-h se">Sem promotor</span></th></tr></thead><tbody>
             <tr><td>Lojas</td><td>${grupos.FT.length}</td><td>${grupos.PT.length}</td><td>${grupos.SEM.length}</td></tr>
             <tr><td>Venda Jovi por loja por mês</td><td>${pcol(pFT,'#DA291C')}</td><td>${pcol(pPT,'#F08A80')}</td><td>${pcol(pSE,'#9CA3AF')}</td></tr>
             <tr class="hl"><td>Quanto vende a mais que a loja sem promotor</td><td><b class="pd2-x">${xFT?f1(xFT)+'×':'—'}</b></td><td><b class="pd2-x">${xPT?f1(xPT)+'×':'—'}</b></td><td><span class="ex-mu">base</span></td></tr>
