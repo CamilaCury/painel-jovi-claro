@@ -1626,6 +1626,7 @@
   .pd-d{margin-top:10px;} .pd-dr{display:grid; grid-template-columns:80px 1fr 36px 70px; gap:10px; align-items:center; padding:5px 0; font-size:12.5px;} .pd-dr small{color:#9CA3AF; font-size:11px;}
   .pd-db{display:flex; flex-direction:column; gap:3px;} .pd-db i{display:block; height:8px; border-radius:4px;} .pd-db i.c{background:#DA291C;} .pd-db i.p{background:#9CA3AF;}
   .pd-lp{margin-top:8px;}
+  .pd-cmp td{padding:9px 8px;} .pd-cmp td small{color:#9CA3AF; font-size:11px;} .pd-cmp .sep{border-left:2px solid #E5E7EB;}
   .pd-mx td{padding:8px 6px;} .pd-mx td b{font-size:13.5px;} .pd-mx td small{display:block; font-size:10.5px; color:#6B7280; font-weight:500;}
   .pd-wd{display:grid; grid-template-columns:repeat(7,1fr); gap:12px; height:190px; margin-top:10px; align-items:end;} .pd-wc{display:flex; flex-direction:column; align-items:center; gap:4px; height:100%;} .pd-wc b{font-size:14px;}
   .pd-wb{flex:1; width:100%; max-width:60px; display:flex; align-items:flex-end; border-bottom:1px solid #E5E7EB;} .pd-wb i{display:block; width:100%; border-radius:6px 6px 0 0;} .pd-wl{font-size:12px; font-weight:700; color:#4B5563;}
@@ -4851,13 +4852,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       html += panel(`Produtividade por modelo · ${W.lab}`, 'Para cada modelo: unidades por loja que vendeu o modelo, e quantas lojas do cluster venderam e têm estoque.',
         `<div class="pd-h" style="grid-template-columns:150px minmax(0,1.4fr) 130px 150px 150px;"><span>Modelo</span><span>Un. por loja que vendeu</span><span>vs ${W.plab}</span><span>Lojas que venderam</span><span>Lojas com estoque</span></div>`
         + RM.map(r=>`<div class="pd-r" style="grid-template-columns:150px minmax(0,1.4fr) 130px 150px 150px;"><b>${shN(r.p)}</b><div class="mt-b"><div class="mt-trk"><i style="width:${(r.g.prod/mx*100).toFixed(1)}%; background:#DA291C"></i></div><em>${f1(r.g.prod)}</em></div><span>${chp(r.g.prod,r.gp.prod)}</span><span><b>${r.g.act}</b> <small>de ${r.cl} (${Math.round(r.g.act/r.cl*100)}%)</small></span><span><b>${r.ce}</b> <small>de ${r.cl} (${Math.round(r.ce/r.cl*100)}%)</small></span></div>`).join('')); }
-    // 6) regional × promotor
-    { const T = [['Full time',s=>s.promotor==='FULL TIME'],['Part time',s=>s.promotor==='PART TIME'],['Sem promotor',s=>s.promotor!=='FULL TIME'&&s.promotor!=='PART TIME'],['Com embaixador',s=>s.embaixador],['Sem embaixador',s=>!s.embaixador]];
-      const cell = L=>{ const g = grp(L,C); if(!g.n) return '<td><span class="ex-mu">—</span></td>'; const a = g.prod/Math.max(0.1,net.prod); return `<td style="background:${a>=1?`rgba(16,185,129,${Math.min(0.35,(a-1)*0.5+0.06).toFixed(2)})`:`rgba(218,41,28,${Math.min(0.35,(1-a)*0.5+0.04).toFixed(2)})`}"><b>${f1(g.prod)}</b><small>${g.act}/${g.n} lojas</small></td>`; };
-      html += panel(`Regional × tipo de loja · ${W.lab}`, `Un. por loja que vendeu. Verde = acima da média da rede (${f1(net.prod)}), vermelho = abaixo. Embaixo, lojas que venderam / lojas do grupo.`,
-        `<div class="tt-wrap"><table class="tt pd-mx"><thead><tr><th class="l">Regional</th>${T.map(t=>`<th>${t[0]}</th>`).join('')}<th>Total</th></tr></thead><tbody>`
-        + REGS.map(g=>{ const L = stores.filter(st=>st.regional===g); return `<tr><td class="l">${g}</td>${T.map(t=>cell(L.filter(t[1]))).join('')}${cell(L)}</tr>`; }).join('')
-        + `<tr class="tot"><td class="l">Rede</td>${T.map(t=>cell(stores.filter(t[1]))).join('')}${cell(stores)}</tr></tbody></table></div>`); }
+    // 6) regional: com × sem promotor / embaixador (venda média por loja do grupo)
+    { const avg = L=>{ const u = L.reduce((a,st)=>a+(C[st.code]||0),0); return {n:L.length, u, m: L.length ? u/L.length : null}; };
+      const comp = (A,B)=>{ if(A.m==null || B.m==null) return '<span class="ex-mu">—</span>'; if(A.n<3) return '<span class="jr-p" title="menos de 3 lojas">poucas lojas</span>'; if(!B.m) return A.m ? '<span class="jr-p up">só eles vendem</span>' : '<span class="jr-p">=</span>'; const r = A.m/B.m; return r>=1.15 ? `<span class="jr-p up">vende ${f1(r)}× mais</span>` : r<=0.87 ? `<span class="jr-p dn">vende ${Math.round((1-r)*100)}% menos</span>` : '<span class="jr-p">parecido</span>'; };
+      const c = g=> g.m==null ? '<span class="ex-mu">sem lojas</span>' : `<b>${f1(g.m)}</b> <small>un./loja · ${g.n} lojas</small>`;
+      const rowOf = (name, L, tot)=>{ const cp = avg(L.filter(s=>s.promotor==='FULL TIME'||s.promotor==='PART TIME')), sp = avg(L.filter(s=>s.promotor!=='FULL TIME'&&s.promotor!=='PART TIME')), ce = avg(L.filter(s=>s.embaixador)), se = avg(L.filter(s=>!s.embaixador));
+        return `<tr class="${tot?'tot':''}"><td class="l">${name}</td><td>${c(cp)}</td><td>${c(sp)}</td><td>${comp(cp,sp)}</td><td class="sep">${c(ce)}</td><td>${c(se)}</td><td>${comp(ce,se)}</td></tr>`; };
+      html += panel(`Promotor e embaixador fazem diferença? · ${W.lab}`, 'Venda média por loja (unidades do período ÷ todas as lojas do grupo, vendendo ou não). A pílula compara a loja com promotor/embaixador contra a loja sem (ex.: 2,0× mais = vende o dobro). "Poucas lojas" = menos de 3 lojas no grupo, leitura instável.',
+        `<div class="tt-wrap"><table class="tt pd-cmp"><thead><tr><th class="l">Regional</th><th>Com promotor</th><th>Sem promotor</th><th>Promotor faz diferença?</th><th class="sep">Com embaixador</th><th>Sem embaixador</th><th>Embaixador faz diferença?</th></tr></thead><tbody>`
+        + REGS.map(g=>rowOf(g, stores.filter(st=>st.regional===g))).join('') + rowOf('Rede', stores, true) + `</tbody></table></div>`); }
     // 7) dia da semana
     { const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], a8 = addD(REF,-55), tot = [0,0,0,0,0,0,0], nd = [0,0,0,0,0,0,0];
       for(let d = a8; d<=REF; d = addD(d,1)) nd[new Date(d+'T00:00:00Z').getUTCDay()]++;
