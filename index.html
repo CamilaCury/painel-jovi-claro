@@ -1487,6 +1487,8 @@
   .rj-mx tbody tr.rj-cur td{background:#FFF5F4 !important; border-top:1px solid #F5C6C1; border-bottom:1px solid #F5C6C1;} .rj-mx tbody tr.rj-cur td:first-child{box-shadow:inset 3px 0 0 #DA291C;}
   .rj-tag{display:inline-block; font-size:10px; font-weight:700; color:#DA291C; background:#FDE7E4; border-radius:10px; padding:1px 7px; margin-left:4px;}
   .rj-mx .rj-mb{width:44px; margin-right:6px;} .rj-mx .rj-n{display:inline-block; min-width:40px; text-align:right;} .rj-mx .rj-n2{display:inline-block; min-width:30px; text-align:right;} .rj-mx td, .rj-mx th{padding:8px 7px !important; white-space:nowrap;} .rj-mx th{white-space:normal; line-height:1.25;} .rj-mx .rj-pie{width:14px; height:14px; margin-right:4px;}
+  .sf-tb tr.sf-dr > td, .sf-tt tr.sf-dr > td{padding:4px 0 12px 0 !important; text-align:left !important; white-space:normal !important; background:#fff !important; cursor:default;} .sf-tb tr.sf-dr .sf-dwrap{margin-top:6px;} .sf-tt tr.sf-dr .sf-ls{margin-top:6px;}
+  #sf-team .sf-k{max-width:520px;}
   .rj-z{color:#D1D5DB;} .rj-mx td:nth-child(2), .rj-mx td:nth-child(3), .rj-mx td:nth-child(4){color:#6B7280;}
   .rj-lg{display:flex; gap:16px; justify-content:flex-end; font-size:11px; color:#6B7280; margin:0 4px 6px;} .rj-lg i{display:inline-block; width:10px; height:7px; border-radius:3px; margin-right:5px; vertical-align:middle;} .rj-lg i.e{background:#DA291C;} .rj-lg i.o{background:#9CA3AF;}
   .rjs-g{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:12px;}
@@ -2609,21 +2611,23 @@
   <!-- ============ S&OE (reunião semanal com a Claro) ============ -->
   <div class="view" id="view-rj">
     <div id="rj-top"></div>
+    <div id="rj-a"></div>
     <div class="panel" id="sf-panel">
-      <div class="panel-title">Claro · Sell-out, FOTA e equipe em loja</div>
+      <div class="panel-title">Sell-out × FOTA por mês</div>
       <div class="panel-note" id="sf-note"></div>
       <div class="sf-mods" id="sf-mods"></div>
-      <div class="sf-grid">
-        <div class="sf-card">
-          <div class="sf-h">Sell-out × FOTA por mês</div>
-          <table class="sf-tb"><thead><tr><th>Período</th><th>Sell-out</th><th>FOTA</th><th>FOTA ÷ SO</th></tr></thead><tbody id="sf-body"></tbody></table>
-        </div>
-        <div class="sf-card" id="sf-team"></div>
+      <div class="sf-card" style="margin-top:12px;">
+        <table class="sf-tb"><thead><tr><th>Período</th><th>Sell-out</th><th>FOTA</th><th>FOTA ÷ SO</th></tr></thead><tbody id="sf-body"></tbody></table>
       </div>
-      <div id="sf-tdet"></div>
       <div id="sf-det"></div>
     </div>
     <div id="rj-more"></div>
+    <div class="panel" id="sf-teamp">
+      <div class="panel-title">Equipe em loja · hoje</div>
+      <div class="panel-note">Embaixadores e promotores por regional. Clique numa regional (ou nos totais) para ver as lojas logo abaixo da linha.</div>
+      <div class="sf-card" id="sf-team" style="margin-top:12px;"></div>
+      <div id="sf-tdet"></div>
+    </div>
   </div>
   <div class="view" id="view-rgv"></div>
   <div class="view" id="view-reun">
@@ -5867,7 +5871,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="rjs-h">${rk.length?`<span><i class="rjs-ok">Melhor regional:</i> <b>${rk[0].rg}</b> ${pp(rk[0].a)} da meta</span><span><i class="rjs-bad">Atenção:</i> <b>${rk[rk.length-1].rg}</b> ${pp(rk[rk.length-1].a)} da meta</span>`:''}<span><i class="rjs-e">Embaixadores:</i> <b>${nE}</b> lojas fazem <b>${embS}%</b> da venda (4 semanas)</span></div>
       </div>`;
     } }catch(e){ console.warn('rj-top', e); }
-    host.innerHTML = regHtml + `<div class="rj-two">${embHtml}${chHtml}</div>` + prodHtml;
+    { const ra = document.getElementById('rj-a'); if(ra) ra.innerHTML = regHtml + prodHtml; }
+    host.innerHTML = `<div class="rj-two">${chHtml}${embHtml}</div>`;
   }
 
   // ---------------- Visão geral · Sell-out × FOTA × equipe (só Claro) ----------------
@@ -5903,19 +5908,21 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         .filter(s=> sel==='E' ? s.embaixador : sel==='P' ? (s.promotor==='FULL TIME'||s.promotor==='PART TIME') : sel==='T' ? true : (s.regional===sel))
         .sort((a,b)=>(a.regional||'').localeCompare(b.regional||'') || (b.sales_month||0)-(a.sales_month||0));
       const tit = sel==='E' ? 'Lojas com embaixador' : sel==='P' ? 'Lojas com promotor' : sel==='T' ? 'Lojas com embaixador ou promotor' : `${sel} · lojas com embaixador ou promotor`;
-      box.innerHTML =
-      `<div class="sf-h">Equipe em loja · hoje <small>clique para ver as lojas</small></div>
-       <div class="sf-k"><div class="sf-kb${sel==='E'?' on':''}" data-t="E"><span>Embaixadores</span><b>${fmtInt(TE.e)}</b><small>lojas com embaixador</small></div>
-       <div class="sf-kb${sel==='P'?' on':''}" data-t="P"><span>Promotores</span><b>${fmtInt(TE.ft+TE.pt)}</b><small>${fmtInt(TE.ft)} full time · ${fmtInt(TE.pt)} part time</small></div></div>
-       <table class="sf-d sf-tt"><thead><tr><th>Regional</th><th>Embaix.</th><th>Prom.</th><th>FT</th><th>PT</th></tr></thead>
-       <tbody>${REGS.map(r=>`<tr data-t="${r}" class="${sel===r?'on':''}"><td><span class="sf-ar">${sel===r?'▾':'▸'}</span>${r}</td><td>${team[r].e||'—'}</td><td><b>${fmtInt(team[r].ft+team[r].pt)}</b></td><td>${team[r].ft||'—'}</td><td>${team[r].pt||'—'}</td></tr>`).join('')}</tbody>
-       <tfoot><tr data-t="T" class="${sel==='T'?'on':''}"><td>Total</td><td>${fmtInt(TE.e)}</td><td>${fmtInt(TE.ft+TE.pt)}</td><td>${fmtInt(TE.ft)}</td><td>${fmtInt(TE.pt)}</td></tr></tfoot></table>
-       <div class="sf-fn">FT = full time · PT = part time. Lojas próprias abertas, pelo cadastro de lojas atual. Venda mês = lojas próprias, mês vigente.</div>`;
-      document.getElementById('sf-tdet').innerHTML = sel ? `<div class="sf-ls"><div class="sf-lsh"><b>${tit}</b><span>${lst.length} lojas · clique de novo para fechar</span></div>
+      const lsHtml = sel ? `<div class="sf-ls"><div class="sf-lsh"><b>${tit}</b><span>${lst.length} lojas · clique de novo para fechar</span></div>
          <div class="sf-lsb"><table class="sf-d"><thead><tr><th>Loja</th><th>Código</th><th>Regional</th><th>Embaixador</th><th>Promotor</th><th>Venda mês</th><th>Venda mês anterior (mesmo período)</th></tr></thead><tbody>
          ${lst.map(s=>`<tr><td>${s.name}</td><td>${s.code}</td><td>${s.regional||'—'}</td><td>${s.embaixador?'<span class="sf-ok">✓ Sim</span>':'—'}</td><td>${s.promotor==='FULL TIME'?'<span class="sf-ft">Full time</span>':s.promotor==='PART TIME'?'<span class="sf-pt">Part time</span>':'—'}</td><td><b>${fmtInt(s.sales_month||0)}</b></td><td>${fmtInt(s.sales_month_prev||0)}</td></tr>`).join('') || '<tr><td colspan="7">Nenhuma loja</td></tr>'}
          </tbody></table></div></div>` : '';
-      box.onclick = ev=>{ const t = ev.target.closest('[data-t]'); if(!t) return; sfTeam = sfTeam===t.dataset.t ? null : t.dataset.t; renderSfota(); if(sfTeam){ const d=document.getElementById('sf-tdet'); if(d && d.scrollIntoView) d.scrollIntoView({behavior:'smooth', block:'nearest'}); } };
+      const inRow = sel && REGS.includes(sel), xr = `<tr class="sf-dr"><td colspan="5">${lsHtml}</td></tr>`;
+      box.innerHTML =
+      `
+       <div class="sf-k"><div class="sf-kb${sel==='E'?' on':''}" data-t="E"><span>Embaixadores</span><b>${fmtInt(TE.e)}</b><small>lojas com embaixador</small></div>
+       <div class="sf-kb${sel==='P'?' on':''}" data-t="P"><span>Promotores</span><b>${fmtInt(TE.ft+TE.pt)}</b><small>${fmtInt(TE.ft)} full time · ${fmtInt(TE.pt)} part time</small></div></div>
+       <table class="sf-d sf-tt"><thead><tr><th>Regional</th><th>Embaix.</th><th>Prom.</th><th>FT</th><th>PT</th></tr></thead>
+       <tbody>${REGS.map(r=>`<tr data-t="${r}" class="${sel===r?'on':''}"><td><span class="sf-ar">${sel===r?'▾':'▸'}</span>${r}</td><td>${team[r].e||'—'}</td><td><b>${fmtInt(team[r].ft+team[r].pt)}</b></td><td>${team[r].ft||'—'}</td><td>${team[r].pt||'—'}</td></tr>${inRow&&sel===r?xr:''}`).join('')}</tbody>
+       <tfoot><tr data-t="T" class="${sel==='T'?'on':''}"><td>Total</td><td>${fmtInt(TE.e)}</td><td>${fmtInt(TE.ft+TE.pt)}</td><td>${fmtInt(TE.ft)}</td><td>${fmtInt(TE.pt)}</td></tr></tfoot></table>${!inRow?lsHtml:''}
+       <div class="sf-fn">FT = full time · PT = part time. Lojas próprias abertas, pelo cadastro de lojas atual. Venda mês = lojas próprias, mês vigente.</div>`;
+      document.getElementById('sf-tdet').innerHTML = '';
+      box.onclick = ev=>{ const t = ev.target.closest('[data-t]'); if(!t) return; sfTeam = sfTeam===t.dataset.t ? null : t.dataset.t; renderSfota();  };
     }
     const dd = iso=>iso?`${iso.slice(8,10)}/${iso.slice(5,7)}`:'—';
     document.getElementById('sf-note').textContent = `Todos os canais · ${sfMod ? sfMod.replace('JOVI ','') : 'todos os modelos'} · sell-out até ${dd(soMax)} · FOTA até ${dd(foMax)}. Clique num mês para abrir por regional, modelo e canal (clique de novo para fechar).`;
@@ -5947,10 +5954,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div class="sf-fn">FOTA vem só por regional (a base não traz canal).</div></div>
       `; };
     const y = per['2026'];
-    body.innerHTML = `<tr class="sf-y sf-m${sfSel==='2026'?' sf-on':''}" data-k="2026"><td><span class="sf-ar">${sfSel==='2026'?'▾':'▸'}</span>${lab('2026')}</td><td>${fmtInt(y.so)}</td><td>${fmtInt(y.fo)}</td><td>${pill(y.fo,y.so)}</td></tr>` +
-      months.map(k=>{ const o=per[k]; return `<tr class="sf-m${k===sfSel?' sf-on':''}" data-k="${k}" title="Clique para abrir por regional e canal"><td><span class="sf-ar">${k===sfSel?'▾':'▸'}</span>${lab(k)}</td><td>${bar(o.so,'so')}</td><td>${bar(o.fo,'fo')}</td><td>${pill(o.fo,o.so)}</td></tr>`; }).join('');
-    { const det=document.getElementById('sf-det'); det.innerHTML = sfSel && per[sfSel] ? detail(sfSel) : ''; }
-    body.onclick = ev=>{ const tr = ev.target.closest('tr.sf-m'); if(!tr) return; sfSel = sfSel===tr.dataset.k ? null : tr.dataset.k; renderSfota(); if(sfSel){ const d=document.getElementById('sf-det'); if(d && d.scrollIntoView) d.scrollIntoView({behavior:'smooth', block:'nearest'}); } };
+    body.innerHTML = `<tr class="sf-y sf-m${sfSel==='2026'?' sf-on':''}" data-k="2026"><td><span class="sf-ar">${sfSel==='2026'?'▾':'▸'}</span>${lab('2026')}</td><td>${fmtInt(y.so)}</td><td>${fmtInt(y.fo)}</td><td>${pill(y.fo,y.so)}</td></tr>${sfSel==='2026'?`<tr class="sf-dr"><td colspan="4">${detail('2026')}</td></tr>`:''}` +
+      months.map(k=>{ const o=per[k]; return `<tr class="sf-m${k===sfSel?' sf-on':''}" data-k="${k}" title="Clique para abrir por regional e canal"><td><span class="sf-ar">${k===sfSel?'▾':'▸'}</span>${lab(k)}</td><td>${bar(o.so,'so')}</td><td>${bar(o.fo,'fo')}</td><td>${pill(o.fo,o.so)}</td></tr>${k===sfSel?`<tr class="sf-dr"><td colspan="4">${detail(k)}</td></tr>`:''}`; }).join('');
+    { const det=document.getElementById('sf-det'); det.innerHTML = ''; }
+    body.onclick = ev=>{ const tr = ev.target.closest('tr.sf-m'); if(!tr) return; sfSel = sfSel===tr.dataset.k ? null : tr.dataset.k; renderSfota();  };
   }
   function renderOverview(stores){
     renderWeekdayModelPanel();
