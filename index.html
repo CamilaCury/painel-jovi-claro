@@ -1825,7 +1825,7 @@
   .rv-hint{font-size:11.5px; color:#6B7280; flex:1; min-width:120px;} .rv-hint.warn{color:#8A5A00; background:#FDF0CC; padding:6px 10px; border-radius:8px; font-weight:600;}
   .rv-page{background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:24px 28px;}
   .rv-head{display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px solid #A81F14; padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap;}
-  .rv-head .eyebrow{font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#A81F14;} .rv-head h2{margin:4px 0 2px; font-size:22px; font-weight:800; color:#5E120B;} .rv-head p{margin:0; font-size:12.5px; color:#6B7280;} .rv-logos{display:flex; gap:14px; align-items:center;} .rv-logos img{height:30px;} .rv-logos .jv{background:#111827; border-radius:6px; padding:5px 8px; height:20px;}
+  .rv-head .eyebrow{font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#A81F14;} .rv-head h2{margin:4px 0 2px; font-size:22px; font-weight:800; color:#5E120B;} .rv-head p{margin:0; font-size:12.5px; color:#6B7280;} .rv-logos{display:flex; gap:14px; align-items:center;} .rv-logos img{height:30px;} .rv-logos .jv{height:26px;} .rv-logos .rv-x{font-size:18px; color:#9CA3AF; font-weight:300;}
   .rv-msg{background:linear-gradient(120deg,#5E120B,#A81F14); color:#fff; border-radius:14px; padding:16px 20px; margin-bottom:16px; display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center;}
   .rv-msg .t{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.75;} .rv-msg .h{font-size:16.5px; font-weight:600; line-height:1.45; margin-top:4px;} .rv-msg .h b{color:#FFD86B;}
   .rv-msg .pace{display:flex; gap:10px;} .rv-msg .pace div{background:rgba(255,255,255,.13); border-radius:10px; padding:8px 14px; text-align:center; min-width:110px;} .rv-msg .pace b{display:block; font-size:24px; font-weight:800; line-height:1.1;} .rv-msg .pace span{font-size:10.5px; opacity:.85;} .rv-msg .pace .need{background:#FFD86B; color:#5E120B;}
@@ -1845,6 +1845,12 @@
   @media (max-width:1100px){ .rv-kpis{grid-template-columns:repeat(3,1fr);} .rv-two{grid-template-columns:1fr;} .rv-msg{grid-template-columns:1fr;} }
   @media print{ body.rv-printing .rail, body.rv-printing .pageheader, body.rv-printing .tabsrow, body.rv-printing .rv-bar, body.rv-printing footer, body.rv-printing .view:not(#view-relmes), body.rv-printing #rm-host, body.rv-printing .status-line{display:none !important;}
     body.rv-printing .page{margin-left:0 !important; padding:0 !important;} body.rv-printing .rv-page{border:none; padding:0;} body.rv-printing *{-webkit-print-color-adjust:exact; print-color-adjust:exact;} body.rv-printing .rv-notes:empty{display:none;} body.rv-printing .rv-msg, body.rv-printing .rv-kpis, body.rv-printing .rv-sum, body.rv-printing table.rv-tb tr{break-inside:avoid;} body.rv-printing .rv-pb{break-before:page;} }
+  .rv-br{border:1px solid #E5E7EB; border-radius:12px; margin-bottom:10px; overflow:hidden;} .rv-br-h{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 14px; background:#FFF5F4; cursor:pointer; flex-wrap:wrap;} .rv-br-h b{font-size:14px; color:#5E120B;} .rv-br-h span{font-size:12px; color:#374151;} .rv-br-h span b{font-size:12px;}
+  .rv-br-b{padding:8px 10px; overflow-x:auto;} table.rvd-tb{border-collapse:collapse; font-size:11.5px; width:100%;} table.rvd-tb th{background:#5E120B; color:#fff; font-size:10.5px; font-weight:700; padding:6px 5px; text-align:center; white-space:nowrap;} table.rvd-tb th small{display:block; font-size:9px; font-weight:600; opacity:.75;}
+  table.rvd-tb th.we{background:#7A3A33;} table.rvd-tb th.rvd-g{background:#166534;} table.rvd-tb td{padding:5px 5px; border-bottom:1px solid #F1F1F3; text-align:center; white-space:nowrap;} table.rvd-tb .rvd-l{text-align:left; white-space:nowrap;} table.rvd-tb .rvd-l .muted{font-size:10px;}
+  .rvd-d{min-width:22px; font-weight:800;} .rvd-d.z{color:#D1D5DB; font-weight:400;} .rvd-t{background:#FFF5F4;} .rvd-e{background:#F3FAF5; color:#14532D;} .rvd-e.z{color:#B91C1C; font-weight:700;} .rvd-e.oc{color:#9CA3AF; font-style:italic; font-size:10.5px; background:#F9FAFB;}
+  table.rvd-tb tr.tot td{background:#F6E3E0; font-weight:800; border-top:2px solid #5E120B;}
+  .rv-pdf .rv-br-b{display:block !important;} @media print{ body.rv-printing .rv-br-b{display:block !important;} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3416,9 +3422,9 @@
   <div class="view" id="view-relmes">
     <div class="rv-bar">
       <label>Regional <select id="rv-reg" class="aa-sel"></select></label>
-      <div class="sd-seg" id="rv-per"><button type="button" data-p="mes" class="on">Mês</button><button type="button" data-p="sem">Semana</button></div>
+      <div class="sd-seg" id="rv-per"><button type="button" data-p="dia">Dia</button><button type="button" data-p="sem">Semana</button><button type="button" data-p="mes" class="on">Mês</button></div>
       <label id="rv-mes-l">Mês <select id="rv-mes" class="aa-sel"></select></label>
-      <label>Até o dia <input type="date" id="rv-dia" class="aa-sel"></label>
+      <label id="rv-dia-l">Até o dia <input type="date" id="rv-dia" class="aa-sel"></label>
       <div class="sd-seg" id="rv-base"><button type="button" data-b="fota" class="on">FOTA</button><button type="button" data-b="so">Sell-out</button></div>
       <span class="rv-hint" id="rv-hint"></span>
       <button type="button" class="sg-xl" id="rv-pdf">⬇ Baixar PDF</button>
@@ -5113,10 +5119,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
   }
   // ---- Relatório do mês por branch (modelo do relatório Vivo) ----
-  let rvSt = {reg:'', per:'mes', mes:'', dia:'', base:'fota'};
+  let rvSt = {reg:'', per:'mes', mes:'', dia:'', base:'fota'}, rvOpen = new Set();
   function rvLoadLib(){ return new Promise((ok,bad)=>{ if(window.html2pdf) return ok(); const sc = document.createElement('script');
     sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = ()=> window.html2pdf ? ok() : bad(new Error('lib')); sc.onerror = ()=>bad(new Error('lib')); document.head.appendChild(sc); }); }
-  function rvPrintNow(){ document.body.classList.add('rv-printing'); try{ window.print(); }catch(e){} setTimeout(()=>document.body.classList.remove('rv-printing'), 500); }
+  function rvPrintNow(){ document.querySelectorAll('#rv-page .rv-br-b').forEach(x=>x.style.display=''); document.body.classList.add('rv-printing'); try{ window.print(); }catch(e){} setTimeout(()=>document.body.classList.remove('rv-printing'), 500); }
   async function rvDownloadPdf(){
     const btn = document.getElementById('rv-pdf'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando PDF…';
     const say = (t,bad)=>{ const hh = document.getElementById('rv-hint'); if(hh){ hh.textContent = t; hh.className = 'rv-hint'+(bad?' warn':''); } };
@@ -5124,7 +5130,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     let box = null;
     try{ await rvLoadLib();
       box = document.createElement('div'); box.className = 'rv-pdf';
-      const cl = document.getElementById('rv-page').cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); cl.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
+      const cl = document.getElementById('rv-page').cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); cl.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable')); cl.querySelectorAll('.rv-br-b').forEach(x=>x.style.display='');
       box.appendChild(cl); document.body.appendChild(box);
       const blob = await window.html2pdf().set({ margin:[7,7,7,7], filename:nome, image:{type:'jpeg', quality:0.95}, html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:1440, scrollX:0, scrollY:0},
         jsPDF:{unit:'mm', format:'a4', orientation:'landscape'}, pagebreak:{mode:['css'], avoid:['.rv-kpis','.rv-msg','.rv-sum','tr','.rv-act']} }).from(box).outputPdf('blob');
@@ -5157,16 +5163,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       $('rv-pdf').onclick = ()=>rvDownloadPdf(); $('rv-print').onclick = ()=>rvPrintNow(); }
     $('rv-reg').innerHTML = `<option value="">Brasil (todas)</option>`+REGS.map(g=>`<option${g===rvSt.reg?' selected':''}>${g}</option>`).join('');
     $('rv-mes').innerHTML = yms.map(ym=>`<option value="${ym}"${ym===rvSt.mes?' selected':''}>${MES[+ym.slice(5,7)-1]}/${ym.slice(0,4)}${ym===REF.slice(0,7)?' (em andamento)':''}</option>`).join('');
-    $('rv-mes-l').style.display = rvSt.per==='mes' ? '' : 'none';
+    $('rv-mes-l').style.display = rvSt.per==='mes' ? '' : 'none'; $('rv-dia-l').firstChild.textContent = rvSt.per==='dia' ? 'Dia ' : rvSt.per==='sem' ? 'Semana até ' : 'Até o dia ';
     $('rv-dia').value = rvSt.dia; $('rv-dia').max = REF;
     document.querySelectorAll('#rv-per [data-p]').forEach(b=>b.classList.toggle('on', b.dataset.p===rvSt.per));
     document.querySelectorAll('#rv-base [data-b]').forEach(b=>b.classList.toggle('on', b.dataset.b===rvSt.base));
     // período
     const G = rvSt.reg, FO = rvSt.base==='fota', fim = rvSt.dia, ym = fim.slice(0,7), y = +ym.slice(0,4), mo = +ym.slice(5,7), dim = new Date(Date.UTC(y,mo,0)).getUTCDate();
     let ini, pIni, pFim, nDias, perLab, tot;
-    if(rvSt.per==='sem'){ const wd = (new Date(fim+'T00:00:00Z').getUTCDay()+6)%7; ini = addD(fim,-wd); nDias = wd+1; pIni = addD(ini,-7); pFim = addD(fim,-7); tot = 7; perLab = `Semana ${isoWeekLabel(ini).replace('W','S')} · ${dd(ini)} a ${dd(addD(ini,6))}`; }
+    if(rvSt.per==='dia'){ ini = fim; nDias = 1; tot = 1; pIni = addD(fim,-7); pFim = pIni; const WD = ['domingo','segunda','terça','quarta','quinta','sexta','sábado']; perLab = `${WD[new Date(fim+'T00:00:00Z').getUTCDay()]}, ${dd(fim)}/${fim.slice(0,4)}`; }
+    else if(rvSt.per==='sem'){ const wd = (new Date(fim+'T00:00:00Z').getUTCDay()+6)%7; ini = addD(fim,-wd); nDias = wd+1; pIni = addD(ini,-7); pFim = addD(fim,-7); tot = 7; perLab = `Semana ${isoWeekLabel(ini).replace('W','S')} · ${dd(ini)} a ${dd(addD(ini,6))}`; }
     else { ini = ym+'-01'; nDias = +fim.slice(8,10); const pd = new Date(Date.UTC(y,mo-2,1)), pdim = new Date(Date.UTC(pd.getUTCFullYear(), pd.getUTCMonth()+1, 0)).getUTCDate(); pIni = pd.toISOString().slice(0,10); pFim = addD(pIni, Math.min(nDias,pdim)-1); tot = dim; perLab = `${MES[mo-1][0].toUpperCase()+MES[mo-1].slice(1)} ${y}`; }
-    const atual = rvSt.per==='sem' ? nDias<7 : nDias<dim, dLeft = tot - nDias;
+    const atual = rvSt.per==='dia' ? false : rvSt.per==='sem' ? nDias<7 : nDias<dim, dLeft = tot - nDias;
     // vendas por regional × modelo (FOTA ou sell-out total)
     const norm = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
     const M = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.metas) ? RAW_CLARO.metas[ym] : null;
@@ -5181,7 +5188,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(FO) ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ const q = +r[3]||0, p = MODEL_TO_PRODUCT[r[2]]||r[2]; if(inR(r[0],ini,fim)) add(C,r[1],p,q); else if(inR(r[0],pIni,pFim)) add(P,r[1],p,q); });
     else { (DATA.devSales||[]).forEach(x=>{ const s = stBy[x.k]; if(!s || !isDv(x.p)) return; if(inR(x.d,ini,fim)) add(C,s.regional,x.p,x.q); else if(inR(x.d,pIni,pFim)) add(P,s.regional,x.p,x.q); });
       [].concat((DATA.retail&&DATA.retail.records)||[], (DATA.ecom&&DATA.ecom.records)||[]).forEach(r=>{ if(!isDv(r.p)) return; if(inR(r.d,ini,fim)) add(C,r.rg,r.p,+r.q||0); else if(inR(r.d,pIni,pFim)) add(P,r.rg,r.p,+r.q||0); }); }
-    const fac = rvSt.per==='sem' ? 7/dim : 1; // meta da semana = meta do mês × 7 / dias do mês
+    const fac = rvSt.per==='dia' ? 1/dim : rvSt.per==='sem' ? 7/dim : 1; // meta da semana = meta do mês × 7 / dias do mês
     const tgt = (g,m)=>M ? (M.rows.find(r=>r.p===m)||{br:{}}).br[g]*fac || 0 : 0;
     const regs = G ? [G] : REGS;
     const sumG = g=>({t:MODS.reduce((a,m)=>a+tgt(g,m),0), r:C[g]._, rm:MODS.reduce((a,m)=>a+C[g][m],0), p:P[g]._});
@@ -5199,7 +5206,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const jv = (document.querySelector('.hdr-jovi')||document.querySelector('img[alt="JOVI"]')||{}).src, cl = (document.querySelector('.brand-mark img')||{}).src;
     const scope = G ? `Regional ${G}` : 'Brasil · todas as regionais';
     const baseLab = FO ? 'FOTA (ativações)' : 'Sell-out (lojas + agente autorizado + e-commerce)';
-    let h = `<div class="rv-head"><div><div class="eyebrow">Jovi × Claro · ${scope}</div><h2>Resultado ${rvSt.per==='sem'?'da semana':'do mês'} — ${perLab}</h2><p>${atual?`Parcial até ${dd(fim)} (${rvSt.per==='sem'?'dia '+nDias+' de 7':'dia '+nDias+' de '+dim})`:`Período fechado até ${dd(fim)}`} · base: ${baseLab} · meta: planilha META da Claro${rvSt.per==='sem'?' (proporcional à semana)':''}</p></div><div class="rv-logos">${jv?`<img class="jv" src="${jv}" alt="JOVI">`:''}${cl?`<img src="${cl}" alt="Claro">`:''}</div></div>`;
+    let h = `<div class="rv-head"><div><div class="eyebrow">Jovi × Claro · ${scope}</div><h2>Resultado ${rvSt.per==='dia'?'do dia':rvSt.per==='sem'?'da semana':'do mês'} — ${perLab}</h2><p>${rvSt.per==='dia'?`Venda do dia ${dd(fim)} · comparação com o mesmo dia da semana anterior (${dd(pIni)})`:atual?`Parcial até ${dd(fim)} (${rvSt.per==='sem'?'dia '+nDias+' de 7':'dia '+nDias+' de '+dim})`:`Período fechado até ${dd(fim)}`} · base: ${baseLab} · meta: planilha META da Claro${rvSt.per==='dia'?' (meta do mês ÷ dias do mês)':rvSt.per==='sem'?' (proporcional à semana)':''}</p></div><div class="rv-logos">${jv?`<img class="jv" src="${jv}" alt="JOVI">`:''}<span class="rv-x">×</span>${cl?`<img src="${cl}" alt="Claro">`:''}</div></div>`;
     if(T0){ const pj = Math.round(proj(Rm0)), gap = Math.max(0, T0-Rm0);
       const msg = atual ? (pj>=T0 ? `No ritmo atual, ${rvSt.per==='sem'?'a semana':'o mês'} fecha em <b>${fI(pj)} un.</b> — <b>${pc(pj,T0)} da meta</b> de ${fI(T0)} un.`
         : `No ritmo atual, ${rvSt.per==='sem'?'a semana':'o mês'} fecha em <b>${fI(pj)} un. (${pc(pj,T0)} da meta</b> de ${fI(T0)}). Para bater a meta faltam <b>${fI(gap)} un. em ${dLeft} dias</b> — <b>${f1(rateNeed)} un./dia</b>.`)
@@ -5209,7 +5216,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const nOk = regs.filter(g=>stOf(sumG(g).rm, sumG(g).t)==='ok').length, nRit = regs.filter(g=>stOf(sumG(g).rm, sumG(g).t)==='rit').length;
     const modsT = MODS.map(m=>({m, t:regs.reduce((a,g)=>a+tgt(g,m),0), r:regs.reduce((a,g)=>a+C[g][m],0), p:regs.reduce((a,g)=>a+P[g][m],0)})).filter(x=>x.t>0 || x.r>0);
     h += `<div class="rv-kpis">${kk('Atingimento', T0?pc(Rm0,T0):'—', T0?`${fI(Rm0)} de ${fI(T0)} un. da meta`:'sem meta', true)}
-      ${kk('Realizado', fI(R0)+' <small>un.</small>', Rp?`${dv(R0,Rp)} vs ${rvSt.per==='sem'?'semana anterior':'mês anterior'} (${fI(Rp)})`:'—')}
+      ${kk('Realizado', fI(R0)+' <small>un.</small>', Rp?`${dv(R0,Rp)} vs ${rvSt.per==='dia'?'mesmo dia da semana passada':rvSt.per==='sem'?'semana anterior':'mês anterior'} (${fI(Rp)})`:'—')}
       ${kk(atual?'Projeção':'Fechamento', fI(Math.round(proj(Rm0)))+' <small>un.</small>', T0?`${pc(proj(Rm0),T0)} da meta`:'')}
       ${atual&&T0?kk('Ritmo necessário', f1(rateNeed)+' <small>un./dia</small>', `hoje: ${f1(rateNow)} un./dia · ${dLeft} dias`):kk('Média por dia', f1(rateNow)+' <small>un./dia</small>', `${nDias} dias`)}
       ${G ? kk('Modelos na meta', `${modsT.filter(x=>stOf(x.r,x.t)==='ok').length} <small>de ${modsT.filter(x=>x.t).length}</small>`, atual?`+ ${modsT.filter(x=>stOf(x.r,x.t)==='rit').length} no ritmo`:'') : kk('Regionais na meta', `${nOk} <small>de ${regs.length}</small>`, atual?`+ ${nRit} no ritmo para atingir`:'')}
@@ -5223,7 +5230,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <li><b>${semVE.length}</b> lojas próprias sem venda no período estão com estoque (${fI(semVE.reduce((a,s)=>a+(s.estoque_loja||0),0))} un.).</li></ul></div>`; }
     // tabelas
     const rowT = (lab, t, r, p)=>{ const st = stOf(r,t); return `<tr><td><b>${lab}</b></td><td>${fI(t)}</td><td><b>${fI(r)}</b></td><td>${pc(r,t)}</td><td>${fI(esp(t))}</td><td>${atual?fI(proj(r)):'—'}</td><td>${p?dv(r,p):'—'}</td><td><span class="rv-p ${st}">${stTx[st]}</span></td><td>${t?fI(Math.max(0,t-r)):'—'}</td><td>${atual&&t?f1(Math.max(0,t-r)/Math.max(1,dLeft)):'—'}</td></tr>`; };
-    const head = first=>`<thead><tr><th>${first}</th><th>Meta</th><th>Realizado</th><th>%</th><th>Esperado<small>até hoje</small></th><th>Projeção</th><th>vs ${rvSt.per==='sem'?'sem. ant.':'mês ant.'}</th><th>Status</th><th>Falta</th><th>Precisa<small>por dia</small></th></tr></thead>`;
+    const head = first=>`<thead><tr><th>${first}</th><th>Meta</th><th>Realizado</th><th>%</th><th>Esperado<small>até hoje</small></th><th>Projeção</th><th>vs ${rvSt.per==='dia'?'sem. passada':rvSt.per==='sem'?'sem. ant.':'mês ant.'}</th><th>Status</th><th>Falta</th><th>Precisa<small>por dia</small></th></tr></thead>`;
     const tReg = !G ? `<div><div class="rv-sec">Por regional</div><table class="rv-tb">${head('Regional')}<tbody>${regs.map(g=>{ const x = sumG(g); return rowT(g, x.t, x.rm, MODS.reduce((a,m)=>a+P[g][m],0)); }).join('')}<tr class="tot"><td>Total</td><td>${fI(T0)}</td><td>${fI(Rm0)}</td><td>${pc(Rm0,T0)}</td><td>${fI(esp(T0))}</td><td>${atual?fI(proj(Rm0)):'—'}</td><td>${dv(Rm0, modsT.reduce((a,x)=>a+x.p,0))}</td><td></td><td>${fI(Math.max(0,T0-Rm0))}</td><td>${atual?f1(rateNeed):'—'}</td></tr></tbody></table></div>` : '';
     const tMod = `<div><div class="rv-sec">Por modelo${G?' · '+G:''}</div><table class="rv-tb">${head('Modelo')}<tbody>${modsT.map(x=>rowT(x.m, x.t, x.r, x.p)).join('')}<tr class="tot"><td>Total</td><td>${fI(T0)}</td><td>${fI(Rm0)}</td><td>${pc(Rm0,T0)}</td><td>${fI(esp(T0))}</td><td>${atual?fI(proj(Rm0)):'—'}</td><td>${dv(Rm0, modsT.reduce((a,x)=>a+x.p,0))}</td><td></td><td>${fI(Math.max(0,T0-Rm0))}</td><td>${atual?f1(rateNeed):'—'}</td></tr></tbody></table></div>`;
     h += G ? tMod : `<div class="rv-two">${tReg}${tMod}</div>`;
@@ -5240,14 +5247,28 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         ${(G?[]:gb.filter(x=>x.gap).map(x=>`<tr><td><b>${x.g}</b></td><td>${fI(x.gap)}</td><td style="text-align:left"><span class="rv-gbar" style="width:${x.gap/gMax*100}%"></span></td></tr>`)).concat(gm.filter(x=>x.g).map(x=>`<tr><td>${x.m}</td><td>${fI(x.g)}</td><td style="text-align:left"><span class="rv-gbar" style="width:${x.g/gMax*100}%; background:#F59E0B"></span></td></tr>`)).join('') || '<tr><td colspan="3">Sem falta para a meta. 🎉</td></tr>'}</tbody></table></div>
         <div><div class="rv-sec">Próximos passos</div><div class="rv-act"><ol>${acts.map(a=>`<li>${a}</li>`).join('')}</ol></div>
           <div class="rv-notes" id="rv-notes" contenteditable="true" data-ph="✎ Clique para escrever comentários ou o plano de ação — aparece no PDF.">${notes.replace(/</g,'&lt;')}</div></div></div>`; }
-    // anexo: lojas
-    const LL = lojas.map(s=>({s, v:VL[s.code]||0, e:s.estoque_loja||0, t:s.transferencia||0})).sort((a,b)=>b.v-a.v);
-    const top = LL.filter(o=>o.v>0).slice(0,15), sv = LL.filter(o=>!o.v && o.e>0).sort((a,b)=>b.e-a.e).slice(0,15);
-    const prm = s=>s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'—';
-    h += `<div class="rv-pb"></div><div class="rv-two"><div><div class="rv-sec">Lojas que mais venderam${G?' · '+G:''}</div><table class="rv-tb"><thead><tr><th>Loja</th>${G?'':'<th>Reg.</th>'}<th>Promotor</th><th>Vendas</th><th>Estoque</th></tr></thead><tbody>${top.map(o=>`<tr><td>${o.s.name}</td>${G?'':`<td>${o.s.regional}</td>`}<td>${prm(o.s)}</td><td><b>${fI(o.v)}</b></td><td>${fI(o.e)}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</tbody></table></div>
-      <div><div class="rv-sec">Lojas sem venda com estoque${G?' · '+G:''}</div><table class="rv-tb"><thead><tr><th>Loja</th>${G?'':'<th>Reg.</th>'}<th>Promotor</th><th>Estoque</th><th>Trânsito</th></tr></thead><tbody>${sv.map(o=>`<tr><td>${o.s.name}</td>${G?'':`<td>${o.s.regional}</td>`}<td>${prm(o.s)}</td><td><b>${fI(o.e)}</b></td><td>${fI(o.t)}</td></tr>`).join('')||'<tr><td colspan="5">Nenhuma 🎉</td></tr>'}</tbody></table>${semVE.length>15?`<div class="rv-how">+ ${semVE.length-15} lojas nessa situação.</div>`:''}</div></div>`;
+    // loja a loja: venda por dia + estoque por modelo + situação (lojas próprias)
+    { const days = []; for(let d=ini; d<=fim; d=addD(d,1)) days.push(d);
+      const WD = ['dom','seg','ter','qua','qui','sex','sáb'], we = d=>{ const w = new Date(d+'T00:00:00Z').getUTCDay(); return w===0||w===6; };
+      const VD = {}; (DATA.devSales||[]).forEach(x=>{ if(!inR(x.d,ini,fim) || !isDv(x.p) || !stBy[x.k]) return; const o = VD[x.k] = VD[x.k]||{}; o[x.d] = (o[x.d]||0)+x.q; });
+      const mEst = MODS.filter(m=>modsT.some(x=>x.m===m));
+      const inCl = (st,m)=>(st.allowed_products||[]).some(p=>mOf(p)===m) || (MODEL_TO_PRODUCT && false);
+      const eM = (st,m)=>(st.products||[]).filter(o=>mOf(o.product)===m).reduce((a,o)=>a+(o.estoque||0),0);
+      const mxV = Math.max(1, ...lojas.map(st=>Math.max(0,...days.map(d=>(VD[st.code]||{})[d]||0))));
+      const cell = v=>{ if(!v) return '<td class="rvd-d z">·</td>'; const a = Math.min(1, v/mxV); return `<td class="rvd-d" style="background:rgba(218,41,28,${(0.15+a*0.6).toFixed(2)}); color:${a>0.5?'#fff':'#5E120B'}">${v}</td>`; };
+      const dHead = days.map(d=>`<th class="rvd-h${we(d)?' we':''}">${+d.slice(8,10)}<small>${WD[new Date(d+'T00:00:00Z').getUTCDay()]}</small></th>`).join('');
+      const sit = (v,e)=> v>0 ? '<span class="rv-p ok">vendendo</span>' : e>0 ? '<span class="rv-p low">sem venda com estoque</span>' : '<span class="rv-p nm">sem estoque</span>';
+      const blocks = (G?[G]:REGS).map(g=>{ const Lb = lojas.filter(st=>st.regional===g).map(st=>({st, v:days.reduce((a,d)=>a+((VD[st.code]||{})[d]||0),0), e:st.estoque_loja||0})).sort((a,b)=>b.v-a.v || b.e-a.e);
+        const tv = Lb.reduce((a,o)=>a+o.v,0), nV = Lb.filter(o=>o.v>0).length, nSE = Lb.filter(o=>!o.v && o.e>0).length, open = rvOpen.has(g) || !!G;
+        const rows = Lb.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="rvd-l"><b>${o.st.name}</b> <span class="muted">${o.st.code}</span>${o.st.core?' <span class="sd-core">CORE</span>':''}</td><td>${o.st.promotor==='FULL TIME'?'Full time':o.st.promotor==='PART TIME'?'Part time':'—'}</td>${days.map(d=>cell((VD[o.st.code]||{})[d]||0)).join('')}<td class="rvd-t"><b>${o.v}</b></td>${mEst.map(m=>inCl(o.st,m)?`<td class="rvd-e${eM(o.st,m)?'':' z'}">${eM(o.st,m)}</td>`:'<td class="rvd-e oc">fora do cluster</td>').join('')}<td class="rvd-e"><b>${o.e}</b></td><td>${sit(o.v,o.e)}</td></tr>`).join('');
+        const totD = days.map(d=>Lb.reduce((a,o)=>a+((VD[o.st.code]||{})[d]||0),0));
+        return `<div class="rv-br"><div class="rv-br-h" data-g="${g}"><b>${open?'▾':'▸'} ${g}</b><span><b>${fI(tv)}</b> un. vendidas · ${nV} de ${Lb.length} lojas com venda · <b style="color:#B91C1C">${nSE}</b> sem venda com estoque</span></div>
+          <div class="rv-br-b" style="${open?'':'display:none;'}"><table class="rvd-tb"><thead><tr><th>#</th><th class="rvd-l">Loja</th><th>Promotor</th>${dHead}<th>Total<small>vendas</small></th>${mEst.map(m=>`<th class="rvd-g">${m}<small>estoque</small></th>`).join('')}<th class="rvd-g">Estoque<small>total</small></th><th>Situação</th></tr></thead><tbody>${rows}
+          <tr class="tot"><td></td><td class="rvd-l">Total ${g}</td><td></td>${totD.map(v=>`<td>${v||''}</td>`).join('')}<td>${fI(tv)}</td>${mEst.map(m=>`<td>${fI(Lb.reduce((a,o)=>a+eM(o.st,m),0))}</td>`).join('')}<td>${fI(Lb.reduce((a,o)=>a+o.e,0))}</td><td></td></tr></tbody></table></div></div>`; }).join('');
+      h += `<div class="rv-sec rv-pb">Loja a loja · venda por dia${rvSt.per!=='dia'?` (${dd(ini)} a ${dd(fim)})`:''} e estoque</div><div class="rv-how" style="border:none; margin:0 0 8px; padding:0;">Aparelhos vendidos por dia em cada loja própria (sell-out), estoque em loja por modelo da meta e a situação no período. ${G?'':'Clique na regional para abrir as lojas — no PDF todas saem abertas.'}</div>${blocks}`; }
     h += `<div class="rv-how">Como ler: <b>Realizado</b> = ${FO?'ativações FOTA da Claro':'sell-out das lojas próprias + agente autorizado + e-commerce'} no período; <b>Meta</b> = planilha META da Claro${rvSt.per==='sem'?' × 7 ÷ dias do mês':''}; <b>Esperado</b> = meta proporcional aos dias corridos; <b>Status</b>: atingida · no ritmo (projeção ≥ meta) · atenção (80–99%) · abaixo. Lojas = lojas próprias (sell-out). Gerado em ${new Date().toLocaleDateString('pt-BR')}.</div>`;
     page.innerHTML = h;
+    page.querySelectorAll('.rv-br-h[data-g]').forEach(hh=>hh.onclick = ()=>{ const g = hh.dataset.g; rvOpen.has(g) ? rvOpen.delete(g) : rvOpen.add(g); renderRelClaro(); });
     const nt = document.getElementById('rv-notes'); if(nt) nt.oninput = ()=>{ try{ localStorage.setItem(`rvNotes_claro_${G||'BR'}_${rvSt.per}_${fim}`, nt.innerText); }catch(e){} };
     const hint = $('rv-hint'); hint.className = 'rv-hint'; hint.textContent = `${scope} · ${perLab} · até ${dd(fim)}`;
   }
