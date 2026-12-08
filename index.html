@@ -1489,6 +1489,15 @@
   .rj-mx .rj-mb{width:44px; margin-right:6px;} .rj-mx .rj-n{display:inline-block; min-width:40px; text-align:right;} .rj-mx .rj-n2{display:inline-block; min-width:30px; text-align:right;} .rj-mx td, .rj-mx th{padding:8px 7px !important; white-space:nowrap;} .rj-mx th{white-space:normal; line-height:1.25;} .rj-mx .rj-pie{width:14px; height:14px; margin-right:4px;}
   .rj-z{color:#D1D5DB;} .rj-mx td:nth-child(2), .rj-mx td:nth-child(3), .rj-mx td:nth-child(4){color:#6B7280;}
   .rj-lg{display:flex; gap:16px; justify-content:flex-end; font-size:11px; color:#6B7280; margin:0 4px 6px;} .rj-lg i{display:inline-block; width:10px; height:7px; border-radius:3px; margin-right:5px; vertical-align:middle;} .rj-lg i.e{background:#DA291C;} .rj-lg i.o{background:#9CA3AF;}
+  .rjs-g{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:12px;}
+  .rjs-c{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; background:#fff; display:flex; flex-direction:column; gap:4px;}
+  .rjs-c:first-child{border-color:#F5C6C1; background:#FFF8F7; box-shadow:inset 3px 0 0 #DA291C;}
+  .rjs-l{font-size:11px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.04em;}
+  .rjs-v{font-size:26px; font-weight:800; color:#111827; line-height:1.1;} .rjs-v small{font-size:13px; font-weight:600; color:#9CA3AF;}
+  .rjs-s{font-size:12px; color:#374151;} .rjs-f{font-size:11.5px; color:#6B7280; border-top:1px dashed #E5E7EB; padding-top:6px; margin-top:auto;}
+  .rjs-h{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:12.5px; color:#374151; background:#F9FAFB; border-radius:8px; padding:8px 12px;}
+  .rjs-h i{font-style:normal; font-weight:700;} .rjs-ok{color:#047857;} .rjs-bad{color:#B91C1C;} .rjs-e{color:#DA291C;}
+  @media (max-width:1100px){ .rjs-g{grid-template-columns:repeat(2,1fr);} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2599,6 +2608,7 @@
 
   <!-- ============ S&OE (reunião semanal com a Claro) ============ -->
   <div class="view" id="view-rj">
+    <div id="rj-top"></div>
     <div class="panel" id="sf-panel">
       <div class="panel-title">Claro · Sell-out, FOTA e equipe em loja</div>
       <div class="panel-note" id="sf-note"></div>
@@ -5829,6 +5839,34 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Modelo</th><th>Sell-out ${mLab}</th><th>vs ${pmLab}<small> mesmo período</small></th><th>Meta</th><th>Atingido</th><th>Estoque loja</th><th>Trânsito</th><th>CD</th><th>DoS</th><th>Ruptura</th></tr></thead><tbody>
       ${P.map(p=>{ const t = tr(p.product), r = (p.sales_30||0)/30, dos = r>0?Math.round(((p.store_stock||0)+t)/r):null, m = metaP(p.product);
         return `<tr><td><b>${SH(p.product)}</b></td><td><b>${fmtInt(p.sales_month||0)}</b></td><td>${chip(pc(p.sales_month||0,p.sales_month_prev||0))}</td><td>${m==null?'—':fmtInt(m)}</td><td>${m?atP((p.sales_month||0)/m):'—'}</td><td>${fmtInt(p.store_stock||0)}</td><td>${fmtInt(t)}</td><td>${fmtInt(p.cd_stock||0)}</td><td>${dos==null?'—':`<span class="sf-pill ${dos<30?'lo':dos>90?'':'hi'}">${dos} dias</span>`}</td><td>${p.n_stores_allowed?`<span class="sf-pill ${p.n_stores_zero/p.n_stores_allowed>=0.15?'lo':'hi'}">${pct(p.n_stores_zero,p.n_stores_allowed)}</span> <small class="rj-mu">${p.n_stores_zero}/${p.n_stores_allowed}</small>`:'—'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+    // 0) resumo "como estamos"
+    try{ const top = document.getElementById('rj-top'); if(top){
+      const cm = chM[0], soM = cm.l+cm.e+cm.b, soP = sum(SO,pm0,pm1), soPF = chM[1] ? chM[1].l+chM[1].e+chM[1].b : 0;
+      const proj = Math.round(soM/day*dim), foM = sum(FT,m0,REF), foP = sum(FT,pm0,pm1), stM = sum(ST,m0,REF), stP = sum(ST,pm0,pm1);
+      const atT = T.m ? T.o/T.m : null, ritmo = atT==null ? '' : atT>=expct ? '<span class="sf-pill hi">no ritmo</span>' : atT>=expct*0.8 ? '<span class="sf-pill">um pouco abaixo</span>' : '<span class="sf-pill lo">abaixo do ritmo</span>';
+      const ndT = T.m&&dRest ? Math.ceil(Math.max(0,(T.m-T.o)/dRest)) : null;
+      const pS = DATA.products.filter(x=>!PHASE_OUT_PRODUCTS.has(x.product) && !/BUDS|TWS/i.test(x.product));
+      const estL = pS.reduce((t,x)=>t+(x.store_stock||0),0), estC = pS.reduce((t,x)=>t+(x.cd_stock||0),0);
+      const v30 = stores.reduce((t,st)=>t+(st.products||[]).reduce((u,y)=>u+(!PHASE_OUT_PRODUCTS.has(y.product)&&!/BUDS|TWS/i.test(y.product)?(y.sales_30||0):0),0),0);
+      const dos = v30 ? Math.round(estL/(v30/30)) : null;
+      const zerL = stores.filter(st=>(st.allowed_products||[]).some(p=>!PHASE_OUT_PRODUCTS.has(p) && !/BUDS|TWS/i.test(p) && !(((st.products||[]).find(y=>y.product===p)||{}).estoque>0))).length;
+      const rk = R.filter(r=>r.m).map(r=>({rg:r.rg, a:r.o/r.m})).sort((a,b)=>b.a-a.a);
+      const pp = v=> v==null ? '—' : (Math.round(v*1000)/10).toLocaleString('pt-BR')+'%';
+      const card = (lab, big, sub, extra='')=>`<div class="rjs-c"><div class="rjs-l">${lab}</div><div class="rjs-v">${big}</div><div class="rjs-s">${sub}</div>${extra}</div>`;
+      const vsP = (a,b)=>`${chip(pc(a,b))} <span class="rj-mu">vs ${pmLab} mesmo período (${fmtInt(b)})</span>`;
+      const embS = (()=>{ const tE = QE.reduce((a,b)=>a+b,0), tO = QO.reduce((a,b)=>a+b,0); return tE+tO ? Math.round(tE/(tE+tO)*100) : 0; })();
+      top.innerHTML = `<div class="panel rjs"><div class="panel-title">Como estamos · ${mLab} até ${dd(REF)}</div>
+        <div class="panel-note">${day} de ${dim} dias do mês (${Math.round(expct*100)}%) · Claro, sem fones · Sell-out = lojas + e-commerce + B2B; somando o sell-through da revenda dá ${fmtInt(soM+stM)} un.</div>
+        <div class="rjs-g">
+          ${card('Sell-out do mês', fmtInt(soM)+' <small>un.</small>', vsP(soM,soP), `<div class="rjs-f">Projeção do mês <b>${fmtInt(proj)}</b> · ${pmLab} fechou ${fmtInt(soPF)}</div>`)}
+          ${card('Meta lojas próprias', pp(atT), `${fmtInt(T.o)} de ${fmtInt(T.m)} un. ${ritmo}`, `<div class="rjs-f">Precisa vender <b>${ndT==null?'—':fmtInt(ndT)}</b> un./dia até o fim do mês</div>`)}
+          ${card('FOTA (ativações)', fmtInt(foM)+' <small>un.</small>', vsP(foM,foP), `<div class="rjs-f">FOTA ÷ sell-out <b>${soM?Math.round(foM/soM*100)+'%':'—'}</b></div>`)}
+          ${card('Sell-through (revenda)', fmtInt(stM)+' <small>un.</small>', vsP(stM,stP), `<div class="rjs-f">Revenda compra em lotes · compare no fim do mês</div>`)}
+          ${card('Estoque', fmtInt(estL+estC)+' <small>un.</small>', `${fmtInt(estL)} em loja · ${fmtInt(estC)} no CD`, `<div class="rjs-f">Cobertura lojas <b>${dos==null?'—':dos+' dias'}</b> · <b>${zerL}</b> lojas com algum modelo zerado</div>`)}
+        </div>
+        <div class="rjs-h">${rk.length?`<span><i class="rjs-ok">Melhor regional:</i> <b>${rk[0].rg}</b> ${pp(rk[0].a)} da meta</span><span><i class="rjs-bad">Atenção:</i> <b>${rk[rk.length-1].rg}</b> ${pp(rk[rk.length-1].a)} da meta</span>`:''}<span><i class="rjs-e">Embaixadores:</i> <b>${nE}</b> lojas fazem <b>${embS}%</b> da venda (4 semanas)</span></div>
+      </div>`;
+    } }catch(e){ console.warn('rj-top', e); }
     host.innerHTML = regHtml + `<div class="rj-two">${embHtml}${chHtml}</div>` + prodHtml;
   }
 
