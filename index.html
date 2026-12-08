@@ -1958,6 +1958,16 @@
   @media (max-width:1250px){ .pz-g{grid-template-columns:minmax(240px,360px) minmax(0,1fr); gap:14px;} .pz-b{display:none;} table.pz-t th{letter-spacing:0; font-size:9.5px; white-space:normal;} table.pz-t td, table.pz-t th{padding:9px 5px;} .pz-bc span, .pz-bc b{min-width:0;} }
   .mg-row{grid-template-columns:1fr 1fr !important;} .mg-c.wide{grid-column:1/-1;} .mg-pj{margin-top:14px; padding-top:12px; border-top:1px dashed #E5DCDA;} .mg-pj b{font-size:22px !important;} .mg-main .mg-pj span{display:block;}
   .mg-c .mg-b{grid-template-columns:1fr 1.15fr;}
+  .bc{background:#fff; border:1px solid #E5DCDA; border-radius:14px; padding:16px 18px; border-top:4px solid var(--bc);}
+  .bc-h{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;} .bc-h b{font-size:15px; letter-spacing:.1em; text-transform:uppercase; color:var(--bc);} .bc-h small{display:block; font-size:11.5px; color:#6B7280; margin-top:2px;}
+  .bc-pill{font-size:11px; font-weight:800; padding:4px 10px; border-radius:20px; white-space:nowrap;} .bc-pill.ok{background:#DCF2E3; color:#0B6B33;} .bc-pill.mid{background:#FDF0D5; color:#8A5A00;} .bc-pill.bad{background:#FBE1DE; color:#A61B12;}
+  .bc-m{display:flex; justify-content:space-between; align-items:flex-end; margin-top:10px;} .bc-n b{font-size:40px; font-weight:800; color:#111827; line-height:1;} .bc-n span{font-size:13px; color:#4B5563; margin-left:6px;}
+  .bc-p{text-align:right;} .bc-p span{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:#8A8F98; font-weight:700;} .bc-p b{font-size:22px; font-weight:800; color:#374151;} .bc-p small{display:block; font-size:11px; color:#6B7280;}
+  .bc-bar{position:relative; height:12px; background:#F1EEEE; border-radius:6px; margin-top:12px; overflow:visible;} .bc-bar i{position:absolute; left:0; top:0; bottom:0; border-radius:6px;} .bc-bar i.pj{background:var(--bc); opacity:.18;} .bc-bar i.rl{background:var(--bc);} .bc-bar em{position:absolute; top:-4px; bottom:-4px; width:2px; background:#D97706;}
+  .bc-bl{display:flex; justify-content:space-between; font-size:11.5px; color:#4B5563; margin-top:5px;} .bc-bl b{color:#111827;}
+  .bc-ss{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;} .bc-s{background:#FAF8F8; border-radius:10px; padding:8px 10px;} .bc-s span{display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#8A8F98; font-weight:700;} .bc-s b{display:block; font-size:18px; font-weight:800;} .bc-s small{font-size:11px; color:#6B7280;}
+  .bc .mgp{color:#0B7A3B;} .bc .mgn{color:#C0231A;}
+  .bc-x{margin-top:10px; font-size:11.5px; color:#4B5563; background:#FFF7F6; border-radius:8px; padding:7px 10px;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7330,15 +7340,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const half = (lab, v, un, sub)=>`<div class="mg-h"><span>${lab}</span><div><b class="${cls(v)}">${pctT(v)}</b> ${un!=null?`<em class="${cls(v)}">${sgn(un)} un</em>`:''}</div><small>${sub}</small></div>`;
       const kpi = (lab, big, unit, sub, foot)=>`<div class="mg-k"><span>${lab}</span><b>${big}<small>${unit||''}</small></b><p>${sub}</p>${foot?`<div class="mg-f">${foot}</div>`:''}</div>`;
       const pSOf = sum(SOA,pm0,pmE), projS = Math.round(cSO/day*dim);
-      const bigCard = (tit, cur, prev, prevFull, pj)=>`<div class="mg-c"><div class="mg-t">${tit}</div><div class="mg-b">
-          <div class="mg-main"><span>${tit} ${mLab}/${REF.slice(2,4)}</span><b>${fmtInt(cur)}<small>un</small></b><p>dia 1 a ${day} de ${dim}</p>
-            <div class="mg-pj"><span>Projeção do mês</span><b>${fmtInt(pj)}<small>un</small></b><p>no ritmo de ${(Math.round(cur/day*10)/10).toLocaleString('pt-BR')} un/dia</p></div></div>
-          <div class="mg-side">${half('vs '+pmLab+' · mesmos dias', pct2(cur,prev), cur-prev, fmtInt(prev)+' un de 1 a '+day+'/'+pm0.slice(5,7))}
-            ${half('Projeção vs '+pmLab+' fechado', pct2(pj,prevFull), pj-prevFull, pmLab+' fechou '+fmtInt(prevFull)+' un')}
-            ${metaMes?half('Projeção vs meta', pct2(pj,metaMes), pj-metaMes, 'meta '+fmtInt(metaMes)+' un · até hoje '+Math.round(cur/Math.max(1,metaHoje)*100)+'% do esperado'):'<div class="mg-h"><span>Meta</span><small>sem meta no mês</small></div>'}</div></div></div>`;
+      const cSOx = cSO - cST, pSOx = pSO - pST;
+      const bigCard = (tit, sub, cur, prev, prevFull, pj, col, extra)=>{ const mt = metaMes, at = mt ? cur/mt : null, esp = day/dim, ok = at!=null && at >= esp*0.95, near = at!=null && at >= esp*0.8;
+        const pill = mt ? `<span class="bc-pill ${ok?'ok':near?'mid':'bad'}">${ok?'no ritmo da meta':near?'um pouco abaixo':'abaixo do ritmo'}</span>` : '';
+        const W = v=>Math.min(100, v*100);
+        const stat = (lab, v, sub2)=>`<div class="bc-s"><span>${lab}</span><b class="${v==null?'':v>=0?'mgp':'mgn'}">${pctT(v)}</b><small>${sub2}</small></div>`;
+        return `<div class="bc" style="--bc:${col}"><div class="bc-h"><div><b>${tit}</b><small>${sub}</small></div>${pill}</div>
+          <div class="bc-m"><div class="bc-n"><b>${fmtInt(cur)}</b><span>${mt?`de ${fmtInt(mt)} de meta`:'un.'}</span></div><div class="bc-p"><span>Projeção do mês</span><b>${fmtInt(pj)}</b><small>${mt?Math.round(pj/mt*100)+'% da meta':''}</small></div></div>
+          ${mt?`<div class="bc-bar"><i class="pj" style="width:${W(pj/mt)}%"></i><i class="rl" style="width:${W(at)}%"></i><em style="left:${W(esp)}%" title="esperado hoje"></em></div>
+          <div class="bc-bl"><span><b>${Math.round(at*100)}%</b> da meta feita</span><span>esperado hoje: <b>${Math.round(esp*100)}%</b> (${fmtInt(metaHoje)} un.)</span></div>`:''}
+          <div class="bc-ss">${stat(`vs ${pmLab} · 1 a ${day}`, pct2(cur,prev), `${sgn(cur-prev)} un · ${pmLab}: ${fmtInt(prev)}`)}${stat(`Projeção vs ${pmLab} fechado`, pct2(pj,prevFull), `${pmLab} fechou ${fmtInt(prevFull)}`)}${stat('Projeção vs meta', mt?pct2(pj,mt):null, mt?`${sgn(pj-mt)} un`:'sem meta')}</div>${extra||''}</div>`; };
       const mmHtml = `<div class="mg-row">
-        ${bigCard('FOTA', cFO, pFO, pFull, proj)}
-        ${bigCard('Sell-out', cSO, pSO, pSOf, projS)}
+        ${bigCard('FOTA', 'ativações · todos os canais · dia 1 a '+day+' de '+dim, cFO, pFO, pFull, proj, '#1F2937')}
+        ${bigCard('Sell-out', 'todos os canais · dia 1 a '+day+' de '+dim, cSO, pSO, pSOf, projS, '#C8102E', `<div class="bc-x">Sem o agente autorizado (compra em lotes): <b>${fmtInt(cSOx)}</b> un. · <b class="${pct2(cSOx,pSOx)>=0?'mgp':'mgn'}">${pctT(pct2(cSOx,pSOx))}</b> vs ${pmLab} (${fmtInt(pSOx)}). AA: ${fmtInt(cST)} contra ${fmtInt(pST)} em ${pmLab}.</div>`)}
         <div class="mg-c wide"><div class="mg-t">KPIs</div><div class="mg-kg">
           ${kpi('Lojas ativas', fmtInt(cA), '', `<strong>${Math.round(cA/Math.max(1,cluN)*100)}%</strong> das ${fmtInt(cluN)} lojas do cluster · ${fmtInt(pA)} nos mesmos dias de ${pmLab}`)}
           ${kpi('Produtividade', (Math.round(cPr*10)/10).toLocaleString('pt-BR'), ' un/loja', `<strong class="${cls(pct2(cPr,pPr))}">${pctT(pct2(cPr,pPr))}</strong> vs ${pmLab} (${(Math.round(pPr*10)/10).toLocaleString('pt-BR')})`)}
