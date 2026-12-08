@@ -5855,7 +5855,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const card = (lab, big, sub, extra='')=>`<div class="rjs-c"><div class="rjs-l">${lab}</div><div class="rjs-v">${big}</div><div class="rjs-s">${sub}</div>${extra}</div>`;
       const vsP = (a,b)=>`${chip(pc(a,b))} <span class="rj-mu">vs ${pmLab} mesmo período (${fmtInt(b)})</span>`;
       const embS = (()=>{ const tE = QE.reduce((a,b)=>a+b,0), tO = QO.reduce((a,b)=>a+b,0); return tE+tO ? Math.round(tE/(tE+tO)*100) : 0; })();
-      top.innerHTML = `<div class="panel rjs"><div class="panel-title">Como estamos · ${mLab} até ${dd(REF)}</div>
+      top.innerHTML = `<div class="panel rjs"><div class="panel-title">${["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][+REF.slice(5,7)-1]} · até ${dd(REF)}</div>
         <div class="panel-note">${day} de ${dim} dias do mês (${Math.round(expct*100)}%) · Claro, sem fones · Sell-out = lojas + e-commerce + B2B; somando o sell-through da revenda dá ${fmtInt(soM+stM)} un.</div>
         <div class="rjs-g">
           ${card('Sell-out do mês', fmtInt(soM)+' <small>un.</small>', vsP(soM,soP), `<div class="rjs-f">Projeção do mês <b>${fmtInt(proj)}</b> · ${pmLab} fechou ${fmtInt(soPF)}</div>`)}
