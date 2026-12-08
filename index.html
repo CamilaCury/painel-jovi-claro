@@ -1618,6 +1618,14 @@
   .pm-mt{display:flex; align-items:center; gap:8px; min-width:150px;} .pm-mt .mt-trk{height:8px;} .pm-mt > span{font-weight:800; min-width:42px; text-align:right;}
   .pm-x td{background:#FFFAF9; text-align:left; padding:10px 14px 14px;} .pm-xl{display:grid; grid-template-columns:1fr 1.3fr; gap:20px; white-space:normal;}
   .pm-zl{display:flex; flex-wrap:wrap; gap:5px;} .pm-zl span{font-size:11px; background:#FDECEA; color:#7F1D1D; border-radius:8px; padding:2px 8px;} .pm-zl small{color:#B91C1C; font-weight:700;}
+  .pd-h, .pd-r{display:grid; grid-template-columns:56px minmax(0,1.6fr) 130px 150px 120px; gap:14px; align-items:center;} .pd-h{font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.04em; padding:6px 4px; border-bottom:1px solid #E5E7EB; margin-top:8px;}
+  .pd-r{padding:9px 4px; border-bottom:1px solid #F1F1F3; font-size:12.5px;} .pd-r:last-child{border-bottom:0;} .pd-r small{color:#9CA3AF;}
+  .pd-cg{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:10px;} .pd-c{border:1px solid #E5E7EB; border-radius:10px; padding:10px 12px;}
+  .pd-cr{display:grid; grid-template-columns:1fr 40px; grid-template-areas:"l l" "t v" "s s"; gap:3px 10px; padding:7px 0; border-bottom:1px dashed #F1F1F3; font-size:12.5px;} .pd-cr:last-child{border-bottom:0;}
+  .pd-cr > span:first-child{grid-area:l; font-weight:700;} .pd-cr > span small{color:#9CA3AF; font-weight:500;} .pd-cr .mt-trk{grid-area:t; align-self:center; height:9px;} .pd-cr > b{grid-area:v; text-align:right;} .pd-cr > small{grid-area:s; font-size:11px; color:#6B7280;}
+  .pd-d{margin-top:10px;} .pd-dr{display:grid; grid-template-columns:80px 1fr 36px 70px; gap:10px; align-items:center; padding:5px 0; font-size:12.5px;} .pd-dr small{color:#9CA3AF; font-size:11px;}
+  .pd-db{display:flex; flex-direction:column; gap:3px;} .pd-db i{display:block; height:8px; border-radius:4px;} .pd-db i.c{background:#DA291C;} .pd-db i.p{background:#9CA3AF;}
+  .pd-lp{margin-top:8px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1791,7 +1799,7 @@
         <button class="tab-btn" data-view="produtividade">Produtividade (un./loja)</button>
         <button class="tab-btn" data-view="jovimensal">Lojas por Mês</button>
         <button class="tab-btn" data-view="jovisemanal">Lojas por Semana</button>
-        <button class="tab-btn" data-view="monitoramento">Lojas em Alta</button>
+        <button class="tab-btn" data-view="monitoramento" style="display:none;">Lojas em Alta</button>
         <button class="tab-btn" data-view="lojascore">Lojas Core</button>
         <button class="tab-btn" data-view="promotores">Promotores</button><button class="tab-btn" data-view="embaixadores">Embaixadores</button>
         <button class="tab-btn" data-view="acessorios">Acessórios</button>
@@ -2232,7 +2240,8 @@
 
   <!-- ============ PRODUCTIVITY ============ -->
   <div class="view" id="view-produtividade">
-    <div class="panel">
+    <div id="pd-extra"></div>
+    <div class="panel" style="display:none;">
       <div class="panel-head">
         <div>
           <div class="panel-title">Produtividade ao longo do tempo</div>
@@ -2246,7 +2255,7 @@
       <div class="chart-box-lg" style="height:260px;"><canvas id="chart-prod-time"></canvas></div>
     </div>
 
-    <div class="grid-2" style="margin-top:14px;">
+    <div class="grid-2" style="margin-top:14px; display:none;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Produtividade por regional</div></div>
         <div class="panel-note">Últimos 30 dias, em unidades por loja ativa. A linha vertical é a média da rede — as barras mais escuras estão acima da média, as mais claras abaixo. O número cinza é quantas lojas estão ativas em cada regional.</div>
@@ -2265,7 +2274,7 @@
       </div>
     </div>
 
-    <div class="grid-2" style="margin-top:14px;">
+    <div class="grid-2" style="margin-top:14px; display:none;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Maior alta</div></div>
         <div class="panel-note">Últimos 30 dias vs. os 30 anteriores. Só lojas que venderam mais de 10 unidades na janela anterior, pra um pulo de 1 pra 4 não liderar a lista.</div>
@@ -4770,6 +4779,68 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return `<tr class="${r.total?'tot':''}${r.muted?' mu':''}"><td class="l">${r.name}</td><td class="sp">${spark(v, r.total?'#111827':col)}</td>${v.map((q,i)=>{ const p = i ? pc(q,v[i-1]) : undefined, a = q/mx;
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
   }
+  // ---- Produtividade (un. por loja ativa) ----
+  let pdWin = 'mes';
+  function renderProdExtras(){
+    const host = document.getElementById('pd-extra'); if(!host) return;
+    const REF = DATA.meta.reference_date, day = +REF.slice(8,10);
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const m0 = REF.slice(0,8)+'01', pm0 = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-2, 1)).toISOString().slice(0,10), pm1 = addD(pm0, day-1);
+    const W = pdWin==='mes' ? {a:m0, b:REF, pa:pm0, pb:pm1, lab:`${MN[+REF.slice(5,7)-1]} até ${dd(REF)}`, plab:`${MN[+pm0.slice(5,7)-1]} (dia 1–${day})`}
+      : {a:addD(REF,-29), b:REF, pa:addD(REF,-59), pb:addD(REF,-30), lab:'últimos 30 dias', plab:'30 dias anteriores'};
+    const REGS = ['SP','SE','S','NE','N','MW'];
+    const stores = DATA.stores.filter(s=>!s.fechada), stBy = {}; stores.forEach(s=>stBy[s.code]=s);
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const dev = (DATA.devSales||[]).filter(x=>stBy[x.k] && isDv(x.p) && x.d<=REF);
+    const per = (a,b)=>{ const o = {}; dev.forEach(x=>{ if(x.d>=a && x.d<=b) o[x.k]=(o[x.k]||0)+x.q; }); return o; };
+    const C = per(W.a,W.b), P = per(W.pa,W.pb);
+    const grp = (L, src)=>{ const act = L.filter(st=>(src[st.code]||0)>0), u = L.reduce((a,st)=>a+(src[st.code]||0),0); return {n:L.length, act:act.length, u, prod: act.length ? u/act.length : 0}; };
+    const net = grp(stores,C), netP = grp(stores,P);
+    const f1 = v=> (Math.round(v*10)/10).toFixed(1).replace('.',',');
+    const pcv = (a,b)=> b>0 ? Math.round((a/b-1)*100) : (a>0?null:0);
+    const chp = (a,b)=>{ const v = pcv(a,b); return v===null ? '<span class="jr-p up">novo</span>' : v===0 ? '<span class="jr-p">=</span>' : `<span class="jr-p ${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v}%</span>`; };
+    const panel = (t, note, body, st)=>`<div class="panel" style="margin-top:14px;${st||''}"><div class="panel-head"><div><div class="panel-title">${t}</div><div class="panel-note">${note}</div></div></div>${body}</div>`;
+    let html = `<div class="pm-fb"><span>Período</span><button type="button" data-pw="mes" class="${pdWin==='mes'?'on':''}">Mês atual</button><button type="button" data-pw="30" class="${pdWin==='30'?'on':''}">Últimos 30 dias</button><em>${W.lab} contra ${W.plab} · lojas próprias · produtividade = unidades ÷ lojas que venderam</em></div>`;
+    // KPIs
+    html += `<div class="mt-top" style="grid-template-columns:repeat(4,1fr); margin-top:12px;">
+      <div><span>Produtividade da rede</span><b>${f1(net.prod)} <small style="font-size:13px;">un./loja</small></b><small>${chp(net.prod,netP.prod)} vs ${f1(netP.prod)}</small></div>
+      <div><span>Lojas que venderam</span><b>${fmtInt(net.act)} <small style="font-size:13px;">de ${fmtInt(net.n)}</small></b><small>${Math.round(net.act/Math.max(1,net.n)*100)}% da rede · antes ${fmtInt(netP.act)}</small></div>
+      <div><span>Unidades</span><b>${fmtInt(net.u)}</b><small>${chp(net.u,netP.u)} vs ${fmtInt(netP.u)}</small></div>
+      <div><span>Lojas sem venda</span><b>${fmtInt(net.n-net.act)}</b><small>antes ${fmtInt(netP.n-netP.act)}</small></div></div>`;
+    // 1) semana a semana (barras + tendência)
+    { const WK = []; for(let i=7;i>=0;i--){ const b = addD(REF,-7*i), a = addD(b,-6); WK.push({a,b}); }
+      const V = WK.map(w=>grp(stores, per(w.a,w.b))), mx = Math.max(0.1,...V.map(v=>v.prod)), n = V.length, H = 220, TOP = 44, LAB = 30, BA = H-TOP-LAB;
+      const pts = V.map((v,i)=>({x:(i+0.5)/n*100, y:TOP+BA*(1-v.prod/mx)}));
+      const gp = (a,b)=>{ if(!b) return '<span class="mvb-p">—</span>'; const d = Math.round((a-b)/b*100); return `<span class="mvb-p ${d>=0?'up':'dn'}">${d>=0?'▲ +':'▼ '}${Math.abs(d)}%</span>`; };
+      html += panel('Produtividade semana a semana', 'Unidades por loja que vendeu, em semanas de 7 dias terminando no último dia com venda. Embaixo, quantas lojas venderam na semana.',
+        `<div class="mvb-wrap"><div class="mvb-cols" style="height:${H}px;">${V.map((v,i)=>`<div class="mvb-c"><div class="mvb-top" style="height:${TOP}px;"><b>${f1(v.prod)}</b>${i?gp(v.prod,V[i-1].prod):'<span class="mvb-p">—</span>'}</div><div class="mvb-bar"><i style="height:${(v.prod/mx*100).toFixed(1)}%"></i></div><div class="mvb-l" style="height:${LAB}px; line-height:1.15;">${dd(WK[i].a)}–${dd(WK[i].b)}<br><small style="color:#9CA3AF; font-weight:500;">${v.act} lojas · ${v.u} un.</small></div></div>`).join('')}</div>
+        <svg class="mvb-tr" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px;"><polyline points="${pts.map(p=>p.x.toFixed(2)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#111827" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${pts.map(p=>`<span class="mvb-dot" style="left:${p.x}%; top:${p.y}px;"></span>`).join('')}</div>`); }
+    // 2) por regional
+    { const RR = REGS.map(g=>{ const L = stores.filter(st=>st.regional===g); return {g, c:grp(L,C), p:grp(L,P)}; }).sort((a,b)=>b.c.prod-a.c.prod), mx = Math.max(0.1,...RR.map(r=>r.c.prod));
+      html += panel(`Produtividade por regional · ${W.lab}`, `Barra = unidades por loja que vendeu. A linha preta é a média da rede (${f1(net.prod)}).`,
+        `<div class="pd-h"><span>Regional</span><span>Un. por loja que vendeu</span><span>vs ${W.plab}</span><span>Lojas que venderam</span><span>Unidades</span></div>` + RR.map(r=>`<div class="pd-r"><b>${r.g}</b><div class="mt-b"><div class="mt-trk"><i style="width:${(r.c.prod/mx*100).toFixed(1)}%; background:${r.c.prod>=net.prod?'#DA291C':'#F2A29B'}"></i><span class="mt-ex" style="left:${(net.prod/mx*100).toFixed(1)}%"></span></div><em>${f1(r.c.prod)}</em></div><span>${chp(r.c.prod,r.p.prod)} <small>${f1(r.p.prod)}</small></span><span><b>${r.c.act}</b> <small>de ${r.c.n} (${Math.round(r.c.act/Math.max(1,r.c.n)*100)}%)</small></span><span><b>${fmtInt(r.c.u)}</b> <small>antes ${fmtInt(r.p.u)}</small></span></div>`).join('')); }
+    // 3) cortes: promotor, embaixador, core
+    { const cut = (lab, L)=>({lab, c:grp(L,C), p:grp(L,P)});
+      const CUT = [['Promotor', [cut('Full time', stores.filter(s=>s.promotor==='FULL TIME')), cut('Part time', stores.filter(s=>s.promotor==='PART TIME')), cut('Sem promotor', stores.filter(s=>s.promotor!=='FULL TIME' && s.promotor!=='PART TIME'))]],
+        ['Embaixador', [cut('Com embaixador', stores.filter(s=>s.embaixador)), cut('Sem embaixador', stores.filter(s=>!s.embaixador))]],
+        ['Loja Core', [cut('Core', stores.filter(s=>s.core)), cut('Não core', stores.filter(s=>!s.core))]]];
+      const mx = Math.max(0.1,...CUT.flatMap(([,L])=>L.map(x=>x.c.prod)));
+      html += panel(`O que faz a loja vender mais · ${W.lab}`, 'Produtividade (un. por loja que vendeu) e % de lojas que venderam, por tipo de loja.',
+        `<div class="pd-cg">${CUT.map(([t,L])=>`<div class="pd-c"><div class="jr-slh">${t}</div>${L.map(x=>`<div class="pd-cr"><span>${x.lab} <small>${x.c.n} lojas</small></span><div class="mt-trk"><i style="width:${(x.c.prod/mx*100).toFixed(1)}%; background:#DA291C"></i><span class="mt-ex" style="left:${(net.prod/mx*100).toFixed(1)}%"></span></div><b>${f1(x.c.prod)}</b><small>${Math.round(x.c.act/Math.max(1,x.c.n)*100)}% venderam · ${chp(x.c.prod,x.p.prod)}</small></div>`).join('')}</div>`).join('')}</div>`); }
+    // 4) distribuição das lojas
+    { const F = [['Sem venda',0,0],['1–2 un.',1,2],['3–5 un.',3,5],['6–10 un.',6,10],['11–20 un.',11,20],['21+ un.',21,1e9]];
+      const cnt = src=>F.map(([,a,b])=>stores.filter(st=>{ const q = src[st.code]||0; return q>=a && q<=b; }));
+      const FC = cnt(C), FP = cnt(P), mx = Math.max(1,...FC.map(l=>l.length),...FP.map(l=>l.length));
+      const lowP = stores.filter(st=>st.promotor==='FULL TIME' && (C[st.code]||0)<=2).sort((a,b)=>(C[a.code]||0)-(C[b.code]||0));
+      html += `<div class="grid-2" style="margin-top:14px;">` + panel(`Como as lojas se distribuem · ${W.lab}`, `Quantas lojas em cada faixa de venda, contra ${W.plab}.`,
+        `<div class="pd-d">${F.map(([l],i)=>`<div class="pd-dr"><span>${l}</span><div class="pd-db"><i class="c" style="width:${(FC[i].length/mx*100).toFixed(1)}%"></i><i class="p" style="width:${(FP[i].length/mx*100).toFixed(1)}%"></i></div><b>${FC[i].length}</b><small>antes ${FP[i].length}</small></div>`).join('')}<div class="fo-l" style="margin-top:8px;"><span><i class="f"></i>${W.lab}</span><span><i class="s"></i>${W.plab}</span></div></div>`, 'margin-top:0;')
+        + panel(`Promotor full time vendendo pouco · ${W.lab}`, `Lojas com promotor full time e até 2 un. no período (${lowP.length} lojas) — onde vale olhar estoque e execução.`,
+        `<div class="pd-lp">${lowP.slice(0,15).map(st=>{ const lin = (st.products||[]).filter(y=>!PHASE_OUT_PRODUCTS.has(y.product) && isDv(y.product)), est = lin.reduce((a,y)=>a+(y.estoque||0),0);
+          return `<div class="gl-r" style="grid-template-columns:minmax(0,1fr) 44px 70px 90px;"><div class="gl-s"><b>${st.name}</b><small>${st.code}${st.embaixador?' · embaixador':''}</small></div><span class="ex-mu">${st.regional}</span><span><b>${C[st.code]||0}</b> <small class="ex-mu">antes ${P[st.code]||0}</small></span><span>${est?`estoque ${est}`:'<span class="ex-c r">sem estoque</span>'}</span></div>`; }).join('') || '<div class="ex-mu" style="padding:14px;">Nenhuma loja.</div>'}${lowP.length>15?`<div class="ex-mu" style="padding:6px 2px;">+${lowP.length-15} lojas</div>`:''}</div>`, 'margin-top:0;') + `</div>`; }
+    host.innerHTML = html;
+    host.querySelectorAll('[data-pw]').forEach(b=>b.onclick = ()=>{ pdWin = b.dataset.pw; renderProdExtras(); });
+  }
   // ---- Por Modelo: meta, cartões, lançamentos, lojas sem o modelo, mês a mês ----
   let pmReg = '', pmMod = '', pmOpen = null;
   function renderPorModeloExtras(){
@@ -5838,7 +5909,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const G = [
       ['Visão Geral', ['overview']],
       ['Reunião', ['rj','soe','rgv']],
-      ['Vendas', ['lojas','mensal','cmpmes','jovimensal','jovisemanal','produtos','produtividade','monitoramento','lojascore','promotores','embaixadores']],
+      ['Vendas', ['lojas','mensal','cmpmes','jovimensal','jovisemanal','produtos','produtividade','lojascore','promotores','embaixadores']],
       ['Ruptura', ['clustermodelo','rupevol','vendaperdida']],
       ['Estoque', ['estoquemodelo','detalhelojas','estcore','estparado','clustererrado','abastecimento','cd','acessorios']],
       ['Regionais', ['regional','branchview']],
@@ -9406,6 +9477,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     return monthEntry.activeStores || 0;
   }
   function renderProductivity(stores){
+    try{ renderProdExtras(); }catch(e){ console.warn('pd-extra', e); }
     // Productivity over time — semanal (barra + média móvel 30d) ou mensal (venda / lojas ativas
     // naquele mês), pra ver a evolução mês a mês igual pedido — chaveado pelo toggle Semana/Mês.
     if(prodTimeRange==='month'){
