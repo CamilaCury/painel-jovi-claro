@@ -1677,6 +1677,10 @@
   .rlm-bar{display:inline-block; position:relative; width:90px; height:8px; background:#F3F4F6; border-radius:4px; vertical-align:middle; margin-right:8px;} .rlm-bar i{display:block; height:100%; background:#DA291C; border-radius:4px;} .rlm-bar em{position:absolute; top:-3px; bottom:-3px; width:2px; background:#111827;}
   .rlm-s{font-size:11px; font-weight:800; border-radius:10px; padding:2px 9px;} .rlm-s.ok{background:#E7F6EE; color:#047857;} .rlm-s.mid{background:#FEF3C7; color:#92400E;} .rlm-s.bad{background:#FDECEA; color:#B91C1C;}
   .rlm-n{font-size:11.5px; color:#6B7280; margin-top:10px;}
+  .vpa{margin-top:12px; border:1px solid #F5C6C1; border-radius:12px; background:#FFFAF9; padding:12px 14px;} .vpa-h{font-size:13px; color:#374151; line-height:1.5;} .vpa-h span{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:#A81F14; border-radius:6px; padding:2px 8px; margin-right:8px;} .vpa-h b{color:#7A170E;}
+  .vpa-t{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px;} .vpa-t th{font-size:10.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.04em; text-align:center; padding:6px 8px; border-bottom:1px solid #F1D5D1;} .vpa-t th:first-child, .vpa-t td:first-child{text-align:left;}
+  .vpa-t td{text-align:center; padding:7px 8px; border-bottom:1px solid #F7E3E0;} .vpa-t small{color:#9CA3AF;} .vpa-b{display:inline-block; width:70px; height:7px; background:#F3F4F6; border-radius:4px; overflow:hidden; margin-right:6px; vertical-align:middle;} .vpa-b i{display:block; height:100%; background:#DA291C;}
+  .vpa-ok{font-size:11px; font-weight:700; background:#E7F6EE; color:#047857; border-radius:8px; padding:1px 8px;} .vpa-no{font-size:11px; font-weight:700; background:#FDECEA; color:#B91C1C; border-radius:8px; padding:1px 8px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2681,6 +2685,7 @@
         </div>
       </div>
       <div class="kpi-strip" id="vp-kpis" style="grid-template-columns:repeat(6,1fr); margin:4px 0 0;"></div>
+      <div id="vp-acao"></div>
     </div>
 
     <div class="panel" style="margin-top:14px;">
@@ -2698,10 +2703,10 @@
         <div class="pr-ctrl"><label>Regional <select id="vp-regsel" class="aa-sel"><option value="">Todas</option><option>SP</option><option>SE</option><option>S</option><option>NE</option><option>N</option><option>MW</option></select></label>
           <input type="text" id="vp-search" class="aa-sel" placeholder="Buscar loja..." style="width:170px;"><button type="button" class="btn-toggle" id="vp-csv">Exportar Excel (CSV)</button></div>
       </div>
-      <div class="vp-two">
+      <div class="vp-two" style="grid-template-columns:minmax(0,720px);">
         <div><div class="vp-sub">Resumo por regional</div>
           <table class="vp-tb"><thead><tr><th>Regional</th><th>Lojas com perda</th><th>Venda real (un.)</th><th>Venda perdida (un.)</th><th>% perda</th></tr></thead><tbody id="vp-regt-b"></tbody></table></div>
-        <div><div class="vp-sub">Lojas</div>
+        <div style="display:none;"><div class="vp-sub">Lojas</div>
           <div class="table-scroll" style="max-height:560px;"><table class="vp-tb" id="vp-lojas"><thead><tr><th>#</th><th>Loja</th><th>Regional</th><th>Modelos que faltaram</th><th>Dias sem estoque</th><th>Venda real (un.)</th><th title="Aparelhos que a loja deixou de vender por estar sem estoque (estimativa)">Venda perdida (un.)</th><th>% perda</th><th title="Situação do estoque na loja na última base recebida">Situação hoje</th></tr></thead><tbody id="vp-lojas-b"></tbody></table></div></div>
       </div>
     </div>
@@ -8072,6 +8077,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + kpi('Modelos zerados nas lojas / dia', f1(idx.reduce((a,i)=>a+byDay[i].zero,0)/Math.max(1,idx.length)), `de ${fmtInt(pairs.length)} modelos do cluster nas lojas`)
       + kpi('Lojas que perderam venda', fmtInt(lojasAfet), `de ${stores.length} lojas`)
       + kpi('Modelo que mais perdeu', topM?topM[0].replace('JOVI ',''):'—', topM?`${fmtInt(topM[1].lost)} un. perdidas`:'');
+    { const box = document.getElementById('vp-acao'); if(box){
+        const cdR = (g,p)=>{ const rg = DATA.regionals.find(q=>q.regional===g); return rg && rg.cd_stock_by_product ? (rg.cd_stock_by_product[p]||0) : 0; };
+        const zH = zeroHoje.filter(x=>inReg(x));
+        const A = Object.entries(byModel).filter(([,m])=>m.lost>0.5).sort((a,b)=>b[1].lost-a[1].lost).map(([p,m])=>{ const Z = zH.filter(x=>x.p===p), comCD = Z.filter(x=>cdR(x.s.regional,p)>0);
+          return {p, lost:m.lost, sh: totLost ? m.lost/totLost : 0, z:Z.length, cd:comCD.length, rec: Z.reduce((a,x)=>a+x.rate*7,0), recCD: comCD.reduce((a,x)=>a+x.rate*7,0)}; });
+        const top = A[0];
+        box.innerHTML = !A.length ? '' : `<div class="vpa"><div class="vpa-h"><span>O que fazer</span>${top?`<b>${top.p.replace('JOVI ','')} é ${Math.round(top.sh*100)}% da venda perdida.</b> Hoje ${top.z} lojas do cluster estão zeradas nesse modelo; ${top.cd} delas são de regionais com o modelo no CD. Repor essas lojas recupera ~<b>${f1(top.recCD)} un. por semana</b>.`:''}</div>
+          <table class="vpa-t"><thead><tr><th>Modelo</th><th>Venda perdida</th><th>% da perda</th><th>Lojas zeradas hoje</th><th>…com estoque no CD da regional</th><th>Recupera por semana se repor</th></tr></thead><tbody>
+          ${A.map(x=>`<tr><td><b>${x.p.replace('JOVI ','').replace(' 5G','')}</b></td><td><b>${f1(x.lost)}</b> un.</td><td><div class="vpa-b"><i style="width:${Math.round(x.sh*100)}%"></i></div>${Math.round(x.sh*100)}%</td><td>${x.z}</td><td>${x.cd?`<span class="vpa-ok">${x.cd} lojas</span>`:'<span class="vpa-no">CD sem estoque</span>'}</td><td><b>~${f1(x.recCD)}</b> un.${x.rec>x.recCD+0.05?` <small>(~${f1(x.rec)} se o CD tivesse para todas)</small>`:''}</td></tr>`).join('')}</tbody></table></div>`; } }
     // calendário: lojas × dias do período, quantos modelos do cluster zerados em cada dia
     { const cb = document.getElementById('vp-cal'); if(cb){
       const q = (document.getElementById('vp-search').value||'').trim().toUpperCase();
@@ -8125,7 +8139,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const allW = [...new Set(days.filter(d=>inPerBase(d)).map(d=>wkIni(d)))].sort().reverse();
     document.getElementById('vp-week').innerHTML = '<option value="">Todas as semanas</option>' + allW.map(w=>{ const nD = days.filter(d=>wkIni(d)===w).length; return `<option value="${w}"${w===vpWeek?' selected':''}>W${isoWeekLabel(w).slice(1)} · ${dd(w)} a ${dd(addD(w,6))}${nD<7?' (parcial)':''}</option>`; }).join('');
     document.getElementById('vp-per').disabled = !!(vpWeek || vpMonth);
-    document.getElementById('vp-tit-lojas').innerHTML = vpWeek ? `Perda por loja · <span style="color:#B3261E;">W${isoWeekLabel(vpWeek).slice(1)}</span> <span class="muted" style="font-weight:500;">(${dd(vpWeek)} a ${dd(addD(vpWeek,6))})</span>` : vpMonth ? `Perda por loja · <span style="color:#B3261E;">${MESN[+vpMonth.slice(5,7)-1]}/${vpMonth.slice(0,4)}</span>` : 'Perda por loja · todo o período';
+    document.getElementById('vp-tit-lojas').innerHTML = vpWeek ? `Perda por regional · <span style="color:#B3261E;">W${isoWeekLabel(vpWeek).slice(1)}</span> <span class="muted" style="font-weight:500;">(${dd(vpWeek)} a ${dd(addD(vpWeek,6))})</span>` : vpMonth ? `Perda por regional · <span style="color:#B3261E;">${MESN[+vpMonth.slice(5,7)-1]}/${vpMonth.slice(0,4)}</span>` : 'Perda por regional · todo o período';
     // modelo e regional
     const hb = (rows)=>{ const mx=Math.max(1,...rows.map(r=>r.lost)); return rows.map(r=>{ const p=pv(r.lost,r.real); return `<div class="vp-hb"><div class="vp-hb-l"><b>${r.n}</b><small>${r.sub}</small></div>
         <div class="vp-hb-t"><i style="width:${Math.max(2,r.lost/mx*100)}%"></i><span>${f1(r.lost)} un.</span></div><span class="vp-pill vp-${sev(p)}">${f1(p)}%</span><span class="vp-hb-x">${r.x}</span></div>`; }).join(''); };
