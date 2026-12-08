@@ -7338,33 +7338,32 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const mxY = Math.max(1,...Y.map(r=>Math.max(r.cur?r.so/day*dim:r.so, r.cur?r.fo/day*dim:r.fo)));
       const yb = (v,c,pj)=>`<div class="yy-b"><i class="${c}" style="width:${v/mxY*100}%"></i>${pj&&pj>v?`<i class="${c} pj" style="width:${pj/mxY*100}%"></i>`:''}</div>`;
       // gráfico em linha: sell-out × FOTA mês a mês, com projeção do mês atual e meta
-      const lineHtml = (()=>{ const W = 1100, H = 320, pl = 50, pr = 110, pt = 30, pb = 34, n = 12;
+      const lineHtml = (()=>{ const W = 1100, H = 300, pl = 54, pr = 175, pt = 20, pb = 30, n = 12;
         const proj = r=> r.cur ? Math.round(r.so/day*dim) : r.so, projF = r=> r.cur ? Math.round(r.fo/day*dim) : r.fo;
-        const mx = Math.max(1, ...Y.map(r=>Math.max(proj(r), projF(r), r.mt||0, r.si + (r.cur?siTr:0))))*1.12;
-        const X = i=>pl + i*(W-pl-pr)/(n-1), Yv = v=>pt + (1-v/mx)*(H-pt-pb);
+        const mx = Math.max(1, ...Y.map(r=>Math.max(proj(r), projF(r), r.mt||0, r.si + (r.cur?siTr:0))))*1.08;
+        const bw = (W-pl-pr)/n, X = i=>pl + bw*i + bw/2, Yv = v=>pt + (1-v/mx)*(H-pt-pb);
         const idx = r=>+r.k.slice(5,7)-1, done = Y.filter(r=>!r.cur), cur = Y.find(r=>r.cur), lastD = done[done.length-1];
-        const path = (arr,f)=>arr.map((r,i)=>`${i?'L':'M'}${X(idx(r)).toFixed(1)},${Yv(f(r)).toFixed(1)}`).join(' ');
         const step = (()=>{ const r = mx/4, m = Math.pow(10, Math.floor(Math.log10(r))); return Math.ceil(r/m)*m; })();
-        const grid = [0,1,2,3,4].map(i=>i*step).filter(v=>v<=mx);
         let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
-        g += grid.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#EFEFEF"/><text x="${pl-8}" y="${Yv(v)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(v)}</text>`).join('');
-        g += MN.map((m,i)=>`<text x="${X(i)}" y="${H-10}" font-size="11.5" fill="${cur&&i===idx(cur)?'#C8102E':'#6B7280'}" font-weight="${cur&&i===idx(cur)?800:500}" text-anchor="middle">${m}</text>`).join('');
+        g += [0,1,2,3,4].map(i=>i*step).filter(v=>v<=mx).map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#F0F0F0"/><text x="${pl-10}" y="${Yv(v)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(v)}</text>`).join('');
+        // sell-in em barras
+        Y.forEach(r=>{ const x = X(idx(r)) - bw*0.3, w = bw*0.6;
+          if(r.si) g += `<rect x="${x}" y="${Yv(r.si)}" width="${w}" height="${Yv(0)-Yv(r.si)}" rx="3" fill="#B6DDE5"><title>Sell-in ${MN[idx(r)]}: ${fmtInt(r.si)} un. entregues</title></rect>`;
+          if(r.cur && siTr) g += `<rect x="${x}" y="${Yv(r.si+siTr)}" width="${w}" height="${Yv(r.si)-Yv(r.si+siTr)}" rx="3" fill="none" stroke="#7FBFCC" stroke-dasharray="4 3"><title>Em trânsito: ${fmtInt(siTr)} un.</title></rect>`; });
+        g += Y.map((r,i)=>`<text x="${X(i)}" y="${H-8}" font-size="12" fill="${r.cur?'#C8102E':'#6B7280'}" font-weight="${r.cur?800:500}" text-anchor="middle">${MN[i]}</text>`).join('');
         // metas
-        Y.filter(r=>r.mt).forEach(r=>{ const x = X(idx(r)), y = Yv(r.mt); g += `<line x1="${x-18}" x2="${x+18}" y1="${y}" y2="${y}" stroke="#B45309" stroke-width="3"><title>meta ${fmtInt(r.mt)}</title></line><text x="${x-22}" y="${y+4}" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="4">meta ${fmtInt(r.mt)}</text>`; });
-        const line = (f,pf,col,lab,dy)=>{ let h = `<path d="${path(done,f)}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
-          if(cur && lastD){ h += `<path d="M${X(idx(lastD))},${Yv(f(lastD))} L${X(idx(cur))},${Yv(pf(cur))}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-            h += `<circle cx="${X(idx(cur))}" cy="${Yv(pf(cur))}" r="5" fill="#fff" stroke="${col}" stroke-width="2.5"><title>${lab}: ${fmtInt(f(cur))} até ${dd(REF)} · projeção ${fmtInt(pf(cur))}</title></circle>`;
-            h += `<text x="${X(idx(cur))+10}" y="${Yv(pf(cur))+4}" font-size="11.5" font-weight="800" fill="${col}">${fmtInt(pf(cur))} proj.</text>`; }
-          h += done.map(r=>{ const hi = f(r) >= (lab==='Sell-out' ? r.fo : r.so); return `<circle cx="${X(idx(r))}" cy="${Yv(f(r))}" r="3.6" fill="${col}"/><text x="${X(idx(r))}" y="${Yv(f(r))+(hi?-9:17)}" font-size="10.5" font-weight="700" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${fmtInt(f(r))}</text>`; }).join('');
+        Y.filter(r=>r.mt).forEach(r=>{ const x = X(idx(r)), y = Yv(r.mt); g += `<line x1="${x-bw*0.42}" x2="${x+bw*0.42}" y1="${y}" y2="${y}" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 3"><title>Meta ${MN[idx(r)]}: ${fmtInt(r.mt)}</title></line>`; });
+        const line = (f,pf,col,lab)=>{ let h = `<path d="${done.map((r,i)=>`${i?'L':'M'}${X(idx(r)).toFixed(1)},${Yv(f(r)).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+          h += done.map(r=>`<circle cx="${X(idx(r))}" cy="${Yv(f(r))}" r="4" fill="#fff" stroke="${col}" stroke-width="2.2"><title>${lab} ${MN[idx(r)]}: ${fmtInt(f(r))}</title></circle>`).join('');
+          if(cur && lastD) h += `<path d="M${X(idx(lastD))},${Yv(f(lastD))} L${X(idx(cur))},${Yv(pf(cur))}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${X(idx(cur))}" cy="${Yv(pf(cur))}" r="5" fill="${col}"><title>${lab} ${MN[idx(cur)]}: ${fmtInt(f(cur))} até ${dd(REF)} · projeção ${fmtInt(pf(cur))}</title></circle>`;
           return h; };
-        const soAbove = r=>r.so>=r.fo;
-        g += line(r=>r.so, proj, '#C8102E', 'Sell-out', -9) + line(r=>r.fo, projF, '#1F2937', 'FOTA', 16);
-        { const all = Y.filter(r=>r.si>0 || r.cur); const col = '#0E7490';
-          g += `<path d="${all.map((r,i)=>`${i?'L':'M'}${X(idx(r)).toFixed(1)},${Yv(r.si).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="2 0" opacity=".9"/>`;
-          g += all.map(r=>`<rect x="${X(idx(r))-4}" y="${Yv(r.si)-4}" width="8" height="8" fill="${col}" transform="rotate(45 ${X(idx(r))} ${Yv(r.si)})"><title>Sell-in ${MN[idx(r)]}: ${fmtInt(r.si)} un. entregues</title></rect><text x="${X(idx(r))+8}" y="${Yv(r.si)+4}" font-size="10.5" font-weight="700" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="3">${fmtInt(r.si)}</text>`).join('');
-          if(cur && siTr){ g += `<line x1="${X(idx(cur))}" x2="${X(idx(cur))}" y1="${Yv(cur.si)}" y2="${Yv(cur.si+siTr)}" stroke="${col}" stroke-width="2" stroke-dasharray="3 3"/><rect x="${X(idx(cur))-4}" y="${Yv(cur.si+siTr)-4}" width="8" height="8" fill="#fff" stroke="${col}" stroke-width="2" transform="rotate(45 ${X(idx(cur))} ${Yv(cur.si+siTr)})"/><text x="${X(idx(cur))+10}" y="${Yv(cur.si+siTr)+4}" font-size="11" font-weight="800" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="3">${fmtInt(cur.si+siTr)} c/ trânsito</text>`; } }
+        g += line(r=>r.so, proj, '#C8102E', 'Sell-out') + line(r=>r.fo, projF, '#1F2937', 'FOTA');
+        // rótulos só no fim (direita), sem sobrepor
+        if(cur){ const labs = [{y:Yv(proj(cur)), t:`Sell-out proj. ${fmtInt(proj(cur))}`, c:'#C8102E'}, {y:Yv(projF(cur)), t:`FOTA proj. ${fmtInt(projF(cur))}`, c:'#1F2937'}, {y:Yv(cur.si+siTr), t:`Sell-in ${fmtInt(cur.si)} (+${fmtInt(siTr)} a caminho)`, c:'#0E7490'}].concat(cur.mt?[{y:Yv(cur.mt), t:`Meta ${fmtInt(cur.mt)}`, c:'#D97706'}]:[]).sort((a,b)=>a.y-b.y);
+          for(let i=1;i<labs.length;i++) if(labs[i].y - labs[i-1].y < 15) labs[i].y = labs[i-1].y + 15;
+          const lx = X(idx(cur)) + bw*0.45; g += labs.map(l=>`<text x="${lx}" y="${l.y+4}" font-size="11.5" font-weight="800" fill="${l.c}">${l.t}</text>`).join(''); }
         g += '</svg>';
-        return `<div class="yy-lc"><div class="yy-lg"><span><i style="background:#C8102E"></i>Sell-out (lojas + e-com + B2B)</span><span><i style="background:#1F2937"></i>FOTA (ativações)</span><span><i style="background:#0E7490"></i>Sell-in (entregue na Claro)</span><span><i class="ds"></i>projeção de ${MN[+REF.slice(5,7)-1]} no ritmo atual</span><span><i style="background:#B45309; height:3px;"></i>meta do mês</span></div>${g}</div>`; })();
+        return `<div class="yy-lc"><div class="yy-lg"><span><i style="background:#C8102E"></i>Sell-out</span><span><i style="background:#1F2937"></i>FOTA</span><span><i style="background:#B6DDE5; height:10px; width:12px;"></i>Sell-in (entregue)</span><span><i class="ds"></i>projeção de ${MN[+REF.slice(5,7)-1]}</span><span><i style="background:repeating-linear-gradient(90deg,#D97706 0 6px,transparent 6px 9px); height:3px;"></i>meta</span><span class="muted">passe o mouse nos pontos para ver os números</span></div>${g}</div>`; })();
       const tY = Y.reduce((a,r)=>({so:a.so+r.so, fo:a.fo+r.fo, st:a.st+r.st, si:a.si+r.si}),{so:0,fo:0,st:0,si:0});
       const best = Y.filter(r=>!r.cur).sort((a,b)=>b.so-a.so)[0];
       const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = lojas próprias + e-commerce + B2B · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
