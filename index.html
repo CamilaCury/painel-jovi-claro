@@ -1751,6 +1751,7 @@
   .sg-simf{display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; padding:12px; background:#FFF8F7; border:1px solid #F0D6D2; border-radius:10px; margin:4px 0 10px;} .sg-simf label{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#6B7280; display:flex; flex-direction:column; gap:3px;} .sg-simf label.ck{flex-direction:row; align-items:center; gap:6px; text-transform:none; letter-spacing:0; font-size:12.5px; color:#111827; font-weight:700; padding-bottom:7px;}
   .sg-simf select, .sg-simf input[type=number]{font-family:inherit; font-size:14px; font-weight:800; padding:7px 10px; border:1.5px solid #F5C6C1; border-radius:8px; background:#FFFBEA; min-width:150px;} .sg-simr{margin-left:auto; font-size:12.5px; color:#374151; padding-bottom:8px;} .sg-simr b{font-size:16px; color:#15803D;}
   .sg-bar{display:inline-block; width:70px; height:7px; background:#F3F4F6; border-radius:4px; overflow:hidden; vertical-align:middle; margin-right:5px;} .sg-bar i{display:block; height:100%; background:#16A34A;}
+  .tf-btns button{color:#111827 !important; min-width:30px;} .tf-mvh{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin:18px 0 8px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2837,6 +2838,7 @@
         </div>
       </div>
       <div id="tf-det"></div>
+      <div id="tf-mv"></div>
     </div>
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Por modelo</div><div class="panel-note"><span class="ep-lg p60"></span>parado 60+ <span class="ep-lg p30"></span>parado 30–60 <span class="ep-lg ok"></span>girando / chegou há pouco</div></div></div><div id="ep-mod" class="ep-bars"></div></div>
@@ -2847,6 +2849,8 @@
         <button type="button" class="btn-toggle" id="ep-regdet-x">Fechar ✕</button></div>
       <div class="table-scroll" style="max-height:520px;" id="ep-regdet-b"></div>
     </div>
+    <div class="panel" style="margin-top:14px;" id="rel-res"></div>
+    <div style="display:none;" aria-hidden="true">
     <div class="panel" style="margin-top:14px;">
       <div class="panel-head" style="align-items:center;">
         <div><div class="panel-title">Detalhe por loja e modelo</div><div class="panel-note" id="ep-n"></div></div>
@@ -2858,6 +2862,7 @@
         </div>
       </div>
       <div class="sd-scroll" style="max-height:640px; border-top:1px solid #F0D6D2;"><table class="sd-t ept" id="ep-det"></table></div>
+    </div>
     </div>
   </div>
 
@@ -5371,9 +5376,31 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const REGS = ['MW','N','NE','S','SE','SP'];
     return {REF, C, N, L, OUT, REGS, BANDS: (N<15?[`${N}–14 dias`]:[]).concat(['15–29 dias','30–59 dias','60–89 dias','90+ dias']).filter(b=>{ const hi = b.includes('+') ? 1e9 : +b.split('–')[1].split(' ')[0]; return hi>=N; }), first, dd, ddy, sd: DATA.meta.stock_date || REF};
   }
+  let relResReg = '', relResQ = '';
+  function renderRelRes(R){
+    const host = document.getElementById('rel-res'); if(!host) return;
+    const prm = st=>st.promotor==='FULL TIME'?'Full time':st.promotor==='PART TIME'?'Part time':'—';
+    const hasP = st=>st.promotor==='FULL TIME'||st.promotor==='PART TIME';
+    const line = (g, L, O, tot)=>`<tr${tot?' class="sd-tot"':''}><td class="l">${tot?'Total':`<b>${g}</b>`}</td><td class="b">${fmtInt(L.length)}</td><td class="b">${fmtInt(L.reduce((a,x)=>a+x.est,0))}</td>${R.BANDS.map(b=>`<td>${fmtInt(L.filter(x=>x.fx===b).length)||'<span class="muted">0</span>'}</td>`).join('')}<td style="color:#B91C1C; font-weight:800;">${fmtInt(L.filter(x=>x.ds==null).length)}</td><td>${fmtInt(L.filter(x=>hasP(x.st)).length)}</td><td>${fmtInt(L.filter(x=>x.st.embaixador).length)}</td><td style="color:#B45309; font-weight:700;">${fmtInt(L.filter(x=>x.nova).length)}</td><td style="color:#047857; font-weight:700;">${fmtInt(O.length)}</td></tr>`;
+    const LL = R.L.filter(x=>(!relResReg || x.st.regional===relResReg) && (!relResQ || (x.st.name+' '+x.st.code+' '+x.mods).toLowerCase().includes(relResQ)));
+    const fxCls = x=>x.ds==null||x.ds>=60?'ept-nv':x.ds>=30?'fc-sem':'ept-rg';
+    host.innerHTML = `<div class="panel-head" style="align-items:flex-start;"><div><div class="panel-title">Resumo do relatório · o que vai no Excel</div><div class="panel-note">Mesmos números do <b>⬇ Gerar Excel</b> do relatório para as regionais (lojas com estoque e ${R.N}+ dias sem vender aparelho · sell-out até ${R.dd(R.REF)} · comparado com a lista de ${R.dd(R.C)}).</div></div></div>
+      <div class="sd-scroll" style="max-height:none; border:1px solid #F0D6D2; border-radius:10px;"><table class="sd-t ept"><thead><tr class="g2"><th class="l">Regional</th><th>Lojas na lista</th><th>Aparelhos parados</th>${R.BANDS.map(b=>`<th class="gs">${b}</th>`).join('')}<th class="gs">Nunca vendeu</th><th>Com promotor</th><th>Com embaixador</th><th>Novas na lista</th><th>Saíram (vs ${R.dd(R.C)})</th></tr></thead><tbody>
+        ${R.REGS.map(g=>line(g, R.L.filter(x=>x.st.regional===g), R.OUT.filter(x=>x.st.regional===g))).join('')}${line('', R.L, R.OUT, true)}</tbody></table></div>
+      <div class="sd-bar" style="padding:14px 0 8px; grid-template-columns:auto 1fr;"><div class="sd-tit" style="font-size:14px;">Lojas na lista <span class="muted" style="font-weight:500; font-size:12px;">${fmtInt(LL.length)} lojas · ${fmtInt(LL.reduce((a,x)=>a+x.est,0))} aparelhos</span></div>
+        <div class="sd-r"><div class="sd-seg" id="rr-reg">${['',...R.REGS].map(g=>`<button type="button" data-g="${g}" class="${relResReg===g?'on':''}">${g||'Todas'}</button>`).join('')}</div>
+          <label class="sd-q"><svg viewBox="0 0 20 20" width="15" height="15"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="text" id="rr-q" placeholder="Buscar loja, código ou modelo" value="${relResQ.replace(/"/g,'')}" autocomplete="off"></label></div></div>
+      <div class="sd-scroll" style="max-height:560px; border:1px solid #F0D6D2; border-radius:10px;"><table class="sd-t ept"><thead><tr class="g2"><th class="l">Loja</th><th>Regional</th><th>Promotor</th><th>Embaixador</th><th class="gs">Estoque</th><th class="gs">Trânsito</th><th class="gs">Dias sem venda</th><th>Última venda</th><th>Último vendido</th><th>Faixa</th><th>Situação</th><th class="l">Modelos em estoque</th></tr></thead><tbody>
+        ${LL.map(x=>`<tr><td class="l"><b>${x.st.name}</b>${x.st.core?'<span class="sd-core">CORE</span>':''}<small>Código ${x.st.code}</small></td><td><span class="ept-rg">${x.st.regional||'—'}</span></td><td>${hasP(x.st)?`<span class="sd-pr ${x.st.promotor==='FULL TIME'?'ft':'pt'}"><i></i>${prm(x.st)}</span>`:'<span class="muted">—</span>'}</td><td>${x.st.embaixador?'<b style="color:#DA291C">Sim</b>':'<span class="muted">Não</span>'}</td>
+          <td class="gs b">${fmtInt(x.est)}</td><td class="gs">${x.tr?`<span class="ept-tr">+${fmtInt(x.tr)}</span>`:'<span class="muted">—</span>'}</td><td class="gs b" style="color:${x.ds==null||x.ds>=60?'#B91C1C':x.ds>=30?'#B45309':'#111827'}">${x.ds==null?'nunca':x.ds}</td>
+          <td>${x.last?R.ddy(x.last):'—'}</td><td class="mu">${x.lastP||'—'}</td><td><span class="${fxCls(x)}">${x.ds==null?'Nunca vendeu':x.fx}</span></td><td>${x.nova?'<span class="fc-sem">Nova na lista</span>':'<span class="muted">já estava</span>'}</td><td class="l mu" style="white-space:normal; font-size:11px; min-width:200px;">${x.mods}</td></tr>`).join('') || '<tr><td colspan="12" class="clz-empty">Nenhuma loja.</td></tr>'}</tbody></table></div>`;
+    host.querySelectorAll('#rr-reg button').forEach(b=>b.onclick = ()=>{ relResReg = b.dataset.g; renderRelRes(R); });
+    const qi = host.querySelector('#rr-q'); qi.oninput = ()=>{ relResQ = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; renderRelRes(R); const n = document.getElementById('rr-q'); n.focus(); n.setSelectionRange(pos,pos); };
+  }
   function renderRelSsv(){
     const host = document.getElementById('rel-ssv'); if(!host) return;
     const R = relSsvCompute(), byR = {}; R.L.forEach(x=>{ const g = x.st.regional||'—'; byR[g]=(byR[g]||0)+1; });
+    try{ renderRelRes(R); }catch(e){ console.warn('rel-res', e); }
     const outN = R.OUT.length, nova = R.L.filter(x=>x.nova).length;
     host.innerHTML = `<div class="panel-head" style="align-items:center;"><div><div class="panel-title">Relatório para as regionais · lojas com estoque e sem venda (Claro)</div>
       <div class="panel-note">Lojas Claro com estoque Jovi que estão há <b>${R.N}+ dias</b> sem vender aparelho (sell-out até ${R.dd(R.REF)}, estoque de ${R.dd(R.sd)}). Gera o Excel com resumo, uma aba por regional, todas e as que saíram da lista.</div></div>
@@ -8962,7 +8989,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const R = 6371, toR = x=>x*Math.PI/180, dLa = toR(B[0]-A[0]), dLo = toR(B[1]-A[1]); const h = Math.sin(dLa/2)**2 + Math.cos(toR(A[0]))*Math.cos(toR(B[0]))*Math.sin(dLo/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
   function kmLab(k){ return k==null?'':k===0?'mesma cidade':k+' km'; }
   // ---- transferência entre lojas (mapa estilo Transfer) ----
-  let tfMod = '', tfUf = '', tfSel = null, tfNear = true, tfVB = null;
+  let tfMod = '', tfUf = '', tfSel = null, tfNear = true, tfVB = null, tfPick = ()=>{};
   function renderTransfer(){
     const host = document.getElementById('tf-map'); if(!host || typeof BR_UF==='undefined') return;
     const all = window.__epAll||[], V = window.__epV||{}, sh = p=>p.replace('JOVI ','').replace(' 5G','');
@@ -9013,7 +9040,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const gS = selSrc ? geoOf(selSrc.s.code) : null;
     $('tf-det').innerHTML = selSrc ? `<div class="tf-dh"><b>${selSrc.s.name}</b>${gS?' · '+gS[6]+' · '+gS[4]+'/'+gS[5]:''} · <span style="color:#DA291C; font-weight:800;">${selSrc.e} un. de ${sh(p)} paradas</span> (${selSrc.stLab.toLowerCase()}) · lojas mais próximas que precisam:</div>
       <table class="sg-dt"><thead><tr><th>Loja que pode receber</th><th>Cidade</th><th>Distância</th><th>Vende 30d</th><th>Tem (loja+trânsito)</th><th>Dias de estoque</th><th>Precisa</th><th>Mesmo CDL</th></tr></thead><tbody>${selNear.map(n=>{ const g = geoOf(n.r.s.code)||[]; return `<tr><td><b>${n.r.s.name}</b> <small class="muted">${n.r.s.code}</small></td><td>${g[4]||''}/${g[5]||''}</td><td><b>${kmLab(n.km)}</b></td><td>${n.r.v}</td><td>${n.r.have}</td><td>${n.r.dos==null?'—':n.r.dos}</td><td><b style="color:#15803D">${n.r.need}</b></td><td>${n.r.s.cdl===selSrc.s.cdl?'Sim':'Não'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Nenhuma loja precisando deste modelo.</td></tr>'}</tbody></table>` : '';
+    // resumo loja → loja (mesmo plano da reversa: loja mais perto primeiro)
+    { const MV = []; S.forEach(src=>(src.mv||[]).filter(m=>m.tipo==='rem').forEach(m=>MV.push({src, m}))); MV.sort((a,b)=>(a.m.km??1e6)-(b.m.km??1e6) || b.m.q-a.m.q);
+      const rv = S.reduce((a,src)=>a+(src.mv||[]).filter(m=>m.tipo==='rev').reduce((x,m)=>x+m.q,0),0), kp = S.reduce((a,src)=>a+(src.mv||[]).filter(m=>m.tipo==='kp').reduce((x,m)=>x+m.q,0),0);
+      const tq = MV.reduce((a,o)=>a+o.m.q,0), nO = new Set(MV.map(o=>o.src.s.code)).size, nD = new Set(MV.map(o=>o.m.to.code)).size;
+      const sc = n=>n.replace(/^L[SR] [A-Z]{2,3} /,'');
+      $('tf-mv').innerHTML = `<div class="tf-mvh"><div><div class="panel-title" style="font-size:14px;">Transferências sugeridas loja → loja · ${sh(p)}${tfUf?' · '+tfUf:''}</div><div class="panel-note" style="margin:0;"><b style="color:#15803D">${fmtInt(tq)} peças</b> em ${fmtInt(MV.length)} transferências · ${nO} lojas enviam para ${nD} lojas · ↩ ${fmtInt(rv)} para reversa no CD (ninguém perto precisa) · ${fmtInt(kp)} ficam (parado 30–60, reavaliar). A loja mais perto que vende e precisa recebe primeiro.</div></div><button type="button" class="btn-toggle" id="tf-copy">Copiar lista</button></div>
+        <div class="sd-scroll" style="max-height:420px; border:1px solid #F0D6D2; border-radius:10px;"><table class="sd-t ept"><thead><tr class="g2"><th class="l">Sai de (loja parada)</th><th>UF</th><th class="gs">Peças paradas</th><th class="gd">Enviar</th><th class="l">Para (loja que precisa)</th><th>UF</th><th>Distância</th><th>Destino vende 30d</th><th>Destino tem</th><th>Mesmo CDL</th></tr></thead><tbody>
+        ${MV.map(o=>`<tr class="tf-row" data-c="${o.src.s.code}" style="cursor:pointer"><td class="l"><b>${sc(o.src.s.name)}</b><small>${o.src.s.code} · ${o.src.last?'sem vender há '+o.src.dias+' dias':'nunca vendeu'}</small></td><td>${(geoOf(o.src.s.code)||[])[5]||o.src.s.uf||''}</td><td class="gs">${o.src.e}</td><td class="gd b" style="color:#15803D">${o.m.q}</td><td class="l"><b>${sc(o.m.to.name)}</b><small>${o.m.to.code}</small></td><td>${(geoOf(o.m.to.code)||[])[5]||o.m.to.uf||''}</td><td class="b">${kmLab(o.m.km)||'—'}</td><td>${o.m.v}</td><td>${o.m.have}</td><td>${o.m.cdl?'Sim':'<span class="muted">Não</span>'}</td></tr>`).join('') || '<tr><td colspan="10" class="clz-empty">Nenhuma transferência sugerida para este modelo.</td></tr>'}
+        ${MV.length?`<tr class="sd-tot"><td class="l">Total</td><td></td><td class="gs"></td><td class="gd">${fmtInt(tq)}</td><td class="l">${nD} lojas</td><td></td><td></td><td></td><td></td><td></td></tr>`:''}</tbody></table></div>`;
+      $('tf-mv').querySelectorAll('.tf-row').forEach(tr=>tr.onclick = ()=>{ tfPick(tr.dataset.c); document.getElementById('tf-map').scrollIntoView({behavior:'smooth', block:'center'}); });
+      $('tf-copy').onclick = ()=>{ const t = ['Sai de\tUF\tEnviar\tPara\tUF\tDistância'].concat(MV.map(o=>`${o.src.s.name}\t${o.src.s.uf||''}\t${o.m.q}\t${o.m.to.name}\t${o.m.to.uf||''}\t${kmLab(o.m.km)}`)).join('\n'); if(navigator.clipboard) navigator.clipboard.writeText(t).catch(()=>{}); $('tf-copy').textContent = '✓ Copiado'; setTimeout(()=>{ const b = $('tf-copy'); if(b) b.textContent = 'Copiar lista'; }, 1500); };
+    }
     const pick = c=>{ tfSel = tfSel===c ? null : c; const src = S.find(x=>x.s.code===tfSel); if(src){ const l = [pts(src.s.code), ...near(src).slice(0,6).map(n=>pts(n.r.s.code))].filter(Boolean); tfVB = fit(l); } renderTransfer(); };
+    tfPick = pick;
     host.querySelectorAll('.tf-src').forEach(c=>c.addEventListener('click', e=>{ e.stopPropagation(); pick(c.dataset.c); }));
     $('tf-list').querySelectorAll('.tf-it').forEach(d=>d.onclick = ()=>pick(d.dataset.c));
     $('tf-mod').onchange = e=>{ tfMod = e.target.value; tfSel = null; renderTransfer(); };
