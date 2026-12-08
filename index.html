@@ -1968,6 +1968,10 @@
   .bc-ss{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;} .bc-s{background:#FAF8F8; border-radius:10px; padding:8px 10px;} .bc-s span{display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#8A8F98; font-weight:700;} .bc-s b{display:block; font-size:18px; font-weight:800;} .bc-s small{font-size:11px; color:#6B7280;}
   .bc .mgp{color:#0B7A3B;} .bc .mgn{color:#C0231A;}
   .bc-x{margin-top:10px; font-size:11.5px; color:#4B5563; background:#FFF7F6; border-radius:8px; padding:7px 10px;}
+  table.rm-tb th, table.rm-tb td{text-align:center;} table.rm-tb th.l, table.rm-tb td.l{text-align:left;} table.rm-tb tr.rm-g th{font-size:11px; letter-spacing:.08em; padding:7px;}
+  .rm-b{display:flex; align-items:center; gap:8px; justify-content:center;} .rm-t{position:relative; width:90px; height:8px; background:#F1EEEE; border-radius:4px;} .rm-t i{position:absolute; left:0; top:0; bottom:0; border-radius:4px;} .rm-t em{position:absolute; top:-3px; bottom:-3px; width:2px; background:#D97706;}
+  .rm-b b{min-width:44px; text-align:right; font-size:12.5px;} .rm-b b.ok{color:#0B7A3B;} .rm-b b.mid{color:#B45309;} .rm-b b.bad{color:#C0231A;}
+  table.rm-tb tfoot td{background:#F8EDEB; font-weight:800; border-top:2px solid #5E120B;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7229,11 +7233,27 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const T = R.reduce((a,r)=>({o:a.o+r.o, op:a.op+r.op, m:a.m+r.m, fo:a.fo+r.fo, st:a.st+r.st}),{o:0,op:0,m:0,fo:0,st:0});
     const atP = v=> v==null ? '—' : `<span class="sf-pill ${v>=expct?'hi':v>=expct*0.8?'':'lo'}">${(Math.round(v*1000)/10).toLocaleString('pt-BR')}%</span>`;
     const mxR = Math.max(1,...R.map(r=>r.o));
-    const regHtml = `<div class="panel"><div class="panel-title">Regionais × meta · ${mLab} até ${dd(REF)}</div>
-      <div class="panel-note">Sell-out das lojas próprias contra a meta do mês (planilha META) · ${day} de ${dim} dias (${Math.round(expct*100)}% do mês) · nec./dia = quanto falta vender por dia para bater a meta.</div>
-      <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Regional</th><th>Sell-out lojas</th><th>vs ${pmLab}<small> mesmo período</small></th><th>Meta</th><th>Atingido</th><th>Nec./dia</th><th>FOTA</th><th>Sell-through</th></tr></thead><tbody>
-      ${R.sort((a,b)=>b.o-a.o).map(r=>`<tr><td><b>${r.rg}</b></td><td><span class="sf-v">${fmtInt(r.o)}<span class="sf-bw"><i class="so" style="width:${Math.round(r.o/mxR*72)}px"></i></span></span></td><td>${chip(pc(r.o,r.op))}</td><td>${fmtInt(r.m)}</td><td>${atP(r.at)}</td><td><b>${r.nd==null?'—':fmtInt(Math.ceil(r.nd))}</b></td><td>${fmtInt(r.fo)}</td><td>${fmtInt(r.st)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>Total</td><td>${fmtInt(T.o)}</td><td>${chip(pc(T.o,T.op))}</td><td>${fmtInt(T.m)}</td><td>${atP(T.m?T.o/T.m:null)}</td><td>${T.m&&dRest?fmtInt(Math.ceil(Math.max(0,(T.m-T.o)/dRest))):'—'}</td><td>${fmtInt(T.fo)}</td><td>${fmtInt(T.st)}</td></tr></tfoot></table></div></div>`;
+    const regHtml = (()=>{ const SAll = SO.concat(ST), f1r = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
+      const RR = REGS.map(rg=>{ const m = metaRg(rg), fo = sum(FT,m0,REF,x=>x.rg===rg), fop = sum(FT,pm0,pm1,x=>x.rg===rg), so = sum(SAll,m0,REF,x=>x.rg===rg), sop = sum(SAll,pm0,pm1,x=>x.rg===rg);
+        return {rg, m, fo, fop, so, sop}; });
+      const TT = RR.reduce((a,r)=>({m:a.m+r.m, fo:a.fo+r.fo, fop:a.fop+r.fop, so:a.so+r.so, sop:a.sop+r.sop}),{m:0,fo:0,fop:0,so:0,sop:0});
+      const allFo = sum(FT,m0,REF), allFop = sum(FT,pm0,pm1), allSo = sum(SAll,m0,REF), allSop = sum(SAll,pm0,pm1);
+      const ND = {rg:'Sem regional / online', m:0, fo:allFo-TT.fo, fop:allFop-TT.fop, so:allSo-TT.so, sop:allSop-TT.sop};
+      const TT2 = {m:TT.m, fo:allFo, fop:allFop, so:allSo, sop:allSop};
+      const dv = (a,b)=> b>0 ? (a/b-1)*100 : null;
+      const dtx = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="pz-d ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${Math.round(Math.abs(v))}%</span>`;
+      const mbar = (v,m,col)=>{ if(!m) return '<span class="rq-m">—</span>'; const at = v/m, ok = at>=expct*0.95, near = at>=expct*0.8;
+        return `<div class="rm-b"><div class="rm-t"><i style="width:${Math.min(100,at*100)}%; background:${col}"></i><em style="left:${expct*100}%"></em></div><b class="${ok?'ok':near?'mid':'bad'}">${f1r(at*100)}%</b></div>`; };
+      const nd = (v,m)=> m && dRest ? fmtInt(Math.ceil(Math.max(0,(m-v)/dRest))) : '—';
+      const row = (r,tot)=>`<tr${tot?' class="rm-tot"':''}><td class="l"><b>${tot?'Total':r.rg}</b></td><td><b>${fmtInt(r.m)}</b></td>
+        <td class="sep"><b>${fmtInt(r.fo)}</b></td><td>${mbar(r.fo,r.m,'#1F2937')}</td><td>${dtx(dv(r.fo,r.fop))}</td><td>${nd(r.fo,r.m)}</td>
+        <td class="sep"><b>${fmtInt(r.so)}</b></td><td>${mbar(r.so,r.m,'#C8102E')}</td><td>${dtx(dv(r.so,r.sop))}</td><td>${nd(r.so,r.m)}</td></tr>`;
+      return `<div class="panel"><div class="panel-title">Regionais × meta · ${mLab} até ${dd(REF)}</div>
+        <div class="panel-note">FOTA e sell-out (todos os canais) de cada regional contra a meta do mês (planilha META) · dia ${day} de ${dim} · o traço laranja é onde deveria estar hoje (${Math.round(expct*100)}% da meta) · <b>precisa/dia</b> = quanto falta por dia para bater a meta.</div>
+        <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb rm-tb"><thead><tr class="rm-g"><th></th><th></th><th colspan="4" class="sep" style="background:#1F2937;">FOTA · ativações</th><th colspan="4" class="sep" style="background:#C8102E;">Sell-out · todos os canais</th></tr>
+          <tr><th class="l">Regional</th><th>Meta</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Precisa/dia</th><th class="sep">Feito</th><th>% da meta</th><th>vs ${pmLab}<small>mesmos dias</small></th><th>Precisa/dia</th></tr></thead>
+          <tbody>${RR.sort((a,b)=>(b.m?b.fo/b.m:0)-(a.m?a.fo/a.m:0)).map(r=>row(r)).join('')}${(ND.fo||ND.so)?`<tr class="rm-nd"><td class="l"><span class="rq-s" style="font-size:12px;">${ND.rg}</span></td><td>—</td><td class="sep">${fmtInt(ND.fo)}</td><td></td><td><span class="rq-m">—</span></td><td></td><td class="sep">${fmtInt(ND.so)}</td><td></td><td><span class="rq-m">—</span></td><td></td></tr>`:''}</tbody><tfoot>${row(TT2,true)}</tfoot></table></div>
+        <div class="rq-leg" style="margin-top:6px;"><span><i style="background:#0B7A3B"></i>no ritmo da meta</span><span><i style="background:#B45309"></i>um pouco abaixo</span><span><i style="background:#C0231A"></i>abaixo do ritmo</span><span>· ordenado pelo % da meta em FOTA</span></div></div>`; })();
     // 2) canais por mês (sell-out × sell-through)
     const nM = +REF.slice(5,7), MS = Array.from({length:nM},(_,i)=>`${REF.slice(0,4)}-${String(i+1).padStart(2,'0')}`);
     const chM = MS.map(mk=>{ const f = (arr,g)=>arr.reduce((t,x)=>x.d.slice(0,7)===mk && g(x)?t+x.q:t,0);
