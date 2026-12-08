@@ -1519,6 +1519,18 @@
   .rk-t td{vertical-align:middle;} .rk-t td:nth-child(2), .rk-t th:nth-child(2){text-align:left !important;} .rk-t td:nth-child(1), .rk-t th:nth-child(1){text-align:center !important; width:40px;} .rk-t td:nth-child(2) .ex-mu{display:block;} .rk-sp{display:block;} .rk-lb{font-size:11px; font-weight:700; color:#9CA3AF; text-transform:uppercase; align-self:center; margin-right:2px;}
   .rk-sec{font-size:15px; font-weight:800; color:#111827; margin:18px 2px 10px; padding-top:12px; border-top:2px solid #111827;}
   @media (max-width:1100px){ .rk-cards{grid-template-columns:repeat(3,1fr);} }
+  .mvb-cols{display:flex; align-items:stretch; gap:14px; height:260px; padding:6px 4px 0;}
+  .mvb-c{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; height:100%; max-width:180px; margin:0 auto;}
+  .mvb-top{display:flex; flex-direction:column; align-items:center; gap:3px; margin-bottom:6px; font-size:13px; color:#111827;} .mvb-top b{font-size:14px;}
+  .mvb-p{font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; background:#F3F4F6; color:#6B7280; white-space:nowrap;} .mvb-p.up{background:#E7F6EE; color:#047857;} .mvb-p.dn{background:#FDECEA; color:#B91C1C;}
+  .mvb-bar{flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid #E5E7EB;} .mvb-bar i{max-width:64px;} .mvb-bar i{display:block; width:100%; background:#DA291C; border-radius:6px 6px 0 0;}
+  .mvb-c.cur .mvb-bar i{background:repeating-linear-gradient(135deg,#F28B82 0 6px,#F5A39C 6px 12px);}
+  .mvb-l{height:24px; font-size:11.5px; font-weight:700; color:#4B5563; padding:6px 0 0; display:flex; flex-direction:column; align-items:center; position:relative; top:0;} .mvb-l small{font-weight:500; color:#9CA3AF; font-size:10px;}
+  .avb{margin-top:10px;} .avb-h, .avb-r{display:grid; grid-template-columns:72px 1.4fr 1fr; gap:14px; align-items:center;}
+  .avb-h{font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.05em; padding:0 4px 6px; border-bottom:1px solid #E5E7EB;}
+  .avb-r{padding:11px 4px; border-bottom:1px solid #F1F1F3;} .avb-r:last-child{border-bottom:0;} .avb-r > b{font-size:13.5px; color:#111827;}
+  .avb-b{display:flex; align-items:center; gap:8px;} .avb-b > span{white-space:nowrap; font-size:13px; color:#111827; min-width:52px;} .avb-b small{color:#9CA3AF; font-size:11px; font-weight:500;}
+  .avb-t{flex:1; height:10px; background:#F3F4F6; border-radius:5px; overflow:hidden;} .avb-t i{display:block; height:100%; background:#DA291C; border-radius:5px;} .avb-t.g i{background:#6B7280;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1916,20 +1928,20 @@
           <button type="button" id="mensal-months-all" class="badge badge-gray" style="cursor:pointer; border:none; font-size:11.5px; padding:5px 11px;">Todos os meses</button>
         </div>
       </div>
-      <div class="chart-box-lg"><canvas id="chart-mensal-months"></canvas></div>
+      <div id="mensal-months-bars" class="mvb"></div>
     </div>
 
     <div class="grid-2" style="margin-top:14px;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Acumulado do mês</div></div>
-        <div class="panel-note">Unidades acumuladas. A linha sólida para hoje; a pontilhada segue até o fim do mês anterior, então o vão à direita é o que ainda falta ganhar.</div>
+        <div class="panel-note">Unidades acumuladas no mês. Vermelho = realizado até hoje · preto pontilhado = projeção no ritmo atual · cinza tracejado = mês anterior, para comparar.</div>
         <div class="chart-box-lg"><canvas id="chart-mensal-acum"></canvas></div>
         <div id="mensal-acum-caption" class="panel-note" style="margin-top:10px;"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Ativação e produtividade por regional</div></div>
-        <div class="panel-note">% de lojas ativas no mês, por regional. Passe o mouse na barra pra ver as unidades por loja ativa.</div>
-        <div class="chart-box-lg"><canvas id="chart-mensal-ativacao"></canvas></div>
+        <div class="panel-note">Lojas ativas = lojas que venderam pelo menos 1 aparelho no mês. Ordenado da maior para a menor ativação.</div>
+        <div id="mensal-ativ-bars" class="avb"></div>
       </div>
     </div>
 
@@ -8315,16 +8327,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         if(prev>0) return Math.round((v-prev)/prev*1000)/10;
         return v>0 ? 100 : null;
       });
-      if(chartMensalMonths) chartMensalMonths.destroy();
-      chartMensalMonths = new Chart(document.getElementById('chart-mensal-months'), {
-        type:'bar',
-        data:{ labels:months.map(m=>m.label), datasets:[{ label:'Sell-out', data:vals,
-          backgroundColor:months.map((m,i)=>i===months.length-1?BLUE_L:BLUE), borderRadius:5, maxBarThickness:52,
-          showLabels:true, labelColor:'#20242C', labelFormat:(v,i)=>growthPct[i]!==null&&growthPct[i]!==undefined?`${fmtInt(v)} (${pctStr(growthPct[i])})`:fmtInt(v) }]},
-        plugins:[dataLabelPlugin],
-        options:{ layout:{padding:{top:22}}, plugins:{legend:{display:false}},
-          scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}, border:{color:'var(--line)'}}, x:{grid:{display:false}, border:{color:'var(--line)'}} } }
-      });
+      const box = document.getElementById('mensal-months-bars'); if(!box) return;
+      const mx = Math.max(1,...vals), last = months.length-1;
+      box.innerHTML = `<div class="mvb-cols">${months.map((m,i)=>{ const g = growthPct[i], h = Math.round(vals[i]/mx*100);
+        return `<div class="mvb-c${i===last?' cur':''}"><div class="mvb-top"><b>${fmtInt(vals[i])}</b>${i===last?'<span class="mvb-p">mês em andamento</span>':g==null?'<span class="mvb-p">—</span>':`<span class="mvb-p ${g>=0?'up':'dn'}">${g>=0?'▲ +':'▼ '}${String(Math.abs(g)).replace('.',',')}%</span>`}</div><div class="mvb-bar"><i style="height:${Math.max(h, vals[i]?2:0)}%"></i></div><div class="mvb-l">${m.label}</div></div>`; }).join('')}</div>`;
     })();
 
     // Acumulado do mês: real até hoje, projeção pelo ritmo dos últimos 14 dias, e a curva real do mês anterior
@@ -8385,7 +8391,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       options:{ layout:{padding:{top:14}}, plugins:{legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:8, boxHeight:8, padding:14, font:{size:10.5}}}},
         scales:{ y:{beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5}}, x:{grid:{display:false}, ticks:{maxTicksLimit:8}} } }
     });
-    document.getElementById('mensal-acum-caption').innerHTML = LANG==='en' ? `The orange line continues from today at the pace of the last ${window14} days. It reaches <b>${fmtInt(projTotal)} units</b>, ${growthCell(projGrowth)} over ${meta.prev_month_label}.` : `A linha laranja segue a partir de hoje no ritmo dos últimos ${window14} dias. Ela chega em <b>${fmtInt(projTotal)} un.</b>, ${growthCell(projGrowth)} sobre ${meta.prev_month_label}.`;
+    document.getElementById('mensal-acum-caption').innerHTML = LANG==='en' ? `The dotted black line continues from today at the pace of the last ${window14} days. It reaches <b>${fmtInt(projTotal)} units</b>, ${growthCell(projGrowth)} over ${meta.prev_month_label}.` : `A linha preta pontilhada segue a partir de hoje no ritmo dos últimos ${window14} dias. Ela chega em <b>${fmtInt(projTotal)} un.</b>, ${growthCell(projGrowth)} sobre ${meta.prev_month_label}.`;
 
     // Ativação e produtividade por regional
     const regs = [...new Set(stores.map(s=>s.regional).filter(Boolean))].sort();
@@ -8396,25 +8402,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const pct = rs.length>0 ? Math.round(active/rs.length*1000)/10 : 0;
       const totalCur = rs.reduce((a,s)=>{ const p = perStoreByCode[s.code]; return a+(p?p.curPartial:0); },0);
       const prod = active>0 ? Math.round(totalCur/active*10)/10 : 0;
-      return { r, pct, prod, n:rs.length };
+      return { r, pct, prod, n:rs.length, active };
     });
-    // paleta categórica (uma cor por regional, ordem fixa e validada p/ daltonismo)
-    const REGIONAL_PALETTE = ['#DA291C','#2B2B2B','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#8A8A90'];
-    const ativacaoColors = ativacaoData.map((a,i)=>REGIONAL_PALETTE[i%REGIONAL_PALETTE.length]);
-    if(chartMensalAtivacao) chartMensalAtivacao.destroy();
-    chartMensalAtivacao = new Chart(document.getElementById('chart-mensal-ativacao'), {
-      type:'bar',
-      data:{ labels:ativacaoData.map(a=>a.r), datasets:[
-        { label:'% lojas ativas', data:ativacaoData.map(a=>a.pct), backgroundColor:ativacaoColors, borderRadius:5, maxBarThickness:34,
-          showLabels:true, labelColor:'#454b58', labelFormat:v=>v.toString().replace('.',',')+'%' },
-      ]},
-      plugins:[dataLabelPlugin],
-      options:{ layout:{padding:{top:20}}, plugins:{legend:{display:false}, tooltip:{callbacks:{
-          label:ctx=>`${ativacaoData[ctx.dataIndex].pct}% ativas`,
-          afterLabel:ctx=>`${ativacaoData[ctx.dataIndex].prod} un./loja ativa` }}},
-        scales:{ y:{beginAtZero:true, max:100, grid:{display:false}, border:{display:false}, ticks:{callback:v=>v+'%', maxTicksLimit:5}}, x:{grid:{display:false}} } }
-    });
+    { const box = document.getElementById('mensal-ativ-bars'); if(box){
+      const A = [...ativacaoData].sort((x,y)=>y.pct-x.pct), mxP = Math.max(1,...A.map(a=>a.prod));
+      box.innerHTML = `<div class="avb-h"><span>Regional</span><span>% lojas ativas</span><span>Un. por loja ativa</span></div>` + A.map(a=>{ const act = a.active;
+        return `<div class="avb-r"><b>${a.r}</b><div class="avb-b"><div class="avb-t"><i style="width:${a.pct}%"></i></div><span><b>${String(a.pct).replace('.',',')}%</b> <small>${act} de ${a.n}</small></span></div><div class="avb-b"><div class="avb-t g"><i style="width:${Math.round(a.prod/mxP*100)}%"></i></div><span><b>${String(a.prod).replace('.',',')}</b></span></div></div>`; }).join('');
+    } }
 
+    const REGIONAL_PALETTE = ['#DA291C','#2B2B2B','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#8A8A90'];
     // Participação de vendas por regional — pizza colorida
     const shareByReg = regs.map(r=>({ r, val: stores.filter(s=>s.regional===r).reduce((a,s)=>a+s.sales_month,0) }))
       .sort((a,b)=>b.val-a.val).filter(x=>x.val>0);
