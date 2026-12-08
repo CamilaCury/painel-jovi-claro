@@ -11593,7 +11593,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       kpi(`Venda ${lab(A)}`, fmtInt(tA)+un, lA<dim(A)?`dia 1 a ${lA}`:'mês inteiro', true) +
       kpi(`Venda ${lab(B)}`, fmtInt(tB)+un, lB<dim(B)?`dia 1 a ${lB}`:'mês inteiro') +
       kpi('Variação %', `<span class="${cls(pct(tA,tB))}">${pctTxt(pct(tA,tB))}</span>`, `${tA-tB>=0?'+':''}${fmtInt(tA-tB)} un. de ${lab(B)} para ${lab(A)}`, true) +
-      kpi('Venda média por dia', `${f1(lA?tA/lA:0)} × ${f1(lB?tB/lB:0)}`, `un./dia · ${lab(A)} × ${lab(B)} · ${dl(lA?tA/lA:0, lB?tB/lB:0)}`) +
+      kpi('Venda média por dia × mês anterior', `${f1(lA?tA/lA:0)} × ${f1(lB?tB/lB:0)}`, `un./dia · ${lab(A)} × ${lab(B)} · ${dl(lA?tA/lA:0, lB?tB/lB:0)}`) +
       (canal==='OWN' ? kpi('Lojas com venda', `${fmtInt(lojasA)} × ${fmtInt(lojasB)}`, `${lab(A)} × ${lab(B)}`) + kpi('Produtividade', `${f1(lojasA?tA/lojasA:0)} × ${f1(lojasB?tB/lojasB:0)}`, `un./loja com venda · ${dl(lojasA?tA/lojasA:0, lojasB?tB/lojasB:0)}`) : '') +
       (projA!==null ? kpi(`Projeção ${lab(A)}`, fmtInt(projA)+un, `no ritmo atual · ${dl(projA, sum(recs.filter(r=>r.d.slice(0,7)===B)))} vs. ${lab(B)} fechado`) : '') +
       kpi('Melhor mês da base', (()=>{ const t={}; recs.forEach(r=>{ const ym=r.d.slice(0,7); if(ym!==curYM) t[ym]=(t[ym]||0)+r.q; }); const e=Object.entries(t).sort((a,b)=>b[1]-a[1])[0]; return e?lab(e[0]):'—'; })(), (()=>{ const t={}; recs.forEach(r=>{ const ym=r.d.slice(0,7); if(ym!==curYM) t[ym]=(t[ym]||0)+r.q; }); const e=Object.entries(t).sort((a,b)=>b[1]-a[1])[0]; return e?fmtInt(e[1])+' un. (meses fechados)':''; })());
