@@ -1660,6 +1660,11 @@
   .dsa-t{width:100%; border-collapse:collapse; font-size:13px;} .dsa-t th{font-size:10.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; text-align:right; padding:6px 10px; border-bottom:1px solid #E5E7EB;} .dsa-t th:first-child, .dsa-t td:first-child{text-align:left;}
   .dsa-t td{padding:8px 10px; text-align:right; border-bottom:1px solid #F1F1F3;} .dsa-t td i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:0;} .dsa-t tfoot td{font-weight:800; border-bottom:0; border-top:1px solid #E5E7EB;}
   @media (max-width:800px){ .dsa{grid-template-columns:1fr;} }
+  .zm-h, .zm-r{display:grid; grid-template-columns:220px minmax(0,1fr) 170px 120px; gap:14px; align-items:center;} .zm-h{font-size:10.5px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.04em; padding:0 12px 6px; border-bottom:1px solid #E5E7EB;}
+  .zm-r.clu-card{border:0 !important; border-bottom:1px solid #F1F1F3 !important; border-radius:8px; padding:10px 12px !important; background:#fff;} .zm-r.clu-card:hover{background:#FFFAF9 !important;} .zm-r.clu-card.on{background:#FFF5F4 !important; box-shadow:inset 3px 0 0 #DA291C;}
+  .zm-r b{font-size:13px;} .zm-r .r{color:#B91C1C; font-size:15px;} .zm-r .g{color:#047857; font-size:15px;} .zm-r small{color:#9CA3AF;} .zm-t{height:10px; background:#F3F4F6; border-radius:5px; overflow:hidden;} .zm-t i{display:block; height:100%; border-radius:5px;}
+  .zm-l{font-size:9.5px; font-weight:800; color:#fff; background:#DA291C; border-radius:8px; padding:1px 6px; margin-left:4px; vertical-align:1px;} .zm-w{font-size:12px; color:#6B7280; font-style:italic;}
+  .zm-po{margin-top:10px; font-size:12px; color:#6B7280; background:#F3F4F6; border-radius:8px; padding:8px 12px;} .zm-po span{color:#374151; font-weight:700;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1904,7 +1909,7 @@
         <button class="tab-btn" data-view="abastecimento">Sugestão de Envio</button>
         <button class="tab-btn" data-view="vendaperdida">Venda Perdida</button><button class="tab-btn" data-view="rupevol">Evolução Semanal</button><button class="tab-btn" data-view="estparado">Parado nas Lojas</button>
         <button class="tab-btn" data-view="estoquemodelo">Por Modelo</button>
-        <button class="tab-btn" data-view="clustermodelo">Zeradas Hoje</button><button class="tab-btn" data-view="clustererrado">Fora do Cluster</button>
+        <button class="tab-btn" data-view="clustermodelo">Lojas Zeradas Hoje</button><button class="tab-btn" data-view="clustererrado">Fora do Cluster</button>
         <button class="tab-btn" data-view="regional">Comparativo Regionais</button>
         <button class="tab-btn tab-help" data-view="metodo">ⓘ Legenda</button>
       </nav></div>
@@ -6119,7 +6124,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Visão Geral', ['overview']],
       ['Reunião', ['rj','soe','rgv']],
       ['Vendas', ['lojas','mensal','cmpmes','jovimensal','jovisemanal','produtos','produtividade','lojascore','promotores','embaixadores']],
-      ['Ruptura', ['clustermodelo','rupevol','vendaperdida']],
+      ['Falta de Produto', ['clustermodelo','rupevol','vendaperdida']],
       ['Estoque', ['estoquemodelo','detalhelojas','estcore','estparado','clustererrado','abastecimento','cd','acessorios']],
       ['Regionais', ['regional','branchview']],
       ['Canais', ['revendas','aaso','ecommerce']],
@@ -8483,16 +8488,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   .clu-t{font-weight:700; font-size:13.5px; margin-bottom:8px;} .clu-big{font-size:34px; font-weight:800; line-height:1; color:#C62828;} .clu-big.ok{color:#0A7A3E;} .clu-big small{font-size:13px; font-weight:600; color:var(--ink-700); margin-left:6px;}
   .clu-sub{font-size:12px; color:var(--ink-500); margin:4px 0 8px;} .clu-bar{height:9px; background:#E3E6EE; border-radius:99px; overflow:hidden;} .clu-bar i{display:block; height:100%; background:#C62828; border-radius:99px;}
   .clu-regs{margin-top:12px; border-top:1px solid var(--line-2); padding-top:8px; display:flex; flex-direction:column; gap:4px;} .clu-r{display:grid; grid-template-columns:30px 1fr 74px; gap:8px; align-items:center; font-size:12px;} .clu-r b{font-size:12px;} .clu-r .tr{height:7px; background:#E3E6EE; border-radius:99px; overflow:hidden;} .clu-r .tr i{display:block; height:100%; background:#C62828;} .clu-r span{text-align:right; color:var(--ink-700);}`; document.head.appendChild(st); })();
-  function cluZTable(list){
+  function cluZeroSince(code, p){ const H = RAW_CLARO.estHist; if(!H || !H.snaps) return null; const pi = H.prods.indexOf(p); if(pi<0) return null;
+    const ds = Object.keys(H.snaps).sort().reverse(); let since = null; for(const d of ds){ const L = H.snaps[d][code]; if(L && L.includes(pi)) return since; since = d; } return since ? 'antes de '+since : null; }
+  function cluZTable(list, prod){
     const mx = Math.max(1, ...list.map(r=>r.vm||0));
     const pri = v=> v>=8 ? '<span class="clz-p a">Alta</span>' : v>=3 ? '<span class="clz-p m">Média</span>' : v>0 ? '<span class="clz-p b">Baixa</span>' : '<span class="clz-p n">Sem venda</span>';
-    const head = '<thead><tr><th class="c">#</th><th>Loja</th><th class="c">Regional</th><th>Situação</th><th>Venda no mês do modelo<small>prioridade pelo giro de 30 dias</small></th><th class="c">Estoque da loja<small>outros modelos em linha</small></th><th class="c">Prioridade</th></tr></thead>';
-    if(!list.length) return head + '<tbody><tr><td colspan="7" class="clz-empty">Nenhuma loja sem estoque 🎉</td></tr></tbody>';
+    const head = '<thead><tr><th class="c">#</th><th>Loja</th><th class="c">Regional</th><th>Situação</th><th>Venda no mês do modelo<small>prioridade pelo giro de 30 dias</small></th><th class="c">Zerada desde</th><th class="c">CD da regional<small>tem para mandar?</small></th><th class="c">Estoque da loja<small>outros modelos em linha</small></th><th class="c">Prioridade</th></tr></thead>';
+    if(!list.length) return head + '<tbody><tr><td colspan="9" class="clz-empty">Nenhuma loja sem estoque 🎉</td></tr></tbody>';
     return head + '<tbody>' + list.map((r,i)=>`<tr><td class="c clz-n">${i+1}</td>
       <td><div class="clz-loja">${r.s.name}${embTag(r.s)}</div><div class="clz-sub">${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.s.promotor?' · promotor '+r.s.promotor.toLowerCase():''}</div></td>
       <td class="c"><span class="clz-rg">${r.s.regional||'—'}</span></td>
       <td>${r.trans>0 ? `<span class="clz-st a">A caminho · ${fmtInt(r.trans)} un.</span>` : '<span class="clz-st r">Sem estoque</span>'}</td>
       <td><div class="clz-bar"><div class="clz-tr"><i style="width:${Math.round((r.vm||0)/mx*100)}%"></i></div><b>${fmtInt(r.vm||0)}</b></div></td>
+      <td class="c">${(()=>{ const z = prod ? cluZeroSince(r.s.code, prod) : null; if(!z) return '<span class="muted">—</span>'; if(z.startsWith('antes')) return '<span class="muted">mais de 2 meses</span>'; const lastS = Object.keys((RAW_CLARO.estHist||{}).snaps||{}).sort().pop() || DATA.meta.reference_date; const d = Math.round((new Date(lastS+'T00:00:00Z')-new Date(z+'T00:00:00Z'))/864e5); return `${z.slice(8,10)}/${z.slice(5,7)} <small class="muted">(${d} dias)</small>`; })()}</td>
+      <td class="c">${(()=>{ if(!prod) return '—'; const rg = DATA.regionals.find(q=>q.regional===r.s.regional); const c = rg && rg.cd_stock_by_product ? (rg.cd_stock_by_product[prod]||0) : 0; return c>0 ? `<span class="clz-st a" style="background:#E7F6EE; color:#047857;">sim · ${fmtInt(c)} un.</span>` : '<span class="clz-st r">não</span>'; })()}</td>
       <td class="c">${r.all ? fmtInt(r.all)+' un.' : '<span class="clz-zero">0 un.</span>'}</td>
       <td class="c">${pri(r.v30)}</td></tr>`).join('') + '</tbody>';
   }
@@ -8514,11 +8523,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     if(!cluSel || !M.some(x=>x.p===cluSel)) cluSel = (M.find(x=>!x.po)||M[0]||{}).p;
     const tint = (z,n)=>{ if(!n) return ''; const k = z/n; return k===0 ? 'background:#E6F5E6;' : k<.15 ? 'background:#FDF3DD;' : k<.4 ? 'background:#FBE4D6;' : 'background:#FBE4E1;'; };
     const cell = c=> c.n ? `<td style="${tint(c.z,c.n)} text-align:center;"><b>${c.z}</b> <span class="muted">de ${c.n}</span><div style="font-size:10.5px; color:var(--ink-500);">${pc(pct(c.z,c.n))}</div></td>` : '<td class="muted" style="text-align:center;">—</td>';
-    mat.innerHTML = M.map(x=>{ const t = x.per._; const k = pct(t.z,t.n);
-      return `<div class="clu-card${x.po?' po':''}${x.p===cluSel?' on':''}" data-p="${x.p}"><div class="clu-t">${sh(x.p)}${x.po?' <span class="sop-b n">phase out</span>':''}</div>
-        <div class="clu-big${t.z===0?' ok':''}">${t.z}<small>lojas sem estoque</small></div>
-        <div class="clu-sub">de ${t.n} lojas no cluster · ${pc(k)}${x.cd!=null?` · CD: <b>${fmtInt(x.cd)} un.</b>`:''}</div><div class="clu-bar"><i style="width:${Math.min(100,k)}%"></i></div>
-        ${regs.length>1?`<div class="clu-regs">${regs.map(g=>{ const c = x.per[g]; return c.n ? `<div class="clu-r"><b>${g}</b><div class="tr"><i style="width:${pct(c.z,c.n)}%"></i></div><span>${c.z} de ${c.n}</span></div>` : ''; }).join('')}</div>`:''}</div>`; }).join('');
+    const LJ = RAW_CLARO.lojas || {header:[], rows:[]}, iCod = LJ.header.indexOf('CÓD. LOJA');
+    const lnN = p=>{ const ci = LJ.header.indexOf(p); return ci<0 ? 0 : LJ.rows.filter(r=>String(r[ci]||'').trim().toUpperCase()==='Y' && scope.some(s=>String(s.code)===String(r[iCod]))).length; };
+    const LANC = new Set(['JOVI Y600 PRO 5G 256GB','JOVI V80','JOVI V80 FE']);
+    const actM = M.filter(x=>!x.po), poL = M.filter(x=>x.po);
+    mat.style.display = 'block';
+    mat.innerHTML = `<div class="zm-h"><span>Modelo</span><span>Lojas do cluster sem estoque</span><span></span><span>Estoque no CD</span></div>` + actM.map(x=>{ const t = x.per._, k = pct(t.z,t.n), lan = LANC.has(x.p) && !t.n;
+        return `<div class="clu-card zm-r${x.p===cluSel?' on':''}" data-p="${x.p}"><b>${sh(x.p)}${LANC.has(x.p)?' <span class="zm-l">lançamento</span>':''}</b>
+          ${lan ? `<span class="zm-w">aguardando chegada nas <b>${lnN(x.p)}</b> lojas do cluster</span><span></span>` : `<div class="zm-t"><i style="width:${Math.min(100,k)}%; background:${k===0?'#16A34A':k<15?'#F59E0B':'#DA291C'}"></i></div><span><b class="${t.z?'r':'g'}">${t.z}</b> de ${t.n} <small>(${pc(k)})</small></span>`}
+          <span>${x.cd!=null?fmtInt(x.cd)+' un.':'—'}</span></div>`; }).join('')
+      + (poL.length ? `<div class="zm-po"><b>Phase out (sem reposição):</b> ${poL.map(x=>`${sh(x.p)} <span>${x.per._.z} de ${x.per._.n}</span>`).join(' · ')}</div>` : '')
+      
     document.getElementById('clu-note').textContent = `Base de estoque ${DATA.meta.reference_date.slice(8,10)}/${DATA.meta.reference_date.slice(5,7)} · ${regionalFilter?'regional '+regionalFilter:'todas as regionais'} · lojas do cluster = lojas autorizadas a vender o modelo`;
     mat.querySelectorAll('.clu-card').forEach(tr=>tr.addEventListener('click', ()=>{ cluSel = tr.dataset.p; renderCluster(); document.getElementById('clu-det-t').scrollIntoView({behavior:'smooth', block:'start'}); }));
     // KPIs
@@ -8551,7 +8566,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;"><div><div class="panel-title">Lojas sem estoque · <span style="color:#DA291C;">${sh(cluCell.p)}</span> · ${cluCell.g==='_'?'Brasil':cluCell.g}</div>
         <div class="panel-note">${zH.length} de ${rowsH.length} lojas do cluster estão sem estoque; ${zH.filter(q=>q.trans>0).length} já têm unidades em trânsito. <b>Estoque no CD (${cluCell.g==='_'?'Brasil':'regional '+cluCell.g}): ${fmtInt(cdOf(cluCell.p,cluCell.g))} un.</b></div></div>
         <button type="button" class="btn-toggle" id="clu-heat-x">Fechar ✕</button></div>
-        <div class="table-scroll" style="max-height:440px; margin-top:12px;"><table class="clz-tb">` + cluZTable(zH) + '</table></div></div>';
+        <div class="table-scroll" style="max-height:440px; margin-top:12px;"><table class="clz-tb">` + cluZTable(zH, cluCell.p) + '</table></div></div>';
       document.getElementById('clu-heat-x').onclick = ()=>{ cluCell = null; renderCluster(); };
     }
     // resumo por regional (só modelos em linha)
@@ -8571,7 +8586,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const zer = rows.filter(r=>r.zero).sort((a,b)=>b.v30-a.v30 || (a.s.name>b.s.name?1:-1));
     document.getElementById('clu-det-t').innerHTML = 'Lojas sem estoque · <span style="color:#DA291C;">'+sh(cluSel)+'</span>';
     document.getElementById('clu-det-n').textContent = `${zer.length} de ${rows.length} lojas do cluster estão sem estoque (${pc(pct(zer.length, rows.length))}); ${zer.filter(r=>r.trans>0).length} delas já têm unidades em trânsito. Estoque no CD: ${fmtInt(cdOf(cluSel, regionalFilter))} un. Prioridade pela venda do modelo nos últimos 30 dias: alta 8+ un., média 3 a 7, baixa 1 a 2.`;
-    document.getElementById('clu-det').innerHTML = cluZTable(zer);
+    document.getElementById('clu-det').innerHTML = cluZTable(zer, cluSel);
     // exportar cluster de cada modelo
     { const expSel = document.getElementById('clu-exp-mod'); const allP = DATA.products.map(p=>p.product).filter(p=>DATA.stores.some(s=>(s.allowed_products||[]).includes(p)))
         .sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)-PHASE_OUT_PRODUCTS.has(b)) || DATA.stores.filter(s=>(s.allowed_products||[]).includes(b)).length - DATA.stores.filter(s=>(s.allowed_products||[]).includes(a)).length);
