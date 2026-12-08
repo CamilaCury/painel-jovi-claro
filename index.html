@@ -1709,6 +1709,14 @@
   .sd-cl .s{background:#FBE4E1; color:#7A170E;} .sd-cl .t{background:#FEF3C7; color:#92400E;} .sd-cl .z{background:#fff; color:#B91C1C; border:1px dashed #DA291C;}
   .sd-t td.l .sd-core{margin-left:4px;}
   .sd-yn{display:inline-block; min-width:22px; font-weight:800; font-size:11px; border-radius:5px; padding:1px 6px;} .sd-yn.y{background:#E3F2E8; color:#166534;} .sd-yn.n{background:#F3F4F6; color:#9CA3AF;}
+  .sd-q input#ep-q{border:0; outline:0; padding:7px 0; flex:1; background:transparent; font-size:13px; font-family:inherit;}
+  .sd-t.ept td{padding:8px 9px;} .sd-t.ept td.l small{display:block;} .sd-t.ept td.l .sd-core{margin-left:4px;}
+  .ept-rg{display:inline-block; font-size:10.5px; font-weight:800; background:#F3F4F6; color:#374151; border-radius:5px; padding:1px 7px;}
+  .ept-m{font-size:12.5px; color:#111827;} .ept-po{font-size:9px; font-weight:700; color:#6B7280; background:#F3F4F6; border-radius:5px; padding:1px 5px; margin-left:4px;}
+  .ept-nv{font-size:11px; font-weight:700; color:#B91C1C; background:#FDECEA; border-radius:5px; padding:2px 7px;}
+  .ept-dest{display:block; font-weight:800; font-size:12px; color:#166534;} .ept-none{font-size:11.5px; color:#9CA3AF;}
+  .sd-t.ept .ep-st{font-size:10.5px; padding:3px 9px; white-space:nowrap;}
+  .ept-tr{display:inline-block; font-size:11px; font-weight:800; color:#fff; background:#DA291C; border-radius:5px; padding:1px 7px;} .ept-gh{color:#047857;} .ept-gl{color:#9CA3AF;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -2794,12 +2802,12 @@
         <div><div class="panel-title">Detalhe por loja e modelo</div><div class="panel-note" id="ep-n"></div></div>
         <div class="pr-ctrl" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <select id="ep-st" class="aa-sel"><option value="parado">Parados (30+ e 60+)</option><option value="p60">Só parado 60+</option><option value="p30">Só parado 30–60</option><option value="novo">Chegou há pouco, sem venda</option><option value="todos">Todo o estoque em loja</option></select>
-          <input type="text" id="ep-q" class="aa-sel" placeholder="Buscar loja, código ou modelo" style="min-width:220px;">
+          <label class="sd-q"><svg viewBox="0 0 20 20" width="15" height="15"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="text" id="ep-q" placeholder="Buscar loja, código ou modelo" autocomplete="off"></label>
           <label style="font-size:12px; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="ep-po" checked> Incluir phase out</label>
           <button type="button" class="btn-toggle" id="ep-csv">Exportar Excel (CSV)</button>
         </div>
       </div>
-      <div class="table-scroll" style="max-height:640px;"><table class="clz-tb" id="ep-det"></table></div>
+      <div class="sd-scroll" style="max-height:640px; border-top:1px solid #F0D6D2;"><table class="sd-t ept" id="ep-det"></table></div>
     </div>
   </div>
 
@@ -8934,14 +8942,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     window.__epRows = D;
     const stB = r=>`<span class="ep-st ${r.st}">${r.stLab}</span>`;
     document.getElementById('ep-n').textContent = `${D.length} linhas · ${fmtInt(sum(D,r=>r.e))} un.`;
-    document.getElementById('ep-det').innerHTML = '<thead><tr><th>Loja</th><th class="c">Regional</th><th>Modelo</th><th>Status</th><th class="c">Estoque</th><th class="c">Última venda</th><th class="c">Com estoque desde</th><th class="c">Venda 30 / 60 / 90d</th><th>Destino sugerido</th></tr></thead><tbody>'
-      + D.slice(0,400).map(r=>`<tr><td><div class="clz-loja">${r.s.name}${embTag(r.s)}</div><div class="clz-sub">${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.fora?' · <span style="color:#C0231A;">fora do cluster</span>':''}</div></td>
-        <td class="c"><span class="clz-rg">${r.s.regional}</span></td><td><b>${sh(r.p)}</b>${r.po?' <span class="sop-b n">phase out</span>':''}</td><td>${stB(r)}</td>
-        <td class="c"><b>${fmtInt(r.e)}</b></td><td class="c">${r.last?`${dd(r.last)}<div class="clz-sub">há ${r.dias} dias</div>`:'<span class="ep-r">nunca vendeu</span><div class="clz-sub">na base</div>'}</td>
-        <td class="c">${r.since}</td><td class="c">${r.v30} / ${r.v60} / ${r.v90}</td>
-        <td>${r.dest?`<div class="clz-loja" style="font-size:12px;">→ ${r.dest.s.name}</div><div class="clz-sub">${r.dest.s.code} · zerada · vende ${r.dest.v}/30d</div>`:(r.st==='p60'||r.st==='p30'?'<span class="muted">sem loja zerada na regional</span>':'<span class="muted">—</span>')}</td></tr>`).join('')
-      + (D.length>400?`<tr><td colspan="9" class="clz-empty">Mostrando 400 de ${D.length}. Use a busca ou exporte o CSV para ver tudo.</td></tr>`:'')
-      + (D.length?'':'<tr><td colspan="9" class="clz-empty">Nada aqui 🎉</td></tr>') + '</tbody>';
+    const gK = {}; DATA.stores.forEach(x=>(x.products||[]).forEach(o=>{ const k = x.regional+'|'+o.product, g = gK[k]||(gK[k]={v:0,n:0}); g.v += o.sales_30||0; if((o.estoque||0)+(o.sales_30||0)>0) g.n++; }));
+    const giro = r=>{ const g = gK[r.s.regional+'|'+r.p]; return g && g.n ? g.v/g.n : 0; };
+    const trOf = r=>(((r.s.products||[]).find(o=>o.product===r.p))||{}).transferencia||0;
+    const tE = sum(D,r=>r.e), t60 = sum(D.filter(r=>r.st==='p60'),r=>r.e), t30 = sum(D.filter(r=>r.st==='p30'),r=>r.e), tDest = D.filter(r=>r.dest).length;
+    document.getElementById('ep-det').innerHTML = `<thead><tr class="g1"><th class="l e" colspan="3">Loja</th><th class="gs e" colspan="4">Estoque parado</th><th class="gw e" colspan="6">Venda do modelo</th><th class="gd">Destino sugerido</th></tr>
+      <tr class="g2"><th class="l">Loja</th><th>Regional</th><th class="e">Promotor</th><th class="gs l">Modelo</th><th class="gs">Status</th><th class="gs">Peças</th><th class="gs e" title="Peças do mesmo modelo a caminho desta loja">Trânsito</th><th class="gw">Última venda</th><th class="gw">Estoque desde</th><th class="gw">30d</th><th class="gw">60d</th><th class="gw">90d</th><th class="gw e" title="Venda média por loja nos últimos 30 dias, nas lojas da mesma regional que trabalham o modelo">Giro na regional<br><small style="font-weight:600;text-transform:none;letter-spacing:0">un./loja · 30d</small></th><th class="gd l">Loja zerada que vende</th></tr></thead><tbody>`
+      + D.slice(0,400).map(r=>`<tr><td class="l"><b>${r.s.name}</b>${embTag(r.s)}${r.s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.fora?' · <span style="color:#C0231A; display:inline">fora do cluster</span>':''}</small></td>
+        <td><span class="ept-rg">${r.s.regional}</span></td><td class="e">${r.s.promotor?`<span class="sd-pr ${r.s.promotor==='FULL TIME'?'ft':'pt'}"><i></i>${r.s.promotor==='FULL TIME'?'Full time':'Part time'}</span>`:'<span class="muted">—</span>'}</td>
+        <td class="gs l"><b class="ept-m">${sh(r.p)}</b>${r.po?' <span class="ept-po">phase out</span>':''}</td><td class="gs">${stB(r)}</td><td class="gs b">${fmtInt(r.e)}</td><td class="gs e">${trOf(r)?`<span class="ept-tr" title="Ainda tem peça chegando nesta loja parada">+${fmtInt(trOf(r))}</span>`:'<span class="muted">—</span>'}</td>
+        <td class="gw">${r.last?`<b>${dd(r.last)}</b><small>há ${r.dias} dias</small>`:'<span class="ept-nv">nunca vendeu</span>'}</td><td class="gw mu">${r.since}</td>
+        ${[r.v30,r.v60,r.v90].map(v=>`<td class="gw${v?'':' mu'}">${v||'0'}</td>`).join('')}<td class="gw e">${(()=>{ const g = giro(r); return `<b class="${g>=2?'ept-gh':g>=0.5?'':'ept-gl'}">${f1n(g)}</b>`; })()}</td>
+        <td class="gd l">${r.dest?`<span class="ept-dest">→ ${r.dest.s.name}</span><small>Código ${r.dest.s.code} · zerada · vende ${r.dest.v}/30d</small>`:(r.st==='p60'||r.st==='p30'?'<span class="ept-none">sem loja zerada na regional</span>':'<span class="muted">—</span>')}</td></tr>`).join('')
+      + (D.length>400?`<tr><td colspan="14" class="clz-empty">Mostrando 400 de ${D.length}. Use a busca ou exporte o Excel para ver tudo.</td></tr>`:'')
+      + (D.length?`<tr class="sd-tot"><td class="l">Total · ${fmtInt(new Set(D.map(r=>r.s.code)).size)} lojas</td><td></td><td class="e"></td><td class="gs l">${fmtInt(D.length)} linhas</td><td class="gs"><span style="font-size:10.5px; color:#7A170E;">60+: ${fmtInt(t60)} · 30–60: ${fmtInt(t30)}</span></td><td class="gs">${fmtInt(tE)}</td><td class="gs e">${fmtInt(sum(D,trOf))}</td><td class="gw" colspan="2"></td><td class="gw">${fmtInt(sum(D,r=>r.v30||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v60||0))}</td><td class="gw">${fmtInt(sum(D,r=>r.v90||0))}</td><td class="gw e"></td><td class="gd l">${fmtInt(tDest)} com destino</td></tr>`:'<tr><td colspan="14" class="clz-empty">Nada aqui 🎉</td></tr>') + '</tbody>';
   }
 
   // ---------------- SUGESTÃO DE ENVIO (modelo do Excel "Sugestão de abastecimento") ----------------
