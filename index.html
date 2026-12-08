@@ -1560,6 +1560,24 @@
   .cmc-c{display:flex; flex-direction:column; align-items:center; gap:4px;} .cmc-b{height:44px; width:100%; max-width:46px; display:flex; align-items:flex-end;} .cmc-b i{display:block; width:100%; border-radius:4px 4px 0 0;}
   .cmc-v{display:flex; flex-direction:column; align-items:center; line-height:1.2;} .cmc-v b{font-size:12.5px; color:#111827;} .cmc-v small{font-size:10.5px; font-weight:700; color:#6B7280;} .cmc-v small.up{color:#047857;} .cmc-v small.dn{color:#B91C1C;}
   .cmc-r .cmb-d{align-self:center;} .cmc-t{background:#F9FAFB; border-radius:8px; border-bottom:0; margin-top:4px;} .cmc-n{font-size:11.5px; color:#6B7280; margin-top:8px;}
+  .jr-g{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px;}
+  .jr-c{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px; background:#fff; display:flex; flex-direction:column; gap:8px; min-width:0;}
+  .jr-c:first-child{border-color:#F5C6C1; box-shadow:inset 0 3px 0 #DA291C;}
+  .jr-h{display:flex; align-items:center; gap:8px;} .jr-h b{font-size:16px; color:#111827;} .jr-r{font-size:11px; font-weight:800; color:#fff; background:#111827; border-radius:10px; padding:1px 7px;} .jr-sh{margin-left:auto; font-size:11.5px; font-weight:700; color:#DA291C;}
+  .jr-v{font-size:26px; font-weight:800; color:#111827; line-height:1.1; display:flex; align-items:center; gap:8px;} .jr-v small{font-size:12px; color:#9CA3AF; font-weight:600;}
+  .jr-p{font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; background:#F3F4F6; color:#374151; white-space:nowrap;} .jr-p.up{background:#E7F6EE; color:#047857;} .jr-p.dn{background:#FDECEA; color:#B91C1C;}
+  .jr-sub{font-size:11.5px; color:#6B7280; margin-top:-4px;}
+  .jr-mix{display:flex; height:12px; border-radius:6px; overflow:hidden; background:#F3F4F6;} .jr-mix i{display:block; height:100%;}
+  .jr-ml{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:#4B5563;} .jr-ml i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px;}
+  .jr-f{display:grid; grid-template-columns:1fr 1fr; gap:8px;} .jr-f > div{background:#F9FAFB; border-radius:8px; padding:7px 9px; display:flex; flex-direction:column; min-width:0;}
+  .jr-f span{font-size:10px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.04em;} .jr-f b{font-size:13px; color:#111827;} .jr-f small{font-size:11px; color:#6B7280;}
+  .jr-sl{border-top:1px dashed #E5E7EB; padding-top:6px;} .jr-slh{font-size:10px; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px;}
+  .jr-s{display:grid; grid-template-columns:20px minmax(0,1fr) 30px 34px; gap:6px; align-items:center; padding:3px 0; font-size:12px;}
+  .jr-n{display:inline-flex; width:18px; height:18px; border-radius:50%; align-items:center; justify-content:center; font-size:10px; font-weight:800; background:#F3F4F6; color:#4B5563;} .jr-n.t{background:#DA291C; color:#fff;}
+  .jr-sn{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#111827;} .jr-s b{text-align:right;} .jr-d{font-size:11px; font-weight:700; text-align:right; color:#6B7280;} .jr-d.up{color:#047857;} .jr-d.dn{color:#B91C1C;}
+  .jr-mv{display:flex; align-items:center; justify-content:flex-end; gap:8px;} .jr-mv em{font-style:normal; font-weight:800; font-size:13px; color:#111827; min-width:30px; text-align:right;} .jr-mv small{font-size:11.5px; color:#6B7280; min-width:38px; text-align:right;}
+  .jr-more{font-family:inherit; margin-top:6px; font-size:11.5px; font-weight:700; color:#DA291C; background:none; border:1px solid #F5C6C1; border-radius:8px; padding:3px 10px; cursor:pointer;}
+  @media (max-width:1100px){ .jr-g{grid-template-columns:repeat(2,1fr);} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3085,7 +3103,15 @@
     <div class="bv-upmsg" id="jm-month-note" style="display:none;"></div>
     <div class="kpi-strip" id="jm-national-kpis" style="grid-template-columns:repeat(5,1fr); margin-top:0;"></div>
 
-    <div class="grid-2" style="margin-top:14px;">
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head"><div><div class="panel-title" id="jm-t-dest">Destaques por regional</div><div class="panel-note">Um cartão por regional: quanto vendeu, o modelo que mais vende, o que mais cresceu e as lojas que puxam a venda. No mês vigente a comparação é com os mesmos dias do mês anterior. Clique em "ver top 10" para abrir mais lojas.</div></div></div>
+      <div id="jm-reg-cards" class="jr-g"></div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head"><div><div class="panel-title" id="jm-t-mix2">Mix de modelos</div><div class="panel-note">Venda de cada modelo no período e a variação contra o período anterior (no mês vigente, os mesmos dias do mês anterior).</div></div></div>
+      <div id="jm-mix-bars" style="--lw:170px; display:flex; flex-direction:column; gap:12px; margin-top:12px;"></div>
+    </div>
+    <div class="grid-2" style="margin-top:14px; display:none;">
       <div class="panel">
         <div class="panel-head"><div class="panel-title" id="jm-t-share">Month Sales — share por regional</div></div>
         <div class="chart-box-lg" style="height:260px;"><canvas id="chart-jm-share"></canvas></div>
@@ -3096,7 +3122,7 @@
       </div>
     </div>
 
-    <div class="panel" style="margin-top:14px;">
+    <div class="panel" style="margin-top:14px; display:none;">
       <div class="panel-head"><div class="panel-title" id="jm-t-mix">Mix de modelos (mês, rede toda)</div></div>
       <div class="chart-box-lg" style="height:260px;"><canvas id="chart-jm-mix"></canvas></div>
     </div>
@@ -4687,6 +4713,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   let modelFilter = null;
   let selectedStoreCode = null, selectedProduct = null;
   let jmCoreFilter = false;
+  let jmOpenReg = null;
   let jmMonth = null; // 'YYYY-MM' escolhido na aba Jovi Mensal (null = mês vigente)
   let jmDay = null; // 'YYYY-MM-DD' (null = mês inteiro)
   // Visão Mensal: mês escolhido (null = mês vigente). Para um mês passado, monta uma cópia dos dados
@@ -12523,6 +12550,55 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       options:{ layout:{padding:{top:18}}, plugins:{legend:{position:'top', align:'end', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:10, boxHeight:10, padding:10, font:{size:10.5}}}},
         scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}, border:{color:'var(--line)'}}, x:{grid:{color:'#F7F7F8'}, border:{color:'var(--line)'}, ticks:{maxRotation:0, minRotation:0, font:{size:10}}} } }
     });
+
+    // ---- destaques por regional (cartões) + mix em barras ----
+    try{
+      const MC = {'JOVI Y21 5G 256GB':'#DA291C','JOVI V70 5G 512GB':'#1F2937','JOVI X300 FE 5G 256GB':'#1A9463','JOVI X300 ULTRA 5G 512GB':'#2F80ED','JOVI Y600 PRO 5G 256GB':'#E8746B','JOVI V80':'#7C3AED','JOVI V80 FE':'#F59E0B'};
+      const colOf = p=> PHASE_OUT_PRODUCTS.has(p) ? '#C4C8CF' : (MC[p]||'#9aa1af');
+      const shN = p=>p.replace('JOVI ','').replace(' 5G','');
+      const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+      const RG = {}; let TOT = 0, TOTP = 0;
+      stores.forEach(st=>{ const g = st.regional; if(!g) return; const o = RG[g]||(RG[g]={g, cur:0, prev:0, n:0, act:0, P:{}, S:[]}); o.n++; });
+      const stBy = {}; stores.forEach(st=>stBy[st.code]=st);
+      let SBP = selByStoreP;
+      if(isCurM){ SBP = {}; const lim = meta.days_elapsed;
+        dev.forEach(x=>{ const ym = x.d.slice(0,7); const wk = ym===jmMonth ? 'cur' : (ym===selPrevYM && +x.d.slice(8,10)<=lim) ? 'prev' : null; if(!wk) return; const kp = x.k+'|'+x.p; (SBP[kp]||(SBP[kp]={cur:0,prev:0}))[wk]+=x.q; }); }
+      const prevLab = isCurM ? `${selPrevLabel} (dia 1–${meta.days_elapsed})` : selPrevLabel;
+      Object.entries(SBP).forEach(([kp,v])=>{ const i = kp.indexOf('|'), code = kp.slice(0,i), p = kp.slice(i+1); if(!isDv(p)) return;
+        const st = stBy[code]; if(!st || !RG[st.regional]) return; const o = RG[st.regional];
+        o.cur += v.cur; o.prev += v.prev; TOT += v.cur; TOTP += v.prev; const q = o.P[p]||(o.P[p]={cur:0,prev:0}); q.cur += v.cur; q.prev += v.prev;
+        const ss = o.S.find(x=>x.st===st) || (o.S.push({st, cur:0, prev:0}), o.S[o.S.length-1]); ss.cur += v.cur; ss.prev += v.prev; });
+      Object.values(RG).forEach(o=>{ o.act = o.S.filter(x=>x.cur>0).length; o.S.sort((a,b)=>b.cur-a.cur || b.prev-a.prev); });
+      const LR = Object.values(RG).sort((a,b)=>b.cur-a.cur);
+      const pcv = (a,b)=> b>0 ? Math.round((a/b-1)*100) : (a>0?null:0);
+      const chp = (a,b)=>{ const v = pcv(a,b); return v===null ? '<span class="jr-p up">novo</span>' : v===0 ? '<span class="jr-p">=</span>' : `<span class="jr-p ${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v}%</span>`; };
+      const box = document.getElementById('jm-reg-cards');
+      if(box){
+        box.innerHTML = LR.map((o,ri)=>{ const PL = Object.entries(o.P).filter(e=>e[1].cur>0).sort((a,b)=>b[1].cur-a[1].cur);
+          const top = PL[0], gr = Object.entries(o.P).map(([p,q])=>({p, d:q.cur-q.prev})).sort((a,b)=>b.d-a.d)[0];
+          const open = jmOpenReg===o.g, SL = o.S.filter(x=>x.cur>0||x.prev>0).slice(0, open?10:3);
+          return `<div class="jr-c">
+            <div class="jr-h"><b>${o.g}</b><span class="jr-r">${ri+1}º</span><span class="jr-sh">${TOT?Math.round(o.cur/TOT*100):0}% da venda</span></div>
+            <div class="jr-v">${fmtInt(o.cur)} <small>un.</small> ${chp(o.cur,o.prev)}</div>
+            <div class="jr-sub">${prevLab}: ${fmtInt(o.prev)} · ${o.act} de ${o.n} lojas venderam · ${o.act?String(Math.round(o.cur/o.act*10)/10).replace('.',','):'0'} un./loja</div>
+            <div class="jr-mix">${PL.map(([p,q])=>`<i title="${shN(p)}: ${q.cur} un." style="width:${(q.cur/Math.max(1,o.cur)*100).toFixed(1)}%; background:${colOf(p)}"></i>`).join('')}</div>
+            <div class="jr-ml">${PL.slice(0,4).map(([p,q])=>`<span><i style="background:${colOf(p)}"></i>${shN(p).split(' ')[0]} <b>${q.cur}</b></span>`).join('')}</div>
+            <div class="jr-f"><div><span>Modelo destaque</span><b>${top?shN(top[0]):'—'}</b><small>${top?`${top[1].cur} un. · ${Math.round(top[1].cur/Math.max(1,o.cur)*100)}% da regional`:''}</small></div>
+              <div><span>Mais cresceu</span><b>${gr&&gr.d>0?shN(gr.p):'—'}</b><small>${gr&&gr.d>0?`+${gr.d} un. vs ${prevLab}`:'nenhum modelo cresceu'}</small></div></div>
+            <div class="jr-sl"><div class="jr-slh">Lojas que mais vendem</div>${SL.map((x,i)=>`<div class="jr-s"><span class="jr-n${i===0?' t':''}">${i+1}</span><span class="jr-sn">${x.st.name}</span><b>${x.cur}</b>${x.cur===x.prev?'<span class="jr-d">=</span>':`<span class="jr-d ${x.cur>x.prev?'up':'dn'}">${x.cur>x.prev?'+':''}${x.cur-x.prev}</span>`}</div>`).join('') || '<div class="ex-mu">Sem venda</div>'}
+              ${o.S.filter(x=>x.cur>0||x.prev>0).length>3?`<button type="button" class="jr-more" data-jr="${o.g}">${open?'fechar':'ver top 10'}</button>`:''}</div>
+          </div>`; }).join('');
+        box.querySelectorAll('[data-jr]').forEach(b=>b.onclick = ()=>{ jmOpenReg = jmOpenReg===b.dataset.jr ? null : b.dataset.jr; renderJoviMensal(storesIn); });
+      }
+      const tt = document.getElementById('jm-t-dest'); if(tt) tt.textContent = `Destaques por regional · ${selLabel}`;
+      const t2 = document.getElementById('jm-t-mix2'); if(t2) t2.textContent = `Mix de modelos · ${selLabel}`;
+      const mb = document.getElementById('jm-mix-bars');
+      if(mb){ const NP = {}; Object.values(RG).forEach(o=>Object.entries(o.P).forEach(([p,q])=>{ const n = NP[p]||(NP[p]={cur:0,prev:0}); n.cur+=q.cur; n.prev+=q.prev; }));
+        const L = Object.entries(NP).filter(e=>e[1].cur>0||e[1].prev>0).sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a[0])-PHASE_OUT_PRODUCTS.has(b[0])) || b[1].cur-a[1].cur), mx = Math.max(1,...L.map(e=>e[1].cur));
+        mb.innerHTML = L.map(([p,q])=>{ const po = PHASE_OUT_PRODUCTS.has(p);
+          return `<div class="mx-row${po?' po':''}" style="grid-template-columns:var(--lw) 1fr 150px;"><div class="mx-lab">${shN(p)}${po?' <span class="mx-po">phase out</span>':''}</div><div class="mx-trk"><i style="width:${Math.max(1.5,q.cur/mx*100)}%; background:${colOf(p)};"></i></div><div class="jr-mv"><em>${fmtInt(q.cur)}</em><small>${TOT?(Math.round(q.cur/TOT*1000)/10).toString().replace('.',','):0}%</small>${chp(q.cur,q.prev)}</div></div>`; }).join('')
+          + `<div class="mx-tot"><span>Total ${selLabel} (${prevLab}: ${fmtInt(TOTP)})</span><b>${fmtInt(TOT)} un.</b></div>`; }
+    }catch(e){ console.warn('jm-reg-cards', e); }
 
     function heatBg(v, max){ if(!v||!max) return 'transparent'; const t=Math.min(1,v/max); return `rgba(218,41,28,${(0.08+t*0.42).toFixed(2)})`; }
 
