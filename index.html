@@ -1656,6 +1656,10 @@
   .pd2-main td{border-bottom:1px solid #EEF0F2;} .pd2-main td:first-child{font-weight:700; color:#1F2937;} .pd2-main tbody tr:nth-child(odd) td{background:#fff;} .pd2-main tr.hl td{background:#FDECEA !important;}
   .pd2-k > div{background:#FFF5F4; border-color:#F8D5D1;} .pd2-k b{color:#B91C1C;}
   .pd2-rg{background:#FAFAFB; border-radius:12px; overflow:hidden; border:1px solid #EEF0F2;} .pd2-rg thead th{background:#1F2937; color:#fff; border-bottom:0; font-family:"IBM Plex Sans",system-ui,sans-serif; text-transform:none; font-size:11.5px; letter-spacing:0;} .pd2-rg tbody tr:nth-child(odd) td{background:#fff;}
+  .dsa{display:grid; grid-template-columns:260px minmax(0,560px); gap:36px; align-items:center; margin-top:10px;} .dsa-d{width:240px; height:240px;}
+  .dsa-t{width:100%; border-collapse:collapse; font-size:13px;} .dsa-t th{font-size:10.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.05em; text-align:right; padding:6px 10px; border-bottom:1px solid #E5E7EB;} .dsa-t th:first-child, .dsa-t td:first-child{text-align:left;}
+  .dsa-t td{padding:8px 10px; text-align:right; border-bottom:1px solid #F1F1F3;} .dsa-t td i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:0;} .dsa-t tfoot td{font-weight:800; border-bottom:0; border-top:1px solid #E5E7EB;}
+  @media (max-width:800px){ .dsa{grid-template-columns:1fr;} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1916,6 +1920,7 @@
       <div class="panel-note" id="dq-note"></div>
       <div class="dq-cards" id="dq-cards"></div>
     </div>
+    <div class="panel" style="margin-top:14px;" id="dos-an"></div>
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -4874,6 +4879,32 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return `<tr class="${r.total?'tot':''}${r.muted?' mu':''}"><td class="l">${r.name}</td><td class="sp">${spark(v, r.total?'#111827':col)}</td>${v.map((q,i)=>{ const p = i ? pc(q,v[i-1]) : undefined, a = q/mx;
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
   }
+  // ---- Análise de DoS (rosca) ----
+  function renderDosAnalysis(storesIn){
+    const host = document.getElementById('dos-an'); if(!host) return;
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const ok = p=> isDv(p) && (!modelFilter || p===modelFilter);
+    const stores = storesIn.filter(s=>!s.fechada);
+    const B = [['< 7 dias','#DA291C'],['7–30','#F5A623'],['30–60','#16A34A'],['60–90','#166534'],['> 90 dias','#8B909C'],['Sem venda 30d','#1F2937']].map(([l,c])=>({l,c,n:0,st:0}));
+    stores.forEach(st=>{ const P = (st.products||[]).filter(y=>ok(y.product)); const est = P.reduce((a,y)=>a+(y.estoque||0)+(y.transferencia||0),0), v = P.reduce((a,y)=>a+(y.sales_30||0),0);
+      if(!est && !v) return;
+      const i = !v ? 5 : (()=>{ const d = est/(v/30); return d<7?0:d<30?1:d<60?2:d<90?3:4; })(); B[i].n++; B[i].st += est; });
+    const N = B.reduce((a,b)=>a+b.n,0), ST = B.reduce((a,b)=>a+b.st,0);
+    const pct = v=> N ? (Math.round(v/N*1000)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1})+'%' : '0%';
+    // rosca em SVG
+    const R0 = 90, R1 = 48, cx = 110, cy = 110; let ang = -Math.PI/2;
+    const arc = (a0,a1)=>{ const L = a1-a0>Math.PI?1:0, p = (r,a)=>`${(cx+r*Math.cos(a)).toFixed(2)} ${(cy+r*Math.sin(a)).toFixed(2)}`; return `M${p(R0,a0)} A${R0} ${R0} 0 ${L} 1 ${p(R0,a1)} L${p(R1,a1)} A${R1} ${R1} 0 ${L} 0 ${p(R1,a0)}Z`; };
+    let segs = '', labs = '';
+    B.forEach(b=>{ if(!b.n) return; const a = b.n/N*2*Math.PI, a1 = ang + a - (b.n===N?0.0001:0);
+      segs += `<path d="${arc(ang,a1)}" fill="${b.c}" stroke="#fff" stroke-width="2"><title>${b.l}: ${b.n} lojas (${pct(b.n)})</title></path>`;
+      if(b.n/N>=0.06){ const m = ang + a/2, r = (R0+R1)/2; labs += `<text x="${(cx+r*Math.cos(m)).toFixed(1)}" y="${(cy+r*Math.sin(m)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="#fff">${Math.round(b.n/N*100)}%</text>`; }
+      ang += a; });
+    host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Análise de DoS por loja</div><div class="panel-note">Lojas por dias de estoque (loja + trânsito) no ritmo de venda dos últimos 30 dias${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}${regionalFilter?' · regional '+regionalFilter:''}. "Sem venda 30d" = tem estoque e não vendeu nos últimos 30 dias.</div></div></div>
+      <div class="dsa"><svg viewBox="0 0 220 220" class="dsa-d">${segs}${labs}<text x="110" y="104" text-anchor="middle" font-size="22" font-weight="800" fill="#111827">${fmtInt(N)}</text><text x="110" y="124" text-anchor="middle" font-size="11" fill="#6B7280">lojas</text></svg>
+        <table class="dsa-t"><thead><tr><th>DoS</th><th>Lojas</th><th>%</th><th>Estoque</th></tr></thead><tbody>
+        ${B.map(b=>`<tr><td><i style="background:${b.c}"></i>${b.l}</td><td>${fmtInt(b.n)}</td><td>${pct(b.n)}</td><td>${fmtInt(b.st)}</td></tr>`).join('')}
+        </tbody><tfoot><tr><td>Total</td><td>${fmtInt(N)}</td><td>100%</td><td>${fmtInt(ST)}</td></tr></tfoot></table></div>`;
+  }
   // ---- Lojas Core: core × resto, equipe, ruptura, alerta, mix ----
   function renderCoreExtras(storesIn){
     const host = document.getElementById('cr-extra'); if(!host) return;
@@ -6664,6 +6695,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     body.onclick = ev=>{ const tr = ev.target.closest('tr.sf-m'); if(!tr) return; sfSel = sfSel===tr.dataset.k ? null : tr.dataset.k; renderSfota();  };
   }
   function renderOverview(stores){
+    try{ renderDosAnalysis(stores); }catch(e){ console.warn('dos-an', e); }
     renderWeekdayModelPanel();
     try{ renderSfota(); }catch(e){ console.error('sfota', e); }
     try{ renderRj(); }catch(e){ console.error('rj', e); }
