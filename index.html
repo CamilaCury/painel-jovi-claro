@@ -1475,6 +1475,12 @@
   .rg-need{display:inline-block; min-width:34px; text-align:center; padding:2px 8px; border-radius:6px; background:#DA291C; color:#fff;}
   #view-rgv .ex-box{margin-bottom:12px;}
   .rj-pd{display:block; text-align:center; font-style:normal; font-size:10.5px; color:#9CA3AF;} .rj-wk{height:140px !important;} .rj-wb b{white-space:nowrap;}
+  .rj-sh-ref{font-size:12px; color:#6B7280; margin:-4px 0 10px;}
+  .rj-sh{display:grid; grid-template-columns:62px minmax(0,1fr) 70px; align-items:center; gap:10px; margin-bottom:9px;} .rj-shw{font-weight:800; font-size:13px; color:#111827;} .rj-shw small{display:block; font-weight:500; font-size:10.5px; color:#9CA3AF;}
+  .rj-shb{position:relative; display:flex; height:26px; border-radius:6px; overflow:visible; background:#F3F4F6;} .rj-shb i{display:flex; align-items:center; height:100%; overflow:hidden;} .rj-shb i.e{background:#DA291C; border-radius:6px 0 0 6px; justify-content:flex-end;} .rj-shb i.o{background:#D1D5DB; border-radius:0 6px 6px 0; justify-content:flex-end;}
+  .rj-shb b{font-size:11.5px; white-space:nowrap; padding:0 8px;} .rj-shb i.e b{color:#fff;} .rj-shb i.o b{color:#374151;}
+  .rj-shb u{position:absolute; top:-5px; bottom:-5px; width:0; border-left:2px dashed #111827; text-decoration:none; z-index:2;} .rj-shb i.e b{padding-left:calc(var(--x,0px) + 8px);} .rj-shb b{font-style:normal;}
+  .rj-sht{font-size:12px; font-weight:700; color:#374151; text-align:right;} .rj-leg i.ln{width:2px !important; height:12px !important; background:#111827;}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -5790,8 +5796,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="${zer?'rj-bad':'rj-ok'}"><span>Tem produto?</span><strong>${nE-zer} de ${nE}</strong><small>${zer} lojas com algum modelo zerado</small></div>
         <div class="${nE-comP?'rj-mid':'rj-ok'}"><span>Tem promotor?</span><strong>${comP} de ${nE}</strong><small>${nE-comP} lojas sem promotor Jovi</small></div>
       </div>
-      <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Últimas 4 semanas · volume vendido (un.) e un. por loja por dia</div><div class="rj-wk">${wks.map((w,i)=>`<div><div class="rj-wb"><i style="height:${WE[i]/mxW*100}%" class="e"><b>${fmtInt(QE[i])} un.</b></i><i style="height:${WO[i]/mxW*100}%" class="o"><b>${fmtInt(QO[i])} un.</b></i></div><span>W${isoWeekLabel(w).slice(1)}</span><em class="rj-pd">${f2(WE[i])} × ${f2(WO[i])} /loja/dia</em></div>`).join('')}</div>
-      <div class="rj-leg"><span><i class="so"></i>com embaixador</span><span><i class="gr"></i>sem embaixador</span></div></div></div>`;
+      <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Quanto as lojas com embaixador representam da venda · últimas 4 semanas</div>
+      <div class="rj-sh-ref">As ${nE} lojas com embaixador são <b>${Math.round(nE/(nE+nO)*100)}%</b> das lojas próprias</div>
+      ${wks.map((w,i)=>{ const t = QE[i]+QO[i], pe = t? QE[i]/t*100 : 0; return `<div class="rj-sh"><span class="rj-shw">W${isoWeekLabel(w).slice(1)}<small>${dd(w)}</small></span>
+        <div class="rj-shb"><i class="e" style="width:${pe}%">${pe>=12?`<b>${Math.round(pe)}% · ${fmtInt(QE[i])} un.</b>`:''}</i><i class="o" style="width:${100-pe}%"><b>${Math.round(100-pe)}% · ${fmtInt(QO[i])} un.</b></i><u style="left:${nE/(nE+nO)*100}%"></u></div>
+        <span class="rj-sht">${fmtInt(t)} un.</span></div>`; }).join('')}
+      <div class="rj-leg"><span><i class="so"></i>lojas com embaixador</span><span><i class="gr"></i>lojas sem embaixador</span><span><i class="ln"></i>traço = peso das lojas com embaixador no total de lojas (${Math.round(nE/(nE+nO)*100)}%)</span></div></div></div>`;
     // 4) produto hoje
     const P = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && (p.n_stores_allowed>0)).sort((a,b)=>(b.sales_30||0)-(a.sales_30||0));
     const tr = p=>stores.reduce((t,s)=>t+(((s.products||[]).find(y=>y.product===p)||{}).transferencia||0),0);
