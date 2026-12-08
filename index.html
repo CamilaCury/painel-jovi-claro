@@ -1483,6 +1483,12 @@
   .rj-sht{font-size:12px; font-weight:700; color:#374151; text-align:right;} .rj-leg i.ln{width:2px !important; height:12px !important; background:#111827;}
   .rj-msg{font-size:13px; color:#111827; background:#FBEDEB; border-radius:8px; padding:8px 12px; margin-bottom:8px;} .rj-et td, .rj-et th{text-align:right;} .rj-et td:first-child, .rj-et th:first-child{text-align:left;}
   .rj-mb{display:inline-block; width:70px; height:7px; border-radius:4px; background:#F3F4F6; margin-right:10px; vertical-align:middle; overflow:hidden;} .rj-mb i{display:block; height:100%; border-radius:4px;} .rj-mb i.e{background:#DA291C;} .rj-mb i.o{background:#9CA3AF;} .rj-mb i.t{background:#374151;}
+  .rj-st{display:inline-flex;} .rj-st i{border-radius:0 !important;} .rj-st i:first-child{border-radius:4px 0 0 4px !important;}
+  .rj-mx tbody tr.rj-cur td{background:#FFF5F4 !important; border-top:1px solid #F5C6C1; border-bottom:1px solid #F5C6C1;} .rj-mx tbody tr.rj-cur td:first-child{box-shadow:inset 3px 0 0 #DA291C;}
+  .rj-tag{display:inline-block; font-size:10px; font-weight:700; color:#DA291C; background:#FDE7E4; border-radius:10px; padding:1px 7px; margin-left:4px;}
+  .rj-mx .rj-mb{width:44px; margin-right:6px;} .rj-mx .rj-n{display:inline-block; min-width:40px; text-align:right;} .rj-mx .rj-n2{display:inline-block; min-width:30px; text-align:right;} .rj-mx td, .rj-mx th{padding:8px 7px !important; white-space:nowrap;} .rj-mx th{white-space:normal; line-height:1.25;} .rj-mx .rj-pie{width:14px; height:14px; margin-right:4px;}
+  .rj-z{color:#D1D5DB;} .rj-mx td:nth-child(2), .rj-mx td:nth-child(3), .rj-mx td:nth-child(4){color:#6B7280;}
+  .rj-lg{display:flex; gap:16px; justify-content:flex-end; font-size:11px; color:#6B7280; margin:0 4px 6px;} .rj-lg i{display:inline-block; width:10px; height:7px; border-radius:3px; margin-right:5px; vertical-align:middle;} .rj-lg i.e{background:#DA291C;} .rj-lg i.o{background:#9CA3AF;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -5776,11 +5782,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const nM = +REF.slice(5,7), MS = Array.from({length:nM},(_,i)=>`${REF.slice(0,4)}-${String(i+1).padStart(2,'0')}`);
     const chM = MS.map(mk=>{ const f = (arr,g)=>arr.reduce((t,x)=>x.d.slice(0,7)===mk && g(x)?t+x.q:t,0);
       return {mk, l:f(SO,x=>x.ch==='LOJA'||x.ch==='LOJAX'), e:f(SO,x=>x.ch==='ECOM'), b:f(SO,x=>x.ch!=='LOJA'&&x.ch!=='LOJAX'&&x.ch!=='ECOM'), a:f(ST,()=>true)}; }).reverse();
-    const mxC = Math.max(1,...chM.map(r=>r.l+r.e+r.b+r.a));
+    const mxC = Math.max(1,...chM.map(r=>r.l+r.e+r.b+r.a)), mxSO = Math.max(1,...chM.map(r=>r.l+r.e+r.b)), mxA = Math.max(1,...chM.map(r=>r.a));
     const chHtml = `<div class="panel"><div class="panel-title">Sell-out × Sell-through por mês</div>
       <div class="panel-note">Sell-out = venda ao cliente (lojas próprias + e-commerce + B2B) · Sell-through = compra da revenda (agente autorizado), que compra em lotes.</div>
-      <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Mês</th><th>Lojas próprias</th><th>E-commerce</th><th>B2B</th><th>Sell-out</th><th>Sell-through (AA)</th><th>Total</th><th>% revenda</th></tr></thead><tbody>
-      ${chM.map(r=>{ const so = r.l+r.e+r.b, t = so+r.a; return `<tr><td><b>${MN[+r.mk.slice(5,7)-1]}/${r.mk.slice(2,4)}</b>${r.mk===REF.slice(0,7)?` <small class="rj-mu">até ${dd(REF)}</small>`:''}</td><td>${fmtInt(r.l)}</td><td>${fmtInt(r.e)}</td><td>${fmtInt(r.b)}</td><td><b>${fmtInt(so)}</b></td><td>${fmtInt(r.a)}</td><td><b>${fmtInt(t)}</b></td><td>${pct(r.a,t)}</td></tr>`; }).join('')}</tbody></table>
+      <div class="sf-card" style="margin-top:10px;"><div class="rj-lg"><span><i class="e"></i>Sell-out</span><span><i class="o"></i>Sell-through (AA)</span></div><table class="sf-d rj-t rj-et rj-mx"><thead><tr><th>Mês</th><th>Lojas próprias</th><th>E-commerce</th><th>B2B</th><th>Sell-out</th><th>Sell-through (AA)</th><th>Total</th><th>% revenda</th></tr></thead><tbody>
+      ${chM.map(r=>{ const so = r.l+r.e+r.b, t = so+r.a, cur = r.mk===REF.slice(0,7), z = v=> v ? fmtInt(v) : '<span class="rj-z">–</span>', pr = t ? Math.round(r.a/t*100) : 0;
+        return `<tr${cur?' class="rj-cur"':''}><td><b>${MN[+r.mk.slice(5,7)-1]}/${r.mk.slice(2,4)}</b>${cur?` <span class="rj-tag">até ${dd(REF)}</span>`:''}</td><td>${z(r.l)}</td><td>${z(r.e)}</td><td>${z(r.b)}</td><td><span class="rj-mb"><i class="e" style="width:${Math.round(so/mxSO*100)}%"></i></span><b class="rj-n">${fmtInt(so)}</b></td><td><span class="rj-mb"><i class="o" style="width:${Math.round(r.a/mxA*100)}%"></i></span><span class="rj-n">${z(r.a)}</span></td><td><span class="rj-mb rj-st"><i class="e" style="width:${Math.round(so/mxC*100)}%"></i><i class="o" style="width:${Math.round(r.a/mxC*100)}%"></i></span><b class="rj-n">${fmtInt(t)}</b></td><td><span class="rj-pie" style="--p:${pr}"></span><span class="rj-n2">${t?pr+'%':'—'}</span></td></tr>`; }).join('')}</tbody></table>
       </div></div>`;
     // 3) embaixadores
     const emb = stores.filter(s=>s.embaixador), nE = emb.length, nO = stores.length-nE;
