@@ -2560,6 +2560,7 @@
       </div>
     </div>
     <div class="panel" id="acc2"></div>
+    <div class="panel" id="acc3" style="margin-top:14px;"></div>
     <div style="display:none;">
     <div class="panel">
       <div class="panel-head"><div class="panel-title">Acessórios · Buds Air 3</div><div class="panel-note">Fone TWS, mesma régua de estoque/DoS dos aparelhos</div></div>
@@ -10178,6 +10179,50 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         tooltip:{callbacks:{label:c=> c.datasetIndex===0 ? `Vendido: ${fmtInt(c.raw)} un.` : (c.raw>0?`Projeção: ~${fmtInt(proj)} un.`:null)}}},
         scales:{ x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, grid:{color:'#F0F0F1'}, border:{display:false}, ticks:{maxTicksLimit:5}} } } });
   }
+  let accSt = {tx:5, min:2, minAp:10, dias:30};
+  function renderAcc3(){
+    const host = document.getElementById('acc3'); if(!host) return;
+    const REF = DATA.meta.reference_date, m0 = REF.slice(0,8)+'01', day = +REF.slice(8,10), dim = DATA.meta.days_in_month||30;
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }, d30 = addD(REF,-29);
+    const isAcc = p=>/BUDS|TWS/i.test(p) || !!((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const stores = DATA.stores.filter(s=>!s.fechada && (!regionalFilter || s.regional===regionalFilter) && embOk(s));
+    const S = {}; stores.forEach(s=>S[s.code] = {s, e:0, t:0, a30:0, d30:0, aM:0, dM:0});
+    stores.forEach(s=>(s.products||[]).forEach(o=>{ if(isAcc(o.product)){ S[s.code].e += o.estoque||0; S[s.code].t += o.transferencia||0; S[s.code].a30p = (S[s.code].a30p||0)+(o.sales_30||0); S[s.code].aMp = (S[s.code].aMp||0)+(o.sales_month||0); } }));
+    (DATA.devSales||[]).forEach(x=>{ const o = S[x.k]; if(!o || x.d>REF) return; const a = isAcc(x.p); if(x.d>=d30){ a ? o.a30 += x.q : o.d30 += x.q; } if(x.d>=m0){ a ? o.aM += x.q : o.dM += x.q; } });
+    Object.values(S).forEach(o=>{ o.a30 = Math.max(o.a30, o.a30p||0); o.aM = Math.max(o.aM, o.aMp||0); });
+    const tx = accSt.tx/100, L = Object.values(S).map(o=>{ const alvo = o.d30>0 ? Math.max(Math.ceil(o.d30*tx*accSt.dias/30 - 1e-9), o.d30>=accSt.minAp ? accSt.min : 0) : 0; const tem = o.e+o.t; return {...o, alvo, sug: Math.max(0, alvo-tem)}; });
+    const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>stores.some(s=>s.regional===g));
+    const sum = (l,f)=>l.reduce((a,o)=>a+f(o),0), pc = (a,b)=>b?Math.round(a/b*100)+'%':'—';
+    const R = REGS.map(g=>{ const l = L.filter(o=>o.s.regional===g), proj = sum(l,o=>o.dM)/day*dim; return {g, n:l.filter(o=>o.sug>0).length, sug:sum(l,o=>o.sug), tem:sum(l,o=>o.e+o.t), meta: Math.round(proj*tx), metaD: Math.round(sum(l,o=>o.dM)*tx), feito: sum(l,o=>o.aM), dM: sum(l,o=>o.dM)}; });
+    const T = R.reduce((a,r)=>{ ['n','sug','tem','meta','metaD','feito','dM'].forEach(k=>a[k]+=r[k]); return a; },{n:0,sug:0,tem:0,meta:0,metaD:0,feito:0,dM:0});
+    const cdAcc = (DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL').reduce((a,r)=>a+Object.entries(r.byProduct||{}).reduce((t,[p,q])=>t+(isAcc(p)?q:0),0),0);
+    const top = L.filter(o=>o.sug>0).sort((a,b)=>b.sug-a.sug || b.d30-a.d30);
+    window.__acc3 = {L:top, R, T};
+    host.innerHTML = `<div class="panel-head"><div><div class="panel-title">Sugestão de envio e meta de anexo · acessórios</div><div class="panel-note">Meta de anexo = % dos aparelhos vendidos que deveriam levar acessório. Sugestão por loja = aparelhos vendidos em 30 dias × meta de anexo × cobertura, com mínimo para lojas que vendem bem, menos o que a loja já tem (estoque + trânsito).</div></div><button type="button" class="sg-xl" id="acc3-xl">⬇ Excel da sugestão</button></div>
+      <div class="sg-simf"><label>Meta de anexo<input type="number" id="a3-tx" min="0" step="1" value="${accSt.tx}"></label><label>Cobertura (dias)<input type="number" id="a3-d" min="1" step="5" value="${accSt.dias}"></label><label>Mínimo por loja<input type="number" id="a3-m" min="0" step="1" value="${accSt.min}"></label><label>…se vende ao menos (aparelhos/30d)<input type="number" id="a3-ma" min="0" step="1" value="${accSt.minAp}"></label>
+        <div class="sg-simr">Enviar <b>${fmtInt(T.sug)}</b> un. para <b style="color:#111827">${T.n}</b> lojas · CD tem ${fmtInt(cdAcc)} · <span style="color:${T.sug>cdAcc?'#B91C1C':'#15803D'}; font-weight:800;">${T.sug>cdAcc?'falta pedir '+fmtInt(T.sug-cdAcc):'CD cobre'}</span></div></div>
+      <div class="tf-k" style="grid-template-columns:repeat(4,1fr); margin-bottom:12px;"><div><small>Meta de anexo do mês</small><b>${fmtInt(T.meta)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>${accSt.tx}% dos ~${fmtInt(T.dM/day*dim)} aparelhos projetados no mês</span></div>
+        <div><small>Feito no mês</small><b class="${T.feito>=T.metaD?'g':'r'}">${fmtInt(T.feito)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>esperado até hoje ${fmtInt(T.metaD)} · ${pc(T.feito,T.meta)} da meta</span></div>
+        <div><small>Sugestão de envio</small><b>${fmtInt(T.sug)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>${T.n} lojas · já têm ${fmtInt(T.tem)} (loja + trânsito)</span></div>
+        <div><small>Estoque de acessório no CD</small><b class="${cdAcc?'':'r'}">${fmtInt(cdAcc)} <em style="font-style:normal;font-size:13px;color:#4B5563;">un</em></b><span>estoque principal · ${cdAcc>=T.sug?'cobre a sugestão':'não cobre a sugestão'}</span></div></div>
+      <table class="sg-rt c"><thead><tr><th>Regional</th><th>Aparelhos no mês</th><th>Meta de anexo</th><th>Feito</th><th>% da meta</th><th>Lojas p/ enviar</th><th class="g">Enviar</th></tr></thead><tbody>
+      ${R.map(r=>`<tr><td><b>${r.g}</b></td><td>${fmtInt(r.dM)}</td><td>${fmtInt(r.meta)}</td><td>${fmtInt(r.feito)}</td><td><em class="sg-pc ${r.feito>=r.metaD&&r.metaD?'ok':r.feito>0?'mid':'bad'}">${pc(r.feito,r.meta)}</em></td><td>${r.n}</td><td class="g"><b>${fmtInt(r.sug)}</b></td></tr>`).join('')}
+      <tr class="t"><td>Total</td><td>${fmtInt(T.dM)}</td><td>${fmtInt(T.meta)}</td><td>${fmtInt(T.feito)}</td><td>${pc(T.feito,T.meta)}</td><td>${T.n}</td><td class="g">${fmtInt(T.sug)}</td></tr></tbody></table>
+      <div class="sg-sub2">Lojas para enviar <small>(${top.length} lojas · ordenadas pela maior sugestão)</small></div>
+      <div class="sd-scroll" style="max-height:420px; border:1px solid #F0D6D2; border-radius:10px;"><table class="sd-t ept"><thead><tr class="g2"><th class="l">Loja</th><th>Regional</th><th>Promotor</th><th>Aparelhos 30d</th><th>Acessório 30d</th><th class="gs">Tem (loja + trânsito)</th><th>Alvo</th><th class="gd">Enviar</th></tr></thead><tbody>
+      ${top.map(o=>`<tr><td class="l"><b>${o.s.name}</b><small>Código ${o.s.code}</small></td><td><span class="ept-rg">${o.s.regional}</span></td><td>${o.s.promotor==='FULL TIME'?'Full time':o.s.promotor==='PART TIME'?'Part time':'—'}</td><td><b>${o.d30}</b></td><td>${o.a30||'<span class="muted">0</span>'}</td><td class="gs">${o.e+o.t||'<span class="muted">0</span>'}</td><td>${o.alvo}</td><td class="gd b" style="color:#15803D">${o.sug}</td></tr>`).join('') || '<tr><td colspan="8" class="clz-empty">Nenhuma loja precisa de acessório com esses parâmetros.</td></tr>'}</tbody></table></div>`;
+    const num = (id,k)=>{ const el = document.getElementById(id); el.onchange = ()=>{ const v = parseFloat(el.value); if(!isNaN(v) && v>=0){ accSt[k] = v; renderAcc3(); } }; };
+    num('a3-tx','tx'); num('a3-d','dias'); num('a3-m','min'); num('a3-ma','minAp');
+    document.getElementById('acc3-xl').onclick = async e=>{ const btn = e.currentTarget, old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando Excel…';
+      try{ const T2 = (v,st)=>({v, s:st||'txt'}), N2 = (v,st)=>({v, s:st||'num'}), A = window.__acc3;
+        const r1 = [[T2('Sugestão de envio de acessórios · lojas Claro','title')],[T2(`Meta de anexo ${accSt.tx}% · cobertura ${accSt.dias} dias · mínimo ${accSt.min} un. para lojas com ${accSt.minAp}+ aparelhos em 30 dias · sell-out até ${REF.slice(8,10)}/${REF.slice(5,7)}`,'sub')],[],
+          ['Regional','Código','Loja','Promotor','Aparelhos 30d','Acessório 30d','Tem (loja + trânsito)','Alvo','ENVIAR'].map(h=>T2(h,'hd')), ...A.L.map(o=>[T2(o.s.regional,'txtc'),T2(o.s.code,'txtc'),T2(o.s.name,'txtb'),T2(o.s.promotor==='FULL TIME'?'Full time':o.s.promotor==='PART TIME'?'Part time':'—','txtc'),N2(o.d30),N2(o.a30),N2(o.e+o.t),N2(o.alvo),N2(o.sug,'numb')]),
+          [T2('TOTAL','ttxt'),T2('','ttxt'),T2(`${A.L.length} lojas`,'ttxt'),T2('','ttxt'),N2(A.L.reduce((a,o)=>a+o.d30,0),'tnum'),N2(A.L.reduce((a,o)=>a+o.a30,0),'tnum'),N2(A.L.reduce((a,o)=>a+o.e+o.t,0),'tnum'),N2(A.L.reduce((a,o)=>a+o.alvo,0),'tnum'),N2(A.T.sug,'tnum')]];
+        const r2 = [[T2('Meta de anexo por regional','title')],[],['Regional','Aparelhos no mês','Meta de anexo','Feito','Lojas p/ enviar','Enviar'].map(h=>T2(h,'hd')), ...A.R.map(r=>[T2(r.g,'txtb'),N2(r.dM),N2(r.meta),N2(r.feito),N2(r.n),N2(r.sug,'numb')]), [T2('TOTAL','ttxt'),N2(A.T.dM,'tnum'),N2(A.T.meta,'tnum'),N2(A.T.feito,'tnum'),N2(A.T.n,'tnum'),N2(A.T.sug,'tnum')]];
+        const blob = await xlBuild([{name:'Sugestão por loja', tab:'DA291C', rows:r1, cols:[9,9,40,11,12,12,14,8,10], heights:{0:24,3:30}, freeze:{r:4,c:3}, filter:`A4:I${4+Math.max(1,A.L.length)}`}, {name:'Por regional', tab:'5E120B', rows:r2, cols:[10,14,13,9,13,9], heights:{0:24,2:30}}]);
+        const r = await xlDownload(`Sugestao_Acessorios_Claro_${REF}.xlsx`, blob); btn.textContent = r==='ok' ? '✓ Excel baixado' : r==='declined' ? 'Download cancelado' : 'Aguardando confirmação…';
+      }catch(err){ console.error(err); btn.textContent = 'Não deu para gerar — tente de novo'; } setTimeout(()=>{ btn.textContent = old; btn.disabled = false; }, 3000); };
+  }
   let accOpen = null;
   function renderAcc2(){
     const host = document.getElementById('acc2'); if(!host) return;
@@ -10186,8 +10231,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const isAcc = p=>/BUDS|TWS/i.test(p) || !!((DATA.products.find(x=>x.product===p)||{}).is_accessory);
     const stores = DATA.stores.filter(s=>!s.fechada && (!regionalFilter || s.regional===regionalFilter) && embOk(s)), stBy = {}; stores.forEach(s=>stBy[s.code]=s);
     const S = {}; stores.forEach(s=>S[s.code] = {s, e:0, t:0, aM:0, a30:0, d30:0, dM:0, cl:(s.allowed_products||[]).some(isAcc)});
-    stores.forEach(s=>(s.products||[]).forEach(o=>{ if(isAcc(o.product)){ S[s.code].e += o.estoque||0; S[s.code].t += o.transferencia||0; } }));
+    stores.forEach(s=>(s.products||[]).forEach(o=>{ if(isAcc(o.product)){ S[s.code].e += o.estoque||0; S[s.code].t += o.transferencia||0; S[s.code].a30p = (S[s.code].a30p||0)+(o.sales_30||0); S[s.code].aMp = (S[s.code].aMp||0)+(o.sales_month||0); } }));
     (DATA.devSales||[]).forEach(x=>{ const o = S[x.k]; if(!o || x.d>REF) return; const acc = isAcc(x.p); if(x.d>=d30){ if(acc) o.a30 += x.q; else o.d30 += x.q; } if(x.d>=m0){ if(acc) o.aM += x.q; else o.dM += x.q; } });
+    Object.values(S).forEach(o=>{ o.a30 = Math.max(o.a30, o.a30p||0); o.aM = Math.max(o.aM, o.aMp||0); });
     const cdAcc = g=>(DATA.cdPivot||[]).filter(r=>(!g || r.jovi===g)).reduce((a,r)=>a+Object.entries(r.byProduct||{}).reduce((t,[p,q])=>t+(isAcc(p)?q:0),0),0);
     const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>stores.some(s=>s.regional===g));
     const agg = L=>({n:L.length, cl:L.filter(o=>o.cl).length, com:L.filter(o=>o.e>0).length, e:L.reduce((a,o)=>a+o.e,0), t:L.reduce((a,o)=>a+o.t,0), aM:L.reduce((a,o)=>a+o.aM,0), a30:L.reduce((a,o)=>a+o.a30,0), d30:L.reduce((a,o)=>a+o.d30,0), vendeAp:L.filter(o=>o.d30>0).length, opp:L.filter(o=>o.d30>0 && o.e<=0).length});
@@ -15173,6 +15219,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Tabela de acessórios', ()=>renderProductTable(DATA.products.filter(p=>p.is_accessory), 'acessorios-table-body')],
       ['Extras de acessórios', ()=>renderAcessoriosExtras(stores)],
       ['Acessórios por regional', ()=>renderAcc2()],
+      ['Sugestão de acessórios', ()=>renderAcc3()],
       ['Tendência acessórios', ()=>renderAccTrend(stores)],
       ['Model analysis', ()=>renderModelAnalysis(stores)],
       ['Productivity', ()=>renderProductivity(stores)],
