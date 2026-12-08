@@ -1973,6 +1973,9 @@
   .rm-b b{min-width:44px; text-align:right; font-size:12.5px;} .rm-b b.ok{color:#0B7A3B;} .rm-b b.mid{color:#B45309;} .rm-b b.bad{color:#C0231A;}
   table.rm-tb tfoot td{background:#F8EDEB; font-weight:800; border-top:2px solid #5E120B;}
   .emb-cnt{display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:rgba(0,0,0,.08); font-size:10.5px; font-weight:800;} #emb-lj-f button.on .emb-cnt{background:rgba(255,255,255,.3);}
+  .em-ab{width:90px; display:flex; flex-direction:column; gap:2px; margin:4px auto 0;} .em-ab > div{height:6px; background:#F3F0F0; border-radius:3px; overflow:hidden;} .em-ab i{display:block; height:100%; border-radius:3px;} .em-ab i.b{background:#D1D5DB;}
+  .em-ef{display:inline-block; font-weight:800; font-size:12.5px; padding:3px 9px; border-radius:20px;} .em-ef.g{background:#E7F5EC; color:#0B7A3B;} .em-ef.r{background:#FDECEA; color:#C0231A;}
+  .emb-per{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 4px;} .emb-pl{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#8A6B67;} .emb-per label{font-size:12px; color:#4B5563; display:flex; align-items:center; gap:5px;} .emb-pn{font-size:11.5px; color:#6B7280;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -3144,7 +3147,7 @@
     <div class="panel" style="margin-bottom:14px;">
       <div class="panel-head" style="align-items:center;"><div><div class="panel-title">As 30 lojas com embaixador</div>
         <div class="panel-note">Ordenadas pelo ganho de venda por dia. Estoque = modelos em linha na loja; "zerados" = modelos em linha do cluster sem estoque na loja (V50, V50 Lite e Y29S são phase out e não contam). Clique no título da coluna para reordenar.</div></div>
-        <div class="re-seg" id="emb-lj-f"><button type="button" data-f="" class="on">Todas</button><button type="button" data-f="up">Crescendo</button><button type="button" data-f="down">Caindo</button><button type="button" data-f="zero">Sem venda</button><button type="button" data-f="rup">Com ruptura</button></div></div>
+        <div class="re-seg" id="emb-lj-f"><button type="button" data-f="" class="on">Todas</button><button type="button" data-f="up">Crescendo</button><button type="button" data-f="down">Caindo</button><button type="button" data-f="zero">Sem venda</button><button type="button" data-f="rup">Com ruptura</button></div><div class="emb-per" id="emb-per"></div></div>
       <div class="table-scroll" style="max-height:620px;"><table class="clz-tb emb-lj" id="emb-ini-lojas"></table></div>
     </div>
     <details class="emb-hist">
@@ -15621,6 +15624,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
   // ---- embaixadores: antes × depois do início do programa (12/11) ----
   const EMB_START = '2026-11-12';
+  let embPerI = '', embPerF = '', embPerQ = 'ini';
   let chartEmbDaily = null, embMode = 'mes', embLjF = '', embLjSort = 'ganho', embClaroReg = '', embRegBy = 'claro';
   function renderEmbIni(){
     const host = document.getElementById('emb-ini-kpis'); if(!host) return;
@@ -15734,10 +15738,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           return `<tr class="${w===mon(EMB_START)?'emb-wk0':''}"><td class="re-l">${W(w)} <small class="muted">${dd(w)}</small>${part}${w===mon(EMB_START)?' <span class="emb-tag">INÍCIO</span>':''}</td><td><b>${f2(c.v)}</b></td><td>${f2(x.v)}</td><td>${gp(gc)}</td><td>${gp(gs)}</td><td>${pos?pp(gc,gs):'<span class="muted">antes</span>'}</td></tr>`; }).join('') + '</tbody>';
     // ---- por modelo
     const prods = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && MOD[p.product]).map(p=>p.product).sort((a,b)=>((MOD[b].ca+MOD[b].sa)-(MOD[a].ca+MOD[a].sa)));
-    $('emb-mod').innerHTML = '<thead><tr><th>Modelo</th><th>Com emb.<small>antes → depois</small></th><th>Cresc.</th><th>Sem emb.<small>antes → depois</small></th><th>Cresc.</th><th>Efeito</th></tr></thead><tbody>'
-      + prods.map(p=>{ const m = MOD[p]; const cb = C.length? m.cb/nB/C.length:0, ca = C.length? m.ca/nA/C.length:0, sb = S.length? m.sb/nB/S.length:0, sa = S.length? m.sa/nA/S.length:0;
-          const gc = cb>0?(ca/cb-1)*100:null, gs = sb>0?(sa/sb-1)*100:null;
-          return `<tr><td class="re-l">${p.replace('JOVI ','').replace(' 5G','')}${PHASE_OUT_PRODUCTS.has(p)?' <span class="mx-po">phase out</span>':''}</td><td>${f2(cb)} → <b>${f2(ca)}</b></td><td>${gp(gc)}</td><td>${f2(sb)} → ${f2(sa)}</td><td>${gp(gs)}</td><td>${pp(gc,gs)}</td></tr>`; }).join('') + '</tbody>';
+    { const nC = Math.max(1,C.length), nS = Math.max(1,S.length);
+      const RW = prods.map(p=>{ const m = MOD[p]; const cb = m.cb/nB/nC, ca = m.ca/nA/nC, sb = m.sb/nB/nS, sa = m.sa/nA/nS; return {p, m, cb, ca, sb, sa, gc: cb>0?(ca/cb-1)*100:null, gs: sb>0?(sa/sb-1)*100:null}; }).filter(r=>r.m.ca+r.m.sa+r.m.cb+r.m.sb>0);
+      const mx = Math.max(0.01,...RW.map(r=>Math.max(r.cb,r.ca,r.sb,r.sa)));
+      const ab = (b0,a0,col)=>`<div class="em-ab"><div><i class="b" style="width:${b0/mx*100}%"></i></div><div><i style="width:${a0/mx*100}%; background:${col}"></i></div></div>`;
+      const gpt = v=> v==null || !isFinite(v) ? '<span class="rq-m">—</span>' : `<span class="pz-d ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${f1(Math.abs(v))}%</span>`;
+      const ef = (a,b)=>{ if(a==null || b==null || !isFinite(a) || !isFinite(b)) return '<span class="rq-m">—</span>'; const d = a-b; return `<span class="em-ef ${d>=0?'g':'r'}">${d>=0?'+':'−'}${f1(Math.abs(d))} p.p.</span>`; };
+      $('emb-mod').innerHTML = `<thead><tr class="rm-g"><th></th><th colspan="2" class="sep" style="background:#C8102E;">Com embaixador · ${C.length}</th><th colspan="2" class="sep" style="background:#6B7280;">Sem embaixador · ${S.length}</th><th class="sep" style="background:#5E120B;"></th></tr>
+        <tr><th class="l">Modelo</th><th class="sep">Un./loja/dia<small>antes → depois</small></th><th>Cresc.</th><th class="sep">Un./loja/dia<small>antes → depois</small></th><th>Cresc.</th><th class="sep">Efeito<small>com − sem</small></th></tr></thead><tbody>`
+        + RW.map(r=>`<tr><td class="l"><b>${r.p.replace('JOVI ','').replace(' 5G','')}</b><small class="rq-s" style="display:block;">${fmtInt(r.m.ca)} un. com · ${fmtInt(r.m.sa)} sem (depois)</small></td>
+          <td class="sep">${f2(r.cb)} → <b>${f2(r.ca)}</b>${ab(r.cb,r.ca,'#C8102E')}</td><td>${gpt(r.gc)}</td>
+          <td class="sep">${f2(r.sb)} → <b>${f2(r.sa)}</b>${ab(r.sb,r.sa,'#6B7280')}</td><td>${gpt(r.gs)}</td><td class="sep">${ef(r.gc,r.gs)}</td></tr>`).join('') + '</tbody>';
+      $('emb-mod').className = 'rq-tb rm-tb em-tb';
+      const nt = $('emb-mod').closest('.panel').querySelector('.panel-note'); if(nt) nt.innerHTML = `Aparelhos vendidos por loja por dia nos 28 dias antes de ${dd(EMB_START)} × depois, em cada grupo. Barra clara = antes · barra cheia = depois. <b>Efeito</b> = crescimento das lojas com embaixador − crescimento das sem (p.p.): positivo = o embaixador puxou a venda daquele modelo. Só modelos em linha.`; }
     // ---- por regional
     const RK = s=>embRegBy==='claro' ? s.tim_branch : s.regional;
     const REGS = embRegBy==='claro' ? claroRegs(st) : ['SP','SE','S','NE','N','MW'].filter(g=>!regionalFilter || g===regionalFilter);
@@ -15761,19 +15774,28 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // ---- lojas
     const spark = o=>{ const vals = dayAll.map(d=>(o&&o.d[d])||0); const mx = Math.max(1,...vals), w = 120, h = 26, n = vals.length; const x = i=>i/(n-1)*w, y = v=>h-2-(v/mx)*(h-4);
       const xs = startIdx>=0 ? x(startIdx) : w; return `<svg class="emb-sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="${xs}" y="0" width="${w-xs}" height="${h}" fill="rgba(218,41,28,.08)"/><polyline fill="none" stroke="#9aa1af" stroke-width="1.2" points="${vals.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><polyline fill="none" stroke="#DA291C" stroke-width="1.8" points="${vals.map((v,i)=>i>=startIdx?x(i).toFixed(1)+','+y(v).toFixed(1):'').filter(Boolean).join(' ')}"/></svg>`; };
-    let L = C.map(s=>{ const o = V[s.code]||{b:0,a:0,d:{}}; const pb = o.b/nB, pa = o.a/nA;
+    { const ddm = iso=>iso.slice(8,10)+'/'+iso.slice(5,7), mon0 = REF.slice(0,8)+'01';
+      const Q = {d7:[add(REF,-6),REF,'Últimos 7 dias'], d14:[add(REF,-13),REF,'Últimos 14 dias'], mes:[mon0<EMB_START?EMB_START:mon0,REF,'Mês atual'], ini:[EMB_START,REF,'Desde o início']};
+      if(embPerQ && Q[embPerQ]){ embPerI = Q[embPerQ][0]; embPerF = Q[embPerQ][1]; }
+      if(!embPerI || embPerI<EMB_START) embPerI = EMB_START; if(!embPerF || embPerF>REF) embPerF = REF; if(embPerF<embPerI) embPerF = embPerI;
+      const box = $('emb-per'); if(box){ box.innerHTML = `<span class="emb-pl">Período</span><div class="re-seg">${Object.entries(Q).map(([k,v])=>`<button type="button" data-q="${k}" class="${embPerQ===k?'on':''}">${v[2]}</button>`).join('')}</div>
+          <label>De <input type="date" id="emb-pi" class="aa-sel" min="${EMB_START}" max="${REF}" value="${embPerI}"></label><label>Até <input type="date" id="emb-pf" class="aa-sel" min="${EMB_START}" max="${REF}" value="${embPerF}"></label><span class="emb-pn">${ddm(embPerI)} a ${ddm(embPerF)} · comparado com os 28 dias antes de ${ddm(EMB_START)}</span>`;
+        box.querySelectorAll('button[data-q]').forEach(b=>b.onclick = ()=>{ embPerQ = b.dataset.q; renderEmbIni(); });
+        $('emb-pi').onchange = e=>{ embPerQ = ''; embPerI = e.target.value; renderEmbIni(); }; $('emb-pf').onchange = e=>{ embPerQ = ''; embPerF = e.target.value; renderEmbIni(); }; } }
+    const nPer = days(embPerI, embPerF), inP = d=> d>=embPerI && d<=embPerF;
+    let L = C.map(s=>{ const o0 = V[s.code]||{b:0,a:0,d:{}}; const aP = Object.entries(o0.d||{}).reduce((t,[d,q])=>t+(inP(d)?q:0),0); const o = Object.assign({}, o0, {a:aP}); const pb = o.b/nB, pa = aP/Math.max(1,nPer);
       const lin = (s.products||[]).filter(x=>!PHASE_OUT_PRODUCTS.has(x.product) && !(DATA.products.find(p=>p.product===x.product)||{}).is_accessory);
       const est = lin.reduce((a,x)=>a+(x.estoque||0),0), tr = lin.reduce((a,x)=>a+(x.transferencia||0),0);
       const zer = (s.allowed_products||[]).filter(p=>!PHASE_OUT_PRODUCTS.has(p) && !(DATA.products.find(x=>x.product===p)||{}).is_accessory && !(((s.products||[]).find(y=>y.product===p)||{}).estoque>0)).map(p=>p.replace('JOVI ','').replace(' 5G','').split(' ')[0]);
       return {s, o, pb, pa, gain: pa-pb, g: pb>0?(pa/pb-1)*100:null, est, tr, zer, dos: pa>0 ? est/pa : null}; });
-    L.forEach(r=>{ const ds = Object.keys(r.o.d||{}).filter(d=>(r.o.d[d]||0)>0).sort(); r.last = ds.length ? ds[ds.length-1] : null; });
+    L.forEach(r=>{ const ds = Object.keys(r.o.d||{}).filter(d=>(r.o.d[d]||0)>0 && d<=embPerF).sort(); r.last = ds.length ? ds[ds.length-1] : null; });
     { const LL = L, cnt = {'':LL.length, up:LL.filter(r=>r.gain>0).length, down:LL.filter(r=>r.gain<0).length, zero:LL.filter(r=>!r.o.a).length, rup:LL.filter(r=>r.zer.length).length}, lab = {'':'Todas', up:'Crescendo', down:'Caindo', zero:'Sem venda', rup:'Com ruptura'};
       document.querySelectorAll('#emb-lj-f button').forEach(b=>{ b.innerHTML = `${lab[b.dataset.f]} <span class="emb-cnt">${cnt[b.dataset.f]}</span>`; }); }
     if(embLjF==='up') L = L.filter(r=>r.gain>0); if(embLjF==='down') L = L.filter(r=>r.gain<0); if(embLjF==='rup') L = L.filter(r=>r.zer.length); if(embLjF==='zero') L = L.filter(r=>!r.o.a);
     const SORTS = {ganho:(a,b)=>b.gain-a.gain, depois:(a,b)=>b.pa-a.pa, vendido:(a,b)=>b.o.a-a.o.a, estoque:(a,b)=>a.est-b.est, dos:(a,b)=>(a.dos??1e9)-(b.dos??1e9), loja:(a,b)=>a.s.name.localeCompare(b.s.name)};
     L.sort(SORTS[embLjSort]||SORTS.ganho);
     const th = (k,l,c)=>`<th class="${c||''} emb-sort${embLjSort===k?' on':''}" data-k="${k}">${l}</th>`;
-    $('emb-ini-lojas').innerHTML = `<thead><tr><th class="c">#</th>${th('loja','Loja')}<th class="c">Regional</th><th>Promotor</th>${th('depois','Venda/dia<small>antes → depois</small>','c')}${th('ganho','Ganho/dia','c')}<th class="c">Dia a dia<small>28 dias antes + depois</small></th>${th('vendido','Vendido<small>desde '+dd(EMB_START)+'</small>','c')}${th('estoque','Estoque<small>loja · trânsito</small>','c')}${th('dos','Dias de<small>estoque</small>','c')}<th>Zerados</th></tr></thead><tbody>`
+    $('emb-ini-lojas').innerHTML = `<thead><tr><th class="c">#</th>${th('loja','Loja')}<th class="c">Regional</th><th>Promotor</th>${th('depois','Venda/dia<small>antes → depois</small>','c')}${th('ganho','Ganho/dia','c')}<th class="c">Dia a dia<small>28 dias antes + depois</small></th>${th('vendido','Vendido<small>'+dd(embPerI)+' a '+dd(embPerF)+'</small>','c')}${th('estoque','Estoque<small>loja · trânsito</small>','c')}${th('dos','Dias de<small>estoque</small>','c')}<th>Zerados</th></tr></thead><tbody>`
       + L.map((r,i)=>`<tr><td class="c clz-n">${i+1}</td><td><div class="clz-loja">${r.s.name}</div><div class="clz-sub">${r.s.code}${r.s.uf?' · '+r.s.uf:''}${r.s.core?' · core':''}</div></td><td class="c"><span class="clz-rg">${r.s.tim_branch||'—'}</span><div class="clz-sub">Jovi ${r.s.regional}</div></td>
         <td>${r.s.promotor?`<span class="emb-pr">${r.s.promotor.toLowerCase()}</span>`:'<span class="muted">sem promotor</span>'}</td>
         <td class="c">${f2(r.pb)} → <b>${f2(r.pa)}</b></td><td class="c"><b style="color:${r.gain>0?'#0B7A3B':r.gain<0?'#C0231A':'#6b7280'};">${r.gain>0?'+':''}${f2(r.gain)}</b><div class="clz-sub">${r.g==null?(r.pa>0?'nova venda':'—'):(r.g>0?'+':'')+f1(r.g)+'%'}</div></td>
