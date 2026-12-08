@@ -9240,9 +9240,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div><small>vs meta</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta do mês':''}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">KPIs · sell-out total</div><div class="rp-g e">
         <div class="rp-k"><small>Pontos de venda ativos</small><b>${f(nAt)}</b><span>${f(Object.keys(actC).length)} lojas próprias (${pp(Object.keys(actC).length/Math.max(1,lojas.length))} das ${f(lojas.length)}) + ${f(aaC.size)} agentes autorizados${ecC?' + e-commerce':''} · ${f(nAtP)} no mesmo período de ${lab(py,pm)}</span>
-          ${RG.length>1?`<em><span class="up">▲ ${bA[0].g} ${bA[0].a}/${bA[0].n} ${pp(bA[0].pa)}</span><span class="dn">▼ ${bA[bA.length-1].g} ${bA[bA.length-1].a}/${bA[bA.length-1].n} ${pp(bA[bA.length-1].pa)}</span></em>`:''}</div>
+          ${RG.length>1?`<em title="Regional com maior e menor % de lojas próprias que venderam no mês"><span class="up">▲ melhor: ${bA[0].g} · ${bA[0].a} de ${bA[0].n} lojas (${pp(bA[0].pa)})</span><span class="dn">▼ pior: ${bA[bA.length-1].g} · ${bA[bA.length-1].a} de ${bA[bA.length-1].n} (${pp(bA[bA.length-1].pa)})</span></em>`:''}</div>
         <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/ponto</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
-          ${RG.length>1?`<em><span class="up">▲ ${bP[0].g} ${f1(bP[0].pr)}</span><span class="dn">▼ ${bP[bP.length-1].g} ${f1(bP[bP.length-1].pr)}</span></em>`:''}</div></div></div>`;
+          ${RG.length>1?`<em title="Regional com maior e menor venda por loja própria ativa no mês"><span class="up">▲ melhor: ${bP[0].g} · ${f1(bP[0].pr)} un/loja</span><span class="dn">▼ pior: ${bP[bP.length-1].g} · ${f1(bP[bP.length-1].pr)} un/loja</span></em>`:''}</div></div></div>`;
     document.getElementById('rp-mode').onchange = e=>{ rpMode = e.target.value; renderResProj(); };
     // ---- gráfico dia a dia ----
     const dh = document.getElementById('dd-chart'); if(!dh) return;
