@@ -2762,7 +2762,7 @@
     <div class="kpi-strip" id="emb-ini-kpis" style="grid-template-columns:repeat(5,1fr); margin:12px 0 14px;"></div>
     <div class="panel" style="margin-bottom:14px;">
       <div class="panel-head" style="align-items:center;"><div><div class="panel-title">Produtividade por loja · com × sem embaixador</div>
-        <div class="panel-note">Unidades por loja por mês, no ritmo de cada dia (média móvel de 7 dias). Os números marcam o começo, o início do programa (faixa vermelha), o pico e hoje.</div></div>
+        <div class="panel-note">Unidades por loja por mês, no ritmo de cada dia (média móvel de 7 dias; tracejado = tendência até o fim do mês). Os números marcam o começo, o início do programa (faixa vermelha), o pico e hoje.</div></div>
         <div class="re-seg" id="emb-mode" style="display:none;"><button type="button" data-m="mes" class="on">Produtividade (un./loja/mês)</button></div></div>
       <div style="position:relative; height:300px;"><canvas id="chart-emb-daily"></canvas></div>
     </div>
@@ -13800,14 +13800,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const fmtV = v=>embMode==='idx' ? Math.round(v)+'' : (embMode==='mes'||embMode==='ativa') ? f1(v) : f2(v);
     // tendência: reta pelos pontos da média móvel depois do início, projetada até o fim do mês
     const eom = (()=>{ const d = new Date(REF+'T00:00:00Z'); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).toISOString().slice(0,10); })();
-    const fut = [];
+    const fut = []; for(let d = add(REF,1); d<=(eom>add(REF,5)?eom:add(REF,10)); d = add(d,1)) fut.push(d);
     const allD = dayAll.concat(fut), nP = dayAll.length;
     const mC = embMode==='ativa' ? actC : ma(dc), mS = embMode==='ativa' ? actS : ma(ds);
     const trend = m=>{ const i0 = Math.max(startIdx>=0?startIdx:0, nP-14), xs = [], ys = []; for(let i=i0;i<nP;i++){ xs.push(i); ys.push(m[i]); }
       const n = xs.length; if(n<3) return null; const mx = xs.reduce((a,b)=>a+b,0)/n, my = ys.reduce((a,b)=>a+b,0)/n;
       const sl = xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0) / (xs.reduce((a,x)=>a+(x-mx)**2,0)||1);
       return allD.map((_,i)=> i<nP-1 ? null : Math.max(0, m[nP-1] + sl*(i-(nP-1)))); };
-    const tC = null, tS = null;
+    const tC = trend(mC), tS = trend(mS);
     const futBand = { id:'embFut', beforeDatasetsDraw(ch){ if(!fut.length) return; const xs = ch.scales.x, a = ch.chartArea, c = ch.ctx; const x0 = xs.getPixelForValue(nP-1) + (xs.getPixelForValue(1)-xs.getPixelForValue(0))/2;
       c.save();
       c.strokeStyle = '#9aa1af'; c.setLineDash([2,3]); c.beginPath(); c.moveTo(x0, a.top); c.lineTo(x0, a.bottom); c.stroke(); c.setLineDash([]);
@@ -13833,7 +13833,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         {label:'Tendência (tracejado)', data:tC||[], borderColor:'#DA291C', backgroundColor:'#DA291C', borderDash:[6,5], borderWidth:2, pointRadius:0, spanGaps:false},
         {label:'Tendência sem embaixador', data:tS||[], borderColor:'#1F2937', backgroundColor:'#1F2937', borderDash:[6,5], borderWidth:2, pointRadius:0, spanGaps:false} ] }, plugins:[band, futBand, lastLbl, valLbl],
       options:{ maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, layout:{padding:{top:8}},
-        plugins:{ legend:{position:'top', align:'start', labels:{usePointStyle:true, boxWidth:8, font:{size:11}, filter:i=>i.datasetIndex<2}, onClick:()=>{}},
+        plugins:{ legend:{position:'top', align:'start', labels:{usePointStyle:true, boxWidth:8, font:{size:11}, filter:i=>i.datasetIndex<2 || i.datasetIndex===4}, onClick:()=>{}},
           tooltip:{ callbacks:{ title:it=>{ const d = allD[it[0].dataIndex]; return (it[0].dataIndex>=nP?'tendência · ':'')+dd(d)+' · '+['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T00:00:00Z').getUTCDay()]; }, label:i=>{ if(i.raw==null) return null; const base = ` ${i.dataset.label}: ${fmtV(i.raw)}${embMode==='idx'?'':embMode==='mes'?' un./loja/mês':' un./loja/dia'}`; if(i.datasetIndex<2 && i.dataIndex<nP){ const g = i.datasetIndex===0?'c':'s', n = i.datasetIndex===0?C.length:S.length; let q=0; for(let k=Math.max(0,i.dataIndex-6);k<=i.dataIndex;k++) q += DAY[g][dayAll[k]]||0; return base + ` · ${fmtInt(q)} un. em 7 dias (${n} lojas)`; } return base; }, filter:i=>i.raw!=null && !(i.datasetIndex>=4 && i.dataIndex<nP) } } },
         scales:{ x:{grid:{display:false}, ticks:{maxTicksLimit:12, maxRotation:0, font:{size:10.5}}}, y:{beginAtZero:true, grid:{color:'#F0F0F1'}, border:{display:false}, ticks:{callback:v=>embMode==='idx'?v:f1(v)}, title:{display:true, text: embMode==='idx'?'índice (média antes = 100)':embMode==='mes'?'un. por loja por mês':embMode==='ativa'?'un. por loja que vendeu (7 dias)':'un. por loja por dia', color:'#9aa1af', font:{size:11}}} } } });
     // ---- semana a semana
