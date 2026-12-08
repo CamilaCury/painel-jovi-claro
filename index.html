@@ -1917,6 +1917,10 @@
   #md-regs{margin-top:12px;} tr.md-rr{cursor:pointer;} tr.md-rr:hover td{filter:brightness(.97);} tr.md-rr.on td{box-shadow:inset 0 2px 0 #C8102E, inset 0 -2px 0 #C8102E;} tr.md-rr.on td:first-child b{color:#C8102E;}
   tr.md-rt td{background:#F8EDEB !important; font-weight:800; border-top:2px solid #5E120B;}
   table.md-tb2 tbody tr td{background-color:#fff;}
+  .md-mapw{display:grid; grid-template-columns:1fr 250px; gap:14px; margin-top:10px;} .md-mapw svg{border-radius:10px; border:1px solid #EDE3E1;} @media (max-width:1000px){ .md-mapw{grid-template-columns:1fr;} }
+  .md-mh{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#8A6B67; margin-bottom:6px;}
+  .md-mt{display:grid; grid-template-columns:22px 1fr auto; gap:8px; align-items:center; padding:5px 0; border-bottom:1px solid #F3ECEB; font-size:12px;} .md-mt i{font-style:normal; width:20px; height:20px; border-radius:50%; color:#fff; font-size:10.5px; font-weight:800; display:grid; place-items:center;}
+  .md-mt span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1F2937; font-weight:600;} .md-mt b{color:#C8102E;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -3442,6 +3446,10 @@
       <div class="md-regs" id="md-regs"></div>
       <div class="rq-kpis" id="md-kpis" style="display:none;"></div>
       <div class="md-how" id="md-how" style="display:none;"></div>
+    </div>
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head"><div><div class="panel-title">Mapa das lojas com potencial</div><div class="panel-note" id="md-map-n"></div></div></div>
+      <div id="md-map" class="md-map"></div>
     </div>
     <div class="md-g2" style="display:none;">
       <div class="panel"><div class="panel-title">Mapa de oportunidade</div><div class="panel-note" id="md-sc-n"></div><div id="md-sc"></div></div>
@@ -11492,6 +11500,31 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <tbody>${show.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="l"><b>${o.s.name}</b><small class="rq-s" style="display:block;">${o.s.code} · ${o.s.uf||''}</small></td><td>${o.s.regional}</td><td class="sep"><b>${fmtInt(o.mk)}</b></td>${BO.map((b,k)=>cellB(o,b).replace('<td class="md-bc', k===0?'<td class="sep md-bc':'<td class="md-bc')).join('')}<td class="sep">${MOD?((o.estM)?`<b>${fmtInt(o.estM)}</b>`:'<b style="color:#C0231A">0</b>'):`<b style="color:#C8102E; font-size:14px;">+${fmtInt(o.jogo)}</b>`}</td>${MOD?'':`<td>${o.est?fmtInt(o.est):'<b style="color:#C0231A">0</b>'}</td>`}<td class="l"><span class="md-ac ${AC[o.acao][1]}">${acTxt[o.acao]}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="rq-leg" style="margin-top:6px;"><span>Cada marca: share na loja e unidades por período · <b>negrito sublinhado</b> = marca líder da loja · quanto mais forte a cor, maior o share da marca · Jovi em <b style="color:#C0231A">vermelho</b> quando abaixo da média da rede</span></div>
       ${F.length>show.length?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="md-more" style="cursor:pointer;">Mostrar mais ${Math.min(20,F.length-show.length)} lojas (de ${F.length-show.length})</button></div>`:''}`;
+    // mapa: bolha = potencial (ou mercado no modo lançamento), cor = ação
+    { const host2 = document.getElementById('md-map');
+      if(host2 && typeof BR_UF!=='undefined'){
+        const cx = Math.cos(15*Math.PI/180), Pj = (lat,lon)=>[lon*cx*100, -lat*100];
+        const seen = {}; const pos = o=>{ const g = geoOf(o.s.code); if(!g) return null; let q = Pj(g[2]??g[0], g[3]??g[1]); const key = q.map(v=>Math.round(v)).join(','); const n = seen[key] = (seen[key]||0)+1; if(n>1){ const ang = n*2.4, r = 6*Math.sqrt(n); q = [q[0]+Math.cos(ang)*r, q[1]+Math.sin(ang)*r]; } return q; };
+        const val = o=> MOD ? o.mk : o.jogo;
+        const PTS = OP.map((o,i)=>({o, i, q:pos(o)})).filter(x=>x.q && val(x.o)>0);
+        const mxV = Math.max(1,...PTS.map(x=>val(x.o)));
+        const base = (PTS.length ? PTS.map(x=>x.q) : [[-5000,1500],[-3500,3000]]);
+        const xs = base.map(q=>q[0]), ys = base.map(q=>q[1]); let a = Math.min(...xs), b = Math.min(...ys), c = Math.max(...xs), d = Math.max(...ys);
+        const w = Math.max(c-a, 120), h = Math.max(d-b, 80), m = Math.max(w,h)*0.12, ar = (host2.clientWidth||1100)/460; let W = w+2*m, H = h+2*m; if(W/H<ar) W = H*ar; else H = W/ar;
+        const vx = (a+c)/2-W/2, vy = (b+d)/2-H/2, k = W/((host2.clientWidth||1100));
+        const ring = r=>'M'+r.map(([lo,la])=>{ const q = Pj(la,lo); return q[0].toFixed(1)+','+q[1].toFixed(1); }).join('L')+'Z';
+        const col = o=> o.acao==='abastecer' ? '#D97706' : o.acao==='promotor' ? '#5E120B' : '#C8102E';
+        let svg = `<svg viewBox="${vx} ${vy} ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%; height:460px; display:block;"><rect x="${vx-W}" y="${vy-H}" width="${W*3}" height="${H*3}" fill="#EEF2F5"/>`;
+        svg += BR_UF.map(u=>`<path d="${u.r.map(ring).join('')}" fill="#FBFAF7" stroke="#C9C2B6" stroke-width="${1*k}"/>`).join('');
+        BR_UF.forEach(u=>{ const big = u.r.slice().sort((x,y)=>y.length-x.length)[0]||[]; if(!big.length) return; const lo = big.reduce((t,q)=>t+q[0],0)/big.length, la = big.reduce((t,q)=>t+q[1],0)/big.length; const q = Pj(la,lo); if(q[0]<vx||q[0]>vx+W||q[1]<vy||q[1]>vy+H) return; svg += `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="${13*k}" font-weight="700" fill="#B8AFA2">${u.uf}</text>`; });
+        [...PTS].sort((x,y)=>val(y.o)-val(x.o)).reverse().forEach(x=>{ const r = (5 + 17*Math.sqrt(val(x.o)/mxV))*k, top = x.i<10;
+          svg += `<circle cx="${x.q[0]}" cy="${x.q[1]}" r="${r}" fill="${col(x.o)}" fill-opacity="${top?0.9:0.55}" stroke="#fff" stroke-width="${1.4*k}"><title>${x.i+1}º ${x.o.s.name} (${x.o.s.uf||''}) · ${MOD?`venda de celular ${fmtInt(x.o.mk)} un./período · ${mShort}: ${fmtInt(x.o.estM)} un.`:`potencial +${fmtInt(x.o.jogo)} un. · Jovi ${f1(x.o.sj)}% · OPPO ${f1(x.o.so)}%`} · ${acTxt[x.o.acao]}</title></circle>`;
+          if(top) svg += `<text x="${x.q[0]}" y="${x.q[1]+4*k}" text-anchor="middle" font-size="${11*k}" font-weight="800" fill="#fff" pointer-events="none">${x.i+1}</text>`; });
+        svg += '</svg>';
+        const top10 = OP.slice(0,10).map((o,i)=>`<div class="md-mt"><i style="background:${col(o)}">${i+1}</i><span>${o.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</span><b>${MOD?fmtInt(o.mk):'+'+fmtInt(o.jogo)}</b></div>`).join('');
+        host2.innerHTML = `<div class="md-mapw">${svg}<div class="md-mside"><div class="md-mh">Top 10 ${MOD?'· mais venda de celular':'· maior potencial'}</div>${top10}<div class="rq-leg" style="margin-top:10px; flex-direction:column; gap:4px;"><span><i style="background:#C8102E"></i>${acTxt.midia}</span><span><i style="background:#5E120B"></i>${acTxt.promotor}</span><span><i style="background:#D97706"></i>${acTxt.abastecer}</span></div></div></div>`;
+        document.getElementById('md-map-n').textContent = `Cada bolha é uma loja${regF?' da '+regF:''}. Quanto maior a bolha, ${MOD?`mais celular a loja vende (lojas com ${mShort} no cluster)`:'maior o potencial de venda a mais para a Jovi'}. Os números são o ranking da lista abaixo. Passe o mouse para ver a loja.`;
+      } }
     const more = document.getElementById('md-more'); if(more) more.onclick = ()=>{ mdSt.n += 20; renderMidia(); };
     const qi = document.getElementById('md-q'); if(qi && !qi.dataset.w){ qi.dataset.w = 1; qi.oninput = ()=>{ mdSt.q = qi.value; mdSt.n = 20; renderMidia(); }; }
     const xb = document.getElementById('md-xl');
