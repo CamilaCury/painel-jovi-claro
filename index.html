@@ -7299,13 +7299,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // ===== NOVO TOPO: mês contra mês · ano mês a mês · lojas ativas e produtividade =====
     { const nH = document.getElementById('rj-new'); if(nH){
       const pct2 = (a,b)=> b>0 ? (a/b-1)*100 : null;
+      const SOA = SO.concat(ST);   // sell-out todos os canais = lojas próprias + agente autorizado + e-commerce + B2B (só aparelhos)
       const SIR = (typeof SELLIN_CLARO!=='undefined' ? SELLIN_CLARO.rows : []).filter(r=>r[2]!=='BUDS');
       const SIE = SIR.filter(r=>r[6]==='E').map(r=>({d:r[0], q:r[3], rg:r[4], p:r[2]})), SIT = SIR.filter(r=>r[6]==='T');
       const siTr = SIT.reduce((t,r)=>t+r[3],0), siLast = SIE.reduce((m,x)=>x.d>m?x.d:m,'');
       const dchip = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="rq-v ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${(Math.round(v*10)/10).toLocaleString('pt-BR')}%</span>`;
       const activeIn = (a,b)=>{ const s = new Set(); dev.forEach(x=>{ if(x.d>=a && x.d<=b && x.q>0) s.add(x.k); }); return s; };
       // 1) mês contra mês (mesmos dias)
-      const cSO = sum(SO,m0,REF), pSO = sum(SO,pm0,pm1), cFO = sum(FT,m0,REF), pFO = sum(FT,pm0,pm1), cST = sum(ST,m0,REF), pST = sum(ST,pm0,pm1);
+      const cSO = sum(SOA,m0,REF), pSO = sum(SOA,pm0,pm1), cFO = sum(FT,m0,REF), pFO = sum(FT,pm0,pm1), cST = sum(ST,m0,REF), pST = sum(ST,pm0,pm1);
       const cL = sumD(x=>x.d>=m0 && x.d<=REF), pL = sumD(x=>x.d>=pm0 && x.d<=pm1), cA = activeIn(m0,REF).size, pA = activeIn(pm0,pm1).size;
       const cPr = cA ? cL/cA : 0, pPr = pA ? pL/pA : 0;
       const sgn = v=> (v>=0?'+':'−')+fmtInt(Math.abs(v));
@@ -7319,7 +7320,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const s4 = stores.reduce((t,s)=>t+(s.sales_4w||0),0), dosL = dosStd(estL, s4);
       const half = (lab, v, un, sub)=>`<div class="mg-h"><span>${lab}</span><div><b class="${cls(v)}">${pctT(v)}</b> ${un!=null?`<em class="${cls(v)}">${sgn(un)} un</em>`:''}</div><small>${sub}</small></div>`;
       const kpi = (lab, big, unit, sub, foot)=>`<div class="mg-k"><span>${lab}</span><b>${big}<small>${unit||''}</small></b><p>${sub}</p>${foot?`<div class="mg-f">${foot}</div>`:''}</div>`;
-      const pSOf = sum(SO,pm0,pmE), projS = Math.round(cSO/day*dim);
+      const pSOf = sum(SOA,pm0,pmE), projS = Math.round(cSO/day*dim);
       const bigCard = (tit, cur, prev, prevFull, pj)=>`<div class="mg-c"><div class="mg-t">${tit}</div><div class="mg-b">
           <div class="mg-main"><span>${tit} ${mLab}/${REF.slice(2,4)}</span><b>${fmtInt(cur)}<small>un</small></b><p>dia 1 a ${day} de ${dim}</p>
             <div class="mg-pj"><span>Projeção do mês</span><b>${fmtInt(pj)}<small>un</small></b><p>no ritmo de ${(Math.round(cur/day*10)/10).toLocaleString('pt-BR')} un/dia</p></div></div>
@@ -7339,7 +7340,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       // 2) ano mês a mês
       const MT = RAW_CLARO.metas || {}, metaTot = k=> MT[k] ? Math.round(MT[k].rows.reduce((t,r)=>t+(+r.t||0),0)) : null;
       const endOf = k=>{ const d = new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7), 0)); return d.toISOString().slice(0,10); };
-      const Y = MS.map(k=>{ const a = k+'-01', b = k===REF.slice(0,7) ? REF : endOf(k); return {k, so:sum(SO,a,b), fo:sum(FT,a,b), st:sum(ST,a,b), si:sum(SIE,a,endOf(k)), mt:metaTot(k), cur:k===REF.slice(0,7)}; });
+      const Y = MS.map(k=>{ const a = k+'-01', b = k===REF.slice(0,7) ? REF : endOf(k); return {k, so:sum(SOA,a,b), fo:sum(FT,a,b), st:sum(ST,a,b), si:sum(SIE,a,endOf(k)), mt:metaTot(k), cur:k===REF.slice(0,7)}; });
       Y.forEach((r,i)=>{ const p = Y[i-1]; r.dSo = p ? pct2(r.cur ? r.so/day*dim : r.so, p.so) : null; r.dFo = p ? pct2(r.cur ? r.fo/day*dim : r.fo, p.fo) : null; });
       const mxY = Math.max(1,...Y.map(r=>Math.max(r.cur?r.so/day*dim:r.so, r.cur?r.fo/day*dim:r.fo)));
       const yb = (v,c,pj)=>`<div class="yy-b"><i class="${c}" style="width:${v/mxY*100}%"></i>${pj&&pj>v?`<i class="${c} pj" style="width:${pj/mxY*100}%"></i>`:''}</div>`;
@@ -7372,7 +7373,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return `<div class="yy-lc"><div class="yy-lg"><span><i style="background:#C8102E"></i>Sell-out</span><span><i style="background:#1F2937"></i>FOTA</span><span><i style="background:#B6DDE5; height:10px; width:12px;"></i>Sell-in (entregue)</span><span><i class="ds"></i>projeção de ${MN[+REF.slice(5,7)-1]}</span><span><i style="background:repeating-linear-gradient(90deg,#D97706 0 6px,transparent 6px 9px); height:3px;"></i>meta</span><span class="muted">passe o mouse nos pontos para ver os números</span></div>${g}</div>`; })();
       const tY = Y.reduce((a,r)=>({so:a.so+r.so, fo:a.fo+r.fo, st:a.st+r.st, si:a.si+r.si}),{so:0,fo:0,st:0,si:0});
       const best = Y.filter(r=>!r.cur).sort((a,b)=>b.so-a.so)[0];
-      const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = lojas próprias + e-commerce + B2B · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
+      const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = todos os canais (lojas próprias + agente autorizado + e-commerce + B2B), só aparelhos · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
         <div class="yy-k" style="grid-template-columns:repeat(5,1fr);"><div><span>Sell-in no ano</span><b>${fmtInt(tY.si)}</b><small>entregue na Claro · +${fmtInt(siTr)} a caminho</small></div><div><span>Sell-out no ano</span><b>${fmtInt(tY.so)}</b></div><div><span>FOTA no ano</span><b>${fmtInt(tY.fo)}</b></div><div><span>Sell-through no ano</span><b>${fmtInt(tY.st)}</b></div><div><span>Melhor mês</span><b>${best?MN[+best.k.slice(5,7)-1]+'/'+best.k.slice(2,4):'—'}</b><small>${best?fmtInt(best.so)+' un. sell-out':''}</small></div></div>
         ${lineHtml}
         <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb yy-t"><thead><tr><th class="l">Mês</th><th class="l" style="min-width:170px;">Sell-out</th><th>vs mês ant.</th><th class="sep l" style="min-width:170px;">FOTA</th><th>vs mês ant.</th><th class="sep">Sell-in <small>entregue</small></th><th>Sell-in − sell-out</th><th class="sep">Sell-through <small>revenda</small></th><th class="sep">Meta <small>FOTA</small></th><th>% da meta</th></tr></thead>
