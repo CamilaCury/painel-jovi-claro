@@ -1635,6 +1635,15 @@
   .cr-rz td{padding:6px 6px; font-size:12px;} .cr-rz td.l{font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis;} .cr-rz td.z{background:#FDECEA; color:#B91C1C; font-weight:800;} .cr-rz small{color:#9CA3AF; font-size:10.5px;} .cr-rz thead th{position:sticky; top:0; background:#fff; z-index:1;}
   .prc-r{display:grid; grid-template-columns:110px 1fr 200px; gap:12px; align-items:center; padding:9px 2px; border-bottom:1px solid #F3F4F6; font-size:12.5px;} .prc-r:last-child{border-bottom:0;}
   .prc-b{display:flex; height:20px; border-radius:6px; overflow:hidden; background:#F3F4F6;} .prc-b i{display:flex; align-items:center; justify-content:center; height:100%;} .prc-b em{font-style:normal; font-size:10.5px; font-weight:700; color:#fff;}
+  .pdif-g{display:grid; grid-template-columns:220px 1.3fr 1fr; gap:14px; margin-top:12px;}
+  .pdif-hero{background:#DA291C; color:#fff; border-radius:12px; padding:16px; display:flex; flex-direction:column;} .pdif-hero span{font-size:12px; opacity:.9;} .pdif-hero b{font-size:40px; font-weight:800; line-height:1.1;} .pdif-hero small{font-size:12px; opacity:.9;}
+  .pdif-c{border:1px solid #E5E7EB; border-radius:12px; padding:12px 14px;}
+  .pdif-r{display:grid; grid-template-columns:90px 1fr 40px 70px; gap:10px; align-items:center; padding:6px 0; font-size:12.5px;} .pdif-r small{color:#9CA3AF; font-size:11px;} .pdif-r b{text-align:right;}
+  .pdif-t{height:12px; background:#F3F4F6; border-radius:6px; overflow:hidden;} .pdif-t i{display:block; height:100%; border-radius:6px;}
+  .pdif-sh{display:flex; gap:14px; font-size:12.5px; color:#4B5563;} .pdif-sh b{color:#DA291C;}
+  .pdif-k{display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px dashed #F1F1F3;} .pdif-k:last-child{border-bottom:0;} .pdif-k b{font-size:20px; color:#DA291C; min-width:64px;} .pdif-k span{font-size:12px; color:#4B5563;}
+  .pdif-rg{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:6px;} .pdif-rg > div{border:1px solid #E5E7EB; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:4px;} .pdif-rg b{font-size:14px;} .pdif-rg .jr-p{align-self:flex-start;} .pdif-rg i{color:#B45309;} .pdif-rg small{font-size:11px; color:#6B7280;}
+  @media (max-width:1100px){ .pdif-g{grid-template-columns:1fr;} .pdif-rg{grid-template-columns:repeat(3,1fr);} }
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3460,6 +3469,7 @@
       </div>
       <div class="kpi-strip" id="pr-kpis" style="grid-template-columns:repeat(6,1fr); margin:4px 0 0;"></div>
     </div>
+    <div class="panel" style="margin-top:14px;" id="pr-dif"></div>
 
     <div class="grid-2" style="margin-top:14px; display:none;">
       <div class="panel"><div class="panel-head"><div><div class="panel-title">Produtividade por tipo de promotor</div>
@@ -7604,6 +7614,33 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     chartPrComp = new Chart(document.getElementById('chart-pr-comp'), { type:'bar',
       data:{ labels:['FT','PT','SEM'].map(t=>TN[t]), datasets: ordB.map(b=>({ label:b.charAt(0)+b.slice(1).toLowerCase(), data:['FT','PT','SEM'].map(t=>ST[t]._t?Math.round(ST[t][b]/ST[t]._t*1000)/10:0), backgroundColor:BC[b]||'#999', borderRadius:3, maxBarThickness:22, showLabels: b==='JOVI'||b==='OPPO', labelColor:BC[b], labelFormat:x=>f1(x)+'%' })) },
       plugins:[dataLabelPlugin], options:{ maintainAspectRatio:false, layout:{padding:{top:16}}, plugins:{ legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'rect', boxWidth:9, font:{size:10.5}}}, tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${f1(c.raw)}%`}} }, scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}, ticks:{callback:x=>x+'%'}}, x:{grid:{display:false}} } } });
+    { const box = document.getElementById('pr-dif'); if(box){
+        const fech = yms.filter(ym=>ym<curYM).slice(-3), nF = Math.max(1,fech.length);
+        const avg3 = L => L.length ? L.reduce((a,s)=>a+fech.reduce((t,ym)=>t+v(s,ym),0),0)/L.length/nF : 0;
+        const pFT = avg3(grupos.FT), pPT = avg3(grupos.PT), pSE = avg3(grupos.SEM);
+        const shG = L=>{ let j=0,t=0; L.forEach(s=>{ const r=shRow[s.code]; if(r){ j+=r.by.JOVI||0; t+=r.total; } }); return t ? j/t*100 : null; };
+        const sFT = shG(grupos.FT), sPT = shG(grupos.PT), sSE = shG(grupos.SEM);
+        const xFT = pSE ? pFT/pSE : null, xPT = pSE ? pPT/pSE : null;
+        const extra = Math.round((pFT-pSE)*grupos.FT.length + (pPT-pSE)*grupos.PT.length);
+        const totC = [...grupos.FT,...grupos.PT].reduce((a,s)=>a+fech.reduce((t,ym)=>t+v(s,ym),0),0)/nF;
+        const cand = grupos.SEM.map(s=>({s, q:fech.reduce((t,ym)=>t+v(s,ym),0)/nF})).sort((a,b)=>b.q-a.q).slice(0,10);
+        const ganhoCand = Math.round(cand.reduce((a,x)=>a+Math.max(0, x.q*((xPT||1)-1)),0));
+        const per3 = fech.length ? `${nice(fech[0])} a ${nice(fech[fech.length-1])}` : '—';
+        const mx = Math.max(0.1,pFT,pPT,pSE), bar = (l,val,col,sub)=>`<div class="pdif-r"><span>${l}</span><div class="pdif-t"><i style="width:${(val/mx*100).toFixed(1)}%; background:${col}"></i></div><b>${f1(val)}</b><small>${sub}</small></div>`;
+        const RG = ['SP','SE','S','NE','N','MW'].map(g=>{ const L = stores.filter(s=>s.regional===g), c = avg3(L.filter(s=>s.promotor)), se = avg3(L.filter(s=>!s.promotor)), nc = L.filter(s=>s.promotor).length, ns = L.filter(s=>!s.promotor).length; return {g, c, se, nc, ns, x: se ? c/se : null}; });
+        box.innerHTML = `<div class="panel-head"><div><div class="panel-title">A diferença que o promotor faz</div><div class="panel-note">Média de ${per3} (últimos ${fech.length} meses fechados, para não depender da projeção do mês em andamento) · ${modelo?modelo.replace('JOVI ',''):'todos os modelos'}${regionalFilter?' · regional '+regionalFilter:''}. É uma comparação entre lojas: a loja com promotor também tende a ser loja maior, então o efeito real pode ser um pouco menor.</div></div></div>
+          <div class="pdif-g">
+            <div class="pdif-hero"><span>Loja com promotor full time vende</span><b>${xFT?f1(xFT)+'×':'—'}</b><small>o que vende uma loja sem promotor</small><span style="margin-top:8px;">Part time</span><b style="font-size:26px;">${xPT?f1(xPT)+'×':'—'}</b></div>
+            <div class="pdif-c"><div class="jr-slh">Venda Jovi por loja por mês</div>${bar('Full time',pFT,'#DA291C',`${grupos.FT.length} lojas`)}${bar('Part time',pPT,'#F08A80',`${grupos.PT.length} lojas`)}${bar('Sem promotor',pSE,'#9CA3AF',`${grupos.SEM.length} lojas`)}
+              <div class="jr-slh" style="margin-top:12px;">Share Jovi na loja (base Claro ${per?per.short:'—'})</div><div class="pdif-sh"><span>Full time <b>${sFT==null?'—':f1(sFT)+'%'}</b></span><span>Part time <b>${sPT==null?'—':f1(sPT)+'%'}</b></span><span>Sem promotor <b>${sSE==null?'—':f1(sSE)+'%'}</b></span></div></div>
+            <div class="pdif-c"><div class="jr-slh">Em unidades</div>
+              <div class="pdif-k"><b>+${fmtInt(Math.max(0,extra))}</b><span>un. por mês a mais nas ${grupos.FT.length+grupos.PT.length} lojas com promotor, comparando com o que venderiam no ritmo das lojas sem promotor</span></div>
+              <div class="pdif-k"><b>${totC?Math.round(Math.max(0,extra)/totC*100):0}%</b><span>da venda das lojas com promotor vem dessa diferença</span></div>
+              <div class="pdif-k"><b>+${fmtInt(ganhoCand)}</b><span>un. por mês se as 10 lojas sem promotor que mais vendem tivessem part time (no ritmo ${xPT?f1(xPT)+'×':''})</span></div></div>
+          </div>
+          <div class="jr-slh" style="margin-top:14px;">Por regional · loja com promotor × loja sem promotor (venda por loja por mês)</div>
+          <div class="pdif-rg">${RG.map(r=>`<div><b>${r.g}</b><span class="jr-p ${r.x==null?'':r.x>=1.15?'up':r.x<=0.87?'dn':''}">${r.x==null?'—':r.x>=1.15?f1(r.x)+'× mais':r.x<=0.87?Math.round((1-r.x)*100)+'% menos':'parecido'}</span><small>${f1(r.c)} com (${r.nc}) · ${f1(r.se)} sem (${r.ns})${Math.min(r.nc,r.ns)<8?' · <i>poucas lojas, ler com cuidado</i>':''}</small></div>`).join('')}</div>`;
+    } }
     { const box = document.getElementById('pr-comp-bars'); if(box){ const T3 = ['FT','PT','SEM'];
         box.innerHTML = `<div class="fo-l" style="margin:8px 0;">${ordB.map(b=>`<span><i style="background:${BC[b]}"></i>${b.charAt(0)+b.slice(1).toLowerCase()}</span>`).join('')}</div>` + T3.map(t=>{ const o = ST[t];
           return `<div class="prc-r"><b>${TN[t]}</b><div class="prc-b">${ordB.map(b=>{ const v = o._t ? o[b]/o._t*100 : 0; return `<i title="${b}: ${f1(v)}%" style="flex:${v.toFixed(2)}; background:${BC[b]};">${v>=7?`<em>${Math.round(v)}%</em>`:''}</i>`; }).join('')}</div><span>Jovi <b style="color:#DA291C">${o._t?f1(o.JOVI/o._t*100):'—'}%</b> · OPPO <b>${o._t?f1(o.OPPO/o._t*100):'—'}%</b></span></div>`; }).join(''); } }
