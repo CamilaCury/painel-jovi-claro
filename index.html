@@ -1470,6 +1470,7 @@
   .rg-t td:first-child{white-space:normal;} .rg-t tr.zr td:first-child{box-shadow:inset 3px 0 0 #DA291C;}
   .rg-need{display:inline-block; min-width:34px; text-align:center; padding:2px 8px; border-radius:6px; background:#DA291C; color:#fff;}
   #view-rgv .ex-box{margin-bottom:12px;}
+  .rj-pd{display:block; text-align:center; font-style:normal; font-size:10.5px; color:#9CA3AF;} .rj-wk{height:140px !important;} .rj-wb b{white-space:nowrap;}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -5768,7 +5769,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const lastC = new Date(REF+'T00:00:00Z').getUTCDay()===0 ? mon(REF) : addD(mon(REF),-7);
     const wks = [3,2,1,0].map(k=>addD(lastC,-7*k));
     const eSet = new Set(emb.map(s=>s.code));
-    const wv = (inE,w)=>{ const e = addD(w,6); const q = dev.reduce((t,x)=> (eSet.has(x.k)===inE) && x.d>=w && x.d<=e ? t+x.q : t, 0); return (inE?nE:nO) ? q/(inE?nE:nO)/7 : 0; };
+    const wq = (inE,w)=>{ const e = addD(w,6); return dev.reduce((t,x)=> (eSet.has(x.k)===inE) && x.d>=w && x.d<=e ? t+x.q : t, 0); };
+    const wv = (inE,w)=>{ const q = wq(inE,w); return (inE?nE:nO) ? q/(inE?nE:nO)/7 : 0; };
+    const QE = wks.map(w=>wq(true,w)), QO = wks.map(w=>wq(false,w));
     const WE = wks.map(w=>wv(true,w)), WO = wks.map(w=>wv(false,w)), mxW = Math.max(0.01,...WE,...WO);
     const eM = emb.reduce((t,s)=>t+(s.sales_month||0),0)/Math.max(1,nE)/day, oM = stores.filter(s=>!s.embaixador).reduce((t,s)=>t+(s.sales_month||0),0)/Math.max(1,nO)/day;
     const zer = emb.filter(s=>(s.allowed_products||[]).some(p=>!PHASE_OUT_PRODUCTS.has(p) && !/BUDS|TWS/i.test(p) && !(((s.products||[]).find(y=>y.product===p)||{}).estoque>0))).length;
@@ -5783,7 +5786,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div><span>Tem produto?</span><b class="${zer?'r':'g'}">${nE-zer} de ${nE}</b><small>${zer} lojas com modelo zerado</small></div>
         <div><span>Tem promotor?</span><b>${comP} de ${nE}</b><small>${nE-comP} sem promotor Jovi</small></div>
       </div>
-      <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Últimas 4 semanas · un. por loja por dia</div><div class="rj-wk">${wks.map((w,i)=>`<div><div class="rj-wb"><i style="height:${WE[i]/mxW*100}%" class="e"><b>${f2(WE[i])}</b></i><i style="height:${WO[i]/mxW*100}%" class="o"><b>${f2(WO[i])}</b></i></div><span>W${isoWeekLabel(w).slice(1)}</span></div>`).join('')}</div>
+      <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Últimas 4 semanas · volume vendido (un.) e un. por loja por dia</div><div class="rj-wk">${wks.map((w,i)=>`<div><div class="rj-wb"><i style="height:${WE[i]/mxW*100}%" class="e"><b>${fmtInt(QE[i])} un.</b></i><i style="height:${WO[i]/mxW*100}%" class="o"><b>${fmtInt(QO[i])} un.</b></i></div><span>W${isoWeekLabel(w).slice(1)}</span><em class="rj-pd">${f2(WE[i])} × ${f2(WO[i])} /loja/dia</em></div>`).join('')}</div>
       <div class="rj-leg"><span><i class="so"></i>com embaixador</span><span><i class="gr"></i>sem embaixador</span></div></div></div>`;
     // 4) produto hoje
     const P = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && (p.n_stores_allowed>0)).sort((a,b)=>(b.sales_30||0)-(a.sales_30||0));
