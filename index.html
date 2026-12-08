@@ -2847,31 +2847,25 @@
 
   <!-- ============ E-COMMERCE ============ -->
   <div class="view" id="view-ecommerce">
-    <div class="panel-head" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
-      <div>
-        <div class="panel-title">E-commerce Claro</div>
-        <div class="panel-note">Canal ecommerce da base de sell-out, só aparelhos. Regional e UF são do destino da venda. Estoque é o depósito ECOMMERCE CLARO (ZECO, loja online) + AGENTE VIRTUAL (nacional). Respeita os filtros de regional e modelo da barra lateral.</div>
+    <div class="panel">
+      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div><div class="panel-title">E-commerce Claro</div><div class="panel-note" id="ec-note"></div></div>
+        <div style="display:flex; align-items:center; gap:8px;"><label for="ec-period" style="font-size:12px; color:#6B7280;">Período</label><select id="ec-period" class="aa-sel"></select></div>
       </div>
-      <div class="filters" style="margin:0;"><label for="ec-period" style="font-size:12px; color:var(--ink-500); margin-right:6px;">Período</label><select id="ec-period"></select></div>
+      <div class="rq-kpis" id="ec-k2"></div>
+      <div class="st-sec">Volume mês a mês</div>
+      <div id="ec-vol2" class="st-vol"></div>
     </div>
-    <div class="kpi-strip" id="ec-kpis" style="margin-bottom:14px;"></div>
-    <div class="panel-note" id="ec-period-note" style="margin-bottom:8px; font-weight:600; color:var(--ink-700);"></div>
-    <div class="grid-3">
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por modelo</div></div><div class="chart-box-lg"><canvas id="chart-ec-model"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por UF</div></div><div class="chart-box-lg"><canvas id="chart-ec-uf"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share por regional</div></div><div class="chart-box-lg"><canvas id="chart-ec-reg"></canvas></div></div>
-    </div>
-    <div class="grid-2" style="margin-top:14px;">
-      <div class="panel"><div class="panel-head"><div class="panel-title">Volume mensal do e-commerce</div></div><div class="chart-box-lg" style="height:290px;"><canvas id="chart-ec-vol"></canvas></div></div>
-      <div class="panel"><div class="panel-head"><div class="panel-title">Share dos modelos mês a mês</div></div><div class="chart-box-lg" style="height:290px;"><canvas id="chart-ec-model-month"></canvas></div></div>
+    <div class="st-g3">
+      <div class="panel"><div class="panel-title">Por modelo</div><div class="panel-note" id="ec-n-md"></div><div id="ec-md"></div></div>
+      <div class="panel"><div class="panel-title">Por estado (UF)</div><div class="panel-note" id="ec-n-uf"></div><div id="ec-uf"></div></div>
+      <div class="panel"><div class="panel-title">Por regional</div><div class="panel-note" id="ec-n-rg"></div><div id="ec-rg"></div></div>
     </div>
     <div class="panel" style="margin-top:14px;">
-      <div class="panel-head"><div class="panel-title">Modelos no e-commerce</div></div>
-      <div class="panel-note">Venda dos últimos 6 meses, estoque no depósito e-commerce e DoS (estoque ÷ venda média diária das 4 últimas semanas fechadas).</div>
-      <div class="table-scroll" style="max-height:520px; margin-top:8px;">
-        <table><thead><tr id="ec-table-head"></tr></thead><tbody id="ec-table-body"></tbody></table>
-      </div>
+      <div class="panel-head"><div><div class="panel-title">Modelos: venda, estoque e cobertura</div><div class="panel-note">Unidades por mês (6 últimos meses), estoque no depósito e-commerce e DoS = estoque ÷ venda média por dia das 4 últimas semanas fechadas.</div></div></div>
+      <div id="ec-tab2"></div>
     </div>
+    <div style="display:none;"><div id="ec-kpis"></div><div id="ec-period-note"></div><canvas id="chart-ec-model"></canvas><canvas id="chart-ec-uf"></canvas><canvas id="chart-ec-reg"></canvas><canvas id="chart-ec-vol"></canvas><canvas id="chart-ec-model-month"></canvas><table><tr id="ec-table-head"></tr><tbody id="ec-table-body"></tbody></table></div>
   </div>
 
   <!-- ============ ESTOQUE POR MODELO (loja a loja, 1 modelo por vez) ============ -->
@@ -11372,81 +11366,57 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   let ecPeriod = null;
   function renderEcommerce(){
     if(!DATA.ecom || !DATA.retail) return;
-    const months = DATA.retail.months;
-    const m = DATA.meta;
+    const months = DATA.retail.months, m = DATA.meta;
     const recsAll = DATA.ecom.records.filter(r=>(!regionalFilter || r.rg===regionalFilter) && (!modelFilter || r.p===modelFilter));
     const sel = document.getElementById('ec-period');
     if(!ecPeriod || (ecPeriod!=='ano' && !months.some(x=>x.label===ecPeriod))) ecPeriod = months[months.length-1].label;
     sel.innerHTML = [...months].reverse().map(x=>`<option value="${x.label}" ${ecPeriod===x.label?'selected':''}>${x.label}${x===months[months.length-1]?' (em andamento)':''}</option>`).join('')
       + `<option value="ano" ${ecPeriod==='ano'?'selected':''}>Acumulado ${months[0].label} a ${months[months.length-1].label}</option>`;
     sel.onchange = ()=>{ ecPeriod = sel.value; renderEcommerce(); };
-    const per = ecPeriod==='ano' ? {start:months[0].start, end:months[months.length-1].end} : months.find(x=>x.label===ecPeriod);
-    const recs = recsAll.filter(r=>r.d>=per.start && r.d<=per.end);
-    const total = recs.reduce((a,r)=>a+r.q,0);
-
+    const per = ecPeriod==='ano' ? {start:months[0].start, end:months[months.length-1].end, label:'acumulado'} : months.find(x=>x.label===ecPeriod);
+    const recs = recsAll.filter(r=>r.d>=per.start && r.d<=per.end), total = recs.reduce((a,r)=>a+r.q,0);
     const cur = months[months.length-1], prev = months[months.length-2];
-    const sumIn = (a,b,rr)=>(rr||recsAll).filter(r=>r.d>=a && r.d<=b).reduce((x,r)=>x+r.q,0);
-    const prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(m.days_elapsed, Number(prev.end.slice(8)))).padStart(2,'0') : null;
-    const curVal = sumIn(cur.start, cur.end), prevFull = prev?sumIn(prev.start, prev.end):0, prevSame = prev?sumIn(prev.start, prevSameEnd):0;
-    const proj = m.days_elapsed>0 ? Math.round(curVal/m.days_elapsed*m.days_in_month) : curVal;
-    const ytd = recsAll.reduce((a,r)=>a+r.q,0);
-    const refIso = m.reference_date;
-    const d30 = (()=>{ const [y,mo,d]=refIso.split('-').map(Number); return new Date(Date.UTC(y,mo-1,d-29)).toISOString().slice(0,10); })();
-    const s30 = sumIn(d30, refIso);
-    const stockMap = DATA.ecom.stockByProduct || {};
-    const stock = modelFilter ? (stockMap[modelFilter]||0) : Object.values(stockMap).reduce((a,b)=>a+b,0);
-    const W4e = dosWin(), dos = dosStd(stock, sumIn(W4e.ini, W4e.fim));
-    // peso do e-commerce: e-commerce ÷ (lojas próprias + e-commerce) no mês vigente, mesmo recorte
-    const lojaMes = scopedSalesMonth(baseStores());
-    const peso = (lojaMes+curVal)>0 ? Math.round(curVal/(lojaMes+curVal)*1000)/10 : 0;
-    const g = (a,b)=> b>0 ? Math.round((a-b)/b*1000)/10 : null;
-    const un = ' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">un.</small>';
-    const kpi = (l,v,sub)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div>${sub?`<div style="font-size:11.5px; color:var(--ink-500); margin-top:3px;">${sub}</div>`:''}</div>`;
-    document.getElementById('ec-kpis').innerHTML =
-      kpi(`Sell-out ${cur.label}`, fmtInt(curVal)+un, `dia ${m.days_elapsed} de ${m.days_in_month} · ${growthCell(g(curVal,prevSame))} vs. mesmo período`) +
-      kpi('Projeção do mês', fmtInt(proj)+un, prev?`${prev.label} fechou ${fmtInt(prevFull)} · ${growthCell(g(proj,prevFull))}`:'') +
-      kpi('Acumulado no ano', fmtInt(ytd)+un, `${months[0].label} a ${cur.label}`) +
-      kpi('Peso no sell-out', peso.toString().replace('.',',')+'%', `e-commerce ÷ (lojas + e-commerce) em ${cur.label}`) +
-      kpi('Estoque e-commerce', fmtInt(stock)+un, 'depósito ECOMMERCE CLARO · nacional') +
-      kpi('DoS e-commerce', dos!==null?dos+' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">dias</small>':'—', `venda 30d: ${fmtInt(s30)} un.`);
-    document.getElementById('ec-period-note').textContent = `${ecPeriod==='ano'?'Acumulado':ecPeriod} · ${fmtInt(total)} un.${regionalFilter?' · regional '+regionalFilter:''}${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}`;
-
-    const modelOrder = Object.entries(rvSum(DATA.ecom.records,'p')).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
-    const modelColor = k=> k==='Outras' ? RV_OUTRAS : RV_PALETTE[Math.max(0,modelOrder.indexOf(k))%RV_PALETTE.length];
-    const ufRank = Object.entries(rvSum(DATA.ecom.records,'uf')).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
-    const ufColor = k=> k==='Outras' ? RV_OUTRAS : RV_PALETTE[Math.max(0,ufRank.indexOf(k))%RV_PALETTE.length];
-    const regOrder = ['SP','SE','NE','S','N','MW','N/D'];
-    const regColor = k=> RV_PALETTE[Math.max(0,regOrder.indexOf(k))%RV_PALETTE.length];
-    rvPie('ec_model','chart-ec-model', Object.entries(rvSum(recs,'p')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), modelColor);
-    rvPie('ec_uf','chart-ec-uf', rvTopN(rvSum(recs,'uf'), 7), ufColor);
-    rvPie('ec_reg','chart-ec-reg', Object.entries(rvSum(recs,'rg')).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), regColor);
-    rvStacked100('ec_modelMonth','chart-ec-model-month', months, recsAll, 'p', modelOrder, modelColor);
-
-    rvDestroy('ec_vol');
-    const volEl = document.getElementById('chart-ec-vol');
-    const volVals = months.map(x=>sumIn(x.start,x.end));
-    if(volEl) rvCharts.ec_vol = new Chart(volEl, { type:'bar',
-      data:{ labels:months.map(x=>x.label), datasets:[{ data:volVals, backgroundColor:months.map((x,i)=>i===months.length-1?'#EC6F64':'#DA291C'), borderRadius:5, maxBarThickness:40, showLabels:true, labelColor:'#1F1F1F', labelFormat:v=>fmtInt(v) }]},
-      plugins:[dataLabelPlugin],
-      options:{ plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${fmtInt(ctx.raw)} un.`}}}, layout:{padding:{top:16}},
-        scales:{ x:{grid:{display:false}}, y:{beginAtZero:true, grid:{color:'#F0F0F1'}, ticks:{maxTicksLimit:5}} } } });
-
-    // tabela por modelo
-    const lastN = months.slice(-6);
-    const ytdTot = Math.max(1, ytd);
-    const prods = [...new Set([...modelOrder, ...Object.keys(stockMap)])].filter(p=>!modelFilter || p===modelFilter);
-    document.getElementById('ec-table-head').innerHTML = `<th>Modelo</th>${lastN.map(x=>`<th>${x.label}</th>`).join('')}<th>Ano</th><th>Share ano</th><th>Var. mesmo período</th><th>Venda 30d<small> base do DoS</small></th><th>Estoque e-com</th><th>DoS</th>`;
-    const rows = prods.map(p=>{
-      const rr = recsAll.filter(r=>r.p===p);
-      const vals = lastN.map(x=>sumIn(x.start,x.end,rr));
-      const y = rr.reduce((a,r)=>a+r.q,0);
-      const c = sumIn(cur.start,cur.end,rr), pv = prev?sumIn(prev.start,prevSameEnd,rr):0;
-      const p30 = sumIn(W4e.ini, W4e.fim, rr); const st = stockMap[p]||0;
-      const pd = dosStd(st, p30);
-      return {p,vals,y,c,pv,p30,st,pd};
-    }).sort((a,b)=>b.y-a.y);
-    document.getElementById('ec-table-body').innerHTML = rows.map(r=>`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${modelColor(r.p)};margin-right:7px;"></span><b>${r.p}</b>${phaseOutBadge(r.p)}</td>${r.vals.map(v=>`<td>${v?fmtInt(v):'<span class="muted">—</span>'}</td>`).join('')}<td><b>${fmtInt(r.y)}</b></td><td>${(Math.round(r.y/ytdTot*1000)/10).toString().replace('.',',')}%</td><td>${growthCell(g(r.c,r.pv))}</td><td>${fmtInt(r.p30)}</td><td>${r.st?fmtInt(r.st):'<span class="muted">0</span>'}</td><td>${r.pd!==null?r.pd+'d':(r.st>0?'<span class="muted">sem venda</span>':'—')}</td></tr>`).join('')
-      + `<tr class="row-total-fixed" style="font-weight:800;"><td>Total</td>${lastN.map(x=>`<td>${fmtInt(sumIn(x.start,x.end))}</td>`).join('')}<td>${fmtInt(ytd)}</td><td>100%</td><td>${growthCell(g(curVal,prevSame))}</td><td>${fmtInt(s30)}</td><td>${fmtInt(stock)}</td><td>${dos!==null?dos+'d':'—'}</td></tr>`;
+    const sumIn = (a,b,rr)=>(rr||recsAll).reduce((x,r)=>x+((r.d>=a && r.d<=b)?r.q:0),0);
+    const lastD = DATA.ecom.records.reduce((mx,r)=>r.d>mx?r.d:mx,''), dLast = lastD>=cur.start ? +lastD.slice(8,10) : 0;
+    const dim = new Date(Date.UTC(+cur.start.slice(0,4), +cur.start.slice(5,7), 0)).getUTCDate();
+    const prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(dLast||1, +prev.end.slice(8))).padStart(2,'0') : null;
+    const curVal = sumIn(cur.start, cur.end), prevFull = prev?sumIn(prev.start, prev.end):0, prevSame = prev && dLast ? sumIn(prev.start, prevSameEnd) : 0;
+    const proj = dLast>0 ? Math.round(curVal/dLast*dim) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
+    const stockMap = DATA.ecom.stockByProduct || {}, stock = modelFilter ? (stockMap[modelFilter]||0) : Object.values(stockMap).reduce((a,b)=>a+b,0);
+    const W4e = dosWin(), v4 = sumIn(W4e.ini, W4e.fim), dos = dosStd(stock, v4);
+    const lojaMes = scopedSalesMonth(baseStores()), peso = (lojaMes+curVal)>0 ? curVal/(lojaMes+curVal)*100 : 0;
+    const f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR'), pct = (a,b)=> b>0 ? f1(a/b*100)+'%' : '—';
+    const gv = (a,b)=> b>0 ? (a/b-1)*100 : null, chip = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="rq-v ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${f1(v)}%</span>`;
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const dosT = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="rq-t ${v<20?'r':v<=60?'g':v<=90?'a':'r'}">${v} d</span>`;
+    document.getElementById('ec-note').innerHTML = `Canal e-commerce da base de sell-out, só aparelhos. Regional e UF são do destino da venda. Estoque = depósito ECOMMERCE CLARO (loja online, nacional). <b>Dados até ${lastD?dd(lastD):'—'}</b>.${regionalFilter?' · regional '+regionalFilter:''}${modelFilter?' · '+modelFilter.replace('JOVI ',''):''}`;
+    document.getElementById('ec-k2').innerHTML = `
+      <div class="rq-k main"><span>Sell-out ${cur.label}</span><b>${fmtInt(curVal)} <small>un.</small></b><em>${chip(gv(curVal,prevSame))} vs 1 a ${dLast} de ${prev?prev.label:''}</em></div>
+      <div class="rq-k"><span>Projeção do mês</span><b>${fmtInt(proj)} <small>un.</small></b><em>${prev?`${prev.label} fechou ${fmtInt(prevFull)} · ${chip(gv(proj,prevFull))}`:''}</em></div>
+      <div class="rq-k"><span>Acumulado no ano</span><b>${fmtInt(ytd)} <small>un.</small></b><em>${months[0].label} a ${cur.label}</em></div>
+      <div class="rq-k"><span>Estoque e-commerce</span><b>${fmtInt(stock)} <small>un.</small></b><em>depósito nacional</em></div>
+      <div class="rq-k"><span>DoS</span><b>${dos==null?(stock?'sem venda':'—'):dos+' <small>dias</small>'}</b><em>${fmtInt(v4)} un. nas 4 últimas semanas</em></div>
+      <div class="rq-k"><span>Peso no sell-out</span><b>${f1(peso)}%</b><em>e-com ÷ (lojas + e-com) em ${cur.label}</em></div>`;
+    const vol = months.map(mm=>({l:mm.label, v:sumIn(mm.start,mm.end), cur:mm===cur, sel:mm.label===ecPeriod})), mxV = Math.max(1,...vol.map(x=>x.v), proj);
+    document.getElementById('ec-vol2').innerHTML = vol.map(x=>`<div class="st-vb${x.sel?' on':''}"><div class="st-vb-t">${x.cur&&proj>x.v?`<div class="pj" style="height:${proj/mxV*100}%" title="projeção ${fmtInt(proj)}"></div>`:''}<div class="vd${x.cur?' cur':''}" style="height:${x.v/mxV*100}%"></div></div><b>${fmtInt(x.v)}</b><span>${x.l}${x.cur?'*':''}</span></div>`).join('')
+      + `<div class="st-vleg">* ${cur.label} parcial (dados até ${lastD?dd(lastD):'—'}) · barra listrada = projeção ${fmtInt(proj)} un.</div>`;
+    const bars = (arr, tot, n)=>{ const top = arr.slice(0,n), rest = arr.slice(n).reduce((a,x)=>a+x[1],0); const L = rest>0 ? [...top, ['Outros ('+(arr.length-n)+')', rest, true]] : top; const mx = Math.max(1,...L.map(x=>x[1]));
+      return L.length ? `<div class="st-bl">${L.map(([k,v,o],i)=>`<div class="st-br${o?' o':''}"><div class="st-bk" title="${k}">${o?'':`<i>${i+1}</i>`}${String(k).replace('JOVI ','')}</div><div class="st-bt"><div style="width:${v/mx*100}%"></div></div><div class="st-bv"><b>${pct(v,tot)}</b><small>${fmtInt(v)}</small></div></div>`).join('')}</div>` : '<div class="muted" style="padding:16px 0;">Sem venda no período.</div>'; };
+    const lab = `${ecPeriod==='ano'?'Acumulado':per.label} · ${fmtInt(total)} un.`;
+    ['md','uf','rg'].forEach(k=>document.getElementById('ec-n-'+k).textContent = lab);
+    const srt = k=>Object.entries(rvSum(recs,k)).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    document.getElementById('ec-md').innerHTML = bars(srt('p'), total, 8);
+    document.getElementById('ec-uf').innerHTML = bars(srt('uf'), total, 8);
+    document.getElementById('ec-rg').innerHTML = bars(srt('rg'), total, 8);
+    const lastN = months.slice(-6), ytdT = Math.max(1, ytd);
+    const prods = [...new Set([...Object.keys(rvSum(recsAll,'p')), ...Object.keys(stockMap).filter(p=>stockMap[p]>0)])].filter(p=>!modelFilter || p===modelFilter);
+    const rows = prods.map(p=>{ const rr = recsAll.filter(r=>r.p===p); return {p, vals:lastN.map(x=>sumIn(x.start,x.end,rr)), y:rr.reduce((a,r)=>a+r.q,0), c:sumIn(cur.start,cur.end,rr), pv:prev&&dLast?sumIn(prev.start,prevSameEnd,rr):0, v4:sumIn(W4e.ini,W4e.fim,rr), st:stockMap[p]||0}; })
+      .filter(r=>r.y || r.st).sort((a,b)=>b.y-a.y);
+    const mxC = Math.max(1,...rows.flatMap(r=>r.vals));
+    const heat = v=>{ if(!v) return '<td class="st-h z">·</td>'; const a = Math.min(1,v/mxC); return `<td class="st-h" style="background:rgba(200,16,46,${(0.08+a*0.62).toFixed(2)}); color:${a>0.55?'#fff':'#5E120B'}">${fmtInt(v)}</td>`; };
+    document.getElementById('ec-tab2').innerHTML = `<div class="rq-wrap"><table class="rq-tb st-tb"><thead><tr><th class="l">Modelo</th>${lastN.map(x=>`<th>${x.label}${x===cur?'*':''}</th>`).join('')}<th class="sep">Ano</th><th>Share ano</th><th>Variação <small>mesmos dias</small></th><th class="sep">Estoque</th><th>Venda 4 sem.</th><th>DoS</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td class="l"><b>${r.p.replace('JOVI ','')}</b>${PHASE_OUT_PRODUCTS.has(r.p)?' <span class="rq-s">phase out</span>':''}</td>${r.vals.map(heat).join('')}<td class="sep"><b>${fmtInt(r.y)}</b></td><td>${pct(r.y,ytdT)}</td><td>${r.pv && !r.c ? '<span class="rq-s">sem venda no mês</span>' : chip(gv(r.c,r.pv))}</td><td class="sep">${r.st?fmtInt(r.st):'<span class="rq-m">0</span>'}</td><td>${fmtInt(r.v4)}</td><td>${r.st?(r.v4?dosT(dosStd(r.st,r.v4)):'<span class="rq-t r">sem venda</span>'):'<span class="rq-m">—</span>'}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td class="l">Total</td>${lastN.map(x=>`<td>${fmtInt(sumIn(x.start,x.end))}</td>`).join('')}<td class="sep">${fmtInt(ytd)}</td><td>100%</td><td>${chip(gv(curVal,prevSame))}</td><td class="sep">${fmtInt(stock)}</td><td>${fmtInt(v4)}</td><td>${dosT(dos)}</td></tr></tfoot></table></div>`;
   }
 
   // ---------------- CLUSTER ERRADO (estoque de modelo fora do cluster da loja) ----------------
