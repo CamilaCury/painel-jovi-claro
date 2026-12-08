@@ -6138,7 +6138,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       if(g) last[g] = v;
       gbar.querySelectorAll('.tg-btn').forEach(b=>b.classList.toggle('on', b.dataset.g===g));
       const vs = (G.find(x=>x[0]===g)||[null,[]])[1];
-      tabs.querySelectorAll('.tab-btn').forEach(b=>{ b.style.display = (g && vs.includes(b.dataset.view)) || !groupOf(b.dataset.view) ? '' : 'none'; });
+      tabs.querySelectorAll('.tab-btn').forEach(b=>{ b.style.display = (g && vs.includes(b.dataset.view)) ? '' : 'none'; });
       tabs.style.display = vs.length>1 ? '' : 'none';
     }
     gbar.querySelectorAll('.tg-btn').forEach(b=>b.addEventListener('click', ()=>{ const g = b.dataset.g; const vs = G.find(x=>x[0]===g)[1];
