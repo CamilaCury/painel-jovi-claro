@@ -900,11 +900,11 @@
   .rgx-r{display:flex; flex-direction:column; align-items:flex-start; gap:3px;} .rgx-p{font-size:11px; color:var(--ink-500);} .rgx-p b{color:var(--ink-900);}
   .rgx-tot{font-size:12px; color:var(--ink-500); border-top:1px solid var(--line-2,#eee); padding-top:8px; margin-top:2px;}
   .rgd-tr{display:flex; overflow:visible;} .rgd-z{position:absolute; top:0; bottom:0; background:rgba(11,122,59,.10); border-left:1px dashed rgba(11,122,59,.45); border-right:1px dashed rgba(11,122,59,.45);}
-  .rgd-a{position:absolute; top:-4px; bottom:-4px; width:2px; background:#DA291C; z-index:4;} .rgd-zl{position:absolute; top:-3px; bottom:-3px; border-left:2px dashed #0B7A3B; border-right:2px dashed #0B7A3B; z-index:3; pointer-events:none;}
-  .rgd-seg{position:relative; height:100%; z-index:1;} .rgd-seg.loja{background:#2B2B2B; border-radius:7px 0 0 7px; display:flex; align-items:center; justify-content:flex-end; padding-right:7px; min-width:30px;} .rgd-seg.loja span{color:#fff; font-weight:800; font-size:12px;}
-  .rgd-seg.tr{background:#9aa1af;} .rgd-seg.cd{background:#D7DAE0; border-radius:0 7px 7px 0;}
+  .rgd-a{position:absolute; top:-4px; bottom:-4px; width:2px; background:#111827; z-index:4;} .rgd-zl{position:absolute; top:-3px; bottom:-3px; border-left:2px dashed #0B7A3B; border-right:2px dashed #0B7A3B; z-index:3; pointer-events:none;}
+  .rgd-seg{position:relative; height:100%; z-index:1;} .rgd-seg.loja{background:#7A0F0A; border-radius:7px 0 0 7px; display:flex; align-items:center; justify-content:flex-end; padding-right:7px; min-width:30px;} .rgd-seg.loja span{color:#fff; font-weight:800; font-size:12px;}
+  .rgd-seg.tr{background:#E07A6F;} .rgd-seg.cd{background:#F6D5D0; border-radius:0 7px 7px 0;}
   .rgd-scale{position:relative; height:16px; margin-left:72px; margin-right:140px;} .rgd-zone{position:absolute; top:0; font-size:10px; color:#0B7A3B; font-weight:700; text-align:center; white-space:nowrap;} .rgd-avg{position:absolute; top:0; font-size:10px; font-weight:800; color:#1F2937; transform:translateX(-50%); white-space:nowrap;}
-  .rgd-leg{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--ink-500); margin-top:4px;} .rgd-leg i{display:inline-block; width:12px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rgd-leg i.loja{background:#2B2B2B;} .rgd-leg i.tr{background:#9aa1af;} .rgd-leg i.cd{background:#D7DAE0;} .rgd-leg i.zn{background:rgba(11,122,59,.18); border:1px dashed #0B7A3B;} .rgd-leg i.av{background:#DA291C; width:3px;}
+  .rgd-leg{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--ink-500); margin-top:4px;} .rgd-leg i{display:inline-block; width:12px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rgd-leg i.loja{background:#7A0F0A;} .rgd-leg i.tr{background:#E07A6F;} .rgd-leg i.cd{background:#F6D5D0;} .rgd-leg i.zn{background:rgba(11,122,59,.18); border:1px dashed #0B7A3B;} .rgd-leg i.av{background:#111827; width:3px;}
   .ec-sec{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#5E120B; margin:4px 0 6px;}
   .ec-st{cursor:pointer;} .ec-st:hover td:not(.ec-c){background:#FFF1EF !important;} .ec-st.op td:not(.ec-c){background:#FDECEA !important;} .ec-ar{color:#DA291C; font-size:11px;}
   .ec-tg{font:inherit; font-size:10px; font-weight:700; margin-left:6px; padding:2px 7px; border-radius:999px; border:1px solid #DA291C; color:#DA291C; background:#fff; cursor:pointer; text-transform:none;}
@@ -1851,6 +1851,29 @@
   .rvd-d{min-width:22px; font-weight:800;} .rvd-d.z{color:#D1D5DB; font-weight:400;} .rvd-t{background:#FFF5F4;} .rvd-e{background:#F3FAF5; color:#14532D;} .rvd-e.z{color:#B91C1C; font-weight:700;} .rvd-e.oc{color:#9CA3AF; font-style:italic; font-size:10.5px; background:#F9FAFB;}
   table.rvd-tb tr.tot td{background:#F6E3E0; font-weight:800; border-top:2px solid #5E120B;}
   .rv-pdf .rv-br-b{display:block !important;} @media print{ body.rv-printing .rv-br-b{display:block !important;} }
+  .rq-kpis{display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:10px; margin:12px 0 14px;}
+  .rq-k{border:1px solid #EDE3E1; border-radius:12px; padding:12px 14px; background:#fff;} .rq-k.main{background:linear-gradient(135deg,#7A0F0A,#C8102E); border:none; color:#fff;}
+  .rq-k > span{display:block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#8A6B67;} .rq-k.main > span{color:#FBD5D0;}
+  .rq-k b{display:block; font-size:24px; font-weight:800; color:#5E120B; margin:4px 0 2px; line-height:1.1;} .rq-k.main b{color:#fff; font-size:28px;} .rq-k b small{font-size:13px; font-weight:600;}
+  .rq-k em{font-style:normal; font-size:11.5px; color:#6B7280;} .rq-k.main em{color:#FDE8E5;} .rq-k.main .rq-v{background:rgba(255,255,255,.18); color:#fff;}
+  .rq-wrap{overflow-x:auto; border:1px solid #EDE3E1; border-radius:12px;}
+  table.rq-tb{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums;}
+  table.rq-tb th{background:#5E120B; color:#fff; font-size:11px; font-weight:700; padding:9px 7px; text-align:center; white-space:nowrap; vertical-align:bottom;} table.rq-tb th small{display:block; font-size:9.5px; font-weight:500; opacity:.75;}
+  table.rq-tb th.l, table.rq-tb td.l{text-align:left;} table.rq-tb td{padding:10px 7px; border-bottom:1px solid #F3ECEB; text-align:center; white-space:nowrap; color:#1F2937;}
+  table.rq-tb tbody tr:hover td{background:#FFF8F7;} table.rq-tb tr.on td{background:#FFF1EF;}
+  table.rq-tb .sep{border-left:1px solid #EDE3E1;} table.rq-tb th.sep{border-left:1px solid rgba(255,255,255,.25);}
+  table.rq-tb tfoot td{background:#F8EDEB; font-weight:800; border-top:2px solid #5E120B; border-bottom:none;}
+  .rq-g{display:flex; align-items:center; gap:10px;} .rq-g i{font-style:normal; width:22px; height:22px; border-radius:50%; background:#F6E3E0; color:#8E1B11; font-size:11px; font-weight:800; display:grid; place-items:center;}
+  .rq-g b{font-size:15px; color:#5E120B; display:block;} .rq-g small, .rq-s{font-size:10.5px; color:#9CA3AF; font-weight:500;} td .rq-s{display:block;}
+  .rq-bar{display:inline-block; vertical-align:middle; position:relative; width:110px; height:12px; border-radius:6px; background:#F5F0EF; overflow:hidden;} .rq-bar .pj{position:absolute; inset:0 auto 0 0; background:#F4C7C1;} .rq-bar .vd{position:absolute; inset:0 auto 0 0; background:#C8102E; border-radius:6px;}
+  .rq-n{display:inline-block; margin-left:8px; font-weight:800; font-size:14px; color:#5E120B; vertical-align:middle;}
+  .rq-v{display:inline-block; font-weight:700; font-size:11.5px; padding:2px 7px; border-radius:20px;} .rq-v.g{background:#E7F5EC; color:#0B7A3B;} .rq-v.r{background:#FDECEA; color:#C0231A;} .rq-m{color:#9CA3AF;}
+  .rq-sp{display:flex; align-items:center; gap:6px; justify-content:center;} .rq-sp small{font-size:11px; color:#374151; font-weight:600; display:flex; flex-direction:column; align-items:flex-start; gap:1px;} .rq-sp small .rq-v{font-size:10px; padding:0 5px;}
+  .rq-t{font-weight:700;} .rq-t.g{color:#0B7A3B;} .rq-t.a{color:#B45309;} .rq-t.r{color:#C0231A;} td.best{font-weight:800; color:#5E120B;}
+  .rq-a{display:flex; gap:6px; justify-content:flex-end;} .rq-a button{font:inherit; font-size:12px; font-weight:700; width:26px; height:26px; padding:0; border-radius:7px; cursor:pointer; border:1px solid #E5D5D2; background:#fff; color:#8E1B11;} .rq-a button.rg-x{background:#C8102E; border-color:#C8102E; color:#fff;} .rq-a button:hover{filter:brightness(.95);}
+  .rq-leg{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:#6B7280; margin-top:8px;} .rq-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px;} .rq-leg i.g{background:#0B7A3B;} .rq-leg i.a{background:#B45309;} .rq-leg i.r{background:#C0231A;}
+  @media (max-width:1100px){ .rq-kpis{grid-template-columns:repeat(2,1fr);} }
+  #rg-cards.rg-cards{display:block;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -3491,9 +3514,9 @@
   <!-- ============ REGIONAL ============ -->
   <div class="view" id="view-regional">
     <div class="panel">
-      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;"><div><div class="panel-title">Comparativo entre regionais</div><div class="panel-note" id="rg-note"></div></div></div>
+      <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;"><div><div class="panel-title">Placar das regionais</div><div class="panel-note" id="rg-note"></div></div></div>
       <div class="rg-cards" id="rg-cards"></div>
-      <details class="emb-hist" style="margin-top:14px;"><summary>Tabela resumida (sell-out 30 dias, DoS, CD) e exportação por regional</summary>
+      <details class="emb-hist" style="margin-top:14px; display:none;"><summary>Tabela resumida (sell-out 30 dias, DoS, CD) e exportação por regional</summary>
       <div id="reg-export" class="reg-export" style="margin-bottom:8px;"></div>
       <div class="cd-pivot-wrap" style="margin-top:8px;">
         <table>
@@ -3505,8 +3528,8 @@
         </table>
       </div></details>
     </div>
-    <div class="grid-2" style="margin-top:14px;">
-      <div class="panel">
+    <div style="margin-top:14px;">
+      <div class="panel" style="display:none;">
         <div class="panel-head" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div><div class="panel-title">Sell-out por regional</div><div class="panel-note" id="rg-so-note"></div></div>
           <select id="rg-so-m" class="aa-sel" aria-label="Mês"></select></div>
         <div class="rgx" id="rg-so"></div>
@@ -14106,24 +14129,49 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const chip = (v,good,warn,inv)=>{ if(v==null) return 'gray'; return inv ? (v<=good?'g':v<=warn?'a':'r') : (v>=good?'g':v>=warn?'a':'r'); };
     const dosC = v=> v==null ? 'gray' : v<20 ? 'r' : v<=60 ? 'g' : v<=90 ? 'a' : 'r';
     document.getElementById('rg-note').textContent = `Venda das lojas próprias do cadastro · mês até ${dd(REF)} comparado com os mesmos ${dMes} dias de ${pm.slice(5,7)}/${pm.slice(0,4)} · ruptura = modelos em linha do cluster zerados (phase out não conta)${modelFilter?' · modelo '+modelFilter.replace('JOVI ',''):''}`;
-    host.innerHTML = rows.sort((a,b)=>b.o.mes-a.o.mes).map((r,i)=>{ const lw = r.o.wk[r.o.wk.length-2], pw = r.o.wk[r.o.wk.length-3], wv = pw? (lw/pw-1)*100 : null;
-      return `<div class="rg-card" data-r="${r.g}">
-        <div class="rg-top"><div><div class="rg-name">${r.g}<span class="rg-rank">#${i+1} em venda</span></div><div class="rg-sub">${r.n} lojas · ${r.prom} com promotor${r.emb?` · <b style="color:#DA291C;">${r.emb} EMB</b>`:''}</div></div>
-          <div class="rg-share"><b>${f1(r.o.mes/totMes*100)}%</b><span>da venda</span></div></div>
-        <div class="rg-main"><div><div class="rg-big">${fmtInt(r.o.mes)} <small>un. no mês</small></div>
-          <div class="rg-sub">projeção <b>${fmtInt(r.proj)}</b> · ${r.cr==null?'—':`<b style="color:${r.cr>=0?'#0B7A3B':'#C0231A'};">${r.cr>=0?'▲ +':'▼ '}${f1(r.cr)}%</b> vs mês anterior`}</div></div>
-          <div class="rg-sp">${spark(r.o.wk)}<div class="rg-sub" style="text-align:right;">${W(wks[wks.length-2])} ${fmtInt(lw)} un. ${wv==null?'':`<b style="color:${wv>=0?'#0B7A3B':'#C0231A'};">${wv>=0?'+':''}${f1(wv)}%</b>`}</div></div></div>
-        <div class="rg-bar"><div style="width:${Math.min(100,r.o.mes/totMes*100*2.2)}%;"></div></div>
-        <div class="rg-kp">
-          <div><span>Venda/loja/dia</span><b>${f2(r.prod)}</b><i class="rg-c ${rkProd(r.g)<=2?'g':rkProd(r.g)>=rows.length-1?'r':'a'}">${rkProd(r.g)}º</i></div>
-          <div><span>Lojas vendendo</span><b>${Math.round(r.ativ)}%</b><i class="rg-c ${chip(r.ativ,70,50)}">30 dias</i></div>
-          <div><span>Ruptura</span><b>${f1(r.rup)}%</b><i class="rg-c ${chip(r.rup,5,10,true)}">${r.lz} loja${r.lz===1?'':'s'}</i></div>
-          <div><span>Estoque loja</span><b>${fmtInt(r.est)}</b><i class="rg-c gray">+${fmtInt(r.tr)} trâns.</i></div>
-          <div><span>DoS loja</span><b>${r.dos==null?'—':Math.round(r.dos)}</b><i class="rg-c ${dosC(r.dos)}">dias</i></div>
-          <div><span>Estoque CD</span><b>${fmtInt(r.cd)}</b><i class="rg-c gray">un.</i></div>
-        </div>
-        <div class="rg-act"><button type="button" class="rg-f" data-r="${r.g}">${regionalFilter===r.g?'Ver todas as regionais':'Filtrar painel por '+r.g}</button><button type="button" class="rg-x" data-r="${r.g}">⬇ Exportar lojas</button></div>
-      </div>`; }).join('');
+    rows.sort((a,b)=>b.o.mes-a.o.mes);
+    const T = {mes:rows.reduce((a,r)=>a+r.o.mes,0), pmes:rows.reduce((a,r)=>a+r.o.pmes,0), proj:rows.reduce((a,r)=>a+r.proj,0), n:rows.reduce((a,r)=>a+r.n,0), prom:rows.reduce((a,r)=>a+r.prom,0), est:rows.reduce((a,r)=>a+r.est,0), tr:rows.reduce((a,r)=>a+r.tr,0), cd:rows.reduce((a,r)=>a+r.cd,0), d30:rows.reduce((a,r)=>a+r.o.d30,0), ls:rows.reduce((a,r)=>a+r.o.ls.size,0), wk:wks.map((_,i)=>rows.reduce((a,r)=>a+r.o.wk[i],0))};
+    const crT = T.pmes ? (T.mes/T.pmes-1)*100 : null, dosT = T.d30>0 ? T.est/(T.d30/30) : null, prodT = T.n ? T.d30/30/T.n : 0, ativT = T.n ? T.ls/T.n*100 : 0;
+    const rupT = (()=>{ let c=0,z=0; rows.forEach(r=>{ z+=r.z; c+= r.rup>0 ? r.z/(r.rup/100) : 0; }); return c? z/c*100 : 0; })();
+    const ok = rows.filter(r=>r.cr!=null), best = ok.length? ok.reduce((a,b)=>b.cr>a.cr?b:a) : null, worst = ok.length? ok.reduce((a,b)=>b.cr<a.cr?b:a) : null;
+    const rupW = rows.length? rows.reduce((a,b)=>b.rup>a.rup?b:a) : null;
+    const pc = v=> v==null ? '<span class="rq-m">—</span>' : `<span class="rq-v ${v>=0?'g':'r'}">${v>=0?'▲ +':'▼ '}${f1(v)}%</span>`;
+    const tone = (v,k)=>{ if(v==null) return ''; if(k==='dos') return v<20?'r':v<=60?'g':v<=90?'a':'r'; if(k==='rup') return v<=10?'g':v<=25?'a':'r'; if(k==='ativ') return v>=70?'g':v>=50?'a':'r'; return ''; };
+    const bestOf = (k,desc)=>{ const v = rows.map(r=>r[k]).filter(x=>x!=null); return v.length? (desc?Math.max(...v):Math.min(...v)) : null; };
+    const bP = bestOf('prod',true), bA = bestOf('ativ',true), bR = bestOf('rup',false);
+    const mxMes = Math.max(1, ...rows.map(r=>Math.max(r.o.mes, r.proj)));
+    const sp = arr=>{ const a = arr.slice(0,-1), w = 70, h = 26, mx = Math.max(1,...a), n = a.length, x = i=>2+i/(n-1)*(w-4), y = v=>h-3-(v/mx)*(h-7);
+      const up = a[n-1] >= a[n-2];
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#C8102E" stroke-width="1.8" stroke-linejoin="round" points="${a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle cx="${x(n-1)}" cy="${y(a[n-1])}" r="2.6" fill="${up?'#0B7A3B':'#C0231A'}"/></svg>`; };
+    const lwLab = W(wks[wks.length-2]);
+    host.innerHTML = `
+      <div class="rq-kpis">
+        <div class="rq-k main"><span>Venda no mês · lojas próprias</span><b>${fmtInt(T.mes)} <small>un.</small></b><em>${pc(crT)} vs mesmos ${dMes} dias do mês anterior</em></div>
+        <div class="rq-k"><span>Projeção do mês</span><b>${fmtInt(T.proj)} <small>un.</small></b><em>no ritmo de ${f1(T.mes/dMes)} un./dia</em></div>
+        <div class="rq-k"><span>Melhor regional</span><b>${best?best.g:'—'}</b><em>${best?pc(best.cr)+' vs mês anterior':''}</em></div>
+        <div class="rq-k"><span>Mais caiu</span><b>${worst?worst.g:'—'}</b><em>${worst?pc(worst.cr)+' vs mês anterior':''}</em></div>
+        <div class="rq-k"><span>Mais ruptura</span><b>${rupW?rupW.g:'—'}</b><em>${rupW?`<span class="rq-v r">${f1(rupW.rup)}%</span> dos modelos zerados · ${rupW.lz} lojas`:''}</em></div>
+      </div>
+      <div class="rq-wrap"><table class="rq-tb">
+        <thead><tr><th class="l">Regional</th><th class="l" style="min-width:230px;">Venda no mês <small>barra clara = projeção</small></th><th>% do total</th><th>vs mês ant.</th><th>Projeção</th><th>Semanas <small>8 últimas · ${lwLab}</small></th>
+          <th class="sep">Venda / loja / dia</th><th>Lojas vendendo <small>30 dias</small></th><th>Ruptura</th><th class="sep">Estoque loja <small>+ trânsito</small></th><th>DoS loja</th><th>Estoque CD</th><th></th></tr></thead>
+        <tbody>${rows.map((r,i)=>{ const lw = r.o.wk[r.o.wk.length-2], pw = r.o.wk[r.o.wk.length-3], wv = pw? (lw/pw-1)*100 : null;
+          return `<tr class="${regionalFilter===r.g?'on':''}">
+            <td class="l"><div class="rq-g"><i>${i+1}</i><div><b>${r.g}</b><small>${r.n} lojas · ${r.prom} c/ promotor</small></div></div></td>
+            <td class="l"><div class="rq-bar"><div class="pj" style="width:${r.proj/mxMes*100}%"></div><div class="vd" style="width:${r.o.mes/mxMes*100}%"></div></div><span class="rq-n">${fmtInt(r.o.mes)}</span></td>
+            <td><b>${f1(r.o.mes/totMes*100)}%</b></td><td>${pc(r.cr)}</td><td>${fmtInt(r.proj)}</td>
+            <td><div class="rq-sp">${sp(r.o.wk)}<small>${fmtInt(lw)} ${wv==null?'':`<span class="rq-v ${wv>=0?'g':'r'}">${wv>=0?'+':''}${Math.round(wv)}%</span>`}</small></div></td>
+            <td class="sep ${r.prod===bP?'best':''}">${f2(r.prod)}</td>
+            <td><span class="rq-t ${tone(r.ativ,'ativ')}">${Math.round(r.ativ)}%</span></td>
+            <td><span class="rq-t ${tone(r.rup,'rup')}">${f1(r.rup)}%</span><small class="rq-s">${r.lz} lojas</small></td>
+            <td class="sep">${fmtInt(r.est)}<small class="rq-s">+${fmtInt(r.tr)}</small></td>
+            <td><span class="rq-t ${tone(r.dos,'dos')}">${r.dos==null?'—':Math.round(r.dos)+' d'}</span></td>
+            <td>${fmtInt(r.cd)}</td>
+            <td><div class="rq-a"><button type="button" class="rg-f" data-r="${r.g}" title="${regionalFilter===r.g?'Ver todas as regionais':'Filtrar o painel inteiro por '+r.g}">${regionalFilter===r.g?'✕':'⚑'}</button><button type="button" class="rg-x" data-r="${r.g}" title="Baixar as lojas da ${r.g} em Excel">⬇</button></div></td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td class="l"><b>Rede</b><small class="rq-s" style="display:block;">${T.n} lojas · ${T.prom} c/ promotor</small></td><td class="l"><span class="rq-n" style="margin-left:0;">${fmtInt(T.mes)}</span></td><td>100%</td><td>${pc(crT)}</td><td>${fmtInt(T.proj)}</td><td><div class="rq-sp">${sp(T.wk)}<small>${fmtInt(T.wk[T.wk.length-2])}</small></div></td>
+          <td class="sep">${f2(prodT)}</td><td>${Math.round(ativT)}%</td><td>${f1(rupT)}%</td><td class="sep">${fmtInt(T.est)}<small class="rq-s">+${fmtInt(T.tr)}</small></td><td>${dosT==null?'—':Math.round(dosT)+' d'}</td><td>${fmtInt(T.cd)}</td><td></td></tr></tfoot>
+      </table></div>
+      <div class="rq-leg"><span><i class="g"></i>bom</span><span><i class="a"></i>atenção</span><span><i class="r"></i>crítico</span><span>⚑ filtra o painel pela regional · ⬇ baixa as lojas em Excel · <b>negrito</b> = melhor venda/loja/dia · DoS ideal 20–60 dias · ruptura = modelos em linha do cluster zerados na loja</span></div>`;
     try{ renderRegCharts(rows, {REF, f1, dd}); }catch(e){ console.warn('rg charts', e); }
     host.querySelectorAll('.rg-x').forEach(b=>b.onclick = e=>{ e.stopPropagation(); exportRegional(b.dataset.r); });
     host.querySelectorAll('.rg-f').forEach(b=>b.onclick = e=>{ e.stopPropagation(); const code = regionalFilter===b.dataset.r ? '' : b.dataset.r; const t = document.querySelector(`#regional-bar button[data-code="${code}"]`); if(t) t.click(); else { regionalFilter = code||null; renderAll(); } });
