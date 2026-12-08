@@ -1708,6 +1708,7 @@
   .sd-t td.sd-cl{white-space:normal !important; min-width:230px; max-width:260px; line-height:1.7; text-align:left;} .sd-cl span{white-space:nowrap;} .sd-cl span{display:inline-block; font-size:9.5px; font-weight:700; padding:0 5px; border-radius:4px; margin:1px 2px; line-height:16px;}
   .sd-cl .s{background:#FBE4E1; color:#7A170E;} .sd-cl .t{background:#FEF3C7; color:#92400E;} .sd-cl .z{background:#fff; color:#B91C1C; border:1px dashed #DA291C;}
   .sd-t td.l .sd-core{margin-left:4px;}
+  .sd-yn{display:inline-block; min-width:22px; font-weight:800; font-size:11px; border-radius:5px; padding:1px 6px;} .sd-yn.y{background:#E3F2E8; color:#166534;} .sd-yn.n{background:#F3F4F6; color:#9CA3AF;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1828,7 +1829,8 @@
   .pageheader .header-trend{background:#fff !important; border:0 !important; box-shadow:0 4px 14px rgba(0,0,0,.15);}
   .pageheader .header-trend *{color:#1F2937 !important;} .pageheader .header-trend > span{color:#DA291C !important;}
   .pageheader .header-trend .ht-k b{color:#111827 !important;} .pageheader .header-trend .ht-k small, .pageheader .header-trend .ht-c span{color:#6B7280 !important; opacity:1;}
-  .pageheader .header-trend .ht-b i{background:#F5B5AF;} .pageheader .header-trend .ht-c.cur .ht-b i{background:#DA291C;} .pageheader .header-trend .ht-b em{border-color:#DA291C;}
+  .pageheader .header-trend .ht-b i{background:#A81F14;} .pageheader .header-trend .ht-c.cur .ht-b i{background:#DA291C;} .pageheader .header-trend .ht-b em{border-color:#DA291C; border-width:2px; background:#FBE4E1;}
+  .pageheader .header-trend .ht-c span{font-weight:800; color:#374151; opacity:1; font-size:10px;} .pageheader .header-trend .ht-c.cur span{color:#DA291C;} .pageheader .header-trend .ht-b{max-width:24px;}
   .pageheader .header-trend .ht-p.up{background:#E7F6EE; color:#047857 !important;} .pageheader .header-trend .ht-p.dn{background:#FDECEA; color:#B91C1C !important;}
   .pageheader .header-trend > div:last-child{color:#4B5563 !important;} .pageheader .header-trend > div:last-child *{color:#4B5563 !important;} .pageheader .header-trend > div:last-child b{color:#111827 !important;}
 </style>
@@ -3675,7 +3677,7 @@
         <button type="button" id="dl-copy">Copiar</button>
         <button type="button" id="sd-xl">Exportar Excel</button>
       </div>
-      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária das últimas 4 semanas fechadas. Status: zero peças ou menos de 3 com giro = Ruptura; sem venda no período = Excesso; até 30 dias = OK; 30 a 45 = Atenção; acima de 45 = Excesso. CD = estoque principal do CD que abastece a loja. Cluster: modelos da loja (sem phase out) — <span class="sd-cl"><span class="s">com estoque</span><span class="t">só trânsito</span><span class="z">zerado</span></span></div>
+      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária das últimas 4 semanas fechadas. Status: zero peças ou menos de 3 com giro = Ruptura; sem venda no período = Excesso; até 30 dias = OK; 30 a 45 = Atenção; acima de 45 = Excesso. CD = estoque principal do CD que abastece a loja.</div>
     </div>
       <div class="sd-scroll" id="sd-scroll">
         <table id="dl-table" class="sd-t">
@@ -13743,9 +13745,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     }).join('') || '<tr><td colspan="10" class="muted" style="text-align:center; padding:16px;">Loja sem modelos ativos.</td></tr>';
   }
 
-  let sdMode = 'w', sdExtra = 0, sdAvg = false, sdExp = false, sdSort = {k:'tot', d:-1}, sdF = {reg:'', br:'', uf:'', cd:'', clu:'', prom:'', core:''};
+  let sdMode = 'w', sdExtra = 0, sdAvg = false, sdExp = false, sdSort = {k:'tot', d:-1}, sdF = {yn:'', reg:'', br:'', uf:'', cd:'', clu:'', prom:'', core:''};
   function renderDetalheLojas(stores){
     const $ = id=>document.getElementById(id);
+    const MF = modelFilter; if(MF) stores = DATA.stores.filter(s=>(!regionalFilter || s.regional===regionalFilter) && embOk(s));
+    const inClu = s=>{ const L = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.lojas) || null; if(!L) return (s.allowed_products||[]).includes(MF) ? 'Y' : 'N';
+      const h = L.header, ic = h.indexOf('CÓD. LOJA'), im = h.indexOf(MF), row = (sdClu._m || (sdClu._m = Object.fromEntries(L.rows.map(r=>[String(r[ic]), r]))))[String(s.code)];
+      return row && im>=0 && String(row[im]).toUpperCase()==='Y' ? 'Y' : 'N'; };
     const REF = DATA.meta.reference_date, MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
     const base = Number($('dl-weeks').value || 4), nP = base + sdExtra;
     const q = $('dl-search').value.trim().toLowerCase(), stF = $('dl-status').value;
@@ -13772,7 +13778,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       if(stF && r.status!==stF) return false;
       if(q && !((s.name+' '+s.code+' '+(s.cdl||'')).toLowerCase().includes(q))) return false;
       if(sdF.reg && s.regional!==sdF.reg) return false; if(sdF.uf && s.uf!==sdF.uf) return false; if(sdF.cd && s.cdl!==sdF.cd) return false;
-      if(sdF.br && s.cluster!==sdF.br) return false; if(sdF.clu && r.cluN!==sdF.clu) return false; if(sdF.core && (sdF.core==='Só core') !== !!s.core) return false; if(sdF.prom && r.prom!==sdF.prom) return false; return true; });
+      if(sdF.br && s.cluster!==sdF.br) return false; if(MF && sdF.yn && inClu(s)!==sdF.yn) return false; if(sdF.clu && r.cluN!==sdF.clu) return false; if(sdF.core && (sdF.core==='Só core') !== !!s.core) return false; if(sdF.prom && r.prom!==sdF.prom) return false; return true; });
     const key = {loja:r=>r.s.name, est:r=>r.s.estoque_loja||0, tr:r=>r.s.transferencia||0, tt:r=>(r.s.estoque_loja||0)+(r.s.transferencia||0), cd:r=>r.cd, tot:r=>r.tot, avg:r=>r.avgW, dos:r=>r.dos==null?(r.inf?1e6:-1):r.dos};
     labels.forEach((_,i)=>key['p'+i] = r=>r.per[i]);
     const kf = key[sdSort.k] || key.tot; fr.sort((a,b)=>{ const x = kf(a), y = kf(b); return (typeof x==='string' ? x.localeCompare(y) : x-y) * sdSort.d; });
@@ -13780,20 +13786,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const th = (k,l,cls)=>`<th class="${cls||''} sd-s${sdSort.k===k?' on':''}" data-k="${k}">${l}${sdSort.k===k?(sdSort.d<0?' ▾':' ▴'):''}</th>`;
     const sel = (f,vals,lab)=>`<select data-f="${f}"><option value="">${lab}</option>${vals.map(v=>`<option${sdF[f]===v?' selected':''}>${v}</option>`).join('')}</select>`;
     const nPer = labels.length;
-    $('sd-head').innerHTML = `<tr class="g1"><th class="l" colspan="1"></th><th colspan="5">Onde fica</th><th>Atendimento</th><th class="gs" colspan="4">Estoque</th><th class="gw" colspan="${nPer+1}">Sell-out ${sdMode==='m'?'mensal':'semanal'}</th><th class="gw">Tendência</th>${sdAvg?'<th class="gw" colspan="2">Média</th>':'<th class="gw">Média</th>'}<th class="gd" colspan="2">DoS (−)</th></tr>
-      <tr class="g2">${th('loja','Loja','l')}<th>Regional</th><th>Branch Claro</th><th>UF</th><th>CD</th><th>Cluster</th><th>Promotor</th>${th('est','Loja','gs')}${th('tr','Trânsito','gs')}${th('tt','Total','gs')}${th('cd','CD','gs')}
+    $('sd-head').innerHTML = `<tr class="g1"><th class="l" colspan="1"></th><th colspan="${MF?5:4}">Onde fica</th><th>Atendimento</th><th class="gs" colspan="4">Estoque</th><th class="gw" colspan="${nPer+1}">Sell-out ${sdMode==='m'?'mensal':'semanal'}</th><th class="gw">Tendência</th>${sdAvg?'<th class="gw" colspan="2">Média</th>':'<th class="gw">Média</th>'}<th class="gd" colspan="2">DoS (−)</th></tr>
+      <tr class="g2">${th('loja','Loja','l')}<th>Regional</th><th>Branch Claro</th><th>UF</th><th>CD</th>${MF?`<th title="${MF}">Cluster ${sdShort(MF)}</th>`:''}<th>Promotor</th>${th('est','Loja','gs')}${th('tr','Trânsito','gs')}${th('tt','Total','gs')}${th('cd','CD','gs')}
         ${labels.map((l,i)=>th('p'+i,l,'gw')).join('')}${th('tot','Total '+nPer+(sdMode==='m'?'m':'s'),'gw b')}<th class="gw">12 semanas</th>${th('avg','4 sem. / semana','gw')}${sdAvg?'<th class="gw">4 sem. / dia</th>':''}${th('dos','Dias','gd')}<th class="gd">Status</th></tr>
-      <tr class="g3"><th class="l">${sel('core',['Só core','Sem core'],'Todas as lojas')}</th><th>${sel('reg',uniq(r=>r.s.regional),'Todas')}</th><th>${sel('br',uniq(r=>r.s.cluster),'Todas')}</th><th>${sel('uf',uniq(r=>r.s.uf),'Todos')}</th><th>${sel('cd',uniq(r=>r.s.cdl),'Todos')}</th><th>${sel('clu',uniq(r=>r.cluN),'Todos')}</th><th>${sel('prom',uniq(r=>r.prom),'Todos')}</th><th class="gs" colspan="4"></th><th class="gw" colspan="${nPer+3+(sdAvg?1:0)}"></th><th class="gd" colspan="2"></th></tr>`;
+      <tr class="g3"><th class="l">${sel('core',['Só core','Sem core'],'Todas as lojas')}</th><th>${sel('reg',uniq(r=>r.s.regional),'Todas')}</th><th>${sel('br',uniq(r=>r.s.cluster),'Todas')}</th><th>${sel('uf',uniq(r=>r.s.uf),'Todos')}</th><th>${sel('cd',uniq(r=>r.s.cdl),'Todos')}</th>${MF?`<th>${sel('yn',['Y','N'],'Todos')}</th>`:''}<th>${sel('prom',uniq(r=>r.prom),'Todos')}</th><th class="gs" colspan="4"></th><th class="gw" colspan="${nPer+3+(sdAvg?1:0)}"></th><th class="gd" colspan="2"></th></tr>`;
     // total
     const S = (f)=>fr.reduce((a,r)=>a+f(r),0), dv = fr.map(r=>r.dos).filter(v=>v!=null), dAvg = dv.length ? Math.round(dv.reduce((a,b)=>a+b,0)/dv.length) : null;
     const nStock = fr.filter(r=>r.status==='STOCK-OUT').length, nOver = fr.filter(r=>r.status==='OVERSTOCK').length;
     const stTag = st=>`<span class="sd-st ${st==='STOCK-OUT'?'r':st==='WARNING'?'y':st==='OK'?'g':'k'}"><i></i>${SD_PT[st]||st}</span>`;
-    const tot = `<tr class="sd-tot"><td class="l">Total · ${fmtInt(fr.length)} lojas</td><td colspan="6"><small>${nStock} em ruptura · ${nOver} em excesso</small></td><td class="gs">${fmtInt(S(r=>r.s.estoque_loja||0))}</td><td class="gs">${fmtInt(S(r=>r.s.transferencia||0))}</td><td class="gs b">${fmtInt(S(r=>(r.s.estoque_loja||0)+(r.s.transferencia||0)))}</td><td class="gs">—</td>
+    const tot = `<tr class="sd-tot"><td class="l">Total · ${fmtInt(fr.length)} lojas</td><td colspan="${MF?6:5}"><small>${nStock} em ruptura · ${nOver} em excesso</small></td><td class="gs">${fmtInt(S(r=>r.s.estoque_loja||0))}</td><td class="gs">${fmtInt(S(r=>r.s.transferencia||0))}</td><td class="gs b">${fmtInt(S(r=>(r.s.estoque_loja||0)+(r.s.transferencia||0)))}</td><td class="gs">—</td>
       ${labels.map((_,i)=>`<td class="gw">${fmtInt(S(r=>r.per[i]))}</td>`).join('')}<td class="gw b">${fmtInt(S(r=>r.tot))}</td><td class="gw"></td><td class="gw">${f1n(S(r=>r.avgW))}</td>${sdAvg?`<td class="gw">${f1n(S(r=>r.avgD))}</td>`:''}<td class="gd b">${dAvg==null?'—':dAvg}</td><td class="gd"></td></tr>`;
     $('dl-body').innerHTML = fr.map(r=>{ const s = r.s, mxs = Math.max(1,...r.spark);
       const n = r.spark.length, pts = r.spark.map((v,i)=>[(i/Math.max(1,n-1)*100+2), (26-v/mxs*22)]), a4 = r.spark.slice(-4).reduce((a,b)=>a+b,0), b4 = r.spark.slice(-8,-4).reduce((a,b)=>a+b,0), up = a4>=b4, col = up?'#0B7A3B':'#C0231A';
       const sp = n>1 ? `<div class="sd-sp"><svg width="104" height="30" viewBox="0 0 104 30"><path d="M${pts[0][0]},28 L${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${pts[n-1][0]},28 Z" fill="#DA291C" opacity=".10"/><polyline fill="none" stroke="#DA291C" stroke-width="1.7" stroke-linejoin="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle cx="${pts[n-1][0]}" cy="${pts[n-1][1].toFixed(1)}" r="2.6" fill="#DA291C" stroke="#fff" stroke-width="1"/></svg><span style="color:${col}">${up?'▲':'▼'}</span></div>` : '';
-      return `<tr><td class="l"><b>${s.name}</b>${embTag(s)}${s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td><td>${s.cluster||'—'}</td><td class="sd-cl">${r.clu.map(p=>{ const o = (s.products||[]).find(x=>x.product===p)||{}, e = o.estoque||0, t = o.transferencia||0; return `<span class="${e>0?'s':t>0?'t':'z'}" title="${p}: ${e} em loja · ${t} em trânsito">${sdShort(p)}</span>`; }).join('')}</td>
+      return `<tr><td class="l"><b>${s.name}</b>${embTag(s)}${s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.cluster||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td>${MF?`<td><span class="sd-yn ${inClu(s)==='Y'?'y':'n'}">${inClu(s)}</span></td>`:''}
         <td>${r.prom==='—'?'<span class="muted">—</span>':`<span class="sd-pr ${r.prom==='Full time'?'ft':'pt'}"><i></i>${r.prom}</span>`}</td>
         <td class="gs">${fmtInt(s.estoque_loja||0)}</td><td class="gs">${fmtInt(s.transferencia||0)}</td><td class="gs b">${fmtInt((s.estoque_loja||0)+(s.transferencia||0))}</td><td class="gs mu">${fmtInt(r.cd)}</td>
         ${r.per.map(v=>`<td class="gw">${fmtInt(v)}</td>`).join('')}<td class="gw b">${fmtInt(r.tot)}</td><td class="gw">${sp}</td><td class="gw">${f1n(r.avgW)}</td>${sdAvg?`<td class="gw">${f1n(r.avgD)}</td>`:''}
@@ -13809,8 +13815,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     $('sd-qx').style.visibility = q ? 'visible' : 'hidden'; $('sd-qx').onclick = ()=>{ $('dl-search').value=''; renderDetalheLojas(baseStores()); $('dl-search').focus(); };
     { const ends = new Set(); let c = 0; $('sd-head').querySelectorAll('tr.g1 th').forEach(t=>{ c += +(t.getAttribute('colspan')||1); ends.add(c); });
       document.querySelectorAll('#sd-head tr, #dl-body tr').forEach(tr=>{ let i = 0; [...tr.children].forEach(td=>{ i += +(td.getAttribute('colspan')||1); if(ends.has(i)) td.classList.add('e'); }); }); }
-    $('sd-xl').onclick = ()=>{ const head = ['Loja','Código','Regional','Branch Claro','UF','CD','Modelos no cluster','Core','Promotor','Estoque loja','Trânsito','Estoque total','CD'].concat(labels, ['Total','Média −4s/semana','Média −4s/dia','DoS','Status']);
-      const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl, r.clu.map(sdShort).join(', '), r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status])));
+    $('sd-xl').onclick = ()=>{ const head = ['Loja','Código','Regional','Branch Claro','UF','CD'].concat(MF?['Cluster '+sdShort(MF)]:[], ['Core','Promotor','Estoque loja','Trânsito','Estoque total','CD'].concat(labels, ['Total','Média −4s/semana','Média −4s/dia','DoS','Status']));
+      const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl].concat(MF?[inClu(r.s)]:[], [r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status]))));
       saveCsv(`store_detail_claro_${REF}.csv`, csvOf(out)); };
   }
   function sdClu(s){ const L = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.lojas) || null; if(!L) return (s.allowed_products||[]);
