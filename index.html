@@ -1409,6 +1409,18 @@
   .sf-ok{color:#DA291C; font-weight:800;} .sf-ft, .sf-pt{display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px;} .sf-ft{background:#7F1010; color:#fff;} .sf-pt{background:#FBD5D0; color:#7F1010;}
   .sf-fn{font-size:11px; color:var(--ink-300); margin-top:6px;}
   @media (max-width:1000px){ .sf-grid, .sf-dwrap{grid-template-columns:1fr;} }
+  #view-rj .panel{margin-bottom:16px;}
+  .rj-t th small{font-weight:500; color:#9CA3AF; text-transform:none; letter-spacing:0;} .rj-t td, .rj-t th{padding:8px 10px;} .rj-t tfoot td{font-weight:800; border-top:1.5px solid #111827;}
+  .rj-mu{color:#9CA3AF; font-size:11px;}
+  .rj-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:16px; align-items:start;} .rj-two .panel{margin-bottom:16px; min-width:0;}
+  .rj-k4{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px;} .rj-k4 > div{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--surface);}
+  .rj-k4 span{display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#6B7280;} .rj-k4 b{display:block; font-size:24px; margin-top:2px; color:#111827;} .rj-k4 b.g{color:#166534;} .rj-k4 b.r{color:#B91C1C;} .rj-k4 small{font-size:11.5px; color:#6B7280;}
+  .rj-wk{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; height:120px; margin-top:16px;} .rj-wk > div{display:flex; flex-direction:column;} .rj-wb{flex:1; display:flex; align-items:flex-end; justify-content:center; gap:6px; border-bottom:1px solid #E5E7EB;}
+  .rj-wb i{width:32%; max-width:34px; border-radius:5px 5px 0 0; position:relative; min-height:2px;} .rj-wb i.e{background:#DA291C;} .rj-wb i.o{background:#9CA3AF;} .rj-wb b{position:absolute; bottom:100%; left:50%; transform:translateX(-50%); font-size:10.5px; padding-bottom:2px;}
+  .rj-wk > div > span{text-align:center; font-size:11.5px; font-weight:700; color:#6B7280; margin-top:4px;}
+  .rj-leg{display:flex; gap:14px; font-size:11.5px; color:#6B7280; margin-top:8px;} .rj-leg i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rj-leg i.so{background:#DA291C;} .rj-leg i.st{background:#7F1010;} .rj-leg i.gr{background:#9CA3AF;}
+  .rj-stk{display:inline-flex; height:8px; border-radius:4px; overflow:hidden; margin-right:8px; vertical-align:middle;} .rj-stk i{display:block; height:100%;} .rj-stk i.so{background:#DA291C;} .rj-stk i.st{background:#7F1010;}
+  @media (max-width:1100px){ .rj-two{grid-template-columns:1fr;} }
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -1551,7 +1563,7 @@
         <div class="stamp"><span>Estoque (ontem)</span><b id="st-stock">—</b><em id="st-chk" class="st-chk" hidden></em></div>
         <div class="stamp"><span>Venda (até)</span><b id="st-sale">—</b></div>
         <div class="stamp"><span>Atualizado</span><b id="st-updated">—</b></div>
-        <div class="zoomctl" role="group" aria-label="Zoom"><span class="zl">ZOOM</span><button type="button" id="zoom-out" title="Diminuir">−</button><button type="button" id="zoom-val" title="Voltar a 100%">100%</button><button type="button" id="zoom-in" title="Aumentar">+</button></div>
+        <div class="zoomctl" role="group" aria-label="Zoom"><span class="zl">ZOOM</span><button type="button" id="zoom-out" title="Diminuir">−</button><button type="button" id="zoom-val" title="Voltar a 80%">80%</button><button type="button" id="zoom-in" title="Aumentar">+</button></div>
       </div>
     </div>
   </header>
@@ -2526,6 +2538,7 @@
       <div id="sf-tdet"></div>
       <div id="sf-det"></div>
     </div>
+    <div id="rj-more"></div>
   </div>
   <div class="view" id="view-reun">
     <div class="rn-top">
@@ -5590,6 +5603,87 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
   // ---------------- OVERVIEW ----------------
   let chartRegional=null, chartGrowthWeek=null, chartRankUp=null, chartRankDown=null, chartRankVolume=null;
+  // ---------------- REUNIÃO JOVI · visões extras (mesmo estilo do quadro Sell-out × FOTA) ----------------
+  function renderRj(){
+    const host = document.getElementById('rj-more'); if(!host) return;
+    const REF = DATA.meta.reference_date, M = DATA.meta, day = +REF.slice(8,10), dim = M.days_in_month||31;
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const mon = iso=>addD(iso, -((new Date(iso+'T00:00:00Z').getUTCDay()+6)%7));
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const SH = p=>p.replace('JOVI ','').replace(' 5G','');
+    const REGS = ['SP','SE','S','NE','N','MW'];
+    const pc = (a,b)=> b>0 ? (a/b-1)*100 : null;
+    const pct = (a,b)=> b>0 ? Math.round(a/b*100)+'%' : '—';
+    const chip = v=> v==null ? '<span class="sf-pill">—</span>' : `<span class="sf-pill ${v>=0?'hi':'lo'}">${v>=0?'▲ +':'▼ '}${Math.round(v)}%</span>`;
+    const m0 = REF.slice(0,8)+'01', pm0 = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-2, 1)).toISOString().slice(0,10), pm1 = addD(pm0, day-1), pmE = addD(m0,-1);
+    const pmLab = MN[+pm0.slice(5,7)-1], mLab = MN[+REF.slice(5,7)-1];
+    const stores = DATA.stores.filter(s=>!s.fechada); const storeBy = {}; stores.forEach(s=>storeBy[s.code]=s);
+    const dev = (DATA.devSales||[]).filter(x=>storeBy[x.k]);
+    const sumD = (f)=>dev.reduce((t,x)=>f(x)?t+x.q:t,0);
+    const all = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p));
+    const ST = all.filter(x=>x.ch==='AA'), SO = all.filter(x=>x.ch!=='AA');
+    const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
+    const FT = ((RAW_CLARO.fota||{}).rows||[]).filter(r=>r[0]>='2026-01-01').map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:fProd(r)}));
+    const sum = (arr,a,b,f)=>arr.reduce((t,x)=> x.d>=a && x.d<=b && (!f||f(x)) ? t+x.q : t, 0);
+    const metaM = (RAW_CLARO.metas||{})[REF.slice(0,7)];
+    const metaRg = rg=> metaM ? Math.round(metaM.rows.reduce((t,r)=>t+(r.br[rg]||0),0)) : 0;
+    const expct = day/dim, dRest = dim-day;
+    // 1) regionais × meta (mês atual)
+    const R = REGS.map(rg=>{ const o = sumD(x=>storeBy[x.k].regional===rg && x.d>=m0 && x.d<=REF), op = sumD(x=>storeBy[x.k].regional===rg && x.d>=pm0 && x.d<=pm1), m = metaRg(rg);
+      return {rg, o, op, m, fo: sum(FT,m0,REF,x=>x.rg===rg), st: sum(ST,m0,REF,x=>x.rg===rg), at: m? o/m : null, nd: m && dRest ? Math.max(0,(m-o)/dRest) : null}; });
+    const T = R.reduce((a,r)=>({o:a.o+r.o, op:a.op+r.op, m:a.m+r.m, fo:a.fo+r.fo, st:a.st+r.st}),{o:0,op:0,m:0,fo:0,st:0});
+    const atP = v=> v==null ? '—' : `<span class="sf-pill ${v>=expct?'hi':v>=expct*0.8?'':'lo'}">${(Math.round(v*1000)/10).toLocaleString('pt-BR')}%</span>`;
+    const mxR = Math.max(1,...R.map(r=>r.o));
+    const regHtml = `<div class="panel"><div class="panel-title">Regionais × meta · ${mLab} até ${dd(REF)}</div>
+      <div class="panel-note">Sell-out das lojas próprias contra a meta do mês (planilha META) · ${day} de ${dim} dias (${Math.round(expct*100)}% do mês) · nec./dia = quanto falta vender por dia para bater a meta.</div>
+      <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Regional</th><th>Sell-out lojas</th><th>vs ${pmLab}<small> mesmo período</small></th><th>Meta</th><th>Atingido</th><th>Nec./dia</th><th>FOTA</th><th>Sell-through</th></tr></thead><tbody>
+      ${R.sort((a,b)=>b.o-a.o).map(r=>`<tr><td><b>${r.rg}</b></td><td><span class="sf-v">${fmtInt(r.o)}<span class="sf-bw"><i class="so" style="width:${Math.round(r.o/mxR*72)}px"></i></span></span></td><td>${chip(pc(r.o,r.op))}</td><td>${fmtInt(r.m)}</td><td>${atP(r.at)}</td><td><b>${r.nd==null?'—':fmtInt(Math.ceil(r.nd))}</b></td><td>${fmtInt(r.fo)}</td><td>${fmtInt(r.st)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td><td>${fmtInt(T.o)}</td><td>${chip(pc(T.o,T.op))}</td><td>${fmtInt(T.m)}</td><td>${atP(T.m?T.o/T.m:null)}</td><td>${T.m&&dRest?fmtInt(Math.ceil(Math.max(0,(T.m-T.o)/dRest))):'—'}</td><td>${fmtInt(T.fo)}</td><td>${fmtInt(T.st)}</td></tr></tfoot></table></div></div>`;
+    // 2) canais por mês (sell-out × sell-through)
+    const nM = +REF.slice(5,7), MS = Array.from({length:nM},(_,i)=>`${REF.slice(0,4)}-${String(i+1).padStart(2,'0')}`);
+    const chM = MS.map(mk=>{ const f = (arr,g)=>arr.reduce((t,x)=>x.d.slice(0,7)===mk && g(x)?t+x.q:t,0);
+      return {mk, l:f(SO,x=>x.ch==='LOJA'||x.ch==='LOJAX'), e:f(SO,x=>x.ch==='ECOM'), b:f(SO,x=>x.ch!=='LOJA'&&x.ch!=='LOJAX'&&x.ch!=='ECOM'), a:f(ST,()=>true)}; }).reverse();
+    const mxC = Math.max(1,...chM.map(r=>r.l+r.e+r.b+r.a));
+    const chHtml = `<div class="panel"><div class="panel-title">Sell-out × Sell-through por mês</div>
+      <div class="panel-note">Sell-out = venda ao cliente (lojas próprias + e-commerce + B2B) · Sell-through = compra da revenda (agente autorizado), que compra em lotes.</div>
+      <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Mês</th><th>Lojas próprias</th><th>E-commerce</th><th>B2B</th><th>Sell-out</th><th>Sell-through (AA)</th><th>Total</th><th>% revenda</th></tr></thead><tbody>
+      ${chM.map(r=>{ const so = r.l+r.e+r.b, t = so+r.a; return `<tr><td><b>${MN[+r.mk.slice(5,7)-1]}/${r.mk.slice(2,4)}</b>${r.mk===REF.slice(0,7)?` <small class="rj-mu">até ${dd(REF)}</small>`:''}</td><td>${fmtInt(r.l)}</td><td>${fmtInt(r.e)}</td><td>${fmtInt(r.b)}</td><td><b>${fmtInt(so)}</b></td><td>${fmtInt(r.a)}</td><td><b>${fmtInt(t)}</b></td><td>${pct(r.a,t)}</td></tr>`; }).join('')}</tbody></table>
+      </div></div>`;
+    // 3) embaixadores
+    const emb = stores.filter(s=>s.embaixador), nE = emb.length, nO = stores.length-nE;
+    const lastC = new Date(REF+'T00:00:00Z').getUTCDay()===0 ? mon(REF) : addD(mon(REF),-7);
+    const wks = [3,2,1,0].map(k=>addD(lastC,-7*k));
+    const eSet = new Set(emb.map(s=>s.code));
+    const wv = (inE,w)=>{ const e = addD(w,6); const q = dev.reduce((t,x)=> (eSet.has(x.k)===inE) && x.d>=w && x.d<=e ? t+x.q : t, 0); return (inE?nE:nO) ? q/(inE?nE:nO)/7 : 0; };
+    const WE = wks.map(w=>wv(true,w)), WO = wks.map(w=>wv(false,w)), mxW = Math.max(0.01,...WE,...WO);
+    const eM = emb.reduce((t,s)=>t+(s.sales_month||0),0)/Math.max(1,nE)/day, oM = stores.filter(s=>!s.embaixador).reduce((t,s)=>t+(s.sales_month||0),0)/Math.max(1,nO)/day;
+    const zer = emb.filter(s=>(s.allowed_products||[]).some(p=>!PHASE_OUT_PRODUCTS.has(p) && !/BUDS|TWS/i.test(p) && !(((s.products||[]).find(y=>y.product===p)||{}).estoque>0))).length;
+    const comP = emb.filter(s=>s.promotor==='FULL TIME'||s.promotor==='PART TIME').length;
+    const f2 = v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+    const up = WE[3]>=WE[2];
+    const embHtml = `<div class="panel"><div class="panel-title">Embaixadores · ${nE} lojas</div>
+      <div class="panel-note">Programa desde 12/11 · lojas próprias · un. vendidas por loja por dia.</div>
+      <div class="rj-k4">
+        <div><span>Vende por loja/dia</span><b>${f2(eM)}</b><small>sem embaixador ${f2(oM)} · ${oM>0?(eM/oM).toLocaleString('pt-BR',{maximumFractionDigits:1})+'× mais':''}</small></div>
+        <div><span>Está melhorando?</span><b class="${up?'g':'r'}">${up?'▲ Sim':'▼ Caiu'}</b><small>última semana ${f2(WE[3])} vs ${f2(WE[2])}</small></div>
+        <div><span>Tem produto?</span><b class="${zer?'r':'g'}">${nE-zer} de ${nE}</b><small>${zer} lojas com modelo zerado</small></div>
+        <div><span>Tem promotor?</span><b>${comP} de ${nE}</b><small>${nE-comP} sem promotor Jovi</small></div>
+      </div>
+      <div class="sf-card" style="margin-top:12px;"><div class="sf-h">Últimas 4 semanas · un. por loja por dia</div><div class="rj-wk">${wks.map((w,i)=>`<div><div class="rj-wb"><i style="height:${WE[i]/mxW*100}%" class="e"><b>${f2(WE[i])}</b></i><i style="height:${WO[i]/mxW*100}%" class="o"><b>${f2(WO[i])}</b></i></div><span>W${isoWeekLabel(w).slice(1)}</span></div>`).join('')}</div>
+      <div class="rj-leg"><span><i class="so"></i>com embaixador</span><span><i class="gr"></i>sem embaixador</span></div></div></div>`;
+    // 4) produto hoje
+    const P = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && (p.n_stores_allowed>0)).sort((a,b)=>(b.sales_30||0)-(a.sales_30||0));
+    const tr = p=>stores.reduce((t,s)=>t+(((s.products||[]).find(y=>y.product===p)||{}).transferencia||0),0);
+    const metaP = p=>{ if(!metaM) return null; const k = bvModelOf(p); let t=0, ok=false; metaM.rows.forEach(r=>{ if(bvModelOf(r.p)===k){ ok=true; t+=REGS.reduce((a,b)=>a+(r.br[b]||0),0); } }); return ok?Math.round(t):null; };
+    const prodHtml = `<div class="panel"><div class="panel-title">Produto · estoque e meta hoje</div>
+      <div class="panel-note">Lojas próprias · DoS = (estoque loja + trânsito) ÷ venda média/dia dos últimos 30 dias · ruptura = lojas do cluster sem o modelo.</div>
+      <div class="sf-card" style="margin-top:10px;"><table class="sf-d rj-t"><thead><tr><th>Modelo</th><th>Sell-out ${mLab}</th><th>vs ${pmLab}<small> mesmo período</small></th><th>Meta</th><th>Atingido</th><th>Estoque loja</th><th>Trânsito</th><th>CD</th><th>DoS</th><th>Ruptura</th></tr></thead><tbody>
+      ${P.map(p=>{ const t = tr(p.product), r = (p.sales_30||0)/30, dos = r>0?Math.round(((p.store_stock||0)+t)/r):null, m = metaP(p.product);
+        return `<tr><td><b>${SH(p.product)}</b></td><td><b>${fmtInt(p.sales_month||0)}</b></td><td>${chip(pc(p.sales_month||0,p.sales_month_prev||0))}</td><td>${m==null?'—':fmtInt(m)}</td><td>${m?atP((p.sales_month||0)/m):'—'}</td><td>${fmtInt(p.store_stock||0)}</td><td>${fmtInt(t)}</td><td>${fmtInt(p.cd_stock||0)}</td><td>${dos==null?'—':`<span class="sf-pill ${dos<30?'lo':dos>90?'':'hi'}">${dos} dias</span>`}</td><td>${p.n_stores_allowed?`<span class="sf-pill ${p.n_stores_zero/p.n_stores_allowed>=0.15?'lo':'hi'}">${pct(p.n_stores_zero,p.n_stores_allowed)}</span> <small class="rj-mu">${p.n_stores_zero}/${p.n_stores_allowed}</small>`:'—'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+    host.innerHTML = regHtml + `<div class="rj-two">${embHtml}${chHtml}</div>` + prodHtml;
+  }
+
   // ---------------- Visão geral · Sell-out × FOTA × equipe (só Claro) ----------------
   let sfSel = null, sfMod = '', sfTeam = null;
   function renderSfota(){
@@ -5675,6 +5769,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   function renderOverview(stores){
     renderWeekdayModelPanel();
     try{ renderSfota(); }catch(e){ console.error('sfota', e); }
+    try{ renderRj(); }catch(e){ console.error('rj', e); }
     // Vendas por Regional: mês vigente vs. mês anterior
     const regionalCur = {}, regionalPrev = {};
     stores.forEach(s=>{ const r=s.regional||'N/D'; regionalCur[r]=(regionalCur[r]||0)+s.sales_month; regionalPrev[r]=(regionalPrev[r]||0)+s.sales_month_prev_full; });
@@ -13064,14 +13159,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     m.querySelector('.bv-more-pop').addEventListener('click', e=>{ if(e.target.closest('button')) setTimeout(()=>m.classList.remove('open'), 50); });
     document.addEventListener('click', e=>{ if(!m.contains(e.target)) m.classList.remove('open'); }); })();
   // ---------------- ZOOM ----------------
-  let zoomPct = 100;
+  let zoomPct = 80;
   function applyZoom(){
     document.body.style.zoom = zoomPct+'%'; setTimeout(()=>{ try{ bvFit(); }catch(e){} }, 30);
     document.getElementById('zoom-val').textContent = zoomPct+'%';
   }
   document.getElementById('zoom-out').addEventListener('click', ()=>{ zoomPct = Math.max(60, zoomPct-10); applyZoom(); });
   document.getElementById('zoom-in').addEventListener('click', ()=>{ zoomPct = Math.min(140, zoomPct+10); applyZoom(); });
-  document.getElementById('zoom-val').addEventListener('click', ()=>{ zoomPct = 100; applyZoom(); });
+  document.getElementById('zoom-val').addEventListener('click', ()=>{ zoomPct = 80; applyZoom(); });
+  applyZoom();
 
   loadAll('Bases Claro');
   document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click', ()=>setLang(b.dataset.l)));
