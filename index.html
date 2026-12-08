@@ -1665,6 +1665,18 @@
   .zm-r b{font-size:13px;} .zm-r .r{color:#B91C1C; font-size:15px;} .zm-r .g{color:#047857; font-size:15px;} .zm-r small{color:#9CA3AF;} .zm-t{height:10px; background:#F3F4F6; border-radius:5px; overflow:hidden;} .zm-t i{display:block; height:100%; border-radius:5px;}
   .zm-l{font-size:9.5px; font-weight:800; color:#fff; background:#DA291C; border-radius:8px; padding:1px 6px; margin-left:4px; vertical-align:1px;} .zm-w{font-size:12px; color:#6B7280; font-style:italic;}
   .zm-po{margin-top:10px; font-size:12px; color:#6B7280; background:#F3F4F6; border-radius:8px; padding:8px 12px;} .zm-po span{color:#374151; font-weight:700;}
+  .rlm{max-width:none;} .rlm-eb{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.12em; color:#A81F14; font-weight:700;} .rlm h2{font-size:24px; margin:4px 0 2px; color:#111827;} .rlm-sub{font-size:13px; color:#6B7280; padding-bottom:10px; border-bottom:3px solid #7A170E;}
+  .rlm-msg{margin-top:16px; background:linear-gradient(100deg,#5E120B,#A81F14); color:#fff; border-radius:14px; padding:18px 20px;} .rlm-ml{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.85;}
+  .rlm-mt{font-size:18px; font-weight:700; line-height:1.45; margin-top:6px;} .rlm-mt b{color:#FFD166;}
+  .rlm-mk{display:flex; gap:10px; margin-top:14px;} .rlm-mk > div{background:rgba(255,255,255,.12); border-radius:10px; padding:8px 18px; text-align:center;} .rlm-mk b{display:block; font-size:24px;} .rlm-mk span{font-size:11px; opacity:.9;} .rlm-mk .y{background:#FFD166; color:#5E120B;}
+  .rlm-k{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px;} .rlm-k > div{border:1px solid #E5E7EB; border-radius:12px; padding:12px 16px; display:flex; flex-direction:column; gap:2px;} .rlm-k > div.hl{background:#A81F14; border-color:#A81F14; color:#fff;}
+  .rlm-k span{font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6B7280;} .rlm-k .hl span, .rlm-k .hl small{color:rgba(255,255,255,.9);} .rlm-k b{font-size:26px; font-weight:800;} .rlm-k b i{font-style:normal; font-size:13px; font-weight:600; color:#6B7280;} .rlm-k small{font-size:12px; color:#6B7280;}
+  .rlm-sec{font-size:15px; font-weight:800; margin:20px 0 8px; padding-top:10px; border-top:2px solid #111827;}
+  .rlm-t{width:100%; border-collapse:collapse; font-size:13px;} .rlm-t th{font-size:10.5px; font-weight:700; color:#fff; background:#5E120B; text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; text-align:center;} .rlm-t th:first-child{text-align:left; border-radius:8px 0 0 0;} .rlm-t th:last-child{border-radius:0 8px 0 0;}
+  .rlm-t td{padding:9px 10px; text-align:center; border-bottom:1px solid #F1F1F3;} .rlm-t td:first-child{text-align:left;} .rlm-t tr.tot td{background:#F3F4F6; font-weight:800;} .rlm-t td > span{font-weight:700;}
+  .rlm-bar{display:inline-block; position:relative; width:90px; height:8px; background:#F3F4F6; border-radius:4px; vertical-align:middle; margin-right:8px;} .rlm-bar i{display:block; height:100%; background:#DA291C; border-radius:4px;} .rlm-bar em{position:absolute; top:-3px; bottom:-3px; width:2px; background:#111827;}
+  .rlm-s{font-size:11px; font-weight:800; border-radius:10px; padding:2px 9px;} .rlm-s.ok{background:#E7F6EE; color:#047857;} .rlm-s.mid{background:#FEF3C7; color:#92400E;} .rlm-s.bad{background:#FDECEA; color:#B91C1C;}
+  .rlm-n{font-size:11.5px; color:#6B7280; margin-top:10px;}
   .rj-pie{display:inline-block; width:18px; height:18px; border-radius:50%; background:conic-gradient(#DA291C calc(var(--p)*1%), #E5E7EB 0); margin-right:8px; vertical-align:middle;}
   .rj-et tbody tr:nth-child(odd) td{background:#FAFAFA;} .rj-et td{padding:9px 12px !important;}
   .rj-msg2{display:grid; grid-template-columns:1fr 24px 1fr 1.3fr; gap:10px; align-items:center; background:#FFF8F7; border:1px solid #FBE0DC; border-radius:10px; padding:10px 14px; margin-bottom:10px;}
@@ -1905,6 +1917,7 @@
         <button class="tab-btn" data-view="aaso">AA · Sell-out × Concorrentes</button>
         <button class="tab-btn" data-view="ecommerce">E-commerce</button>
         <button class="tab-btn" data-view="oppojovi">Jovi × Concorrentes</button>
+        <button class="tab-btn" data-view="relmes">Relatório do mês</button>
         <button class="tab-btn" data-view="branchview">Branch × Meta</button>
         <button class="tab-btn" data-view="abastecimento">Sugestão de Envio</button>
         <button class="tab-btn" data-view="vendaperdida">Venda Perdida</button><button class="tab-btn" data-view="rupevol">Evolução Semanal</button><button class="tab-btn" data-view="estparado">Parado nas Lojas</button>
@@ -3185,6 +3198,8 @@
 
 
   </div>
+
+  <div class="view" id="view-relmes"><div class="panel" id="rm-host"></div></div>
 
   <!-- ============ VISÃO POR BRANCH ============ -->
   <div class="view" id="view-branchview">
@@ -4884,6 +4899,61 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return `<tr class="${r.total?'tot':''}${r.muted?' mu':''}"><td class="l">${r.name}</td><td class="sp">${spark(v, r.total?'#111827':col)}</td>${v.map((q,i)=>{ const p = i ? pc(q,v[i-1]) : undefined, a = q/mx;
           return `<td class="${i===n-1?'cur':''}" style="background:rgba(218,41,28,${r.total?0:(0.04+a*0.16).toFixed(3)})"><b>${fmtInt(q)}</b>${p===undefined?'':`<small class="${p===null||p>0?'up':p<0?'dn':''}">${p===null?'novo':(p>0?'+':'')+String(p).replace('.',',')+'%'}</small>`}</td>`; }).join('')}${n>1?`<td>${pill(pc(v[n-1],v[n-2]))}</td>`:''}${o.extraHead?`<td>${r.extra||''}</td>`:''}</tr>`; }).join('') + `</tbody></table></div>`;
   }
+  // ---- Relatório do mês por branch (modelo do relatório Vivo) ----
+  function renderRelMes(){
+    const host = document.getElementById('rm-host'); if(!host) return;
+    const REF = DATA.meta.reference_date, day = +REF.slice(8,10), dim = DATA.meta.days_in_month||31, dRest = dim-day;
+    const addD = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const MN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'], mn = MN.map(m=>m.slice(0,3));
+    const dd = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const m0 = REF.slice(0,8)+'01', pm0 = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-2, 1)).toISOString().slice(0,10), pm1 = addD(pm0, day-1);
+    const REGS = ['SP','SE','S','NE','N','MW'];
+    const stores = DATA.stores.filter(s=>!s.fechada), stBy = {}; stores.forEach(s=>stBy[s.code]=s);
+    const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const dev = (DATA.devSales||[]).filter(x=>stBy[x.k] && isDv(x.p) && x.d<=REF);
+    const metaM = (RAW_CLARO.metas||{})[REF.slice(0,7)];
+    const norm = t=>t.toUpperCase().replace(/JOVI/g,'').replace(/\s+/g,'');
+    const metaRow = p=>{ if(!metaM) return null; const np = norm(p); return metaM.rows.find(r=>r.p.toUpperCase().split(/\s+/).every(t=>np.includes(t))) || null; };
+    const f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1});
+    const pct = (a,b)=> b ? Math.round(a/b*100) : 0;
+    // realizado por branch e modelo
+    const RB = {}, RBp = {}, RM = {}; let tot = 0, totP = 0;
+    dev.forEach(x=>{ const g = stBy[x.k].regional; if(x.d>=m0){ tot+=x.q; RB[g]=(RB[g]||0)+x.q; (RM[x.p]||(RM[x.p]={}))[g] = ((RM[x.p]||{})[g]||0)+x.q; } else if(x.d>=pm0 && x.d<=pm1){ totP+=x.q; RBp[g]=(RBp[g]||0)+x.q; } });
+    const metaB = g=> metaM ? Math.round(metaM.rows.reduce((t,r)=>t+((r.br||{})[g]||0),0)) : 0;
+    const META = REGS.reduce((a,g)=>a+metaB(g),0);
+    const proj = v=> Math.round(v/Math.max(1,day)*dim);
+    const P = proj(tot), falta = Math.max(0, META-tot), nec = dRest ? falta/dRest : 0, hoje = tot/Math.max(1,day), mult = hoje ? nec/hoje : 0;
+    const B = REGS.map(g=>{ const r = RB[g]||0, m = metaB(g), pj = proj(r), nd = dRest ? Math.max(0,m-r)/dRest : 0; return {g, r, m, pj, at: m? r/m : 0, pa: m? pj/m : 0, nd, rp: RBp[g]||0}; });
+    const naMeta = B.filter(b=>b.m && b.r>=b.m).length, noRitmo = B.filter(b=>b.m && b.pj>=b.m && b.r<b.m).length;
+    const comV = stores.filter(s=>dev.some(x=>x.k===s.code && x.d>=m0)).length;
+    const gp = (a,b)=> b>0 ? `${a>=b?'▲ +':'▼ '}${Math.abs(Math.round((a/b-1)*100))}%` : '—';
+    // modelos
+    const PR = DATA.products.filter(p=>!p.is_accessory && isDv(p.product) && !PHASE_OUT_PRODUCTS.has(p.product) && metaRow(p.product)).map(p=>p.product);
+    const MR = PR.map(p=>{ const row = metaRow(p), m = Math.round(REGS.reduce((a,g)=>a+((row.br||{})[g]||0),0)), r = REGS.reduce((a,g)=>a+((RM[p]||{})[g]||0),0); return {p, m, r, pj:proj(r)}; }).sort((a,b)=>b.m-a.m);
+    const stc = (pa)=> pa>=1 ? ['ok','no ritmo'] : pa>=0.8 ? ['mid','perto'] : ['bad','abaixo'];
+    host.innerHTML = `<div class="rlm">
+      <div class="rlm-top"><div><div class="rlm-eb">JOVI × CLARO · LOJAS PRÓPRIAS</div><h2>Resultado do mês por branch — ${MN[+REF.slice(5,7)-1]}/${REF.slice(0,4)}</h2>
+        <div class="rlm-sub">Parcial até ${dd(REF)} (dia ${day} de ${dim}) · ${stores.length} lojas do cadastro · meta de sell-out por branch e modelo</div></div></div>
+      <div class="rlm-msg"><div class="rlm-ml">Mensagem principal</div>
+        <div class="rlm-mt">No ritmo atual, ${MN[+REF.slice(5,7)-1]} fecha em <b>${fmtInt(P)} un. (${pct(P,META)}% da meta</b> de ${fmtInt(META)}). ${P>=META?'Mantendo o ritmo, a meta é batida.':`Para atingir a meta, faltam <b>${fmtInt(falta)} un. em ${dRest} dias</b> — é preciso vender <b>${f1(mult)}× o ritmo atual</b>.`}</div>
+        <div class="rlm-mk"><div><b>${f1(hoje)}</b><span>un./dia hoje</span></div><div class="y"><b>${fmtInt(Math.ceil(nec))}</b><span>un./dia necessário</span></div></div></div>
+      <div class="rlm-k">
+        <div class="hl"><span>Atingimento</span><b>${pct(tot,META)}%</b><small>${fmtInt(tot)} de ${fmtInt(META)} un. da meta</small></div>
+        <div><span>Realizado</span><b>${fmtInt(tot)} <i>un.</i></b><small>${gp(tot,totP)} vs ${mn[+pm0.slice(5,7)-1]} (01 a ${String(day).padStart(2,'0')}: ${fmtInt(totP)})</small></div>
+        <div><span>Projeção do mês</span><b>${fmtInt(P)} <i>un.</i></b><small>${pct(P,META)}% da meta</small></div>
+        <div><span>Ritmo necessário</span><b>${fmtInt(Math.ceil(nec))} <i>un./dia</i></b><small>hoje: ${f1(hoje)} un./dia · ${dRest} dias restantes</small></div>
+        <div><span>Branches na meta</span><b>${naMeta} <i>de ${REGS.length}</i></b><small>+ ${noRitmo} no ritmo para atingir</small></div>
+        <div><span>Lojas com venda</span><b>${comV} <i>de ${stores.length}</i></b><small>${stores.length-comV} lojas sem venda no mês</small></div></div>
+      <div class="rlm-sec">Por branch</div>
+      <table class="rlm-t"><thead><tr><th>Branch</th><th>Meta</th><th>Realizado</th><th>Atingimento</th><th>Projeção</th><th>Projeção ÷ meta</th><th>Precisa por dia</th><th>vs ${mn[+pm0.slice(5,7)-1]} (mesmos dias)</th><th>Status</th></tr></thead><tbody>
+        ${[...B].sort((a,b)=>b.pa-a.pa).map(b=>{ const [c,l] = stc(b.pa); return `<tr><td><b>${b.g}</b></td><td>${fmtInt(b.m)}</td><td><b>${fmtInt(b.r)}</b></td><td><div class="rlm-bar"><i style="width:${Math.min(100,b.at*100).toFixed(0)}%"></i><em style="left:${(day/dim*100).toFixed(1)}%"></em></div><span>${pct(b.r,b.m)}%</span></td><td>${fmtInt(b.pj)}</td><td><b>${pct(b.pj,b.m)}%</b></td><td>${f1(b.nd)}</td><td>${gp(b.r,b.rp)}</td><td><span class="rlm-s ${c}">${l}</span></td></tr>`; }).join('')}
+        <tr class="tot"><td>Total</td><td>${fmtInt(META)}</td><td>${fmtInt(tot)}</td><td><span>${pct(tot,META)}%</span></td><td>${fmtInt(P)}</td><td>${pct(P,META)}%</td><td>${f1(nec)}</td><td>${gp(tot,totP)}</td><td><span class="rlm-s ${stc(P/Math.max(1,META))[0]}">${stc(P/Math.max(1,META))[1]}</span></td></tr></tbody></table>
+      <div class="rlm-sec">Por modelo</div>
+      <table class="rlm-t"><thead><tr><th>Modelo</th><th>Meta</th><th>Realizado</th><th>Atingimento</th><th>Projeção</th><th>Projeção ÷ meta</th><th>Precisa por dia</th><th>Status</th></tr></thead><tbody>
+        ${MR.map(x=>{ const [c,l] = stc(x.m?x.pj/x.m:0); return `<tr><td><b>${x.p.replace('JOVI ','').replace(' 5G','')}</b></td><td>${fmtInt(x.m)}</td><td><b>${fmtInt(x.r)}</b></td><td><div class="rlm-bar"><i style="width:${Math.min(100,x.m?x.r/x.m*100:0).toFixed(0)}%"></i><em style="left:${(day/dim*100).toFixed(1)}%"></em></div><span>${pct(x.r,x.m)}%</span></td><td>${fmtInt(x.pj)}</td><td><b>${pct(x.pj,x.m)}%</b></td><td>${f1(dRest?Math.max(0,x.m-x.r)/dRest:0)}</td><td><span class="rlm-s ${c}">${l}</span></td></tr>`; }).join('')}</tbody></table>
+      <div class="rlm-n">Realizado = sell-out das lojas próprias (aparelhos). Projeção = ritmo médio do mês até ${dd(REF)} × ${dim} dias. A linha preta na barra marca onde deveríamos estar hoje (${Math.round(day/dim*100)}% do mês).</div>
+    </div>`;
+  }
   // ---- Análise de DoS (rosca) ----
   function renderDosAnalysis(storesIn){
     const host = document.getElementById('dos-an'); if(!host) return;
@@ -6126,7 +6196,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Vendas', ['lojas','mensal','cmpmes','jovimensal','jovisemanal','produtos','produtividade','lojascore','promotores','embaixadores']],
       ['Falta de Produto', ['clustermodelo','rupevol','vendaperdida']],
       ['Estoque', ['estoquemodelo','detalhelojas','estcore','estparado','clustererrado','abastecimento','cd','acessorios']],
-      ['Regionais', ['regional','branchview']],
+      ['Regionais', ['relmes','regional','branchview']],
       ['Canais', ['revendas','aaso','ecommerce']],
       ['Concorrência', ['oppojovi']],
       ['ⓘ Legenda', ['metodo']],
@@ -6699,6 +6769,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     body.onclick = ev=>{ const tr = ev.target.closest('tr.sf-m'); if(!tr) return; sfSel = sfSel===tr.dataset.k ? null : tr.dataset.k; renderSfota();  };
   }
   function renderOverview(stores){
+    try{ renderRelMes(); }catch(e){ console.warn('relmes', e); }
     try{ renderDosAnalysis(stores); }catch(e){ console.warn('dos-an', e); }
     renderWeekdayModelPanel();
     try{ renderSfota(); }catch(e){ console.error('sfota', e); }
