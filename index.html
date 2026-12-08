@@ -1912,6 +1912,8 @@
   .md-big{text-align:center;} .md-big b{display:block; font-size:20px; font-weight:800; color:#C8102E; line-height:1;} .md-big small{font-size:10px; color:#6B7280;}
   .md-do{display:flex; flex-direction:column; align-items:flex-start; gap:3px;} .md-do .md-ac{font-size:11.5px; padding:4px 10px;} .md-do small{font-size:10.5px; color:#9CA3AF;}
   @media (max-width:1000px){ .md-row{grid-template-columns:24px 1fr 1fr; } .md-mk,.md-sh{display:none;} }
+  table.md-tb2 td{padding:8px 8px;} table.md-tb2 td small{display:block; font-size:10px; color:#9CA3AF; font-weight:500;} table.md-tb2 td.md-bc{min-width:70px;}
+  table.md-tb2 td.md-bc.lead{font-weight:800; color:#111827; box-shadow:inset 0 -3px 0 #1F2937;} table.md-tb2 td.jv{background:#FFF7F6;} table.md-tb2 th.jvh{background:#C8102E;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -11472,15 +11474,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     document.getElementById('md-tab-n').innerHTML = (MOD ? `Ordenadas pelo mercado da loja (fluxo de venda de aparelhos).` : `Ordenadas pelas unidades em jogo.`) + ` Mix: <i class="md-lg b-jovi"></i>Jovi <i class="md-lg b-oppo"></i>OPPO <i class="md-lg b-samsung"></i>Samsung <i class="md-lg b-motorola"></i>Motorola <i class="md-lg b-apple"></i>Apple`;
     document.getElementById('md-tab-n').textContent = MOD ? 'Da loja com mais venda de celular para a com menos.' : 'Da loja com mais venda em jogo para a com menos.';
     const acTxt = {midia:MOD?'Mídia de lançamento':'Mídia em loja', promotor:'Mídia + promotor', abastecer:MOD?`Enviar ${mShort} antes`:'Abastecer antes'};
-    const mxMk = Math.max(1,...OP.map(o=>o.mk)), mxSh = Math.max(1,...show.map(o=>Math.max(o.sj,o.so)));
-    document.getElementById('md-tab').innerHTML = `<div class="md-list">${show.map((o,i)=>`<div class="md-row${o.pri===3?' hot':''}">
-        <div class="md-n">${i+1}</div>
-        <div class="md-st"><b>${o.s.name.replace(/^L[SR] [A-Z]{2} /,'')}</b><small>${o.s.regional} · ${o.s.uf||''} · ${o.s.code}</small></div>
-        <div class="md-mk"><small>Venda de celular</small><div class="md-mkb"><div style="width:${o.mk/mxMk*100}%"></div></div><b>${fmtInt(o.mk)}</b></div>
-        <div class="md-sh"><div><span>Jovi</span><div class="md-shb j"><div style="width:${o.sj/mxSh*100}%"></div></div><b class="${o.sj>=shJ?'g':'r'}">${f1(o.sj)}%</b></div><div><span>OPPO</span><div class="md-shb o"><div style="width:${o.so/mxSh*100}%"></div></div><b>${f1(o.so)}%</b></div></div>
-        <div class="md-big">${MOD?`<b>${fmtInt(o.estM)}</b><small>${mShort.split(' ')[0]} em loja</small>`:`<b>+${fmtInt(o.jogo)}</b><small>un. em jogo</small>`}</div>
-        <div class="md-do"><span class="md-ac ${AC[o.acao][1]}">${acTxt[o.acao]}</span>${MOD?'':`<small>estoque Jovi ${fmtInt(o.est)}</small>`}</div>
-      </div>`).join('')}</div>
+    const BO = ['JOVI','OPPO','SAMSUNG','MOTOROLA','APPLE'].filter(b=>BR.includes(b)).concat(BR.filter(b=>!['JOVI','OPPO','SAMSUNG','MOTOROLA','APPLE'].includes(b)));
+    const cellB = (o,b)=>{ const v = (o.by[b]||0)/o.tot*100, lead = o.lead===b, a = Math.min(1, v/50);
+      const bg = b==='JOVI' ? '' : `background:rgba(31,41,55,${(a*0.09).toFixed(3)});`;
+      return `<td class="md-bc${lead?' lead':''}${b==='JOVI'?' jv':''}" style="${bg}">${b==='JOVI'?`<span class="rq-t ${v>=shJ?'g':'r'}">${f1(v)}%</span>`:`${f1(v)}%`}<small>${fmtInt((o.by[b]||0)/nP)} un.</small></td>`; };
+    document.getElementById('md-tab').innerHTML = `<div class="rq-wrap"><table class="rq-tb md-tb2"><thead><tr><th>#</th><th class="l">Loja</th><th>Regional</th><th class="sep">Venda de celular <small>todas as marcas / período</small></th>${BO.map((b,i)=>`<th class="${i===0?'sep ':''}${b==='JOVI'?'jvh':''}">${nice(b)}${b==='JOVI'?` <small>média ${f1(shJ)}%</small>`:''}</th>`).join('')}<th class="sep">${MOD?`Estoque ${mShort}`:'Em jogo <small>un. / período</small>'}</th>${MOD?'':'<th>Estoque Jovi</th>'}<th class="l">O que fazer</th></tr></thead>
+      <tbody>${show.map((o,i)=>`<tr><td class="muted">${i+1}</td><td class="l"><b>${o.s.name}</b><small class="rq-s" style="display:block;">${o.s.code} · ${o.s.uf||''}</small></td><td>${o.s.regional}</td><td class="sep"><b>${fmtInt(o.mk)}</b></td>${BO.map((b,k)=>cellB(o,b).replace('<td class="md-bc', k===0?'<td class="sep md-bc':'<td class="md-bc')).join('')}<td class="sep">${MOD?((o.estM)?`<b>${fmtInt(o.estM)}</b>`:'<b style="color:#C0231A">0</b>'):`<b style="color:#C8102E; font-size:14px;">+${fmtInt(o.jogo)}</b>`}</td>${MOD?'':`<td>${o.est?fmtInt(o.est):'<b style="color:#C0231A">0</b>'}</td>`}<td class="l"><span class="md-ac ${AC[o.acao][1]}">${acTxt[o.acao]}</span></td></tr>`).join('')}</tbody></table></div>
+      <div class="rq-leg" style="margin-top:6px;"><span>Cada marca: share na loja e unidades por período · <b>negrito sublinhado</b> = marca líder da loja · quanto mais escuro, maior o share do concorrente · Jovi em <b style="color:#C0231A">vermelho</b> quando abaixo da média da rede</span></div>
       ${F.length>show.length?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="md-more" style="cursor:pointer;">Mostrar mais ${Math.min(20,F.length-show.length)} lojas (de ${F.length-show.length})</button></div>`:''}`;
     const more = document.getElementById('md-more'); if(more) more.onclick = ()=>{ mdSt.n += 20; renderMidia(); };
     const qi = document.getElementById('md-q'); if(qi && !qi.dataset.w){ qi.dataset.w = 1; qi.oninput = ()=>{ mdSt.q = qi.value; mdSt.n = 20; renderMidia(); }; }
