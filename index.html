@@ -8412,18 +8412,18 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="mixrow">
         <div class="mixlab">${m.r}</div>
         <div class="mixstack">
-          ${m.fullPct>0?`<div style="flex:${m.fullPct}; background:${GREEN};">${m.fullPct>=8?m.fullPct.toString().replace('.',',')+'%':''}</div>`:''}
-          ${m.partPct>0?`<div style="flex:${m.partPct}; background:${AMBER};">${m.partPct>=8?m.partPct.toString().replace('.',',')+'%':''}</div>`:''}
-          ${m.semPct>0?`<div style="flex:${m.semPct}; background:${GRAY};">${m.semPct>=8?m.semPct.toString().replace('.',',')+'%':''}</div>`:''}
+          ${m.fullPct>0?`<div style="flex:${m.fullPct}; background:#5E120B;">${m.fullPct>=8?m.fullPct.toString().replace('.',',')+'%':''}</div>`:''}
+          ${m.partPct>0?`<div style="flex:${m.partPct}; background:#E8737B;">${m.partPct>=8?m.partPct.toString().replace('.',',')+'%':''}</div>`:''}
+          ${m.semPct>0?`<div style="flex:${m.semPct}; background:#D9D4D3; color:#4B5563; text-shadow:none;">${m.semPct>=8?m.semPct.toString().replace('.',',')+'%':''}</div>`:''}
         </div>
         <div class="mixn">${m.n}</div>
       </div>`).join('');
     const totFull = promMix.reduce((a,m)=>a+m.full,0), totPart = promMix.reduce((a,m)=>a+m.part,0), totSem = promMix.reduce((a,m)=>a+m.sem,0);
     const totAll = Math.max(1, totFull+totPart+totSem);
     document.getElementById('mix-promotor-legend').innerHTML = `
-      <span><span class="dot" style="background:${GREEN};"></span>Full time <b>${totFull}</b> (${Math.round(totFull/totAll*1000)/10}%)</span>
-      <span><span class="dot" style="background:${AMBER};"></span>Part time <b>${totPart}</b> (${Math.round(totPart/totAll*1000)/10}%)</span>
-      <span><span class="dot" style="background:${GRAY};"></span>Sem promotor <b>${totSem}</b> (${Math.round(totSem/totAll*1000)/10}%)</span>`;
+      <span><span class="dot" style="background:#5E120B;"></span>Full time <b>${totFull}</b> (${Math.round(totFull/totAll*1000)/10}%)</span>
+      <span><span class="dot" style="background:#E8737B;"></span>Part time <b>${totPart}</b> (${Math.round(totPart/totAll*1000)/10}%)</span>
+      <span><span class="dot" style="background:#D9D4D3;"></span>Sem promotor <b>${totSem}</b> (${Math.round(totSem/totAll*1000)/10}%)</span>`;
 
     // DoS por modelo — cartões (loja+trânsito vs. + CD)
     const prods = DATA.products.filter(p=>!p.is_accessory).sort((a,b)=>b.sales_30-a.sales_30);
