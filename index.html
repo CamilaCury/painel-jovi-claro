@@ -2004,7 +2004,7 @@
   .ms-sel{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;} .ms-sl{display:flex; align-items:center; gap:14px; flex-wrap:wrap;} .ms-sl label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#8A6B67; display:flex; align-items:center; gap:6px;}
   .ms-ch{display:flex; gap:4px;} .ms-ch button{border:1px solid #E5D9D7; background:#fff; border-radius:20px; padding:6px 12px; font-size:12.5px; font-weight:600; color:#374151; cursor:pointer;} .ms-ch button.on{background:#C8102E; border-color:#C8102E; color:#fff;}
   .ms-note{font-size:11.5px; color:#6B7280;}
-  .ms-two{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; margin-top:14px;} @media (max-width:1100px){ .ms-two{grid-template-columns:1fr;} }
+  .ms-two{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:28px; margin-top:16px; align-items:start;} @media (max-width:1100px){ .ms-two{grid-template-columns:1fr;} }
   .ms-h{font-size:13px; font-weight:800; color:#1F2937;} .ms-lg{display:flex; gap:12px; font-size:11.5px; color:#6B7280; margin:4px 0 2px; flex-wrap:wrap;} .ms-lg i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px;}
   .ms-svg{width:100%; height:auto; display:block;}
   .ms-ev{display:flex; gap:5px; align-items:flex-end; margin-top:6px;} .ms-evc{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:4px 2px; border-radius:8px; border:2px solid transparent;} .ms-evc:hover{background:#FFF7F6;}
@@ -2015,6 +2015,11 @@
   .ms-xm{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:#374151;} .ms-xm span{display:inline-flex; gap:5px; align-items:center;}
   .ms-mix{display:flex; align-items:center; gap:8px;} .ms-mix > div{flex:1; height:8px; background:#F3ECEB; border-radius:4px; overflow:hidden; min-width:80px;} .ms-mix i{display:block; height:100%; background:#C8102E;} .ms-mix b{font-size:12px; min-width:32px; text-align:right;}
   .ms-tg{display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px; background:#F3F4F6; color:#374151; margin:0 2px;} .ms-tg.e{background:#C8102E; color:#fff;}
+  .ms-vs{display:flex; gap:20px; flex-wrap:wrap; margin:6px 0 4px;} .ms-vs > div{display:flex; flex-direction:column;} .ms-vs span{font-size:11px; color:#6B7280;} .ms-vs i{display:inline-block; width:10px; height:3px; border-radius:2px; margin-right:5px; vertical-align:3px;} .ms-vs b{font-size:18px; font-weight:800; color:#1F2937;}
+  .ms-yr{display:flex; flex-direction:column; gap:3px; margin-top:6px;} .ms-yrr{display:grid; grid-template-columns:78px 1fr 52px 52px; align-items:center; gap:8px; padding:3px 8px; border-radius:7px; cursor:pointer; border:1.5px solid transparent;} .ms-yrr:hover{background:#FFF7F6;}
+  .ms-yrr.on{background:#FBEDEB; border-color:#C8102E;} .ms-yrr.cp{border-color:#D1D5DB;} .ms-yl{font-size:12px; font-weight:700; color:#374151;} .ms-yl em{display:block; font-style:normal; font-size:9.5px; color:#8A6B67; font-weight:600;}
+  .ms-yb{display:flex; flex-direction:column; gap:2px;} .ms-yb > div{height:6px;} .ms-yb i{display:block; height:100%; border-radius:3px;} .ms-yb i.s{background:#C8102E;} .ms-yb i.f{background:#1F2937;}
+  .ms-yrr b{font-size:12px; text-align:right;} .ms-yrr b.s{color:#C8102E;} .ms-yrr b.f{color:#1F2937; font-weight:600;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -11782,29 +11787,35 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + K('Lojas ativas', fmtInt(nAt), `de ${fmtInt(stores.length)} lojas próprias · ${c?`${nAtC} em ${mL(c)}`:''}`)
       + K('Produtividade', f1(nAt?ownQ/nAt:0), `un. por loja ativa · ${c?`${f1(nAtC?ownQC/nAtC:0)} em ${mL(c)}`:''}`) }</div>`;
     // acumulado dia a dia (SVG)
-    { const W = 560, H = 210, pl = 36, pr = 64, pt = 14, pb = 26;
+    { const W = 760, H = 250, pl = 44, pr = 16, pt = 16, pb = 26;
       const accA = [], accC = []; let s1 = 0, s2 = 0;
       for(let d=1; d<=dim; d++){ const ia = m+'-'+pad(d); if(d<=nD){ s1 += sum(ALL,ia,ia); accA.push(s1); }
         if(c && d<=dimOf(c)){ const ib = c+'-'+pad(d); s2 += sum(ALL,ib,ib); accC.push(s2); } }
-      const mx = Math.max(1, metaT, ...accA, ...accC)*1.05, X = d=>pl+(d-1)/(dim-1)*(W-pl-pr), Y = v=>pt+(1-v/mx)*(H-pt-pb);
+      const top = Math.max(1, metaT, ...accA, ...accC), stp = [50,100,200,250,500,1000,2000,2500,5000].find(v=>top/v<=5) || 10000, mx = Math.ceil(top/stp)*stp;
+      const X = d=>pl+(d-1)/(dim-1)*(W-pl-pr), Y = v=>pt+(1-v/mx)*(H-pt-pb);
       const path = arr=>arr.map((v,i)=>`${i?'L':'M'}${X(i+1).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-      const ticks = [0, .25, .5, .75, 1].map(f=>Math.round(mx/1.05*f));
-      const lbl = (v,y,col,t)=>`<text x="${W-pr+6}" y="${(y+4).toFixed(1)}" font-size="11" font-weight="700" fill="${col}">${t} ${fmtInt(v)}</text>`;
-      const yA = accA.length?Y(accA[accA.length-1]):0, yC = accC.length?Y(accC[Math.min(accC.length,nD)-1]||0):0;
-      document.getElementById('ms-ac').innerHTML = `<div class="ms-h">Sell-out acumulado no mês</div><div class="ms-lg"><span><i style="background:#C8102E"></i>${mL(m)}</span>${c?`<span><i style="background:#9CA3AF"></i>${mL(c)}</span>`:''}${metaT?'<span><i style="background:#E07B00"></i>meta</span>':''}</div>
-        <svg viewBox="0 0 ${W} ${H}" class="ms-svg">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#F1ECEB"/><text x="${pl-6}" y="${Y(t)+4}" font-size="10" fill="#9CA3AF" text-anchor="end">${fmtInt(t)}</text>`).join('')}
-        ${[1,5,10,15,20,25,dim].map(d=>`<text x="${X(d)}" y="${H-8}" font-size="10" fill="#9CA3AF" text-anchor="middle">${d}</text>`).join('')}
-        ${metaT?`<line x1="${X(1)}" y1="${Y(0)}" x2="${X(dim)}" y2="${Y(metaT)}" stroke="#E07B00" stroke-width="1.5" stroke-dasharray="5 4"/>${lbl(metaT,Y(metaT),'#E07B00','meta')}`:''}
-        ${accC.length?`<path d="${path(accC)}" fill="none" stroke="#9CA3AF" stroke-width="2"/>`:''}
-        ${accA.length?`<path d="${path(accA)}" fill="none" stroke="#C8102E" stroke-width="3"/><circle cx="${X(accA.length)}" cy="${yA}" r="4" fill="#C8102E"/>${lbl(accA[accA.length-1],yA,'#C8102E','')}`:''}
-        ${cur&&accC.length>=nD?`<circle cx="${X(nD)}" cy="${yC}" r="3.5" fill="#9CA3AF"/>`:''}</svg>`; }
+      const ticks = []; for(let t=0; t<=mx; t+=stp) ticks.push(t);
+      const cN = accC.length ? accC[Math.min(accC.length,nD)-1] : 0, cF = accC.length ? accC[accC.length-1] : 0;
+      const area = accA.length ? `${path(accA)}L${X(accA.length).toFixed(1)},${Y(0)}L${X(1)},${Y(0)}Z` : '';
+      document.getElementById('ms-ac').innerHTML = `<div class="ms-h">Sell-out acumulado no mês</div>
+        <div class="ms-vs"><div><span><i style="background:#C8102E"></i>${mL(m)}${cur?' até '+dd(REF):''}</span><b style="color:#C8102E">${fmtInt(s1)}</b></div>
+          ${c?`<div><span><i style="background:#9CA3AF"></i>${mL(c)}${cur?' mesmos dias':''}</span><b>${fmtInt(cur?cN:cF)}</b></div>${cur?`<div><span><i style="background:#D1D5DB"></i>${mL(c)} fechado</span><b class="rq-m">${fmtInt(cF)}</b></div>`:''}`:''}
+          ${metaT?`<div><span><i style="background:#E07B00"></i>meta</span><b style="color:#B45309">${fmtInt(metaT)}</b></div>`:''}</div>
+        <svg viewBox="0 0 ${W} ${H}" class="ms-svg">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#F1ECEB"/><text x="${pl-8}" y="${Y(t)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(t)}</text>`).join('')}
+        ${[1,5,10,15,20,25,dim].map(d=>`<text x="${X(d)}" y="${H-6}" font-size="11" fill="#9CA3AF" text-anchor="middle">${d}</text>`).join('')}
+        ${cur?`<line x1="${X(nD)}" x2="${X(nD)}" y1="${pt}" y2="${Y(0)}" stroke="#E5D9D7" stroke-dasharray="3 3"/><text x="${X(nD)+4}" y="${pt+10}" font-size="10.5" fill="#8A6B67">hoje</text>`:''}
+        ${metaT?`<line x1="${X(1)}" y1="${Y(0)}" x2="${X(dim)}" y2="${Y(metaT)}" stroke="#E07B00" stroke-width="1.5" stroke-dasharray="6 4"/>`:''}
+        ${accC.length?`<path d="${path(accC)}" fill="none" stroke="#B8BCC4" stroke-width="2"/>`:''}
+        ${accA.length?`<path d="${area}" fill="#C8102E" fill-opacity=".08"/><path d="${path(accA)}" fill="none" stroke="#C8102E" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(accA.length)}" cy="${Y(s1)}" r="4.5" fill="#C8102E" stroke="#fff" stroke-width="2"/>`:''}</svg>`; }
     // evolução do ano
     { const ev = MS.map(k=>{ const n = k===REF.slice(0,7) ? +REF.slice(8,10) : dimOf(k); return {k, so: sum(ALL,k+'-01',k+'-'+pad(n)), fo: sum(FT,k+'-01',k+'-'+pad(n)), part: k===REF.slice(0,7)}; });
       const mx = Math.max(1,...ev.map(r=>Math.max(r.so,r.fo)));
-      document.getElementById('ms-ev').innerHTML = `<div class="ms-h">Mês a mês · ${REF.slice(0,4)}</div><div class="ms-lg"><span><i style="background:#C8102E"></i>sell-out</span><span><i style="background:#1F2937"></i>FOTA</span><span class="rq-m">· clique num mês</span></div>
-        <div class="ms-ev">${ev.map(r=>`<div class="ms-evc${r.k===m?' on':''}${r.k===c?' cp':''}" data-k="${r.k}" title="${mL(r.k)}: sell-out ${fmtInt(r.so)} · FOTA ${fmtInt(r.fo)}"><div class="ms-evb"><i class="s" style="height:${r.so/mx*100}%"></i><i class="f" style="height:${r.fo/mx*100}%"></i></div><b>${r.so>=1000?f1(r.so/1000)+'k':fmtInt(r.so)}</b><span>${MN[+r.k.slice(5,7)-1]}${r.part?'*':''}</span></div>`).join('')}</div>
-        <div class="ms-note" style="margin-top:4px;">* mês em andamento (até ${dd(REF)}). Borda vinho = mês escolhido · borda cinza = comparação.</div>`;
-      document.querySelectorAll('#ms-ev .ms-evc').forEach(el=>el.onclick = ()=>{ msSt.m = el.dataset.k; msSt.c = ''; msSt.n = 25; renderMes(); }); }
+      document.getElementById('ms-ev').innerHTML = `<div class="ms-h">Mês a mês · ${REF.slice(0,4)}</div>
+        <div class="ms-lg"><span><i style="background:#C8102E"></i>sell-out</span><span><i style="background:#1F2937"></i>FOTA</span><span class="rq-m">· clique num mês para abrir</span></div>
+        <div class="ms-yr">${ev.slice().reverse().map(r=>`<div class="ms-yrr${r.k===m?' on':''}${r.k===c?' cp':''}" data-k="${r.k}"><span class="ms-yl">${mL(r.k)}${r.part?'<em>até '+dd(REF)+'</em>':''}</span>
+          <div class="ms-yb"><div><i class="s" style="width:${r.so/mx*100}%"></i></div><div><i class="f" style="width:${r.fo/mx*100}%"></i></div></div>
+          <b class="s">${fmtInt(r.so)}</b><b class="f">${fmtInt(r.fo)}</b></div>`).join('')}</div>`;
+      document.querySelectorAll('#ms-ev .ms-yrr').forEach(el=>el.onclick = ()=>{ msSt.m = el.dataset.k; msSt.c = ''; msSt.n = 25; renderMes(); }); }
     // ---- 2) regionais
     const S4 = dosWin(); const s4of = f=>dev.reduce((t,x)=>x.d>=S4.ini && x.d<=S4.fim && f(x)?t+x.q:t,0);
     const stk = f=>stores.filter(f).reduce((t,s)=>t+(s.products||[]).reduce((u,y)=>u+(/BUDS|TWS/i.test(y.product)?0:(y.estoque||0)+(y.transferencia||0)),0),0);
