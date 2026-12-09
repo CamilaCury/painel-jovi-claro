@@ -6145,7 +6145,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           if(tN && tEq/tN>=0.6){ al.push(`trânsito parado (${tEq} de ${tN} iguais)`); tip.push(`${tEq} das ${tN} linhas com trânsito estão iguais às do arquivo anterior.`); }
           if(dob>=5){ al.push(`${dob} itens dobraram`); tip.push(`${dob} itens loja × modelo vieram com o dobro do estoque do arquivo anterior — conferir duplicidade.`); } }
         (RAW_CLARO.estCheck||[]).forEach(x=>{ al.push(x.curto); tip.push(x.longo); });
-        if(ck){ ck.hidden = !al.length; ck.textContent = al.length ? '⚠ '+al.join(' · ') : ''; ck.title = tip.join('\n'); } }catch(e){ console.warn('st-chk', e); }
+        if(ck){ ck.hidden = true; // aviso só no chat, não no painel
+          ck.textContent = al.length ? '⚠ '+al.join(' · ') : ''; ck.title = tip.join('\n'); } }catch(e){ console.warn('st-chk', e); }
       const now = new Date();
       document.getElementById('st-updated').textContent = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
       try{ const iso = d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const hoje = new Date(), ontem = new Date(Date.now()-864e5);
