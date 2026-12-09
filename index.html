@@ -11752,11 +11752,11 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const c = msSt.c, nD = cur ? +REF.slice(8,10) : dimOf(m), dim = dimOf(m);
     const a0 = m+'-01', a1 = m+'-'+pad(nD), b0 = c ? c+'-01' : '', b1 = c ? c+'-'+pad(Math.min(nD, dimOf(c))) : '';
     const SH = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
-    const REGS = ['SP','SE','S','NE','N','MW'];
-    const stores = DATA.stores.filter(s=>!s.fechada); const storeBy = {}; stores.forEach(s=>storeBy[s.code]=s);
-    const ALL = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p) && (msSt.ch==='all' || x.ch==='LOJA' || x.ch==='LOJAX'));
+    const RF = regionalFilter || '', REGS = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
+    const stores = DATA.stores.filter(s=>!s.fechada && (!RF || s.regional===RF)); const storeBy = {}; stores.forEach(s=>storeBy[s.code]=s);
+    const ALL = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p) && (msSt.ch==='all' || x.ch==='LOJA' || x.ch==='LOJAX') && (!RF || x.rg===RF));
     const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
-    const FT = ((RAW_CLARO.fota||{}).rows||[]).filter(r=>r[0]>='2026-01-01').map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:fProd(r)}));
+    const FT = ((RAW_CLARO.fota||{}).rows||[]).filter(r=>r[0]>='2026-01-01' && (!RF || r[1]===RF)).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:fProd(r)}));
     const sum = (arr,a,b,f)=> a ? arr.reduce((t,x)=> x.d>=a && x.d<=b && (!f||f(x)) ? t+x.q : t, 0) : 0;
     const dev = (DATA.devSales||[]).filter(x=>storeBy[x.k] && !/BUDS|TWS/i.test(x.p||''));
     const dv = (a,b)=> b>0 ? (a/b-1)*100 : null;
@@ -11769,7 +11769,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     document.getElementById('ms-sel').innerHTML = `<div class="ms-sl"><label>Mês <select id="ms-m" class="aa-sel">${MS.slice().reverse().map(k=>`<option value="${k}" ${k===m?'selected':''}>${mL(k)}${k===REF.slice(0,7)?' (até '+dd(REF)+')':''}</option>`).join('')}</select></label>
       <label>Comparar com <select id="ms-c" class="aa-sel">${MS.filter(k=>k<m).reverse().map(k=>`<option value="${k}" ${k===c?'selected':''}>${mL(k)}</option>`).join('') || '<option value="">—</option>'}</select></label>
       <div class="ms-ch">${[['all','Todos os canais'],['loja','Só lojas próprias']].map(([k,l])=>`<button type="button" data-ch="${k}" class="${msSt.ch===k?'on':''}">${l}</button>`).join('')}</div></div>
-      <div class="ms-note">${cur?`Mês em andamento: ${mL(m)} até ${dd(REF)} (dia ${nD} de ${dim}), comparado com os mesmos ${nD} dias de ${c?mL(c):'—'}.`:`${mL(m)} fechado, comparado com ${cmpTxt}.`} Sell-out = ${msSt.ch==='all'?'todos os canais (lojas próprias, e-commerce, B2B e agente autorizado)':'só lojas próprias'}; sem Buds.</div>`;
+      <div class="ms-note">${cur?`Mês em andamento: ${mL(m)} até ${dd(REF)} (dia ${nD} de ${dim}), comparado com os mesmos ${nD} dias de ${c?mL(c):'—'}.`:`${mL(m)} fechado, comparado com ${cmpTxt}.`} ${RF?`<b style="color:#C8102E">Filtrando a regional ${RF}.</b> `:''}Sell-out = ${msSt.ch==='all'?'todos os canais (lojas próprias, e-commerce, B2B e agente autorizado)':'só lojas próprias'}; sem Buds.</div>`;
     document.getElementById('ms-m').onchange = e=>{ msSt.m = e.target.value; msSt.c = ''; msSt.n = 25; renderMes(); };
     document.getElementById('ms-c').onchange = e=>{ msSt.c = e.target.value; renderMes(); };
     document.querySelectorAll('#ms-sel [data-ch]').forEach(b=>b.onclick = ()=>{ msSt.ch = b.dataset.ch; renderMes(); });
@@ -11787,26 +11787,45 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + K('Lojas ativas', fmtInt(nAt), `de ${fmtInt(stores.length)} lojas próprias · ${c?`${nAtC} em ${mL(c)}`:''}`)
       + K('Produtividade', f1(nAt?ownQ/nAt:0), `un. por loja ativa · ${c?`${f1(nAtC?ownQC/nAtC:0)} em ${mL(c)}`:''}`) }</div>`;
     // acumulado dia a dia (SVG)
-    { const W = 760, H = 250, pl = 44, pr = 16, pt = 16, pb = 26;
-      const accA = [], accC = []; let s1 = 0, s2 = 0;
-      for(let d=1; d<=dim; d++){ const ia = m+'-'+pad(d); if(d<=nD){ s1 += sum(ALL,ia,ia); accA.push(s1); }
+    { const W = 760, H = 270, pl = 46, pr = 92, pt = 14, pb = 26;
+      const accA = [], accC = [], dayA = []; let s1 = 0, s2 = 0;
+      for(let d=1; d<=dim; d++){ const ia = m+'-'+pad(d); if(d<=nD){ const q = sum(ALL,ia,ia); dayA.push(q); s1 += q; accA.push(s1); }
         if(c && d<=dimOf(c)){ const ib = c+'-'+pad(d); s2 += sum(ALL,ib,ib); accC.push(s2); } }
-      const top = Math.max(1, metaT, ...accA, ...accC), stp = [50,100,200,250,500,1000,2000,2500,5000].find(v=>top/v<=5) || 10000, mx = Math.ceil(top/stp)*stp;
+      const cN = accC.length ? accC[Math.min(accC.length,nD)-1] : 0, cF = accC.length ? accC[accC.length-1] : 0;
+      if(cur) accC.length = Math.min(accC.length, nD);
+      const pj = cur && nD ? Math.round(s1/nD*dim) : null;
+      const top = Math.max(1, metaT, pj||0, s1, cur ? cN : cF)*1.06;
+      const stp = [50,100,200,250,500,1000,2000,2500,5000].find(v=>top/v<=5) || 10000, mx = Math.ceil(top/stp)*stp;
       const X = d=>pl+(d-1)/(dim-1)*(W-pl-pr), Y = v=>pt+(1-v/mx)*(H-pt-pb);
       const path = arr=>arr.map((v,i)=>`${i?'L':'M'}${X(i+1).toFixed(1)},${Y(v).toFixed(1)}`).join('');
       const ticks = []; for(let t=0; t<=mx; t+=stp) ticks.push(t);
-      const cN = accC.length ? accC[Math.min(accC.length,nD)-1] : 0, cF = accC.length ? accC[accC.length-1] : 0;
+      const mxD = Math.max(1,...dayA), bw = Math.max(3,(W-pl-pr)/dim*0.55), bh = (H-pt-pb)*0.22;
       const area = accA.length ? `${path(accA)}L${X(accA.length).toFixed(1)},${Y(0)}L${X(1)},${Y(0)}Z` : '';
+      // rótulos à direita sem sobrepor
+      const LB = []; if(metaT) LB.push({v:metaT, t:`meta ${fmtInt(metaT)}`, col:'#B45309'}); if(pj) LB.push({v:pj, t:`projeção ${fmtInt(pj)}`, col:'#C8102E'});
+      if(c && !cur) LB.push({v:cF, t:`${MN[+c.slice(5,7)-1]} ${fmtInt(cF)}`, col:'#6B7280'}); if(!cur) LB.push({v:s1, t:`${MN[+m.slice(5,7)-1]} ${fmtInt(s1)}`, col:'#C8102E'});
+      LB.sort((x,y)=>Y(x.v)-Y(y.v)); let lastY = -99; LB.forEach(l=>{ l.y = Math.max(Y(l.v)+4, lastY+14); lastY = l.y; });
+      const offC = c && cF>mx;
       document.getElementById('ms-ac').innerHTML = `<div class="ms-h">Sell-out acumulado no mês</div>
         <div class="ms-vs"><div><span><i style="background:#C8102E"></i>${mL(m)}${cur?' até '+dd(REF):''}</span><b style="color:#C8102E">${fmtInt(s1)}</b></div>
-          ${c?`<div><span><i style="background:#9CA3AF"></i>${mL(c)}${cur?' mesmos dias':''}</span><b>${fmtInt(cur?cN:cF)}</b></div>${cur?`<div><span><i style="background:#D1D5DB"></i>${mL(c)} fechado</span><b class="rq-m">${fmtInt(cF)}</b></div>`:''}`:''}
-          ${metaT?`<div><span><i style="background:#E07B00"></i>meta</span><b style="color:#B45309">${fmtInt(metaT)}</b></div>`:''}</div>
-        <svg viewBox="0 0 ${W} ${H}" class="ms-svg">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#F1ECEB"/><text x="${pl-8}" y="${Y(t)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(t)}</text>`).join('')}
+          ${c?`<div><span><i style="background:#9CA3AF"></i>${mL(c)}${cur?' mesmos dias':''}</span><b>${fmtInt(cur?cN:cF)}</b></div>`:''}
+          ${pj?`<div><span><i style="background:#C8102E; opacity:.45"></i>projeção do mês</span><b style="color:#C8102E">${fmtInt(pj)}</b></div>`:''}
+          ${metaT?`<div><span><i style="background:#E07B00"></i>meta</span><b style="color:#B45309">${fmtInt(metaT)}</b></div>`:''}
+          ${c&&cur?`<div><span>${mL(c)} fechou em</span><b class="rq-m" style="font-size:15px;">${fmtInt(cF)}</b></div>`:''}</div>
+        <svg viewBox="0 0 ${W} ${H}" class="ms-svg"><defs><clipPath id="ms-clip"><rect x="${pl}" y="${pt-2}" width="${W-pl-pr+2}" height="${H-pt-pb+2}"/></clipPath></defs>
+        ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#F1ECEB"/><text x="${pl-8}" y="${Y(t)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${fmtInt(t)}</text>`).join('')}
         ${[1,5,10,15,20,25,dim].map(d=>`<text x="${X(d)}" y="${H-6}" font-size="11" fill="#9CA3AF" text-anchor="middle">${d}</text>`).join('')}
-        ${cur?`<line x1="${X(nD)}" x2="${X(nD)}" y1="${pt}" y2="${Y(0)}" stroke="#E5D9D7" stroke-dasharray="3 3"/><text x="${X(nD)+4}" y="${pt+10}" font-size="10.5" fill="#8A6B67">hoje</text>`:''}
-        ${metaT?`<line x1="${X(1)}" y1="${Y(0)}" x2="${X(dim)}" y2="${Y(metaT)}" stroke="#E07B00" stroke-width="1.5" stroke-dasharray="6 4"/>`:''}
+        ${''&&dayA.map((q,i)=>q?`<rect x="${(X(i+1)-bw/2).toFixed(1)}" y="${(Y(0)-q/mxD*bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${(q/mxD*bh).toFixed(1)}" rx="2" fill="#C8102E" fill-opacity=".16"><title>dia ${i+1}: ${fmtInt(q)} un.</title></rect>`:'').join('')}
+        <g clip-path="url(#ms-clip)">
+        ${metaT?`<line x1="${X(1)}" y1="${Y(0)}" x2="${X(dim)}" y2="${Y(metaT)}" stroke="#E07B00" stroke-width="1.6" stroke-dasharray="6 4"/>`:''}
         ${accC.length?`<path d="${path(accC)}" fill="none" stroke="#B8BCC4" stroke-width="2"/>`:''}
-        ${accA.length?`<path d="${area}" fill="#C8102E" fill-opacity=".08"/><path d="${path(accA)}" fill="none" stroke="#C8102E" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(accA.length)}" cy="${Y(s1)}" r="4.5" fill="#C8102E" stroke="#fff" stroke-width="2"/>`:''}</svg>`; }
+        ${pj?`<line x1="${X(nD)}" y1="${Y(s1)}" x2="${X(dim)}" y2="${Y(pj)}" stroke="#C8102E" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 4"/>`:''}
+        ${accA.length?`<path d="${area}" fill="#C8102E" fill-opacity=".07"/><path d="${path(accA)}" fill="none" stroke="#C8102E" stroke-width="3" stroke-linejoin="round"/>`:''}</g>
+        ${accA.length?`<circle cx="${X(accA.length)}" cy="${Y(s1)}" r="5" fill="#C8102E" stroke="#fff" stroke-width="2"/>${cur?`<text x="${X(accA.length)-8}" y="${Y(s1)-9}" font-size="12.5" font-weight="800" fill="#C8102E" text-anchor="end">${fmtInt(s1)}</text>`:''}`:''}
+        ${cur&&accC.length>=nD?`<circle cx="${X(nD)}" cy="${Y(cN)}" r="4" fill="#9CA3AF" stroke="#fff" stroke-width="1.5"/><text x="${X(nD)+7}" y="${Y(cN)+4}" font-size="11" font-weight="700" fill="#6B7280">${fmtInt(cN)}</text>`:''}
+        ${''&&offC?`<text x="${W-pr-4}" y="${pt+11}" font-size="10.5" fill="#9CA3AF" text-anchor="end">${MN[+c.slice(5,7)-1]} segue até ${fmtInt(cF)} ↑</text>`:''}
+        ${LB.map(l=>`<text x="${W-pr+8}" y="${l.y.toFixed(1)}" font-size="11.5" font-weight="800" fill="${l.col}">${l.t}</text>`).join('')}</svg>
+        <div class="ms-note">Linha vinho = acumulado do mês · cinza = ${c?mL(c):'mês comparado'}${cur?' nos mesmos dias':''} · laranja = meta${pj?' · pontilhado vinho = projeção no ritmo atual':''}.</div>`; }
     // evolução do ano
     { const ev = MS.map(k=>{ const n = k===REF.slice(0,7) ? +REF.slice(8,10) : dimOf(k); return {k, so: sum(ALL,k+'-01',k+'-'+pad(n)), fo: sum(FT,k+'-01',k+'-'+pad(n)), part: k===REF.slice(0,7)}; });
       const mx = Math.max(1,...ev.map(r=>Math.max(r.so,r.fo)));
