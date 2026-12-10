@@ -2021,6 +2021,10 @@
   .ms-yb{display:flex; flex-direction:column; gap:2px;} .ms-yb > div{height:6px;} .ms-yb i{display:block; height:100%; border-radius:3px;} .ms-yb i.s{background:#C8102E;} .ms-yb i.f{background:#1F2937;}
   .ms-yrr b{font-size:12px; text-align:right;} .ms-yrr b.s{color:#C8102E;} .ms-yrr b.f{color:#1F2937; font-weight:600;}
   select.sd-mod.on{background:#C8102E; color:#fff; border-color:#C8102E; font-weight:700;}
+  #dl-body tr.sd-row{cursor:pointer;} #dl-body tr.sd-row:hover td{background:#FFF7F6;} #dl-body tr.sd-row.on td{background:#FBEDEB;} .sd-ar{display:inline-block; width:14px; color:#C8102E; font-size:11px;}
+  #dl-body tr.sd-mx > td{background:#FFFBFA; padding:10px 14px 14px; text-align:left;} .sd-mxw{max-width:900px;} .sd-mxh{font-size:12.5px; margin-bottom:6px; color:#1F2937;} .sd-mxh span{color:#6B7280; font-size:11.5px; margin-left:6px;}
+  table.sd-mxt{border-collapse:collapse; width:100%; background:#fff; border:1px solid #EDE3E1; border-radius:8px; overflow:hidden;} table.sd-mxt th, table.sd-mxt thead th.l{background:#C8102E !important; color:#fff !important; font-size:11px; font-weight:700; padding:6px 8px; text-align:center;} table.sd-mxt th.l, table.sd-mxt td.l{text-align:left;}
+  table.sd-mxt td{padding:6px 8px; font-size:12.5px; text-align:center; border-top:1px solid #F3ECEB;} table.sd-mxt tr.sd-mxtot td{background:#F7F1F0; font-weight:800;} .sd-cy{color:#0B7A3B; font-weight:800; font-size:11px;} .sd-tr{color:#1D4E89;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -15977,12 +15981,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     $('dl-body').innerHTML = fr.map(r=>{ const s = r.s, mxs = Math.max(1,...r.spark);
       const n = r.spark.length, pts = r.spark.map((v,i)=>[(i/Math.max(1,n-1)*100+2), (26-v/mxs*22)]), a4 = r.spark.slice(-4).reduce((a,b)=>a+b,0), b4 = r.spark.slice(-8,-4).reduce((a,b)=>a+b,0), up = a4>=b4, col = up?'#0B7A3B':'#C0231A';
       const sp = n>1 ? `<div class="sd-sp"><svg width="104" height="30" viewBox="0 0 104 30"><path d="M${pts[0][0]},28 L${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${pts[n-1][0]},28 Z" fill="#DA291C" opacity=".10"/><polyline fill="none" stroke="#DA291C" stroke-width="1.7" stroke-linejoin="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle cx="${pts[n-1][0]}" cy="${pts[n-1][1].toFixed(1)}" r="2.6" fill="#DA291C" stroke="#fff" stroke-width="1"/></svg><span style="color:${col}">${up?'▲':'▼'}</span></div>` : '';
-      return `<tr><td class="l"><b>${s.name}</b>${embTag(s)}${s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.cluster||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td>${MF?`<td><span class="sd-yn ${inClu(s)==='Y'?'y':'n'}">${inClu(s)}</span></td>`:''}
+      return `<tr class="sd-row${sdOpen===s.code?' on':''}" data-k="${s.code}"><td class="l"><b><span class="sd-ar">${sdOpen===s.code?'▾':'▸'}</span>${s.name}</b>${embTag(s)}${s.core?'<span class="sd-core">CORE</span>':''}<small>Código ${s.code}</small></td><td>${s.regional||'—'}</td><td>${s.cluster||'—'}</td><td>${s.uf||'—'}</td><td>${(s.cdl||'—').replace(' · ','<br><small>')+(s.cdl?'</small>':'')}</td>${MF?`<td><span class="sd-yn ${inClu(s)==='Y'?'y':'n'}">${inClu(s)}</span></td>`:''}
         <td>${r.prom==='—'?'<span class="muted">—</span>':`<span class="sd-pr ${r.prom==='Full time'?'ft':'pt'}"><i></i>${r.prom}</span>`}</td>
         <td class="gs">${fmtInt(s.estoque_loja||0)}</td><td class="gs">${fmtInt(s.transferencia||0)}</td><td class="gs b">${fmtInt((s.estoque_loja||0)+(s.transferencia||0))}</td><td class="gs mu">${fmtInt(r.cd)}</td>
         ${r.per.map(v=>`<td class="gw">${fmtInt(v)}</td>`).join('')}<td class="gw b">${fmtInt(r.tot)}</td><td class="gw">${sp}</td><td class="gw">${f1n(r.avgW)}</td>${sdAvg?`<td class="gw">${f1n(r.avgD)}</td>`:''}
-        <td class="gd b ${r.status==='STOCK-OUT'?'tr':r.status==='WARNING'?'ty':r.status==='OK'?'tg':''}">${r.dos!=null?fmtInt(r.dos):(r.inf?'90+':'—')}</td><td class="gd">${stTag(r.status)}</td></tr>`; }).join('') + tot;
+        <td class="gd b ${r.status==='STOCK-OUT'?'tr':r.status==='WARNING'?'ty':r.status==='OK'?'tg':''}">${r.dos!=null?fmtInt(r.dos):(r.inf?'90+':'—')}</td><td class="gd">${stTag(r.status)}</td></tr>` + (sdOpen===s.code ? sdModRow(s) : ''); }).join('') + tot;
     // eventos
+    { const nCol = [...$('sd-head').querySelector('tr.g2').children].reduce((a,c)=>a+(+(c.getAttribute('colspan')||1)),0);
+      $('dl-body').querySelectorAll('tr.sd-mx > td').forEach(td=>td.colSpan = nCol);
+      $('dl-body').querySelectorAll('tr.sd-row').forEach(tr=>tr.onclick = e=>{ if(e.target.closest('a,button,select,input')) return; sdOpen = sdOpen===tr.dataset.k ? null : tr.dataset.k; renderDetalheLojas(baseStores()); }); }
     $('sd-head').querySelectorAll('th[data-k]').forEach(t=>t.onclick = ()=>{ const k = t.dataset.k; sdSort = sdSort.k===k ? {k, d:-sdSort.d} : {k, d: k==='loja'?1:-1}; renderDetalheLojas(baseStores()); });
     $('sd-head').querySelectorAll('select[data-f]').forEach(x=>x.onchange = ()=>{ sdF[x.dataset.f] = x.value; renderDetalheLojas(baseStores()); });
     document.querySelectorAll('#sd-mode button').forEach(b=>{ b.classList.toggle('on', b.dataset.m===sdMode); b.onclick = ()=>{ sdMode = b.dataset.m; sdExtra = 0; renderDetalheLojas(baseStores()); }; });
@@ -15997,11 +16004,31 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl].concat(MF?[inClu(r.s)]:[], [r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status]))));
       saveCsv(`store_detail_claro_${REF}.csv`, csvOf(out)); };
   }
+  let sdOpen = null;
+  function sdModRow(s){ // detalhe por modelo da loja clicada: estoque, trânsito, CD e venda das últimas 4 semanas
+    const W = dosWin(), cdc = String(s.cdl||'').split(' ')[0], clu = new Set(sdClu(s).concat(s.allowed_products||[]));
+    const cdP = {}; (DATA.cdPivot||[]).filter(x=>x.centro===cdc && x.grupo==='ESTOQUE PRINCIPAL').forEach(x=>Object.entries(x.byProduct||{}).forEach(([p,v])=>cdP[p]=(cdP[p]||0)+v));
+    const v4 = {}; (DATA.devSales||[]).forEach(x=>{ if(x.k===s.code && x.d>=W.ini && x.d<=W.fim) v4[x.p]=(v4[x.p]||0)+x.q; });
+    const P = new Set([...(s.products||[]).filter(y=>(y.estoque||0)+(y.transferencia||0)>0).map(y=>y.product), ...Object.keys(v4), ...[...clu]]);
+    const L = [...P].filter(p=>!/BUDS|TWS/i.test(p)).map(p=>{ const y = (s.products||[]).find(z=>z.product===p) || {}; const e = y.estoque||0, t = y.transferencia||0, q = v4[p]||0, d = dosStd(e+t, q);
+        const inC = clu.has(p), po = PHASE_OUT_PRODUCTS.has(p);
+        const pr = DATA.products.find(z=>z.product===p) || {}, launched = ((pr.store_stock||0)+(pr.cd_stock||0)+(pr.sales_4w||0))>0, novo = !(pr.sales_4w>0);
+        const st = !inC && !(e+t) ? 'FORA' : e+t<=0 ? 'STOCK-OUT' : q===0 ? (novo ? 'NOVO' : 'OVERSTOCK') : d<=30 ? 'OK' : d<=45 ? 'WARNING' : 'OVERSTOCK';
+        return {p, e, t, q, d, inC, po, st, cd: cdP[p]||0, show: e+t>0 || q>0 || (inC && !po && launched)}; }).filter(r=>r.show)
+      .sort((a,b)=>(b.e+b.t)-(a.e+a.t) || b.q-a.q);
+    const stTag = st=>`<span class="sd-st ${st==='STOCK-OUT'?'r':st==='WARNING'?'y':st==='OK'?'g':'k'}"><i></i>${SD_PT[st]||st}</span>`;
+    const tE = L.reduce((a,r)=>a+r.e,0), tT = L.reduce((a,r)=>a+r.t,0), tQ = L.reduce((a,r)=>a+r.q,0);
+    return `<tr class="sd-mx"><td><div class="sd-mxw"><div class="sd-mxh"><b>${s.name}</b> · por modelo <span>venda = últimas 4 semanas fechadas (${W.ini.slice(8,10)}/${W.ini.slice(5,7)} a ${W.fim.slice(8,10)}/${W.fim.slice(5,7)}) · CD = estoque principal do ${s.cdl||'CD'}</span></div>
+      <table class="sd-mxt"><thead><tr><th class="l">Modelo</th><th>Cluster</th><th>Loja</th><th>Trânsito</th><th>Total</th><th>CD</th><th>Venda 4 sem.</th><th>DoS</th><th>Status</th></tr></thead><tbody>
+      ${L.map(r=>`<tr><td class="l"><b>${sdShort(r.p)}</b>${r.po?' <small class="muted">phase out</small>':''}</td><td>${r.inC?'<span class="sd-cy">SIM</span>':'<span class="muted">não</span>'}</td>
+        <td>${r.e?fmtInt(r.e):'<span class="muted">0</span>'}</td><td>${r.t?`<b class="sd-tr">${fmtInt(r.t)}</b>`:'<span class="muted">0</span>'}</td><td><b>${fmtInt(r.e+r.t)}</b></td><td class="muted">${fmtInt(r.cd)}</td>
+        <td>${fmtInt(r.q)}</td><td>${r.d==null?(r.e+r.t?'90+':'—'):fmtInt(r.d)}</td><td>${stTag(r.st)}</td></tr>`).join('')}
+      <tr class="sd-mxtot"><td class="l">Total</td><td></td><td>${fmtInt(tE)}</td><td>${fmtInt(tT)}</td><td>${fmtInt(tE+tT)}</td><td></td><td>${fmtInt(tQ)}</td><td>${dosStd(tE+tT,tQ)??'—'}</td><td></td></tr></tbody></table></div></td></tr>`; }
   function sdClu(s){ const L = (typeof RAW_CLARO!=='undefined' && RAW_CLARO.lojas) || null; if(!L) return (s.allowed_products||[]);
     const h = L.header, ic = h.indexOf('CÓD. LOJA'), row = (sdClu._m || (sdClu._m = Object.fromEntries(L.rows.map(r=>[String(r[ic]), r]))))[String(s.code)];
     if(!row) return (s.allowed_products||[]); return h.map((c,i)=>/^JOVI /.test(c) && String(row[i]).toUpperCase()==='Y' && !PHASE_OUT_PRODUCTS.has(c) ? c : null).filter(Boolean); }
   const sdShort = p=>p.replace(/^JOVI /,'').replace(/ 5G| \d+GB/g,'');
-  const SD_PT = {'STOCK-OUT':'RUPTURA', WARNING:'ATENÇÃO', OK:'OK', OVERSTOCK:'EXCESSO', FORA:'FORA DO CLUSTER'};
+  const SD_PT = {'STOCK-OUT':'RUPTURA', WARNING:'ATENÇÃO', OK:'OK', OVERSTOCK:'EXCESSO', FORA:'FORA DO CLUSTER', NOVO:'LANÇAMENTO'};
   function f1n(v){ return (Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}); }
   ['dl-search','dl-status','dl-weeks'].forEach(id=>{
     document.getElementById(id).addEventListener('input', ()=>{ sdExtra = 0; renderDetalheLojas(baseStores()); });
