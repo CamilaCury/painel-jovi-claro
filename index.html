@@ -4730,13 +4730,17 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     let comEmbSales=0, semEmbSales=0, comEmbN=0, semEmbN=0, sales4w=0, transit4=0;
     const perRegionalStock = {}, perRegional4w = {};
     stores.forEach(s=>{
-      if(!s.allowed_products.includes(p)) return;
-      nStoresAllowed++;
-      const pd = s.products.find(x=>x.product===p);
+      // venda, estoque e trânsito do modelo contam em TODAS as lojas (mesmo fora do cluster), para o DoS bater com o resto do painel;
+      // as contagens de cluster (lojas com/sem estoque) continuam só nas lojas do cluster
+      const inClu = s.allowed_products.includes(p), pd = s.products.find(x=>x.product===p);
+      const s4x = pd ? 0 : windowSum((storeSales[s.code]||[]).filter(r=>r.product===p), w4Start, w4End); // venda sem linha de estoque do modelo na loja
+      if(!inClu && !s4x && !(pd && ((pd.sales_4w||0)+(pd.sales_30||0)+(pd.estoque||0)+(pd.transferencia||0)>0))) return;
+      sales4w += s4x; if(s4x){ const rg0 = s.regional||'N/D'; perRegional4w[rg0] = (perRegional4w[rg0]||0) + s4x; }
+      if(inClu) nStoresAllowed++;
       if(pd){
         sales30 += pd.sales_30; sales4w += pd.sales_4w||0; transit4 += pd.transferencia||0;
         storeStockTotal += pd.estoque;
-        if(pd.estoque>0) nStoresWithStock++; else nStoresZero++;
+        if(inClu){ if(pd.estoque>0) nStoresWithStock++; else nStoresZero++; }
       }
       const recs = (storeSales[s.code]||[]).filter(r=>r.product===p);
       const recMonth = recs.filter(r=>r.date>=monthStart&&r.date<=REF).reduce((a,r)=>a+r.qty,0);
