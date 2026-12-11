@@ -2026,6 +2026,8 @@
   table.sd-mxt{border-collapse:collapse; width:100%; background:#fff; border:1px solid #EDE3E1; border-radius:8px; overflow:hidden;} table.sd-mxt th, table.sd-mxt thead th.l{background:#C8102E !important; color:#fff !important; font-size:11px; font-weight:700; padding:6px 8px; text-align:center;} table.sd-mxt th.l, table.sd-mxt td.l{text-align:left;}
   table.sd-mxt td{padding:6px 8px; font-size:12.5px; text-align:center; border-top:1px solid #F3ECEB;} table.sd-mxt tr.sd-mxtot td{background:#F7F1F0; font-weight:800;} .sd-cy{color:#0B7A3B; font-weight:800; font-size:11px;} .sd-tr{color:#1D4E89;}
   table.yy-t tr.yy-tot td{background:#F7F1F0; border-top:2px solid #5E120B; font-weight:800;}
+  .yy-ck{display:inline-flex; align-items:center; margin-right:8px; vertical-align:middle; cursor:pointer;} .yy-ck input{width:15px; height:15px; accent-color:#C8102E; cursor:pointer; margin:0;}
+  table.yy-t tr.yy-off td{opacity:.38;} table.yy-t tr.yy-off td:first-child{opacity:1;} table.yy-t tr.yy-off td:first-child b{opacity:.45;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
   .md-pri{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px;} .md-pri.h{background:#C8102E; color:#fff;} .md-pri.m{background:#F6D5D0; color:#8E1B11;} .md-pri.l{background:#F3F4F6; color:#6B7280;}
@@ -7535,18 +7537,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = todos os canais (lojas próprias + agente autorizado + e-commerce + B2B), só aparelhos · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
         <div class="yy-k" style="grid-template-columns:repeat(5,1fr);"><div><span>Sell-in no ano</span><b>${fmtInt(tY.si)}</b><small>entregue na Claro · +${fmtInt(siTr)} a caminho</small></div><div><span>Sell-out no ano</span><b>${fmtInt(tY.so)}</b></div><div><span>FOTA no ano</span><b>${fmtInt(tY.fo)}</b></div><div><span>Sell-through no ano</span><b>${fmtInt(tY.st)}</b></div><div><span>Melhor mês</span><b>${best?MN[+best.k.slice(5,7)-1]+'/'+best.k.slice(2,4):'—'}</b><small>${best?fmtInt(best.so)+' un. sell-out':''}</small></div></div>
         ${lineHtml}
-        <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb yy-t"><thead><tr><th class="l">Mês</th><th style="min-width:170px;">Sell-out</th><th>vs mês ant.</th><th class="sep" style="min-width:170px;">FOTA</th><th>vs mês ant.</th><th class="sep">Sell-in <small>entregue</small></th><th>Sell-in − sell-out</th><th class="sep">Sell-through <small>revenda</small></th><th class="sep">Meta <small>FOTA</small></th><th>% da meta</th></tr></thead>
+        <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb yy-t" id="yy-t"><thead><tr><th class="l"><label class="yy-ck" title="Marcar / desmarcar todos"><input type="checkbox" id="yy-all"></label>Mês</th><th style="min-width:170px;">Sell-out</th><th>vs mês ant.</th><th class="sep" style="min-width:170px;">FOTA</th><th>vs mês ant.</th><th class="sep">Sell-in <small>entregue</small></th><th>Sell-in − sell-out</th><th class="sep">Sell-through <small>revenda</small></th><th class="sep">Meta <small>FOTA</small></th><th>% da meta</th></tr></thead>
         <tbody>${[...Y].reverse().map(r=>{ const pjS = r.cur ? Math.round(r.so/day*dim) : 0, pjF = r.cur ? Math.round(r.fo/day*dim) : 0, at = r.mt ? r.fo/r.mt : null, esp = r.cur ? day/dim : 1;
-          return `<tr${r.cur?' class="yy-cur"':''}><td class="l"><b>${MN[+r.k.slice(5,7)-1]}/${r.k.slice(2,4)}</b>${r.cur?`<small class="rq-s" style="display:block;">até ${dd(REF)} · proj. ${fmtInt(pjS)}</small>`:''}</td>
+          return `<tr class="yy-r${r.cur?' yy-cur':''}" data-k="${r.k}" data-so="${r.so}" data-fo="${r.fo}" data-si="${r.si}" data-st="${r.st}" data-mt="${r.mt||0}"><td class="l"><label class="yy-ck"><input type="checkbox" class="yy-cb" data-k="${r.k}"${(!yySel || yySel.has(r.k))?' checked':''}></label><b>${MN[+r.k.slice(5,7)-1]}/${r.k.slice(2,4)}</b>${r.cur?`<small class="rq-s" style="display:block;">até ${dd(REF)} · proj. ${fmtInt(pjS)}</small>`:''}</td>
             <td><div class="yy-c">${yb(r.so,'so',pjS)}<b>${fmtInt(r.so)}</b></div></td><td>${dchip(r.dSo)}</td>
             <td class="sep"><div class="yy-c">${yb(r.fo,'fo',pjF)}<b>${fmtInt(r.fo)}</b></div></td><td>${dchip(r.dFo)}</td>
             <td class="sep"><b>${r.si?fmtInt(r.si):'<span class="rq-m">—</span>'}</b>${r.cur&&siTr?`<small class="rq-s" style="display:block;">+${fmtInt(siTr)} a caminho</small>`:''}</td><td>${r.si||r.so?`<span class="${r.si-r.so>=0?'yy-up':'yy-dn'}">${r.si-r.so>=0?'+':'−'}${fmtInt(Math.abs(r.si-r.so))}</span>`:'—'}</td>
             <td class="sep">${r.st?fmtInt(r.st):'<span class="rq-m">—</span>'}</td><td class="sep">${r.mt?fmtInt(r.mt):'<span class="rq-m">—</span>'}</td><td>${at==null?'<span class="rq-m">—</span>':`<span class="sf-pill ${at>=esp*0.95?'hi':at>=esp*0.8?'':'lo'}">${Math.round(at*100)}%</span>${r.cur?`<small class="rq-s" style="display:block;">esperado ${Math.round(esp*100)}%</small>`:''}`}</td></tr>`; }).join('')}
           ${(()=>{ const mtT = Y.reduce((a,r)=>a+(r.mt||0),0), foM = Y.filter(r=>r.mt).reduce((a,r)=>a+r.fo,0), dl = tY.si-tY.so;
-            return `<tr class="yy-tot"><td class="l"><b>Total ${REF.slice(0,4)}</b><small class="rq-s" style="display:block;">até ${dd(REF)}</small></td>
-            <td><div class="yy-c" style="justify-content:flex-end;"><b>${fmtInt(tY.so)}</b></div></td><td></td><td class="sep"><div class="yy-c" style="justify-content:flex-end;"><b>${fmtInt(tY.fo)}</b></div></td><td></td>
-            <td class="sep"><b>${fmtInt(tY.si)}</b>${siTr?`<small class="rq-s" style="display:block;">+${fmtInt(siTr)} a caminho</small>`:''}</td><td><span class="${dl>=0?'yy-up':'yy-dn'}">${dl>=0?'+':'−'}${fmtInt(Math.abs(dl))}</span></td>
-            <td class="sep"><b>${fmtInt(tY.st)}</b></td><td class="sep"><b>${mtT?fmtInt(mtT):'—'}</b></td><td>${mtT?`<span class="sf-pill">${Math.round(foM/mtT*100)}%</span><small class="rq-s" style="display:block;">meses com meta</small>`:'—'}</td></tr>`; })()}</tbody></table></div></div>`;
+            return `<tr class="yy-tot" data-tr="${siTr}" data-cur="${REF.slice(0,7)}"><td class="l"><b id="yy-tl">Total ${REF.slice(0,4)}</b><small class="rq-s" style="display:block;" id="yy-ts">até ${dd(REF)}</small></td>
+            <td><div class="yy-c" style="justify-content:flex-end;"><b id="yy-tso">${fmtInt(tY.so)}</b></div></td><td></td><td class="sep"><div class="yy-c" style="justify-content:flex-end;"><b id="yy-tfo">${fmtInt(tY.fo)}</b></div></td><td></td>
+            <td class="sep"><b id="yy-tsi">${fmtInt(tY.si)}</b><small class="rq-s" style="display:block;" id="yy-ttr">${siTr?`+${fmtInt(siTr)} a caminho`:''}</small></td><td id="yy-tdl"><span class="${dl>=0?'yy-up':'yy-dn'}">${dl>=0?'+':'−'}${fmtInt(Math.abs(dl))}</span></td>
+            <td class="sep"><b id="yy-tst">${fmtInt(tY.st)}</b></td><td class="sep"><b id="yy-tmt">${mtT?fmtInt(mtT):'—'}</b></td><td id="yy-tat">${mtT?`<span class="sf-pill">${Math.round(foM/mtT*100)}%</span><small class="rq-s" style="display:block;">meses com meta</small>`:'—'}</td></tr>`; })()}</tbody></table></div></div>`;
+      setTimeout(yyWire, 0);
       // 3) lojas ativas e produtividade por regional (estilo Magalu)
       const closed = MS.filter(k=>k!==REF.slice(0,7));
       if(!rjPm || !MS.includes(rjPm)) rjPm = closed.length ? closed[closed.length-1] : MS[MS.length-1];
@@ -16010,7 +16013,28 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const out = [head].concat(fr.map(r=>[r.s.name, r.s.code, r.s.regional, r.s.cluster, r.s.uf, r.s.cdl].concat(MF?[inClu(r.s)]:[], [r.s.core?'Sim':'Não', r.prom, r.s.estoque_loja||0, r.s.transferencia||0, (r.s.estoque_loja||0)+(r.s.transferencia||0), r.cd].concat(r.per, [r.tot, Math.round(r.avgW*10)/10, Math.round(r.avgD*10)/10, r.dos!=null?r.dos:(r.inf?'90+':''), SD_PT[r.status]||r.status]))));
       saveCsv(`store_detail_claro_${REF}.csv`, csvOf(out)); };
   }
-  let sdOpen = null;
+  let sdOpen = null, yySel = null; // yySel: meses marcados na tabela do ano (null = todos)
+  function yyWire(){ const T = document.getElementById('yy-t'); if(!T) return;
+    const MNx = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const calc = ()=>{ const cbs = [...T.querySelectorAll('.yy-cb')], on = cbs.filter(c=>c.checked).map(c=>c.dataset.k);
+      yySel = on.length===cbs.length ? null : new Set(on);
+      const rows = [...T.querySelectorAll('tr.yy-r')].filter(r=>on.includes(r.dataset.k)); const S = k=>rows.reduce((a,r)=>a+(+r.dataset[k]||0),0);
+      rows.length; T.querySelectorAll('tr.yy-r').forEach(r=>r.classList.toggle('yy-off', !on.includes(r.dataset.k)));
+      const tot = T.querySelector('tr.yy-tot'), cur = tot.dataset.cur, trn = +tot.dataset.tr||0, so = S('so'), fo = S('fo'), si = S('si'), st = S('st'), mt = S('mt'), foM = rows.filter(r=>+r.dataset.mt>0).reduce((a,r)=>a+(+r.dataset.fo||0),0), dl = si-so;
+      const ks = on.slice().sort(), lab = k=>MNx[+k.slice(5,7)-1]+'/'+k.slice(2,4);
+      document.getElementById('yy-tl').textContent = !yySel ? 'Total '+cur.slice(0,4) : 'Total selecionado';
+      document.getElementById('yy-ts').textContent = !on.length ? 'nenhum mês marcado' : !yySel ? document.getElementById('yy-ts').dataset.all || document.getElementById('yy-ts').textContent : (on.length===1 ? lab(ks[0]) : `${on.length} meses · ${lab(ks[0])} a ${lab(ks[ks.length-1])}`);
+      document.getElementById('yy-tso').textContent = fmtInt(so); document.getElementById('yy-tfo').textContent = fmtInt(fo); document.getElementById('yy-tsi').textContent = fmtInt(si); document.getElementById('yy-tst').textContent = fmtInt(st);
+      document.getElementById('yy-ttr').textContent = on.includes(cur) && trn ? `+${fmtInt(trn)} a caminho` : '';
+      document.getElementById('yy-tdl').innerHTML = (si||so) ? `<span class="${dl>=0?'yy-up':'yy-dn'}">${dl>=0?'+':'−'}${fmtInt(Math.abs(dl))}</span>` : '—';
+      document.getElementById('yy-tmt').textContent = mt ? fmtInt(mt) : '—';
+      document.getElementById('yy-tat').innerHTML = mt ? `<span class="sf-pill">${Math.round(foM/mt*100)}%</span><small class="rq-s" style="display:block;">meses com meta</small>` : '—';
+      const all = document.getElementById('yy-all'); all.checked = on.length===cbs.length; all.indeterminate = on.length>0 && on.length<cbs.length; };
+    const ts = document.getElementById('yy-ts'); if(ts && !ts.dataset.all) ts.dataset.all = ts.textContent;
+    T.querySelectorAll('.yy-cb').forEach(c=>c.onchange = calc);
+    T.querySelectorAll('.yy-ck').forEach(l=>l.onclick = e=>e.stopPropagation());
+    document.getElementById('yy-all').onchange = e=>{ T.querySelectorAll('.yy-cb').forEach(c=>c.checked = e.target.checked); calc(); };
+    calc(); }
   function sdModRow(s){ // detalhe por modelo da loja clicada: estoque, trânsito, CD e venda das últimas 4 semanas
     const W = dosWin(), cdc = String(s.cdl||'').split(' ')[0], clu = new Set(sdClu(s).concat(s.allowed_products||[]));
     const cdP = {}; (DATA.cdPivot||[]).filter(x=>x.centro===cdc && x.grupo==='ESTOQUE PRINCIPAL').forEach(x=>Object.entries(x.byProduct||{}).forEach(([p,v])=>cdP[p]=(cdP[p]||0)+v));
