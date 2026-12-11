@@ -16636,5 +16636,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 })();
 
 </script>
-
+<style id="xl-green-css">
+button.xl-green{background:#1D6F42 !important;color:#fff !important;border:1px solid #1D6F42 !important;}
+button.xl-green:hover{background:#155A35 !important;border-color:#155A35 !important;}
+button.xl-green:disabled{opacity:.6;}
+</style>
+<script>(function(){
+  const mark=()=>{document.querySelectorAll('button:not(.xl-green)').forEach(b=>{if(/excel|csv/i.test(b.textContent||''))b.classList.add('xl-green');});};
+  let q=0; const run=()=>{ if(q) return; q=requestAnimationFrame(()=>{q=0;mark();}); };
+  const go=()=>{ mark(); new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true}); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();</script>
 </body></html>
