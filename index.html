@@ -2030,6 +2030,16 @@
   table.yy-t tr.yy-tot td{background:#F7F1F0; border-top:2px solid #5E120B; font-weight:800;}
   .yy-ck{display:inline-flex; align-items:center; margin-right:8px; vertical-align:middle; cursor:pointer;} .yy-ck input{width:15px; height:15px; accent-color:#C8102E; cursor:pointer; margin:0;}
   table.yy-t tr.yy-off td{opacity:.38;} table.yy-t tr.yy-off td:first-child{opacity:1;} table.yy-t tr.yy-off td:first-child b{opacity:.45;}
+  .mv-nav{position:sticky; top:0; z-index:5; display:flex; gap:6px; flex-wrap:wrap; padding:10px 0 12px; background:var(--bg,#F7F5F4);}
+  .mv-nav button{border:1px solid #E5D9D7; background:#fff; border-radius:20px; padding:7px 14px; font-size:12.5px; font-weight:700; color:#374151; cursor:pointer;} .mv-nav button.on{background:#C8102E; border-color:#C8102E; color:#fff;}
+  .mv-sec{margin:8px 0 26px; scroll-margin-top:60px;} .mv-h{display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800; color:#5E120B; margin:6px 0 10px; padding-bottom:6px; border-bottom:2px solid #F0E4E2;}
+  .mv-h span{display:inline-flex; width:24px; height:24px; border-radius:50%; background:#C8102E; color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  .mv-in{display:block !important;} .tab-btn.mv-old{display:none !important;}
+  #stockflow-kpis.tp6-grid{display:grid !important; grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:8px;} @media (max-width:1400px){ #stockflow-kpis.tp6-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;} }
+  .kpi-card.tp6 .kpi-value{font-size:34px !important; line-height:1.1; font-weight:800; letter-spacing:-.02em; margin:4px 0 2px;} .kpi-card.tp6 .kpi-value small{font-size:14px !important;} .kpi-card.tp6 .kpi-label{font-size:11px;} .kpi-card.tp6.hl{background:#FFF7F6; border-color:#F3C2BE;} .kpi-card.tp6.okc .kpi-value{color:#0B7A3B;} .kpi-card.tp6.badc .kpi-value{color:#C0231A;}
+  .kpi-card.tp6.dos-g .kpi-value{color:#0B7A3B;} .kpi-card.tp6.dos-a .kpi-value{color:#B45309;} .kpi-card.tp6.dos-r .kpi-value{color:#C0231A;}
+  #view-overview .ov-cut{display:none;} #view-overview.ov-all .ov-cut{display:block;} #view-overview.ov-all .ov-cut.grid-2, #view-overview.ov-all .ov-cut.grid-3{display:grid;}
+  .ov-more{display:flex; justify-content:center; margin:6px 0 20px;} .ov-more button{border:1px solid #E5D9D7; background:#fff; border-radius:20px; padding:9px 18px; font-size:13px; font-weight:700; color:#5E120B; cursor:pointer;} .ov-more button:hover{border-color:#C8102E; color:#C8102E;}
   #sd-head select[data-f="core"]{min-width:150px;}
   .md-how{font-size:12px; color:#4B5563; background:#FFF7F6; border:1px solid #F3DCD8; border-radius:10px; padding:10px 12px; line-height:1.7;}
   .md-ac{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap;} .md-a-m{background:#FDECEA; color:#A61B12;} .md-a-p{background:#5E120B; color:#fff;} .md-a-a{background:#FDF0D5; color:#8A5A00;}
@@ -2256,6 +2266,12 @@
     <div class="tabsrow">
       <div class="tabwrap"><nav class="tgroups" id="tgroups"></nav>
       <nav class="tabs" id="tabs">
+        <button class="tab-btn" data-view="m_regs">Regionais</button>
+        <button class="tab-btn" data-view="m_rup">Ruptura</button>
+        <button class="tab-btn" data-view="m_aa">Agente Autorizado</button>
+        <button class="tab-btn" data-view="m_lojasem">Lojas por semana</button>
+        <button class="tab-btn" data-view="m_parado">Parado e fora do cluster</button>
+
         <button class="tab-btn active" data-view="overview">Visão Geral</button>
         <button class="tab-btn" data-view="rj">Reunião Jovi</button>
         <button class="tab-btn" data-view="reun" hidden>Reunião semanal</button>
@@ -2279,7 +2295,7 @@
         <button class="tab-btn" data-view="pme">PME</button>
         <button class="tab-btn" data-view="oppojovi">Jovi × Concorrentes</button>
         <button class="tab-btn" data-view="midia">Oportunidade em mídia</button>
-        <button class="tab-btn" data-view="relmes">Relatório do mês</button>
+        <button class="tab-btn" data-view="relmes">Resultado do mês</button>
         <button class="tab-btn" data-view="branchview">Regional × Meta</button>
         <button class="tab-btn" data-view="abastecimento">Sugestão de Envio</button>
         <button class="tab-btn" data-view="agenda">Entregas e Agendas</button>
@@ -3544,6 +3560,11 @@
   </div>
 
   <!-- ============ OPPO × JOVI ============ -->
+  <div class="view mv-view" id="view-m_regs"></div>
+  <div class="view mv-view" id="view-m_rup"></div>
+  <div class="view mv-view" id="view-m_aa"></div>
+  <div class="view mv-view" id="view-m_lojasem"></div>
+  <div class="view mv-view" id="view-m_parado"></div>
   <div class="view" id="view-mes">
     <div class="panel ms-top">
       <div class="ms-sel" id="ms-sel"></div>
@@ -6917,14 +6938,44 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   window.__RN_PEDIDO = {"pedido": [["Y600 PRO", 1152, 580, 1732], ["Y21", 1643, 1140, 2783], ["X300 Ultra", 0, 0, 0]], "roll": [["Y600 PRO", 0, 0, 0, 0, 0, -872, 1152, 281, 15, -580, 580, 281, 15, 0], ["V70", 592, 320, -206, 706, 29, -706, 0, 0, 0, 0, 0, 0, 0, 642], ["Y21", 1672, 822, -455, 2039, 43, -1475, 1643, 2207, 60, -1140, 1140, 2207, 60, 0], ["X300 FE", 86, 0, -12, 74, 57, -40, 0, 34, 34, -31, 0, 3, 3, 0], ["X300 Ultra", 39, 0, -1, 38, 544, -2, 0, 36, 664, -2, 0, 35, 633, 0]], "claro": [["SP1", 328, 641, 0, 969, 0], ["SP2", 223, 448, 0, 671, 0], ["RJ", 326, 453, 0, 779, 0], ["MG", 82, 60, 0, 142, 0], ["SUL", 176, 112, 0, 288, 0], ["CO", 193, 414, 0, 607, 0], ["BA", 96, 126, 0, 222, 0], ["NE", 257, 496, 0, 753, 0], ["PA", 18, 18, 0, 36, 0], ["AM", 15, 0, 0, 15, 0], ["MA", 17, 15, 0, 32, 0]], "claro_hdr": ["Regional", "Y600 PRO", "Y21", "X300 Ultra", "Total", null], "nota": "Números do arquivo Forecast_Jovi_Claro_Dez26_Jan27.xlsx (estoque de 24/11): Y600 PRO no lugar do V70 com 1 demo por loja, Y21 com 60 dias de cobertura, entregas pendentes de 1.142 peças, AA a 60%. V70 e X300 FE sem novo pedido. Na versão final, este bloco recalcula com as premissas dentro do painel."};
   // ---------------- MENUS (agrupa as abas) ----------------
   (function(){
+    // ---- junta abas parecidas numa só (as telas antigas viram seções da nova, com atalhos no topo)
+    { const ov = document.getElementById('view-overview');
+      if(ov){ const kids = [...ov.children]; const cut = []; let inStock = false;
+        kids.forEach(c=>{ const t = (c.querySelector('.panel-title')?.innerText || c.innerText || '').trim();
+          if(c.classList.contains('section-title') && /STOCK/i.test(t)) inStock = true;
+          if(c.classList.contains('section-title') && /DOS POR MODELO/i.test(t)) inStock = false;
+          if(c.id==='dos-an' || /Sell-out semanal e produtividade|Comparar duas semanas|Top 10 · Maior alta/.test(t) || inStock){ c.classList.add('ov-cut'); cut.push(c); } });
+        if(cut.length){ const mr = document.createElement('div'); mr.className = 'ov-more'; mr.innerHTML = '<button type="button">Ver mais análises (DoS por loja, produtividade semanal, comparar semanas, top 10 alta/queda, ruptura, grade e mix de promotor)</button>';
+          const last = cut[cut.length-1]; last.after(mr);
+          mr.querySelector('button').onclick = ()=>{ const on = ov.classList.toggle('ov-all'); mr.querySelector('button').textContent = on ? 'Esconder análises extras' : 'Ver mais análises (DoS por loja, produtividade semanal, comparar semanas, top 10 alta/queda, ruptura, grade e mix de promotor)'; };
+          // move o botão para o fim da visão, depois do DoS por modelo
+          ov.appendChild(mr); cut.forEach(c=>ov.insertBefore(c, mr)); } } }
+    const MERGE = [
+      ['m_regs', [['rgv','Visão regional'],['regional','Placar e estoque × venda']]],
+      ['m_rup', [['clustermodelo','Lojas zeradas hoje'],['rupevol','Evolução semanal'],['vendaperdida','Venda perdida']]],
+      ['m_aa', [['revendas','Sell-through'],['aaso','Sell-out × concorrentes']]],
+      ['m_lojasem', [['jovisemanal','Lojas por semana'],['lojas','Sell-out diário']]],
+      ['m_parado', [['estparado','Parado nas lojas'],['clustererrado','Fora do cluster']]],
+    ];
+    MERGE.forEach(([id, parts])=>{ const host = document.getElementById('view-'+id); if(!host) return;
+      host.insertAdjacentHTML('beforeend', `<div class="mv-nav">${parts.map(([v,l],i)=>`<button type="button" data-s="${v}" class="${i?'':'on'}">${l}</button>`).join('')}</div>`);
+      parts.forEach(([v,l],i)=>{ const el = document.getElementById('view-'+v); if(!el) return;
+        const sec = document.createElement('section'); sec.className = 'mv-sec'; sec.id = 'mvs-'+v;
+        sec.innerHTML = `<div class="mv-h"><span>${i+1}</span>${l}</div>`; host.appendChild(sec);
+        el.classList.remove('view','active'); el.classList.add('mv-in'); sec.appendChild(el);
+        const b = document.querySelector(`.tab-btn[data-view="${v}"]`); if(b){ b.classList.add('mv-old'); b.addEventListener('click', ()=>setTimeout(()=>{ const pb = document.querySelector(`.tab-btn[data-view="${id}"]`); if(pb) pb.click(); const sc = document.getElementById('mvs-'+v); if(sc) sc.scrollIntoView({block:'start'}); },0)); } });
+      host.querySelectorAll('.mv-nav button').forEach(b=>b.onclick = ()=>{ host.querySelectorAll('.mv-nav button').forEach(x=>x.classList.toggle('on', x===b)); document.getElementById('mvs-'+b.dataset.s).scrollIntoView({behavior:'smooth', block:'start'}); });
+    });
     const G = [
       ['Visão Geral', ['overview']],
-      ['Reunião', ['rj','soe','rgv']],
-      ['Vendas', ['lojas','mes','jovisemanal','produtos','produtividade','lojascore','promotores','embaixadores']],
-      ['Falta de Produto', ['clustermodelo','rupevol','vendaperdida']],
-      ['Estoque', ['estoquemodelo','detalhelojas','estparado','clustererrado','abastecimento','agenda','cd','acessorios']],
-      ['Regionais', ['relmes','regional','branchview']],
-      ['Canais', ['revendas','aaso','ecommerce','pme']],
+      ['Reunião', ['rj','soe','relmes']],
+      ['Vendas', ['mes','produtos','produtividade']],
+      ['Lojas', ['detalhelojas','m_lojasem','lojascore','promotores','embaixadores']],
+      ['Regionais', ['m_regs','branchview']],
+      ['Perda de Venda', ['m_rup']],
+      ['Estoque', ['estoquemodelo','m_parado','cd','acessorios']],
+      ['Abastecimento', ['abastecimento','agenda']],
+      ['Canais', ['m_aa','ecommerce','pme']],
       ['Concorrência', ['oppojovi','midia']],
       ['ⓘ Legenda', ['metodo']],
     ];
@@ -8070,21 +8121,37 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       lastKpi = { nStores:stores.length, nSoldLast30, sales30, prevSales30, sellGrowth, estoqueLoja, transito, estoqueCd, totalStock, nWarehouses,
         avgDailyNat, storeDos, totalDos, totalPairs, zeroPairs, nStoresAff:storesAffected.size, stockOutPct, pairsAtivos, zeroAtivos,
         activeStores, productivity, prevProductivity, prodGrowth, activeThisMonth, zeradas, transitoZeradas, totalMonthProj, totalMonthPrevFullProj, projMonth, projVsPrev }; }
-    document.getElementById('stockflow-kpis').innerHTML =
-      card('Lojas próprias abertas', fmtInt(nOpen), null, `${fmtInt(activeThisMonth)} venderam no mês${nClosed?` · ${nClosed} fechadas fora da conta`:''}`) +
-      card('Venda no mês (até ontem)', fmtInt(totalMonthProj), 'un.', `lojas próprias · ${vendaAteTxt(m.reference_date)} · dia ${m.days_elapsed} de ${m.days_in_month}`, {highlight:true}) +
-      card('Projeção de vendas (mês)', fmtInt(projMonth), 'un.', `lojas próprias · vs. ${m.prev_month_label} fechado ${deltaTxt(projVsPrev)}`, {highlight:true}) +
-      card(`${m.prev_month_label} (mesmo período)`, fmtInt(m.sales_month_prev_period||0), 'un.', `dia 1 a ${m.days_elapsed} · ${deltaTxt(m.sales_month_growth)} este mês`) +
-      card('Estoque em loja', fmtInt(estoqueLoja), 'un.', `aparelhos · ${fmtInt(transito)} un. em trânsito`) +
-      card('Estoque no CD', fmtInt(estoqueCd), 'un.', '') +
-      card('Estoque total', fmtInt(totalStock), 'un.', 'loja + trânsito + CD', {highlight:true}) +
-      card('DoS loja', storeDos!==null?fmtInt(storeDos):'—', 'dias', '(loja + trânsito) ÷ venda/dia 4 sem.') +
-      card('DoS total', totalDos!==null?fmtInt(totalDos):'—', 'dias', 'loja + trânsito + CD') +
-      card('Ruptura', stockOutPct.toString().replace('.',',')+'%', null, `${fmtInt(zeroPairs)} modelos zerados · ${fmtInt(storesAffected.size)} lojas`) +
-      card('Produtividade', (activeThisMonth?Math.round(totalMonthProj/activeThisMonth*10)/10:0).toString().replace('.',','), 'un./loja', `venda no mês ÷ ${fmtInt(activeThisMonth)} lojas ativas no mês`) +
-      card('Lojas ativas no mês', fmtInt(activeThisMonth), null, `de ${fmtInt(nOpen)} lojas abertas · ${m.month_label}`) +
-      card('Lojas sem nenhum modelo', fmtInt(zeradas), null, modelFilter ? `lojas com ${modelFilter.replace('JOVI ','')} no cluster sem estoque dele em loja — não considera CD` : 'modelos ainda repostos (exclui phase out) sem estoque em loja — não considera CD') +
-      card('Em trânsito (total)', fmtInt(transito), 'un.', `a caminho das lojas · ${fmtInt(transitoZeradas)} un. para lojas sem nenhum modelo`);
+    // ---- topo enxuto: 6 números, todos na mesma régua (todos os canais, só aparelhos, lojas abertas, DoS padrão)
+    { const REF = m.reference_date, mk = REF.slice(0,7), day = +REF.slice(8,10), dim = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7), 0)).getUTCDate();
+      const pmD = new Date(Date.UTC(+REF.slice(0,4), +REF.slice(5,7)-2, 1)), pk = pmD.toISOString().slice(0,7), pDim = new Date(Date.UTC(pmD.getUTCFullYear(), pmD.getUTCMonth()+1, 0)).getUTCDate();
+      const p1 = pk+'-'+String(Math.min(day,pDim)).padStart(2,'0'), MNs = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], pl = MNs[+pk.slice(5,7)-1];
+      const RF = regionalFilter || '', MF = modelFilter || '';
+      const ok = x=> !/BUDS|TWS/i.test(x.p||'') && (!RF || x.rg===RF) && (!MF || x.p===MF);
+      const sumR = (arr,a0,a1)=>arr.reduce((t,x)=> x.d>=a0 && x.d<=a1 && ok(x) ? t+x.q : t, 0);
+      const SO = sopAllDev(), FTx = ((RAW_CLARO.fota||{}).rows||[]).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:MODEL_TO_PRODUCT[r[2]]||r[2]}));
+      const so = sumR(SO, mk+'-01', REF), soP = sumR(SO, pk+'-01', p1), fo = sumR(FTx, mk+'-01', REF), foP = sumR(FTx, pk+'-01', p1);
+      const MM = (RAW_CLARO.metas||{})[mk], RG6 = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
+      const meta = MM ? Math.round(MM.rows.filter(r=>!MF || bvModelOf(r.p)===bvModelOf(MF)).reduce((t,r)=>t+RG6.reduce((u,g)=>u+(r.br[g]||0),0),0)) : 0;
+      const exp = day/dim, pj = day ? Math.round(so/day*dim) : 0;
+      const open = stores.filter(s=>!s.fechada), keys = new Set(open.map(s=>s.code));
+      let eL = 0, eT = 0; open.forEach(s=>(s.products||[]).forEach(y=>{ if(y.is_accessory || /BUDS|TWS/i.test(y.product) || (MF && y.product!==MF)) return; eL += y.estoque||0; eT += y.transferencia||0; }));
+      const W = dosWin(), s4 = (DATA.devSales||[]).reduce((t,x)=> keys.has(x.k) && x.d>=W.ini && x.d<=W.fim && !/BUDS|TWS/i.test(x.p||'') && (!MF || x.p===MF) ? t+x.q : t, 0);
+      const dos = dosStd(eL+eT, s4);
+      const dv = (a,b)=> b>0 ? (a/b-1)*100 : null, dt = v=> v==null ? '' : `<span class="delta ${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(Math.round(v))}%</span>`;
+      const pct = v=> (Math.round(v*10)/10).toLocaleString('pt-BR');
+      const dosCls = dos==null ? '' : dos<20 ? 'r' : dos<=60 ? 'g' : dos<=90 ? 'a' : 'r';
+      const tp = (l, val, unit, sub, cls)=>`<div class="kpi-card tp6${cls?' '+cls:''}"><div class="kpi-label">${l}</div><div class="kpi-value">${val}${unit?` <small style="font-size:12px; font-weight:500; color:var(--ink-500);">${unit}</small>`:''}</div><div class="kpi-note" style="color:var(--ink-500); font-size:11px;">${sub||''}</div></div>`;
+      document.getElementById('stockflow-kpis').innerHTML =
+        tp('Sell-out · mês', fmtInt(so), 'un.', `${dt(dv(so,soP))} vs ${pl} mesmos dias (${fmtInt(soP)}) · todos os canais`, 'hl') +
+        tp('Venda lojas próprias · mês', fmtInt(totalMonthProj), 'un.', `só lojas próprias · até ${REF.slice(8,10)}/${REF.slice(5,7)} · dia ${m.days_elapsed} de ${m.days_in_month}`) +
+        tp('Projeção lojas próprias', fmtInt(projMonth), 'un.', `vs ${m.prev_month_label} fechado ${deltaTxt(projVsPrev)}`) +
+        tp('FOTA · mês', fmtInt(fo), 'ativ.', `${dt(dv(fo,foP))} vs ${pl} mesmos dias (${fmtInt(foP)})`) +
+        tp('Meta de sell-out', meta ? pct(so/meta*100)+'%' : '—', '', meta ? `de ${fmtInt(meta)} · esperado hoje ${Math.round(exp*100)}% · projeção ${fmtInt(pj)}` : 'sem meta cadastrada', meta ? (so/meta>=exp*0.95?'okc':'badc') : '') +
+        tp('Estoque em loja', fmtInt(eL), 'un.', `aparelhos nas lojas · CD ${fmtInt(estoqueCd)}`) +
+        tp('Em trânsito', fmtInt(eT), 'un.', `a caminho das lojas${!MF && transitoZeradas ? ` · ${fmtInt(transitoZeradas)} un. para lojas sem nenhum modelo` : ''}`) +
+        tp('DoS', dos==null ? '—' : fmtInt(dos), 'dias', `(loja + trânsito) ÷ venda média/dia das 4 semanas fechadas`, 'dos-'+dosCls) +
+        ''; // ruptura saiu do topo (fica na aba Perda de Venda)
+      document.getElementById('stockflow-kpis').classList.add('tp6-grid'); }
   }
 
   // ---------------- COMO CALCULAMOS ----------------
@@ -8110,47 +8177,63 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const phaseOut = [...PHASE_OUT_PRODUCTS].map(p=>p.replace('JOVI ','').replace(/ \d+GB$/,'')).join(', ');
     const now = T('Agora','Now');
     const guide = EN ? [
-      ['Overview','Month result with <b>all channels</b> (own stores + authorized dealers + e-commerce). FOTA (activations) or Sell-out toggle. Target card (gap and daily need, by model and regional), projection, daily chart with daily target and week / weekday panels.'],
-      ['Meeting','Weekly summary for the meeting: sales, stock, DoS, availability and attention points by model and regional.'],
-      ['Sales › Stores / Store Detail','One row per store: month sales, growth, stock, DoS and priority. Store Detail in field-team format (weekly sell-out and STOCK-OUT / OK / WARNING / OVERSTOCK).'],
-      ['Sales › Monthly, Month comparison, Productivity, Top stores','Month vs. month day by day, two-month comparison by regional/model/store, units per active store and ranking of top stores.'],
-      ['Sales › Accessories','Only tab that counts the Buds: target (5% of device target or typed), sales by regional and store, shipment suggestion, attach loss and stores with stock not offering.'],
-      ['Out of stock','Stock-out (cluster models at zero), daily evolution and lost sales = days at zero × usual model sales in the store.'],
-      ['Stock › By model / By store','Store by store for one model: stock, transit, history, DoS and the CDL serving the store.'],
-      ['Stock › DC / CDL','Stock only: each DC broken down by channel (main stock, authorized dealer, e-commerce, SMB). Excel by channel.'],
-      ['Stock › Idle in stores','Stock with no sale for 30+ and 60+ days, Excel summary, return plan (nearest store first, then same CDL) and store-to-store transfer map.'],
-      ['Stock › Off-cluster','Units of models outside the store cluster, impact, action per unit (move, return to DC or block shipment) and cluster review list.'],
-      ['Stock › Shipment suggestion','How much to send to each store (optional growth), standard Excel with formulas, DC distribution, "to buy" and the "I have X units, which DC?" simulator.'],
-      ['Regionals › Monthly report','Report to send: pick regional, period (Day, Week or Month), date and base (FOTA or Sell-out). Result vs. target, tables, store by store with daily sales and stock, PDF download.'],
-      ['Regionals › Regional comparison','Regional scoreboard, Stock × sell-out table (% of stock vs. % of sales) and Promoters by regional (full time, part time, none).'],
-      ['Regionals › Branch × Target','Branch × model: stock, sell-out of the chosen weeks, result vs. target, promoters and weekly summary.'],
-      ['Channels › AA Sell-through','Claro sales to authorized dealers: monthly volume, by dealer, model and regional, dealers month by month and model mix. Data arrives in batches.'],
-      ['Channels › AA Sell-out × Competitors','Partner activations by brand, share, POS with sales, productivity and where OPPO sells and Jovi does not.'],
-      ['Channels › E-commerce','E-commerce sales (destination regional and state), ECOMMERCE CLARO stock, DoS and weight in sell-out.'],
-      ['Channels › SMB (PME)','B2B channel of the sell-out file and the CORPORATIVO PME warehouse: monthly sales, by model and regional, stock by center and the sales list.'],
-      ['Competition › Jovi × Competitors','Claro share file: sell-out by store and brand, period by period, Jovi × OPPO and competitors.'],
-      ['Competition › Media opportunity','Where to invest in in-store media: regional and store tables with each brand share, Jovi potential, map with all stores (zoom, distance between stores and suggestion card). Filters: Focus (Jovi overall or a launch, e.g. Y600 Pro) and Audience (where Samsung, Apple, Motorola or OPPO sell most).'],
+      ['Overview','Month result with <b>all channels</b> (own stores + Authorized Dealer + e-commerce + SMB). FOTA or Sell-out toggle. Daily chart, today highlights, model view, sales by regional, weekly growth, top 10 stores and DoS by model. <b>See more analyses</b> opens DoS by store, weekly productivity, weekday sales, two-week comparison, top 10 gains/drops, stock-out by regional, store grid and promoter mix.'],
+      ['Top cards','Month sell-out (all channels), own-store sales and projection, month FOTA, sell-out target, store stock (+DC), in transit and DoS. Devices only, 249 open stores.'],
+      ['Meeting › Jovi meeting','Meeting agenda: month to date, regionals × target (daily pace today → needed), product (target, stock, transit, DC, DoS, Total and Other models rows), 2026 month by month, active stores and productivity, sell-out × FOTA, ambassadors and in-store team.'],
+      ['Meeting › Claro meeting','Claro view with all channels: executive summary, weekly sell-out, demand × supply by model, by regional, priority stores, excess to move and S&OP.'],
+      ['Meeting › Month result','Report to send: regional, period (Day, Week or Month), date and base (FOTA or Sell-out). Result vs. target, tables, store by store, PDF download.'],
+      ['Sales › Month','Pick month and channel: cards, cumulative month with projection, year by month and tables by regional, model and store.'],
+      ['Sales › By model','Target by model, each model in the month, launches arriving at stores, cluster stores without the model, stock and sales, month by month, trend, share and color.'],
+      ['Sales › Productivity','Units per active store by week, regional and model, drivers, store distribution, promoter and ambassador effect, weekday sales and rankings.'],
+      ['Stores › By store','One row per store: sales, stock, transit, DoS and status. Model selector, Store column filter (ambassador, promoter, core). Click a store for model detail.'],
+      ['Stores › Stores by week','Weekly sell-out (total, regional, model), last-week highlights, risers, fallers, no-sale stores, 10+ ranking and daily sell-out.'],
+      ['Stores › Core stores','Core store performance: weekly sell-out, by regional, core × rest, team, stock-out, alerts and model mix.'],
+      ['Stores › Promoters','Jovi promoter effect on sales by type, Jovi × competitors, Jovi × OPPO promoter, by regional, rankings and stores to watch.'],
+      ['Stores › Ambassadors','Stores with a Claro ambassador: productivity with × without, weekly, by model and regional, with period selector.'],
+      ['Regionals › Regionals','Regional view (stock, sales, DoS and replenishment by model, with an All option) and scoreboard, stock × sales and promoters by regional.'],
+      ['Regionals › Regional × Target','Regional × model: stock, transit, sell-out of chosen weeks, result vs. target, promoters and text summary.'],
+      ['Lost sales','Stores at zero today, weekly stock-out trend and lost sales = days at zero × usual model sales in the store.'],
+      ['Stock › By model','Store by store for one model: stock, transit, history, DoS and serving CDL.'],
+      ['Stock › Idle and off-cluster','Stock with no sales for 7+/15+/30+/60+ days, Excel report for regionals, return plan and store-to-store transfers; off-cluster units and cluster review.'],
+      ['Stock › DC / CDL','Stock only: each DC by channel, detail by CDL and Claro regional. DC Excel.'],
+      ['Stock › Accessories','Only tab with Buds: trend, target, sales by regional and store, shipment suggestion and attach loss.'],
+      ['Replenishment › Shipment suggestion','How much to send to each store, what to buy, delivery + DC × need, DC distribution, standard Excel and the "I have X units, which DC?" simulator.'],
+      ['Replenishment › Deliveries and schedules','Dispatch base (sell-in = delivered): KPIs, 15-day calendar, month by month, by regional with lead time, filters and Excel.'],
+      ['Channels › Authorized Dealer','Sell-through (Claro sales to dealers) and sell-out × competitors (partner activations by brand, share, POS, productivity).'],
+      ['Channels › E-commerce','E-commerce sales, ECOMMERCE CLARO stock, DoS and share of sell-out.'],
+      ['Channels › SMB','B2B channel and CORPORATIVO PME warehouse: sales by model and regional, stock and sales list.'],
+      ['Competition › Jovi × Competitors','Claro share base: brand share by period, Jovi × OPPO, by regional, promoter effect, store by store.'],
+      ['Competition › Media opportunity','Where to invest in in-store media: brand share by regional and store, Jovi potential and store map.'],
+      ['ⓘ Legend','This tab: rules for the whole dashboard, guide to each tab and how each number is calculated. Updated whenever a tab changes.'],
     ] : [
-      ['Visão Geral','Resultado do mês com <b>todos os canais</b> (lojas próprias + Agente Autorizado + e-commerce). Botão FOTA (ativações) ou Sell-out. Card de meta (quanto falta e quanto precisa por dia, por modelo e por regional), projeção, gráfico diário com a meta do dia e painéis por semana e dia da semana.'],
-      ['Reunião','Resumo da semana para a reunião: venda, estoque, DoS, disponibilidade e pontos de atenção por modelo e regional.'],
-      ['Vendas › Lojas / Detalhe Lojas','Uma linha por loja: venda no mês, crescimento, estoque, DoS e prioridade. Detalhe Lojas no formato do time de campo (sell-out por semana e status STOCK-OUT / OK / WARNING / OVERSTOCK).'],
-      ['Vendas › Mensal, Comparativo de Meses, Produtividade, Lojas em Alta','Mês contra mês dia a dia, comparação de dois meses por regional/modelo/loja, unidades por loja ativa e ranking das lojas que mais vendem.'],
-      ['Vendas › Acessórios','Única aba que conta o Buds: meta (5% da meta de aparelhos ou digitada), venda por regional e loja, sugestão de envio, perda de anexação e lojas com estoque que não estão oferecendo.'],
-      ['Falta de Produto','Ruptura (modelos do cluster zerados), evolução dia a dia e venda perdida = dias zerado × venda normal do modelo na loja.'],
-      ['Estoque › Por Modelo / Por Loja','Loja a loja de um modelo: estoque, trânsito, histórico, DoS e o CDL que atende a loja. Coluna Y/N do cluster quando um modelo está filtrado.'],
-      ['Estoque › CD / CDL','Só estoque (sem venda): cada CD aberto por canal (estoque principal, Agente Autorizado, e-commerce, PME). Botão de Excel do CD por canal.'],
-      ['Estoque › Parado nas Lojas','Estoque sem venda há 30+ e 60+ dias, resumo em Excel, plano de reversa (primeiro a loja mais perto, depois o mesmo CDL) e mapa de transferência loja → loja.'],
-      ['Estoque › Fora do Cluster','Peças de modelo fora do cluster da loja, o quanto isso representa, ação por peça (remanejar, reversa para o CD ou barrar envio) e lista para revisar o cluster.'],
-      ['Estoque › Sugestão de Envio','Quanto mandar para cada loja (crescimento opcional), Excel padrão com fórmulas, distribuição por CD, "falta comprar" e o simulador "tenho X peças, para qual CD envio?".'],
-      ['Regionais › Relatório do mês','Relatório para enviar: escolha regional, período (Dia, Semana ou Mês), data e base (FOTA ou Sell-out). Mostra resultado vs. meta, tabelas, loja a loja com venda por dia e estoque, e baixa em PDF.'],
-      ['Regionais › Comparativo Regionais','Placar das regionais (venda, projeção, semanas, venda/loja/dia, lojas vendendo, ruptura, estoque, DoS, CD), tabela Estoque × sell-out (% do estoque contra % da venda) e Promotores por regional (full time, part time e sem promotor).'],
-      ['Regionais › Regional × Meta','Regional × modelo: estoque, sell-out das semanas escolhidas, resultado vs. meta, promotores e resumo da semana.'],
-      ['Canais › Sell-through AA','Venda da Claro para os agentes autorizados: volume mês a mês, por agente, modelo e regional, agentes mês a mês e mix de modelos. A base chega em lotes — o aviso "dados até" mostra até quando.'],
-      ['Canais › AA Sell-out × Concorrentes','Ativações dos parceiros por marca, share, PDVs com venda, produtividade e onde a OPPO vende e a Jovi não.'],
+      ['Visão Geral','Resultado do mês com <b>todos os canais</b> (lojas próprias + Agente Autorizado + e-commerce + PME). Botão FOTA (ativações) ou Sell-out. Gráfico dia a dia, destaques de hoje, visão por modelo, vendas por regional (mês vigente × mês anterior fechado), crescimento por semana, top 10 lojas e DoS por modelo. O botão <b>Ver mais análises</b> abre: DoS por loja, produtividade semanal, venda por dia da semana, comparar duas semanas, top 10 alta/queda, ruptura por regional, grade de lojas e mix de promotor.'],
+      ['Topo do painel (cards)','Sell-out do mês (todos os canais), venda e projeção das lojas próprias, FOTA do mês, meta de sell-out, estoque em loja (+CD), em trânsito e DoS. Estoque e trânsito só de aparelhos, nas 249 lojas abertas.'],
+      ['Reunião › Reunião Jovi','Pauta da reunião: mês até ontem, regionais × meta (com o <b>ritmo por dia hoje → p/ bater</b>), produto (meta, estoque, trânsito, CD e DoS, com linha Total e "Outros modelos"), 2026 mês a mês (marque os meses para somar), lojas ativas e produtividade, sell-out × FOTA, embaixadores e equipe em loja.'],
+      ['Reunião › Reunião Claro','Visão para a Claro com todos os canais: resumo executivo, sell-out semanal, demanda × supply por modelo, por regional, lojas prioritárias para reposição, excesso para remanejar e S&OP (demanda × estoque, plano mensal e detalhe semanal).'],
+      ['Reunião › Resultado do mês','Relatório para enviar: escolha regional, período (Dia, Semana ou Mês), data e base (FOTA ou Sell-out). Mostra resultado vs. meta, tabelas, loja a loja com venda por dia e estoque, e baixa em PDF.'],
+      ['Vendas › Mês','Escolha o mês e o canal (lojas próprias, e-commerce, AA ou todos): cards, acumulado do mês com projeção, ano mês a mês e tabelas por regional, modelo e loja. Respeita o filtro de regional.'],
+      ['Vendas › Por Modelo','Meta por modelo, cada modelo no mês, chegada dos lançamentos nas lojas, lojas do cluster sem o modelo, estoque e venda por modelo, modelos mês a mês, tendência, participação e venda por cor.'],
+      ['Vendas › Produtividade','Unidades por loja ativa: semana a semana, por regional, por modelo, o que faz a loja vender mais, distribuição das lojas, efeito de promotor e embaixador, venda por dia da semana e ranking (mais venda, maior alta e maior queda).'],
+      ['Lojas › Por Loja','Uma linha por loja: venda, estoque, trânsito, DoS e status. Escolha o modelo no seletor (ou todos) e filtre a coluna Loja por embaixador, promotor ou lojas core. Clique na loja para ver modelo a modelo o que está em estoque e em trânsito.'],
+      ['Lojas › Lojas por semana','Sell-out semana a semana (total, por regional e por modelo), destaques da última semana, lojas que mais subiram, caíram ou ficaram sem venda, ranking de lojas com 10+ peças e o sell-out diário loja a loja.'],
+      ['Lojas › Lojas Core','Performance das lojas core: sell-out semanal, por regional, core × resto da rede, equipe, ruptura, lojas core em alerta e mix de modelos.'],
+      ['Lojas › Promotores','Efeito do promotor Jovi na venda: produtividade por tipo (full time, part time, sem), Jovi × concorrentes, promotor Jovi × OPPO, por regional, part time que já vende como full time, ranking, promotores em atenção e lojas sem promotor que mais vendem.'],
+      ['Lojas › Embaixadores','Lojas com embaixador Claro (30 lojas): produtividade com × sem embaixador, semana a semana, por modelo e por regional, com seletor de período, e a lista das lojas.'],
+      ['Regionais › Regionais','<b>Visão regional</b>: estoque, venda, DoS e abastecimento por modelo (opção <b>Todos</b> soma os modelos em linha), com lojas zeradas. <b>Placar e estoque × venda</b>: placar das regionais, sell-out por regional, % do estoque × % da venda e promotores por regional.'],
+      ['Regionais › Regional × Meta','Regional × modelo: estoque, trânsito, sell-out das semanas escolhidas, resultado vs. meta, promotores (full time, part time, sem) e resumo da semana em texto.'],
+      ['Perda de Venda','<b>Lojas zeradas hoje</b>: lojas do cluster sem estoque por modelo, zerados com e sem trânsito, mapa regional × modelo. <b>Evolução semanal</b>: % de ruptura semana a semana por modelo e regional. <b>Venda perdida</b>: dias zerado × venda normal do modelo na loja, por dia, modelo e regional.'],
+      ['Estoque › Por Modelo','Loja a loja de um modelo: estoque, trânsito, histórico, DoS e o CDL que atende a loja. Coluna Y/N do cluster quando um modelo está filtrado.'],
+      ['Estoque › Parado e fora do cluster','<b>Parado nas lojas</b>: estoque sem venda há 7+, 15+, 30+ ou 60+ dias, relatório em Excel para as regionais (compara com uma lista anterior), plano de reversa e transferência loja → loja. <b>Fora do cluster</b>: peças de modelo fora do cluster da loja, ação por peça e lista para revisar o cluster.'],
+      ['Estoque › CD / CDL','Só estoque (sem venda): cada CD aberto por canal (estoque principal, Agente Autorizado, e-commerce, PME), detalhe por CDL e por regional Claro. Excel do CD.'],
+      ['Estoque › Acessórios','Única aba que conta o Buds: tendência do mês, meta (5% da meta de aparelhos ou digitada), venda por regional e loja, sugestão de envio, perda de anexação e mês a mês.'],
+      ['Abastecimento › Sugestão de Envio','Quanto mandar para cada loja (crescimento opcional), resumo do que precisa e do que falta comprar, entrega + CD × necessidade, distribuição do CD entre lojas, online e AA, Excel padrão com fórmulas e o simulador <b>"tenho X peças, para qual CD envio?"</b> (todos os modelos em linha, quantidade editável).'],
+      ['Abastecimento › Entregas e Agendas','Base do Dispatch (sell-in = o que foi entregue): KPIs, calendário de 15 dias, mês a mês, por regional com lead time, filtros (status, regional, modelo, mês, destino, transportadora, busca) e Excel com lead time.'],
+      ['Canais › Agente Autorizado','<b>Sell-through</b>: venda da Claro para os agentes, mês a mês, por agente, modelo e regional (a base chega em lotes — o aviso "dados até" mostra até quando). <b>Sell-out × concorrentes</b>: ativações dos parceiros por marca, share, PDVs, produtividade e onde a OPPO vende e a Jovi não.'],
       ['Canais › E-commerce','Venda do e-commerce (regional e UF do destino), estoque do depósito ECOMMERCE CLARO, DoS e peso no sell-out.'],
-      ['Canais › PME','Canal B2B da base de sell-out (vendas para empresas) e o depósito CORPORATIVO PME: venda mês a mês, por modelo e regional, estoque por centro e a lista das vendas.'],
-      ['Concorrência › Jovi × Concorrentes','Base de share da Claro: sell-out por loja e marca, período a período, share Jovi × OPPO e concorrentes.'],
-      ['Concorrência › Oportunidade em mídia','Onde investir em mídia em loja: tabela por regional e por loja com o share de cada marca, potencial Jovi, mapa com todas as lojas (zoom, distância entre lojas e card com sugestões por loja). Filtros: Foco (Jovi geral ou lançamento de um modelo, ex.: Y600 Pro) e Público (onde mais vende Samsung, Apple, Motorola ou OPPO).'],
+      ['Canais › PME','Canal B2B da base de sell-out (vendas para empresas) e o depósito CORPORATIVO PME: venda no ano por modelo e regional, estoque e a lista das vendas.'],
+      ['Concorrência › Jovi × Concorrentes','Base de share da Claro: share das marcas por período, Jovi × OPPO no ano, por regional, efeito do promotor, loja a loja, ranking e média por loja.'],
+      ['Concorrência › Oportunidade em mídia','Onde investir em mídia em loja: share de cada marca por regional e loja, potencial Jovi, mapa com todas as lojas e card com sugestão por loja.'],
+      ['ⓘ Legenda','Esta aba: regras que valem para o painel todo, guia de cada aba e como cada número é calculado. É atualizada sempre que uma aba muda.'],
     ];
     host.innerHTML = `
       <div class="mt-rules"><b>${T('Regras que valem para o painel todo','Rules that apply to the whole dashboard')}</b>
@@ -8164,7 +8247,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <li><b>Launch (Y600 PRO):</b> it shows in the model bar at the top from day one, with the number of cluster stores in the STORES file. It only enters stock-out and availability once the first unit reaches a store (stock or in transit) — before that, no store counts as out of stock for it.</li>
           <li><b>Month sales on screen:</b> tables and cards show the current month's sales (day 1 through yesterday). The 30-day window is used only where it is the base of a calculation (DoS, coverage and shipment suggestion) and is labelled "DoS base".</li>
           <li><b>E-commerce:</b> the ZECO and AGENTE VIRTUAL warehouses are Claro's online store. They are not store stock and are excluded from the shipment suggestion, which only uses each DC's MAIN STOCK warehouse.</li>
-          <li><b>Stock file check:</b> on every update the dashboard compares the new file with the previous one. When physical stock is identical, in-transit repeats or quantities come doubled, a ⚠ appears next to the stock date at the top and the previous file is kept.</li>` : `
+          <li><b>Stock file check:</b> on every update the new file is compared with the previous one (repeated rows, identical stock, repeated transit, doubled quantities). Warnings come with the update, not on the dashboard.</li>
+          <li><b>Open stores:</b> calculations use the <b>249 open stores</b>; closed stores and virtual stores are excluded.</li>
+          <li><b>Sell-in = delivered</b> (Dispatch base).</li>
+          <li><b>Green buttons</b> = download Excel.</li>` : `
           <li><b>Venda = sell-out das lojas próprias da Claro</b> (canal <i>Own Store</i> da base de vendas), <b>só aparelhos</b>, nas abas de loja. A <b>Visão Geral soma todos os canais</b> (lojas + Agente Autorizado + e-commerce). Acessórios (Buds) aparecem só na aba Acessórios.</li>
           <li><b>Regionais</b> são sempre as regionais Jovi (SP, SE, S, NE, N, MW). Nas bases que vêm por regional Claro, o agrupamento é CO→MW, SUL→S, MG e RJ/ES→SE, SP1 e SP2→SP, NE e BA/SE→NE, NO→N.</li>
           <li><b>D-1:</b> estoque e venda vão sempre até ontem. O arquivo de estoque chega com a data de registro de hoje e representa a posição de ontem.</li>
@@ -8175,7 +8261,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <li><b>Venda do mês nas telas:</b> tabelas e cards mostram a venda do mês vigente (dia 1 até ontem).</li>
           <li><b>DoS padrão (igual em todo o painel):</b> (loja + trânsito) ÷ venda média por dia das <b>4 últimas semanas fechadas</b> (segunda a domingo ÷ 28). Com CD: (loja + trânsito + CD) ÷ a mesma venda. <b>Cores:</b> vermelho abaixo de 20 dias (vai faltar) · verde 20 a 60 · amarelo 60 a 90 · vermelho acima de 90 (excesso). A Sugestão de Envio e a Reversa continuam calculando a necessidade com a venda de 30 dias.</li>
           <li><b>E-commerce:</b> os depósitos ZECO e AGENTE VIRTUAL são a loja online da Claro. Não contam como estoque de loja e ficam fora da sugestão de envio, que usa só o depósito ESTOQUE PRINCIPAL de cada CD.</li>
-          <li><b>Checagem do arquivo de estoque:</b> a cada atualização o painel compara o arquivo novo com o anterior. Se o físico vier igual, o trânsito repetido ou as quantidades dobradas, aparece um ⚠ ao lado da data do estoque no topo e o arquivo anterior é mantido.</li>`}
+          <li><b>Checagem do arquivo de estoque:</b> a cada atualização o arquivo novo é comparado com o anterior (linhas repetidas, físico igual, trânsito repetido, quantidades dobradas). O aviso vem junto com a atualização, não aparece no painel.</li>
+          <li><b>Lojas abertas:</b> as contas usam as <b>249 lojas abertas</b>. Loja marcada FECHADA na base de LOJAS (e a Internacional Guarulhos 1, fechada desde 23/11) fica fora. Lojas virtuais (AA, e-commerce) não contam como loja.</li>
+          <li><b>Lojas unificadas:</b> 2197 LJ NORTE SHOP (Norte Shopping 2, loja nova) aparece com nomes diferentes nas bases e é sempre uma loja só. LS MG DO VALE IPATINGA entra em LR ATD MG IPATINGA (3151).</li>
+          <li><b>Equipe em loja:</b> embaixador, promotor Jovi (full time / part time) e lojas core vêm da base de LOJAS.</li>
+          <li><b>Sell-in = o que foi entregue</b> (base Dispatch). Trânsito do Dispatch é o que já saiu e ainda não chegou.</li>
+          <li><b>Ritmo por dia hoje → p/ bater:</b> venda média por dia até ontem → quanto precisa vender por dia nos dias que faltam para bater a meta.</li>
+          <li><b>Botões verdes</b> = baixar Excel.</li>`}
         </ul>
       </div>
 
