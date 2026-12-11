@@ -3488,7 +3488,7 @@
           <button type="button" class="btn-toggle" id="clu-exp-list" title="Uma linha por loja de cada modelo do cluster">⬇ Lista de lojas</button>
           <button type="button" class="btn-toggle" id="clu-exp-mat" title="Uma linha por loja, uma coluna por modelo (Sim/Não)">⬇ Matriz loja × modelo</button>
           <button type="button" class="btn-toggle" id="clu-csv">⬇ Resumo sem estoque</button></div></div>
-      <div class="kpi-strip" id="clu-kpis" style="grid-template-columns:repeat(5,1fr); margin:6px 0 14px;"></div>
+      <div class="kpi-strip" id="clu-kpis" style="grid-template-columns:repeat(4,1fr); margin:6px 0 14px;"></div>
       <div class="clu-grid" id="clu-mat"></div>
       <div class="sop-leg"><span>Sem estoque = estoque da loja zerado (unidades em trânsito não contam). Clique num modelo para ver quais lojas estão sem estoque.</span></div>
     </div>
@@ -9729,8 +9729,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     scope.forEach(s=>{ (s.allowed_products||[]).forEach(p=>{ if(!actSet.has(p)) return; pairs++; const st = stat(s,p); if(st.zero){ zp++; if(st.v30>0) zSold++; if(st.trans>0) zTr++; (lojaZ[s.code]=lojaZ[s.code]||{s,mods:[],v:0}).mods.push(p); lojaZ[s.code].v += st.v30; } }); });
     const lojasZ = Object.values(lojaZ), nAct = scope.filter(s=>(s.allowed_products||[]).some(p=>actSet.has(p))).length;
     const kp = (l,v,s,hl)=>`<div class="kpi-card"${hl?' style="background:#FDF1EF;"':''}><div class="kpi-label">${l}</div><div class="kpi-value"${hl?' style="color:#DA291C;"':''}>${v}</div><div class="kpi-note" style="font-size:11px;">${s}</div></div>`;
-    document.getElementById('clu-kpis').innerHTML = kp('Modelos zerados nas lojas', fmtInt(zp), `de ${fmtInt(pairs)} (${pc(pct(zp,pairs))}) · só modelos em linha`, true)
-      + kp('Lojas com algum modelo zerado', fmtInt(lojasZ.length), `de ${fmtInt(nAct)} lojas (${pc(pct(lojasZ.length,nAct))})`)
+    document.getElementById('clu-kpis').innerHTML = kp('Lojas com algum modelo zerado', fmtInt(lojasZ.length), `de ${fmtInt(nAct)} lojas (${pc(pct(lojasZ.length,nAct))})`)
       + kp('Zerados em lojas que vendem', fmtInt(zSold), 'modelos zerados com venda nos últimos 30 dias: prioridade de reposição')
       + kp('Zerados com trânsito', fmtInt(zTr), 'já têm unidades a caminho da loja')
       + kp('Zerados sem trânsito', fmtInt(zp-zTr), 'nada a caminho: precisam de envio');
