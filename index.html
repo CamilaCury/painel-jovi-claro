@@ -2006,7 +2006,7 @@
   .ms-note{font-size:11.5px; color:#6B7280;}
   .ms-two{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:28px; margin-top:16px; align-items:start;} @media (max-width:1100px){ .ms-two{grid-template-columns:1fr;} }
   .ms-h{font-size:13px; font-weight:800; color:#1F2937;} .ms-lg{display:flex; gap:12px; font-size:11.5px; color:#6B7280; margin:4px 0 2px; flex-wrap:wrap;} .ms-lg i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px;}
-  .ms-svg{width:100%; height:auto; display:block;}
+  .ms-svg{width:100%; height:auto; max-height:250px; display:block;}
   .ms-ev{display:flex; gap:5px; align-items:flex-end; margin-top:6px;} .ms-evc{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:4px 2px; border-radius:8px; border:2px solid transparent;} .ms-evc:hover{background:#FFF7F6;}
   .ms-evc.on{border-color:#C8102E; background:#FFF7F6;} .ms-evc.cp{border-color:#D1D5DB;} .ms-evb{height:130px; width:100%; display:flex; align-items:flex-end; justify-content:center; gap:2px;} .ms-evb i{display:block; width:42%; max-width:14px; border-radius:3px 3px 0 0;} .ms-evb i.s{background:#C8102E;} .ms-evb i.f{background:#1F2937;}
   .ms-evc b{font-size:11px; color:#1F2937;} .ms-evc span{font-size:10.5px; color:#6B7280; text-transform:uppercase; font-weight:700;}
@@ -2363,7 +2363,7 @@
 
     <div class="grid-3" style="margin-top:14px;">
       <div class="panel">
-        <div class="panel-head"><div class="panel-title">Vendas por Regional</div><div class="panel-note">Mês vigente vs. mês anterior</div></div>
+        <div class="panel-head"><div class="panel-title">Vendas por Regional</div><div class="panel-note">Lojas próprias · mês vigente vs. mês anterior fechado</div></div>
         <div class="chart-box" style="height:230px;"><canvas id="chart-regional"></canvas></div>
       </div>
       <div class="panel">
@@ -7880,11 +7880,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     chartRegional = new Chart(document.getElementById('chart-regional'), {
       type:'bar',
       data:{ labels:regEntries, datasets:[
-        { label:DATA.meta.prev_month_label, data:regEntries.map(r=>regionalPrev[r]), backgroundColor:GRAY, borderRadius:5, maxBarThickness:26 },
-        { label:DATA.meta.month_label, data:regEntries.map(r=>regionalCur[r]), backgroundColor:BLUE, borderRadius:5, maxBarThickness:26 },
+        { label:DATA.meta.prev_month_label+' (fechado)', data:regEntries.map(r=>regionalPrev[r]), backgroundColor:'#C9C5C4', borderRadius:4, barPercentage:1, categoryPercentage:0.62, maxBarThickness:46 },
+        { label:DATA.meta.month_label+' (até '+DATA.meta.reference_date.slice(8,10)+'/'+DATA.meta.reference_date.slice(5,7)+')', data:regEntries.map(r=>regionalCur[r]), backgroundColor:BLUE, borderRadius:4, barPercentage:1, categoryPercentage:0.62, maxBarThickness:46 },
       ]},
-      options:{ plugins:{legend:{position:'bottom', labels:{boxWidth:9, padding:8, font:{size:10.5}}}},
-        scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}}, x:{grid:{display:false}} } }
+      options:{ layout:{padding:{top:18}}, plugins:{legend:{position:'bottom', labels:{boxWidth:9, padding:8, font:{size:10.5}}}},
+        scales:{ y:{beginAtZero:true, grid:{color:'#F0F0F1'}, grace:'8%'}, x:{grid:{display:false}} } },
+      plugins:[{ id:'regVals', afterDatasetsDraw(ch){ const c = ch.ctx; c.save(); c.textAlign = 'center'; c.textBaseline = 'bottom';
+        ch.data.datasets.forEach((ds,di)=>{ const m = ch.getDatasetMeta(di); if(m.hidden) return; c.font = di ? "700 12px 'IBM Plex Sans', sans-serif" : "600 11px 'IBM Plex Sans', sans-serif"; c.fillStyle = di ? '#C8102E' : '#6B7280';
+          m.data.forEach((el,i)=>{ const v = ds.data[i]; if(v==null) return; c.fillText(fmtInt(v), el.x, el.y-3); }); }); c.restore(); } }]
     });
 
     function drawGrowthChart(subset){
@@ -11811,7 +11814,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       + K('Lojas ativas', fmtInt(nAt), `de ${fmtInt(stores.length)} lojas próprias · ${c?`${nAtC} em ${mL(c)}`:''}`)
       + K('Produtividade', f1(nAt?ownQ/nAt:0), `un. por loja ativa · ${c?`${f1(nAtC?ownQC/nAtC:0)} em ${mL(c)}`:''}`) }</div>`;
     // acumulado dia a dia (SVG)
-    { const W = 760, H = 270, pl = 46, pr = 92, pt = 14, pb = 26;
+    { const W = 900, H = 240, pl = 46, pr = 110, pt = 22, pb = 24;
       const accA = [], accC = [], dayA = []; let s1 = 0, s2 = 0;
       for(let d=1; d<=dim; d++){ const ia = m+'-'+pad(d); if(d<=nD){ const q = sum(ALL,ia,ia); dayA.push(q); s1 += q; accA.push(s1); }
         if(c && d<=dimOf(c)){ const ib = c+'-'+pad(d); s2 += sum(ALL,ib,ib); accC.push(s2); } }
