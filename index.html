@@ -8233,7 +8233,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque › CD / CDL','Só estoque (sem venda): cada CD aberto por canal (estoque principal, Agente Autorizado, e-commerce, PME), detalhe por CDL e por regional Claro. Excel do CD.'],
       ['Estoque › Acessórios','Única aba que conta o Buds: tendência do mês, meta (5% da meta de aparelhos ou digitada), venda por regional e loja, sugestão de envio, perda de anexação e mês a mês.'],
       ['Abastecimento › Sugestão de Envio','Quanto mandar para cada loja (crescimento opcional), resumo do que precisa e do que falta comprar, entrega + CD × necessidade, distribuição do CD entre lojas, online e AA, Excel padrão com fórmulas e o simulador <b>"tenho X peças, para qual CD envio?"</b> (todos os modelos em linha, quantidade editável).'],
-      ['Abastecimento › Entregas e Agendas','Base do Dispatch (sell-in = o que foi entregue): KPIs, calendário de 15 dias, mês a mês, por regional com lead time, filtros (status, regional, modelo, mês, destino, transportadora, busca) e Excel com lead time.'],
+      ['Abastecimento › Entregas e Agendas','Base do Dispatch (sell-in = o que foi entregue). Abre sempre no <b>mês vigente</b>: pedidos, entregue e em trânsito do mês, agenda de hoje, próximos 7 dias, agenda vencida e lead time. Depois: calendário de 15 dias, mês a mês, por regional com lead time, filtros (status, regional, modelo, mês, destino, transportadora, busca) e Excel com lead time.'],
       ['Canais › Agente Autorizado','<b>Sell-through</b>: venda da Claro para os agentes, mês a mês, por agente, modelo e regional (a base chega em lotes — o aviso "dados até" mostra até quando). <b>Sell-out × concorrentes</b>: ativações dos parceiros por marca, share, PDVs, produtividade e onde a OPPO vende e a Jovi não.'],
       ['Canais › E-commerce','Venda do e-commerce (regional e UF do destino), estoque do depósito ECOMMERCE CLARO, DoS e peso no sell-out.'],
       ['Canais › PME','Canal B2B da base de sell-out (vendas para empresas) e o depósito CORPORATIVO PME: venda no ano por modelo e regional, estoque e a lista das vendas.'],
@@ -12049,19 +12049,24 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const isDev = o=>o.mod!=='BUDS';
     const sumQ = a=>a.reduce((t,o)=>t+o.q,0);
     const TR = L.filter(o=>o.st!=='E'), EN = L.filter(o=>o.st==='E');
+    const CURM = HOJE.slice(0,7); if(!agSt._init){ agSt._init = true; if(!agSt.mes && !agSt.dia) agSt.mes = CURM; }
+    const PER = agSt.mes || (agSt._all ? '' : CURM), MNp = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], perLab = PER ? `${MNp[+PER.slice(5,7)-1]}/${PER.slice(2,4)}` : HOJE.slice(0,4);
+    const inPer = d=> !!d && (PER ? d.slice(0,7)===PER : d.slice(0,4)===HOJE.slice(0,4));
+    const ENp = EN.filter(o=>inPer(o.ent)), TRp = TR.filter(o=>inPer(o.ag)), PDp = ENp.concat(TRp);
     const yr = HOJE.slice(0,4), ENy = EN.filter(o=>o.ent.slice(0,4)===yr);
     const prox = TR.filter(o=>o.ag>=HOJE && o.ag<=addD(HOJE,7)), venc = TR.filter(o=>o.st==='V'), hoje = TR.filter(o=>o.st==='H');
-    const reag = ENy.filter(o=>o.re).length, lts = ENy.filter(o=>o.col && o.ent).map(o=>(new Date(o.ent)-new Date(o.col))/864e5), lt = lts.length ? lts.reduce((a,b)=>a+b,0)/lts.length : null;
+    const reag = ENp.filter(o=>o.re).length, lts = ENp.filter(o=>o.col && o.ent).map(o=>(new Date(o.ent)-new Date(o.col))/864e5), lt = lts.length ? lts.reduce((a,b)=>a+b,0)/lts.length : null;
     const nNF = a=>new Set(a.map(o=>o.nf)).size;
     document.getElementById('ag-note').innerHTML = `Uma linha por NF, do <b>Dispatch Tracking</b> (${SD.arquivo||'—'}). Só pedidos da Claro, categoria venda. <b>Agenda</b> = data agendada para entrega no CD da Claro · <b>1ª agenda</b> = a primeira marcada (se mudou, aparece <span class="ag-re">reagendada</span>). Hoje = ${ddy(HOJE)}${fileRef && fileRef<HOJE ? ` — o arquivo é de ${ddm(fileRef)}, então entregas depois disso ainda aparecem em trânsito até o próximo Dispatch` : ''}.`;
     const K = (lab,v,sub,cls)=>`<div class="rq-k${cls?' '+cls:''}"><span>${lab}</span><b>${v}</b><small>${sub}</small></div>`;
     document.getElementById('ag-k').innerHTML = `<div class="rq-kpis">${
-      K(`Entregue em ${yr}`, fmtInt(sumQ(ENy.filter(isDev))), `aparelhos · ${nNF(ENy)} NFs${sumQ(ENy.filter(o=>!isDev(o)))?` · +${fmtInt(sumQ(ENy.filter(o=>!isDev(o))))} Buds`:''}`,'main')
-      + K('Em trânsito', fmtInt(sumQ(TR.filter(isDev))), `aparelhos · ${nNF(TR)} NFs`)
+      K(`Pedidos · ${perLab}`, fmtInt(sumQ(PDp.filter(isDev))), `aparelhos · ${new Set(PDp.map(o=>o.po).filter(Boolean)).size} POs · ${nNF(PDp)} NFs`,'main')
+      + K(`Entregue · ${perLab}`, fmtInt(sumQ(ENp.filter(isDev))), `aparelhos · ${nNF(ENp)} NFs${sumQ(ENp.filter(o=>!isDev(o)))?` · +${fmtInt(sumQ(ENp.filter(o=>!isDev(o))))} Buds`:''}`)
+      + K(`Em trânsito · ${perLab}`, fmtInt(sumQ(TRp.filter(isDev))), `aparelhos · ${nNF(TRp)} NFs${sumQ(TR.filter(isDev))!==sumQ(TRp.filter(isDev))?` · total ${fmtInt(sumQ(TR.filter(isDev)))}`:''}`)
       + K(`Agenda hoje · ${ddm(HOJE)}`, fmtInt(sumQ(hoje)), `${nNF(hoje)} NFs`)
       + K('Próximos 7 dias', fmtInt(sumQ(prox.filter(o=>o.ag>HOJE))), `${nNF(prox.filter(o=>o.ag>HOJE))} NFs agendadas`)
       + K('Agenda vencida', `<span style="color:${venc.length?'#C0231A':'#0B7A3B'}">${fmtInt(sumQ(venc))}</span>`, venc.length ? `${nNF(venc)} NFs com agenda passada e sem entrega` : 'nenhuma NF atrasada')
-      + K('Lead time · coleta → entrega', lt==null?'—':`${(Math.round(lt*10)/10).toLocaleString('pt-BR')} dias`, `média ${yr} · ${reag} de ${ENy.length} NFs reagendadas`) }</div>`;
+      + K('Lead time · coleta → entrega', lt==null?'—':`${(Math.round(lt*10)/10).toLocaleString('pt-BR')} dias`, `média ${perLab} · ${reag} de ${ENp.length} NFs reagendadas`) }</div>`;
     // calendário: 7 dias para trás + 7 para frente
     const days = Array.from({length:15},(_,i)=>addD(HOJE,i-7));
     const byDay = d=>({e: sumQ(EN.filter(o=>o.ent===d)), t: sumQ(TR.filter(o=>o.ag===d)), nf: nNF(L.filter(o=>(o.st==='E'?o.ent:o.ag)===d))});
@@ -12090,13 +12095,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <td class="sep">${r.lt==null?'—':f1a(r.lt)+' d'}</td><td>${r.ne?`${r.re} <span class="rq-m">de ${r.ne}</span>`:'—'}</td></tr>`).join('')}
           <tr class="rm-tot"><td class="l"><b>Total ${yr}</b></td><td></td><td><b>${fmtInt(TOT.e)}</b>${TOT.b?`<small class="rq-s" style="display:block;">+${fmtInt(TOT.b)} Buds</small>`:''}</td><td><b>${fmtInt(TOT.t)}</b></td><td><b>${TOT.nf}</b></td><td><b>${new Set(L.map(o=>o.po)).size}</b></td>
           ${MODS2.map((m,i)=>`<td class="${i===0?'sep':''}"><b>${fmtInt(MM.reduce((a,r)=>a+(r.byM[m]||0),0))}</b></td>`).join('')}<td class="sep"><b>${lt==null?'—':f1a(lt)+' d'}</b></td><td><b>${TOT.re}</b> <span class="rq-m">de ${TOT.ne}</span></td></tr></tbody></table></div>`);
-      document.querySelectorAll('#ag-cal2 .ag-mt tr[data-m]').forEach(tr=>tr.onclick = ()=>{ agSt.mes = agSt.mes===tr.dataset.m ? '' : tr.dataset.m; if(agSt.mes){ agSt.dia = ''; agSt.st = ''; } agSt.n = 150; renderAgenda(); document.getElementById('ag-f').scrollIntoView({behavior:'smooth', block:'start'}); }); }
-    { const RG = ['SP','SE','S','NE','N','MW'].map(g=>{ const e = EN.filter(o=>o.rg===g && o.ent.slice(0,4)===yr), t = TR.filter(o=>o.rg===g), l2 = e.filter(o=>o.lt!=null).map(o=>o.lt);
+      document.querySelectorAll('#ag-cal2 .ag-mt tr[data-m]').forEach(tr=>tr.onclick = ()=>{ agSt.mes = agSt.mes===tr.dataset.m ? (tr.dataset.m===HOJE.slice(0,7) ? '' : HOJE.slice(0,7)) : tr.dataset.m; agSt._all = !agSt.mes; if(agSt.mes){ agSt.dia = ''; agSt.st = ''; } agSt.n = 150; renderAgenda(); document.getElementById('ag-f').scrollIntoView({behavior:'smooth', block:'start'}); }); }
+    { const RG = ['SP','SE','S','NE','N','MW'].map(g=>{ const e = ENp.filter(o=>o.rg===g), t = TRp.filter(o=>o.rg===g), l2 = e.filter(o=>o.lt!=null).map(o=>o.lt);
         const byM = {}; e.concat(t).filter(isDev).forEach(o=>byM[o.mod]=(byM[o.mod]||0)+o.q);
         return {g, e:sumQ(e.filter(isDev)), b:sumQ(e.filter(o=>!isDev(o))), t:sumQ(t.filter(isDev)), nf:nNF(e.concat(t)), dst:new Set(e.concat(t).map(o=>o.dst)).size, lt:l2.length?l2.reduce((a,b)=>a+b,0)/l2.length:null, mn:l2.length?Math.min(...l2):null, mx:l2.length?Math.max(...l2):null, re:e.filter(o=>o.re).length, ne:e.length, byM}; }).filter(r=>r.e||r.t);
       const mxR = Math.max(1,...RG.map(r=>r.e+r.t)), MODS3 = ['Y21','V70','Y600 PRO','X300 FE','X300 ULTRA','V50 LITE','Y29S'].filter(m=>RG.some(r=>r.byM[m]));
       const f1b = v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('pt-BR'), ltc = v=> v==null ? '' : v<=4 ? 'g' : v<=6 ? 'a' : 'r';
-      document.getElementById('ag-cal2').insertAdjacentHTML('beforeend', `<div class="ag-ch" style="margin-top:16px;"><b>${yr} por regional Jovi</b><span>lead time = dias da coleta até a entrega no CD da Claro · clique numa regional para ver as NFs</span></div>
+      document.getElementById('ag-cal2').insertAdjacentHTML('beforeend', `<div class="ag-ch" style="margin-top:16px;"><b>${perLab} por regional Jovi</b><span>lead time = dias da coleta até a entrega no CD da Claro · clique numa regional para ver as NFs</span></div>
         <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-mt ag-rt"><thead><tr><th class="l">Regional</th><th class="l" style="min-width:140px;"></th><th>Entregue</th><th>Em trânsito</th><th>NFs</th><th>CDs Claro</th>${MODS3.map((m,i)=>`<th class="${i===0?'sep':''}">${m.replace('X300 ULTRA','X300 Ultra').replace('V50 LITE','V50 Lite').replace('Y29S','Y29s')}</th>`).join('')}<th class="sep">Lead time<small>média</small></th><th>Mín – máx</th><th>Reagendadas</th></tr></thead>
         <tbody>${RG.sort((a,b)=>(b.e+b.t)-(a.e+a.t)).map(r=>`<tr data-g="${r.g}" class="${agSt.reg===r.g?'on':''}"><td class="l"><b>${r.g}</b></td><td class="l"><div class="ag-mb"><i class="e" style="width:${r.e/mxR*100}%"></i><i class="t" style="width:${r.t/mxR*100}%"></i></div></td>
           <td><b>${fmtInt(r.e)}</b>${r.b?`<small class="rq-s" style="display:block;">+${fmtInt(r.b)} Buds</small>`:''}</td><td>${r.t?`<b style="color:#B4232C">${fmtInt(r.t)}</b>`:'<span class="rq-m">—</span>'}</td><td>${r.nf}</td><td>${r.dst}</td>
@@ -12114,16 +12119,16 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <select id="ag-ds" class="aa-sel"><option value="">Todos os destinos</option>${[...new Set(L.map(o=>o.dst))].sort().map(d=>`<option ${agSt.dst===d?'selected':''}>${d}</option>`).join('')}</select>
       <select id="ag-tp" class="aa-sel"><option value="">Todas as transportadoras</option>${[...new Set(L.map(o=>o.tr.toUpperCase()))].filter(Boolean).sort().map(d=>`<option ${agSt.trp===d?'selected':''}>${d}</option>`).join('')}</select>
       <input id="ag-q" class="aa-sel" placeholder="Buscar PO, NF, BPM ou destino" value="${agSt.q.replace(/"/g,'&quot;')}" style="min-width:230px;">
-      ${agSt.dia?`<span class="ag-chip">${agSt.dia==='V'?'Agenda vencida':'Dia '+ddm(agSt.dia)} <button type="button" id="ag-cl">✕</button></span>`:''}${(agSt.mes||agSt.reg||agSt.mod||agSt.dst||agSt.trp||agSt.q)?`<button type="button" class="aa-sel" id="ag-lp" style="cursor:pointer;">Limpar filtros</button>`:''}`;
-    const lp = document.getElementById('ag-lp'); if(lp) lp.onclick = ()=>{ Object.assign(agSt,{st:'', reg:'', mod:'', q:'', dia:'', mes:'', dst:'', trp:'', n:150}); renderAgenda(); };
+      ${agSt.dia?`<span class="ag-chip">${agSt.dia==='V'?'Agenda vencida':'Dia '+ddm(agSt.dia)} <button type="button" id="ag-cl">✕</button></span>`:''}${((agSt.mes && agSt.mes!==HOJE.slice(0,7))||agSt._all||agSt.reg||agSt.mod||agSt.dst||agSt.trp||agSt.q)?`<button type="button" class="aa-sel" id="ag-lp" style="cursor:pointer;">Limpar filtros</button>`:''}`;
+    const lp = document.getElementById('ag-lp'); if(lp) lp.onclick = ()=>{ Object.assign(agSt,{st:'', reg:'', mod:'', q:'', dia:'', mes:HOJE.slice(0,7), dst:'', trp:'', n:150, _all:false}); renderAgenda(); };
     document.querySelectorAll('#ag-f [data-s]').forEach(b=>b.onclick = ()=>{ agSt.st = b.dataset.s; agSt.dia = ''; agSt.n = 150; renderAgenda(); });
-    document.getElementById('ag-ms').onchange = e=>{ agSt.mes = e.target.value; if(agSt.mes) agSt.dia = ''; agSt.n = 150; renderAgenda(); };
+    document.getElementById('ag-ms').onchange = e=>{ agSt.mes = e.target.value; agSt._all = !agSt.mes; if(agSt.mes) agSt.dia = ''; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-ds').onchange = e=>{ agSt.dst = e.target.value; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-tp').onchange = e=>{ agSt.trp = e.target.value; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-rg').onchange = e=>{ agSt.reg = e.target.value; agSt.n = 150; renderAgenda(); };
     document.getElementById('ag-md').onchange = e=>{ agSt.mod = e.target.value; agSt.n = 150; renderAgenda(); };
     const qi = document.getElementById('ag-q'); qi.oninput = ()=>{ agSt.q = qi.value; agSt.n = 150; clearTimeout(qi.__t); qi.__t = setTimeout(()=>{ renderAgenda(); const q2 = document.getElementById('ag-q'); q2.focus(); q2.setSelectionRange(q2.value.length,q2.value.length); }, 250); };
-    const cl = document.getElementById('ag-cl'); if(cl) cl.onclick = ()=>{ agSt.dia = ''; agSt.mes = ''; agSt.st = ''; renderAgenda(); };
+    const cl = document.getElementById('ag-cl'); if(cl) cl.onclick = ()=>{ agSt.dia = ''; agSt.mes = agSt._all ? '' : HOJE.slice(0,7); agSt.st = ''; renderAgenda(); };
     const qq = agSt.q.trim().toUpperCase();
     const stOk = o=> agSt.st==='' ? true : agSt.st==='T' ? o.st!=='E' : o.st===agSt.st;
     let F = L.filter(o=> agSt.mes ? ((o.st==='E'?o.ent:o.ag).slice(0,7)===agSt.mes && stOk(o)) : agSt.dia ? (agSt.dia==='V' ? o.st==='V' : (o.st==='E'?o.ent:o.ag)===agSt.dia) : (agSt.st==='' ? true : agSt.st==='T' ? o.st!=='E' : o.st===agSt.st))
