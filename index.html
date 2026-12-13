@@ -6,6 +6,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
+  .ag-totr td{background:#F3E8E6 !important; font-weight:700; color:#3B0A0A; border-bottom:2px solid #C8102E !important;}
+
   :root{color-scheme:light;}
 
   :root{
@@ -12139,7 +12141,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <td class="sep">${o.re?`<s class="rq-m">${ddm(o.ag1)}</s> `:''}<b>${ddm(o.ag)}</b>${o.re?'<span class="ag-re">reagendada</span>':''}</td><td>${o.ent?`<b>${ddm(o.ent)}</b>`:'<span class="rq-m">—</span>'}</td><td>${o.lt==null?'<span class="rq-m">—</span>':o.st==='E'?`<span class="ag-lt ${o.lt<=4?'g':o.lt<=6?'a':'r'}">${o.lt} d</span>`:`<span class="rq-s">há ${o.lt} d</span>`}</td><td><span class="ag-st ${STL[o.st][1]}">${STL[o.st][0]}</span></td></tr>`).join('');
     host.innerHTML = `<div class="ag-tot">Linhas filtradas <b>${fmtInt(F.length)}</b> · NFs <b>${fmtInt(nNF(F))}</b> · peças <b>${fmtInt(sumQ(F))}</b>${F.some(o=>!isDev(o))?` <span class="rq-m">(${fmtInt(sumQ(F.filter(isDev)))} aparelhos)</span>`:''}</div>
       <div class="table-scroll" style="max-height:none;"><table class="rq-tb ag-tb"><thead><tr><th class="l">PO</th><th>Coleta</th><th>Qtd</th><th>Modelo</th><th class="l">Descrição</th><th class="l">Destino (CD Claro)</th><th>Regional Jovi</th><th>BPM</th><th>NF</th><th>Transp.</th><th class="sep">Agenda</th><th>Entrega</th><th>Lead time<small>coleta → entrega</small></th><th>Status</th></tr></thead>
-      <tbody>${rowsH || '<tr><td colspan="14" class="rq-m" style="padding:18px;">Nenhuma NF nesse filtro.</td></tr>'}</tbody></table></div>
+      <tbody>${F.length ? (()=>{ const fe = F.filter(o=>o.st==='E'), ft = F.filter(o=>o.st!=='E'), mods = {}; F.filter(isDev).forEach(o=>mods[o.mod]=(mods[o.mod]||0)+o.q); const ml = Object.entries(mods).sort((x,y)=>y[1]-x[1]).map(([m,q])=>`${m} ${fmtInt(q)}`).join(' · ');
+        return `<tr class="ag-totr"><td class="l"><b>TOTAL</b></td><td></td><td><b>${fmtInt(sumQ(F))}</b></td><td colspan="2" class="l sm">${ml}${F.some(o=>!isDev(o))?` · Buds ${fmtInt(sumQ(F.filter(o=>!isDev(o))))}`:''}</td><td class="l">${new Set(F.map(o=>o.dst)).size} CDs</td><td>${new Set(F.map(o=>o.rg)).size} reg.</td><td></td><td><b>${fmtInt(nNF(F))}</b> NFs</td><td></td><td class="sep" colspan="2">entregue <b>${fmtInt(sumQ(fe))}</b> · em trânsito <b>${fmtInt(sumQ(ft))}</b></td><td></td><td></td></tr>`; })() : ''}${rowsH || '<tr><td colspan="14" class="rq-m" style="padding:18px;">Nenhuma NF nesse filtro.</td></tr>'}</tbody></table></div>
       ${F.length>agSt.n?`<div style="text-align:center; margin-top:10px;"><button type="button" class="aa-sel" id="ag-more" style="cursor:pointer;">Mostrar mais (${fmtInt(F.length-agSt.n)} restantes)</button></div>`:''}`;
     const mo = document.getElementById('ag-more'); if(mo) mo.onclick = ()=>{ agSt.n += 300; renderAgenda(); };
     const xb = document.getElementById('ag-xl');
