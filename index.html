@@ -7716,7 +7716,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
        <div class="table-scroll" style="max-height:none;"><table class="rq-tb tm-tb"><thead><tr class="rm-g"><th colspan="2"></th><th class="sep" style="background:#C8102E;">Embaixador</th><th colspan="3" class="sep" style="background:#8A1C12;">Promotores</th><th class="sep"></th><th colspan="3" class="sep" style="background:#8A1C12;">Venda por loja · mês</th></tr>
          <tr><th class="l">Regional</th><th>Lojas</th><th class="sep">Lojas</th><th class="sep">Full time</th><th>Part time</th><th>Total</th><th class="sep">Lojas com equipe</th><th class="sep">Com equipe</th><th>Sem equipe</th><th>Diferença</th></tr></thead>
        <tbody>${REGS.map(r=>ROW(r,LJ[r],team[r],r,'') + (inRow&&sel===r?xr:'')).join('')}
-       ${LJ['N/D'].n ? ROW('N/D',LJ['N/D'],team['N/D'],'Sem regional','') : ''}
+       ${LJ['N/D'].n ? ROW('N/D',LJ['N/D'],team['N/D'],'N/A','') : ''}
        ${ROW('T',LT,{e:TE.e,ft:TE.ft,pt:TE.pt},'Total','tm-tot')}</tbody></table></div>${!inRow?lsHtml:''}
        <div class="sf-fn">Lojas próprias abertas, pelo cadastro de lojas atual. <b>Lojas com equipe</b> = loja com embaixador ou promotor. <b>Venda por loja</b> = aparelhos vendidos no mês vigente ÷ lojas do grupo; <b>Diferença</b> = quantas vezes a loja com equipe vende a mais que a sem. Clique numa regional ou num card para ver as lojas.</div>`;
       document.getElementById('sf-tdet').innerHTML = '';
@@ -7740,7 +7740,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const chs = ['Lojas próprias','Agente autorizado','E-commerce','B2B / outros'].filter(c=>o.ch[c]);
       return `<div class="sf-dwrap">
         <div><div class="sf-h">${lab(k)} · por regional</div><table class="sf-d"><thead><tr><th>Regional</th><th>Sell-out</th><th>FOTA</th><th>FOTA ÷ SO</th><th>Promotores</th></tr></thead>
-          <tbody>${rgs.map(r=>`<tr><td>${r==='N/D'?'Sem regional':r}</td><td>${fmtInt(o.rgS[r]||0)}</td><td>${fmtInt(o.rgF[r]||0)}</td><td>${pill(o.rgF[r]||0,o.rgS[r]||0)}</td><td>${r==='N/D'?'—':fmtInt(team[r].ft+team[r].pt)}</td></tr>`).join('')}</tbody>
+          <tbody>${rgs.map(r=>`<tr><td>${r==='N/D'?'N/A':r}</td><td>${fmtInt(o.rgS[r]||0)}</td><td>${fmtInt(o.rgF[r]||0)}</td><td>${pill(o.rgF[r]||0,o.rgS[r]||0)}</td><td>${r==='N/D'?'—':fmtInt(team[r].ft+team[r].pt)}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td>Total</td><td>${fmtInt(o.so)}</td><td>${fmtInt(o.fo)}</td><td>${pct(o.fo,o.so)}</td><td>${fmtInt(TE.ft+TE.pt)}</td></tr></tfoot></table></div>
         <div><div class="sf-h">${lab(k)} · por modelo</div><table class="sf-d"><thead><tr><th>Modelo</th><th>Sell-out</th><th>FOTA</th><th>FOTA ÷ SO</th><th>Lojas do cluster</th><th>Lojas ativas</th><th>% ativas</th></tr></thead>
           <tbody>${Object.keys(Object.assign({},o.mS,o.mF,clu)).filter(m=>!/BUDS|TWS/i.test(m) && (!sfMod || m===sfMod) && ((o.mS[m]||0)+(o.mF[m]||0)>0 || clu[m])).sort((a,b)=>(o.mS[b]||0)-(o.mS[a]||0)||(o.mF[b]||0)-(o.mF[a]||0)).map(m=>{ const na=(act[k]&&act[k][m])?act[k][m].size:0; return `<tr><td>${m.replace('JOVI ','')}${PHASE_OUT_PRODUCTS.has(m)?' <small style="color:var(--ink-300)">PO</small>':''}</td><td>${fmtInt(o.mS[m]||0)}</td><td>${fmtInt(o.mF[m]||0)}</td><td>${pill(o.mF[m]||0,o.mS[m]||0)}</td><td>${clu[m]?fmtInt(clu[m]):'—'}</td><td><b>${fmtInt(na)}</b></td><td>${clu[m]?pct(na,clu[m]):'—'}</td></tr>`; }).join('')}</tbody>
@@ -16743,6 +16743,13 @@ button.xl-green:disabled{opacity:.6;}
   const mark=()=>{document.querySelectorAll('button:not(.xl-green)').forEach(b=>{if(/excel|csv/i.test(b.textContent||''))b.classList.add('xl-green');});};
   let q=0; const run=()=>{ if(q) return; q=requestAnimationFrame(()=>{q=0;mark();}); };
   const go=()=>{ mark(); new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true}); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();</script>
+<script>(function(){
+  // "sem regional" aparece como N/A na tela (os dados continuam com N/D por dentro)
+  const fix=root=>{ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.nodeValue.indexOf('N/D')>=0 && /(^|[^A-Za-z0-9])N\/D([^A-Za-z0-9]|$)/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/(^|[^A-Za-z0-9])N\/D(?=[^A-Za-z0-9]|$)/g,'$1N/A'); } };
+  let q=0; const run=()=>{ if(q) return; q=requestAnimationFrame(()=>{q=0;fix(document.body);}); };
+  const go=()=>{ fix(document.body); new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true}); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();</script>
 </body></html>
