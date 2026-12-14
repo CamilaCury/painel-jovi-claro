@@ -1845,7 +1845,8 @@
   .rv-act{border:1px solid #E5E7EB; border-radius:12px; padding:12px 16px; font-size:12.5px; line-height:1.55;} .rv-act ol{margin:0; padding-left:20px;} .rv-act li{margin:4px 0;}
   .rv-notes{margin-top:10px; border:1px dashed #F5C6C1; border-radius:10px; padding:10px 12px; min-height:54px; font-size:12.5px; line-height:1.55; outline:none; white-space:pre-wrap;} .rv-notes:empty::before{content:attr(data-ph); color:#9CA3AF;} .rv-notes:focus{border-color:#A81F14; background:#FFFBFA;}
   .rv-how{font-size:11px; color:#6B7280; line-height:1.6; border-top:1px solid #E5E7EB; margin-top:18px; padding-top:10px;}
-  .rv-pdf{position:fixed; left:-12000px; top:0; width:1400px; background:#fff;} .rv-pdf .rv-page{border:none; padding:0 4px;} .rv-pdf .rv-kpis{grid-template-columns:repeat(6,1fr) !important;} .rv-pdf .rv-two{grid-template-columns:1fr 1fr !important;} .rv-pdf .rv-notes:empty{display:none;} .rv-pdf .rv-notes{border:none; padding:4px 0 0;} .rv-pdf .rv-pb{page-break-before:always;}
+  .rv-pdf{position:absolute; left:0; top:0; width:1400px; background:#fff; z-index:-1;}
+.rv-pdf-cover{position:fixed; inset:0; background:rgba(255,255,255,.96); z-index:99999; display:flex; align-items:center; justify-content:center; font:600 15px/1.4 inherit; color:#5E120B;} .rv-pdf .rv-page{border:none; padding:0 4px;} .rv-pdf .rv-kpis{grid-template-columns:repeat(6,1fr) !important;} .rv-pdf .rv-two{grid-template-columns:1fr 1fr !important;} .rv-pdf .rv-notes:empty{display:none;} .rv-pdf .rv-notes{border:none; padding:4px 0 0;} .rv-pdf .rv-pb{page-break-before:always;}
   @media (max-width:1100px){ .rv-kpis{grid-template-columns:repeat(3,1fr);} .rv-two{grid-template-columns:1fr;} .rv-msg{grid-template-columns:1fr;} }
   @media print{ body.rv-printing .rail, body.rv-printing .pageheader, body.rv-printing .tabsrow, body.rv-printing .rv-bar, body.rv-printing footer, body.rv-printing .view:not(#view-relmes), body.rv-printing #rm-host, body.rv-printing .status-line{display:none !important;}
     body.rv-printing .page{margin-left:0 !important; padding:0 !important;} body.rv-printing .rv-page{border:none; padding:0;} body.rv-printing *{-webkit-print-color-adjust:exact; print-color-adjust:exact;} body.rv-printing .rv-notes:empty{display:none;} body.rv-printing .rv-msg, body.rv-printing .rv-kpis, body.rv-printing .rv-sum, body.rv-printing table.rv-tb tr{break-inside:avoid;} body.rv-printing .rv-pb{break-before:page;} }
@@ -3703,7 +3704,7 @@
       <label id="rv-dia-l">Até o dia <input type="date" id="rv-dia" class="aa-sel"></label>
       <div class="sd-seg" id="rv-base"><button type="button" data-b="fota" class="on">FOTA</button><button type="button" data-b="so">Sell-out</button></div>
       <span class="rv-hint" id="rv-hint"></span>
-      <button type="button" class="sg-xl" id="rv-pdf">⬇ Baixar PDF</button>
+      <button type="button" class="sg-xl" id="rv-pdf">⬇ PDF em português</button> <button type="button" class="sg-xl" id="rv-pdf-en">⬇ PDF in English</button>
       <button type="button" class="btn-toggle" id="rv-print">🖨 Imprimir / salvar PDF</button>
     </div>
     <div class="rv-page" id="rv-page"></div>
@@ -5427,23 +5428,110 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   function rvLoadLib(){ return new Promise((ok,bad)=>{ if(window.html2pdf) return ok(); const sc = document.createElement('script');
     sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = ()=> window.html2pdf ? ok() : bad(new Error('lib')); sc.onerror = ()=>bad(new Error('lib')); document.head.appendChild(sc); }); }
   function rvPrintNow(){ document.querySelectorAll('#rv-page .rv-br-b').forEach(x=>x.style.display=''); document.body.classList.add('rv-printing'); try{ window.print(); }catch(e){} setTimeout(()=>document.body.classList.remove('rv-printing'), 500); }
-  async function rvDownloadPdf(){
-    const btn = document.getElementById('rv-pdf'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando PDF…';
+  function rvLoadPdfLib(){ const ld = src=>new Promise((ok,bad)=>{ const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ()=>bad(new Error('lib')); document.head.appendChild(sc); });
+    return (window.jspdf ? Promise.resolve() : ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'))
+      .then(()=> (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) ? null : ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')); }
+  // relatório em PDF no formato do relatório Vivo (texto, A4 paisagem), cores Claro, PT ou EN
+  function rvBuildPdf(lang){
+    const D = rvSt._d; if(!D) throw new Error('sem dados');
+    const EN = lang==='en', L = (pt,en)=>EN?en:pt;
+    const RED = [200,16,46], WINE = [94,18,11], LIGHT = [243,232,230], SOFT = [252,228,231], GREY = [107,114,128], OK = [22,128,61], WARN = [180,83,9];
+    const fI = v=>Math.round(+v||0).toLocaleString(EN?'en-US':'pt-BR'), dd = iso=>EN ? (['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+iso.slice(5,7)-1]+' '+(+iso.slice(8,10))) : iso.slice(8,10)+'/'+iso.slice(5,7);
+    const MESP = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], MESE = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const mName = EN ? MESE[D.mo-1] : MESP[D.mo-1];
+    const RG = g=> g==='N/D' ? 'N/A' : g;
+    const shortM = m=>String(m).replace(/^JOVI\s+/i,'').replace(/\s+\d+GB$/i,'').replace(/\s+5G\b/i,' 5G').trim();
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 8;
+    const days = []; for(let d = D.ini; d<=D.fim; ){ days.push(d); const x = new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+1); d = x.toISOString().slice(0,10); }
+    const WDL = EN ? ['Su','Mo','Tu','We','Th','Fr','Sa'] : ['D','S','T','Q','Q','S','S'];
+    const pctS = (r,t)=> t ? Math.round(r/t*100)+'%' : '—';
+    const stT = {ok:L('Meta atingida','Target hit'), rit:L('No ritmo','On pace'), att:L('Atenção','Watch'), low:L('Abaixo da meta','Below target'), nm:L('Sem meta','No target')};
+    const stC = {ok:OK, rit:OK, att:WARN, low:RED, nm:GREY};
+    // cabeçalho
+    const head = ()=>{ doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...RED); doc.text(L('JOVI × CLARO · LOJAS PRÓPRIAS','JOVI × CLARO · OWN STORES'), M, 9);
+      doc.setFontSize(22); doc.setTextColor(...WINE); doc.text('JOVI', W-M, 13, {align:'right'}); doc.setFontSize(8); doc.setTextColor(...RED); doc.text('Claro', W-M, 17, {align:'right'}); };
+    head();
+    const perT = D.per==='dia' ? L('Resultado do dia por regional','Daily results by branch') : D.per==='sem' ? L('Resultado da semana por regional','Weekly results by branch') : L('Resultado mensal por regional','Monthly results by branch');
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(17,24,39);
+    doc.text(`${perT} — ${D.per==='mes' ? mName+' '+D.y : D.perLab}`, M, 16);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    const base = D.FO ? L('base FOTA (ativações, todos os canais)','FOTA base (activations, all channels)') : L('base sell-out (lojas próprias + e-commerce + PME, sem agente autorizado)','sell-out base (own stores + e-commerce + SMB, no authorized dealers)');
+    doc.text(`${D.per==='mes' ? L(`Mês até ${dd(D.fim)} (dia ${D.nDias} de ${D.tot})`,`Month-to-date through ${dd(D.fim)} (day ${D.nDias} of ${D.tot})`) : L(`De ${dd(D.ini)} a ${dd(D.fim)}`,`${dd(D.ini)} to ${dd(D.fim)}`)} · ${fI(D.lojas.length)} ${L('lojas abertas','open stores')} · ${L('meta de sell-out por regional e modelo','sell-out target by branch and model')} · ${base}`, M, 21);
+    doc.setDrawColor(...RED); doc.setLineWidth(0.6); doc.line(M, 24, W-M, 24);
+    // resumo por regional
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...RED);
+    doc.text(L(`ONDE CADA REGIONAL ESTÁ — ATÉ ${dd(D.fim)}`,`WHERE EACH BRANCH STANDS — THROUGH ${dd(D.fim).toUpperCase()}`), M, 30);
+    const MODS = D.MODS.filter(m=>D.regsT.some(g=>D.tgt(g,m)>0 || (D.C[g]&&D.C[g][m]>0)));
+    const comV = g=>D.lojas.filter(s=>(s.branch||s.regional)===g && D.VL[s.code]>0).length, nL = g=>D.lojas.filter(s=>(s.branch||s.regional)===g).length;
+    const sumRows = D.regsT.filter(g=> g!=='N/D' || (D.C[g] && D.C[g]._>0)).map(g=>{ const s = D.sumG(g), pj = Math.round(D.proj(s.r)), st = g==='N/D' ? 'nm' : D.stOf(s.rm, s.t);
+      return {g, cells:[RG(g), fI(s.t), fI(s.r), pctS(s.r,s.t), D.atual ? `${fI(pj)} (${pctS(pj,s.t)})` : '—', ...MODS.map(m=>`${fI(D.C[g][m])} / ${D.tgt(g,m)?fI(D.tgt(g,m)):'—'}`), g==='N/D' ? '—' : `${comV(g)} ${L('de','of')} ${nL(g)}`, g==='N/D' ? L('sem regional','no branch') : stT[st]], st}; });
+    const tt = D.regsT.reduce((a,g)=>{ const s = D.sumG(g); a.t+=s.t; a.r+=s.r; return a; }, {t:0,r:0}), tpj = Math.round(D.proj(tt.r));
+    const totRow = [L('Total','Total'), fI(tt.t), fI(tt.r), pctS(tt.r,tt.t), D.atual ? `${fI(tpj)} (${pctS(tpj,tt.t)})` : '—', ...MODS.map(m=>`${fI(D.regsT.reduce((a,g)=>a+(D.C[g]?D.C[g][m]:0),0))} / ${fI(D.regsT.reduce((a,g)=>a+D.tgt(g,m),0))}`), `${D.lojas.filter(s=>D.VL[s.code]>0).length} ${L('de','of')} ${D.lojas.length}`, ''];
+    doc.autoTable({ startY:32, margin:{left:M, right:M}, theme:'plain',
+      head:[[L('Regional','Branch'), L('Meta','Target'), L('Realizado','Actual'), L('% da meta','% of target'), L('Projeção do mês','Month forecast'), ...MODS.map(m=>shortM(m)+'\n'+L('real / meta','actual / target')), L('Lojas com venda','Stores with sales'), 'Status']],
+      body: sumRows.map(r=>r.cells), foot:[totRow],
+      styles:{font:'helvetica', fontSize:7, cellPadding:{top:1.6,bottom:1.6,left:2,right:2}, halign:'center', valign:'middle', textColor:[31,41,55], lineColor:[235,225,225], lineWidth:{bottom:0.2}},
+      headStyles:{fillColor:WINE, textColor:255, fontStyle:'bold', fontSize:6.6}, footStyles:{fillColor:LIGHT, textColor:WINE, fontStyle:'bold'},
+      columnStyles:{0:{halign:'left', fontStyle:'bold'}},
+      didParseCell:(c)=>{ if(c.section==='body'){ const r = sumRows[c.row.index]; if(c.column.index===c.table.columns.length-1){ c.cell.styles.textColor = 255; c.cell.styles.fillColor = stC[r.st]; c.cell.styles.fontStyle='bold'; c.cell.styles.fontSize = 6.4; }
+          if(c.column.index===3){ const v = parseInt(c.cell.raw)||0; c.cell.styles.textColor = v>=100?OK:RED; c.cell.styles.fontStyle='bold'; } } } });
+    // lojas por regional
+    let y = doc.lastAutoTable.finalY + 7;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...RED);
+    doc.text(L('LOJAS POR REGIONAL — VENDA E ESTOQUE','STORES BY BRANCH — SALES AND STOCK'), M, y); y += 2;
+    const stockOf = (s,m)=>{ const ps = (s.products||[]).filter(p=>D.mOf(p.product)===m); const allowed = (s.allowed_products||[]).some(p=>D.mOf(p)===m);
+      const q = ps.reduce((a,p)=>a+(p.estoque||0),0); return {q, out:!allowed && q===0}; };
+    const daySales = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<D.ini || x.d>D.fim || !D.isDv(x.p)) return; const o = daySales[x.k]||(daySales[x.k]={}); o[x.d] = (o[x.d]||0)+x.q; });
+    D.regs.forEach(g=>{
+      const st = D.lojas.filter(s=>(s.branch||s.regional)===g).map(s=>{ const ds = daySales[s.code]||{}, tot = days.reduce((a,d)=>a+(ds[d]||0),0), sk = MODS.map(m=>stockOf(s,m)), stT2 = (s.products||[]).filter(p=>D.isDv(p.product)).reduce((a,p)=>a+(p.estoque||0),0);
+        return {s, ds, tot, sk, stT2}; }).sort((a,b)=>b.tot-a.tot || b.stT2-a.stT2 || String(a.s.name).localeCompare(String(b.s.name)));
+      const sg = D.sumG(g), nS = st.filter(x=>x.tot>0).length;
+      if(y > H-40){ doc.addPage(); head(); y = 22; }
+      doc.setFillColor(...LIGHT); doc.rect(M, y+1, W-2*M, 6, 'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...WINE); doc.text(g, M+2, y+5.2);
+      doc.setFontSize(7); doc.setTextColor(55,65,81);
+      doc.text(`${fI(sg.r)} ${L('de','of')} ${fI(sg.t)} ${L('un.','units')} · ${pctS(sg.r,sg.t)}${D.atual?` · ${L('proj.','fcst.')} ${pctS(D.proj(sg.r),sg.t)}`:''} · ${nS} ${L('de','of')} ${st.length} ${L('lojas venderam','stores sold')} · ${st.length-nS} ${L('sem venda','no sales')}`, W-M-2, y+5.2, {align:'right'});
+      const dayHead = days.map(d=>`${+d.slice(8,10)}\n${WDL[new Date(d+'T00:00:00Z').getUTCDay()]}`);
+      const body = st.map((x,i)=>[String(i+1), x.s.name, ...days.map(d=>x.ds[d]?String(x.ds[d]):'·'), fI(x.tot), ...x.sk.map(k=>k.out?L('fora do cluster','out of cluster'):fI(k.q)), fI(x.stT2),
+        x.tot>0 ? L(`vendeu ${x.tot} un.`,`sold ${x.tot} unit${x.tot>1?'s':''}`) : x.stT2>0 ? L('sem venda · tem estoque','no sales · has stock') : L('sem venda · sem estoque','no sales · no stock')]);
+      const foot = ['', L(`Total ${g}`,`Total ${g}`), ...days.map(d=>{ const v = st.reduce((a,x)=>a+(x.ds[d]||0),0); return v?String(v):''; }), fI(st.reduce((a,x)=>a+x.tot,0)), ...MODS.map((m,j)=>fI(st.reduce((a,x)=>a+x.sk[j].q,0))), fI(st.reduce((a,x)=>a+x.stT2,0)), `${nS} ${L('de','of')} ${st.length}`];
+      const nD = days.length, fixed = 6 + 50 + 14 + MODS.length*13 + 13 + 25, dW = Math.max(3.2, Math.min(7, (W-2*M-fixed)/Math.max(nD,1)));
+      const cs = {0:{cellWidth:6, halign:'center', textColor:GREY}, 1:{cellWidth:50, halign:'left'}};
+      days.forEach((d,i)=>cs[2+i] = {cellWidth:dW, halign:'center'});
+      cs[2+nD] = {cellWidth:14, halign:'center', fontStyle:'bold'}; MODS.forEach((m,j)=>cs[3+nD+j] = {cellWidth:13, halign:'center'}); cs[3+nD+MODS.length] = {cellWidth:13, halign:'center', fontStyle:'bold'}; cs[4+nD+MODS.length] = {cellWidth:'auto', halign:'center'};
+      doc.autoTable({ startY:y+8, margin:{left:M, right:M, top:22}, theme:'plain', rowPageBreak:'avoid', showHead:'everyPage', showFoot:'lastPage',
+        head:[['#', L('Loja','Store'), ...dayHead, L('Venda\nno período','Sales\nthis period'), ...MODS.map(m=>shortM(m)+'\n'+L('estoque','stock')), L('Estoque\ntotal','Stock\ntotal'), 'Status']],
+        body, foot:[foot], columnStyles:cs,
+        styles:{font:'helvetica', fontSize:5.6, cellPadding:{top:0.9,bottom:0.9,left:0.6,right:0.6}, valign:'middle', textColor:[31,41,55], lineColor:[240,232,232], lineWidth:{bottom:0.15}, overflow:'ellipsize'},
+        headStyles:{fillColor:WINE, textColor:255, fontStyle:'bold', fontSize:5.2, halign:'center'}, footStyles:{fillColor:LIGHT, textColor:WINE, fontStyle:'bold', halign:'center'},
+        didParseCell:(c)=>{ if(c.section!=='body') return; const ci = c.column.index;
+          if(ci>=2 && ci<2+nD){ if(c.cell.raw!=='·'){ c.cell.styles.fillColor = SOFT; c.cell.styles.textColor = RED; c.cell.styles.fontStyle='bold'; } else c.cell.styles.textColor = [200,200,205]; }
+          if(ci>=3+nD && ci<3+nD+MODS.length && /fora|out of/.test(String(c.cell.raw))){ c.cell.styles.textColor = [160,160,170]; c.cell.styles.fontStyle='italic'; c.cell.styles.fontSize = 4.6; }
+          if(ci===4+nD+MODS.length){ const sold = /vendeu|sold/.test(String(c.cell.raw)), has = /tem estoque|has stock/.test(String(c.cell.raw)); c.cell.styles.fontStyle='bold'; c.cell.styles.fontSize = 5; c.cell.styles.textColor = sold?OK:has?WARN:RED; } },
+        didDrawPage:()=>{ head(); } });
+      y = doc.lastAutoTable.finalY + 6; });
+    // rodapé
+    const n = doc.internal.getNumberOfPages(), now = new Date();
+    for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(...GREY);
+      doc.text(`${L('Gerado em','Generated on')} ${now.toLocaleDateString(EN?'en-US':'pt-BR')} ${now.toLocaleTimeString(EN?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${L('Painel Jovi × Claro','Jovi × Claro Dashboard')} · ${L('venda das lojas = sell-out das lojas próprias, só aparelhos','store sales = own-store sell-out, devices only')}`, M, H-4);
+      doc.text(`${i} / ${n}`, W-M, H-4, {align:'right'}); }
+    return doc.output('blob');
+  }
+  async function rvDownloadPdf(lang){
+    const btn = document.getElementById(lang==='en'?'rv-pdf-en':'rv-pdf'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando PDF…';
     const say = (t,bad)=>{ const hh = document.getElementById('rv-hint'); if(hh){ hh.textContent = t; hh.className = 'rv-hint'+(bad?' warn':''); } };
-    const nome = `Relatorio_Jovi_Claro_${rvSt.reg||'Brasil'}_${rvSt.per==='sem'?'semana':'mes'}_${rvSt.dia||DATA.meta.reference_date}.pdf`;
-    let box = null;
-    try{ await rvLoadLib();
-      box = document.createElement('div'); box.className = 'rv-pdf';
-      const cl = document.getElementById('rv-page').cloneNode(true); cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); cl.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable')); cl.querySelectorAll('.rv-br-b').forEach(x=>x.style.display='');
-      box.appendChild(cl); document.body.appendChild(box);
-      const blob = await window.html2pdf().set({ margin:[7,7,7,7], filename:nome, image:{type:'jpeg', quality:0.95}, html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:1440, scrollX:0, scrollY:0},
-        jsPDF:{unit:'mm', format:'a4', orientation:'landscape'}, pagebreak:{mode:['css'], avoid:['.rv-kpis','.rv-msg','.rv-sum','tr','.rv-act']} }).from(box).outputPdf('blob');
+    const LG = lang || (typeof LANG!=='undefined' && LANG==='en' ? 'en' : 'pt');
+    const nome = `${LG==='en'?'Report':'Relatorio'}_Jovi_Claro_${rvSt.reg||(LG==='en'?'Brazil':'Brasil')}_${rvSt.per==='sem'?(LG==='en'?'week':'semana'):rvSt.per==='dia'?(LG==='en'?'day':'dia'):(LG==='en'?'month':'mes')}_${rvSt.dia||DATA.meta.reference_date}_${LG.toUpperCase()}.pdf`;
+    let box = null, _sy = 0, _zm = '';
+    try{ await rvLoadPdfLib();
+      const blob = rvBuildPdf(LG);
       let saved = false, dl = null;
       try{ if(window.claude && typeof window.claude.use==='function') dl = await window.claude.use('downloads'); }catch(e){}
       if(dl){ try{ await dl.save({filename:nome, data:blob}); saved = true; say('✓ PDF salvo.'); }catch(e){ if(e && e.code==='declined'){ saved = true; say('Download cancelado.'); } } }
       if(!saved){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); say('✓ PDF gerado — confira seus downloads.'); }
     }catch(e){ console.error(e); say('Não deu para gerar o PDF por aqui — abrindo a impressão: escolha "Salvar como PDF".', true); rvPrintNow(); }
-    finally{ if(box) box.remove(); btn.disabled = false; btn.textContent = old; }
+    finally{ if(box) box.remove(); document.querySelectorAll('.rv-pdf-cover').forEach(x=>x.remove()); document.body.style.zoom = _zm; window.scrollTo(0,_sy); btn.disabled = false; btn.textContent = old; }
   }
   function renderRelClaro(){
     const page = document.getElementById('rv-page'); if(!page) return;
@@ -5464,7 +5552,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       $('rv-dia').onchange = e=>{ if(e.target.value){ rvSt.dia = e.target.value>REF ? REF : e.target.value; rvSt.mes = rvSt.dia.slice(0,7); renderRelClaro(); } };
       document.querySelectorAll('#rv-per [data-p]').forEach(b=>b.onclick = ()=>{ rvSt.per = b.dataset.p; if(rvSt.per==='sem'){ const wd = (new Date(REF+'T00:00:00Z').getUTCDay()+6)%7; rvSt.dia = wd===6 ? REF : addD(REF, -(wd+1)); } else rvSt.dia = REF; rvSt.mes = rvSt.dia.slice(0,7); renderRelClaro(); });
       document.querySelectorAll('#rv-base [data-b]').forEach(b=>b.onclick = ()=>{ rvSt.base = b.dataset.b; renderRelClaro(); });
-      $('rv-pdf').onclick = ()=>rvDownloadPdf(); $('rv-print').onclick = ()=>rvPrintNow(); }
+      $('rv-pdf').onclick = ()=>rvDownloadPdf('pt'); $('rv-pdf-en').onclick = ()=>rvDownloadPdf('en'); $('rv-print').onclick = ()=>rvPrintNow(); }
     $('rv-reg').innerHTML = `<option value="">Brasil (todas)</option>`+REGS.map(g=>`<option${g===rvSt.reg?' selected':''}>${g}</option>`).join('');
     $('rv-mes').innerHTML = yms.map(ym=>`<option value="${ym}"${ym===rvSt.mes?' selected':''}>${MES[+ym.slice(5,7)-1]}/${ym.slice(0,4)}${ym===REF.slice(0,7)?' (em andamento)':''}</option>`).join('');
     $('rv-mes-l').style.display = rvSt.per==='mes' ? '' : 'none'; $('rv-dia-l').firstChild.textContent = rvSt.per==='dia' ? 'Dia ' : rvSt.per==='sem' ? 'Semana até ' : 'Até o dia ';
@@ -5508,6 +5596,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const lojas = DATA.stores.filter(s=>!s.fechada && (!G || s.branch===G));
     const VL = {}; (DATA.devSales||[]).forEach(x=>{ if(!inR(x.d,ini,fim) || !isDv(x.p)) return; VL[x.k] = (VL[x.k]||0)+x.q; });
     const nCom = lojas.filter(s=>VL[s.code]>0).length, semV = lojas.filter(s=>!(VL[s.code]>0)), semVE = semV.filter(s=>(s.estoque_loja||0)>0);
+    rvSt._d = {regs, regsT, MODS, C, tgt, sumG, proj, stOf, ini, fim, nDias, tot, perLab, G, FO, atual, lojas, mOf, isDv, VL, y, mo, per:rvSt.per};
     const jv = (document.querySelector('.hdr-jovi')||document.querySelector('img[alt="JOVI"]')||{}).src, cl = (document.querySelector('.brand-mark img')||{}).src;
     const scope = G ? `Branch ${G}` : 'Brasil · todas as regionais';
     const baseLab = FO ? 'FOTA (ativações)' : 'Sell-out (lojas próprias + e-commerce + PME)';
