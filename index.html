@@ -128,8 +128,8 @@
   .gr .v{font-size:12px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; color:var(--ink-700);}
   .gr .v.b{font-weight:700; color:var(--ink-900);}
   .gr .trk{display:block; position:relative; background:var(--surface-100); border-radius:3px; height:14px; overflow:hidden;}
-  .gr .fil{display:block; position:absolute; left:0; top:0; height:100%; background:var(--blue-600); border-radius:0 3px 3px 0;}
-  .gr .fil.acum{background:var(--blue-100); opacity:.9; border-radius:3px;}
+  .gr .fil{display:block; position:absolute; left:0; top:0; height:100%; background:#C8102E; border-radius:0 3px 3px 0;}
+  .gr .fil.acum{background:#F6D4D8; opacity:.9; border-radius:3px;}
 
   /* mix empilhado por regional */
   .mixrow{display:grid; grid-template-columns:36px 1fr 34px; gap:10px; align-items:center; margin-bottom:8px;}
@@ -2432,12 +2432,12 @@
         <div id="bars-ruptura-regional" class="bars"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><div class="panel-title">Grade de lojas por volume</div></div>
-        <div class="panel-note">Quantas lojas vendem em cada faixa nos últimos 30 dias. A coluna acumulada lê de cima pra baixo: quantas vendem naquele nível ou acima.</div>
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div class="panel-title">Grade de lojas por volume</div><select id="gr-week" class="aa-sel" style="font-size:12px;"></select></div>
+        <div class="panel-note">Quantas lojas do cluster vendem em cada faixa em 30 dias (aparelhos, lojas abertas). A janela termina na semana escolhida, para ver as faixas se mexendo — a linha <b>Sem venda</b> é a que vale acompanhar. A barra clara atrás de cada linha é o acumulado: quantas lojas vendem naquele nível ou acima.</div>
         <div class="gr" id="gr-volume">
           <div class="h">Faixa</div><div class="h">Lojas na faixa e acumulado</div><div class="h r">Lojas</div><div class="h r">Acum.</div>
         </div>
-        <div class="panel-note" style="margin-top:10px;">A barra clara é o acumulado — quantas lojas vendem naquele nível ou acima. A barra escura é só a faixa.</div>
+        <div class="panel-note" id="gr-note" style="margin-top:10px;"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title">Mix de promotor por regional</div></div>
@@ -8601,31 +8601,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="bar-val">${x.pct.toString().replace('.',',')}%</div>
       </div>`).join('');
 
-    // Grade de lojas por volume (faixas + acumulado)
-    const volBuckets = [
-      {label:'60 un ou mais', test:s=>s.sales_30>=60},
-      {label:'40 a 59 un', test:s=>s.sales_30>=40 && s.sales_30<60},
-      {label:'20 a 39 un', test:s=>s.sales_30>=20 && s.sales_30<40},
-      {label:'10 a 19 un', test:s=>s.sales_30>=10 && s.sales_30<20},
-      {label:'1 a 9 un', test:s=>s.sales_30>=1 && s.sales_30<10},
-      {label:'Sem venda', test:s=>s.sales_30===0},
-    ];
-    const totalStores = Math.max(1, stores.length);
-    let running = 0;
-    const volRows = volBuckets.map(b=>{
-      const n = stores.filter(b.test).length;
-      running += n;
-      return { label:b.label, n, pct:Math.round(n/totalStores*1000)/10, cumN:running, cumPct:Math.round(running/totalStores*1000)/10 };
-    });
-    const grHtml = volRows.map(r=>`
-      <div class="lab">${r.label}</div>
-      <div class="trk"><span class="fil acum" style="width:${r.cumPct}%;"></span><span class="fil" style="width:${r.pct}%;"></span></div>
-      <div class="v b">${r.n} <span style="font-weight:400; color:var(--ink-300);">${r.pct.toString().replace('.',',')}%</span></div>
-      <div class="v">${r.cumPct.toString().replace('.',',')}%</div>
-    `).join('');
-    document.getElementById('gr-volume').innerHTML = `
-      <div class="h">Faixa</div><div class="h">Lojas na faixa e acumulado</div><div class="h r">Lojas</div><div class="h r">Acum.</div>
-      ${grHtml}`;
+    renderGradeVol(stores);
 
     // Mix de promotor por regional (barra empilhada, igual à referência)
     const promMix = regs.map(r=>{
@@ -9666,6 +9642,41 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   function jslAdd(iso, n){ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return jslIso(d); }
   function jslMon(iso){ const d = new Date(iso+'T00:00:00Z'); return jslAdd(iso, -((d.getUTCDay()+6)%7)); }
   let sopDevCache = null, sopDevSrc = null;
+  // Grade de lojas por volume: faixas de venda em 30 dias até a semana escolhida, com variação vs 1 semana antes
+  let grSt = {w:''};
+  function renderGradeVol(stores){
+    const box = document.getElementById('gr-volume'); if(!box) return;
+    stores = stores.filter(s=>!s.fechada && !/^[A-Z]{2,4}-/.test(String(s.code)));
+    const REF = DATA.meta.reference_date, EN = (typeof LANG!=='undefined' && LANG==='en');
+    const addD = (d,n)=>{ const x = new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
+    const isoW = d=>{ const x = new Date(d+'T00:00:00Z'); const t = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate())); const dn = (t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const f = new Date(Date.UTC(t.getUTCFullYear(),0,4)); return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7); };
+    // domingos (semanas fechadas) até a data da venda
+    let last = REF; while(new Date(last+'T00:00:00Z').getUTCDay()!==0) last = addD(last,-1);
+    const weeks = []; for(let k=0;k<10;k++) weeks.push(addD(last,-7*k));
+    if(!grSt.w || !weeks.includes(grSt.w)) grSt.w = weeks[0];
+    const sel = document.getElementById('gr-week');
+    if(sel){ sel.innerHTML = weeks.map(w=>`<option value="${w}" ${w===grSt.w?'selected':''}>${EN?'30 days to':'30 dias até'} W${isoW(w)} · ${w.slice(8,10)}/${w.slice(5,7)}</option>`).join('');
+      sel.onchange = ()=>{ grSt.w = sel.value; renderGradeVol(stores); }; }
+    const codes = new Set(stores.map(s=>s.code));
+    const win = end=>{ const a = addD(end,-29), m = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<a || x.d>end || !codes.has(x.k) || /BUDS|TWS/i.test(x.p)) return; m[x.k] = (m[x.k]||0)+x.q; }); return m; };
+    const cur = win(grSt.w), prev = win(addD(grSt.w,-7));
+    const B = [[EN?'60 units or more':'60 un ou mais',v=>v>=60],[EN?'40 to 59 units':'40 a 59 un',v=>v>=40&&v<60],[EN?'20 to 39 units':'20 a 39 un',v=>v>=20&&v<40],[EN?'10 to 19 units':'10 a 19 un',v=>v>=10&&v<20],[EN?'1 to 9 units':'1 a 9 un',v=>v>=1&&v<10],[EN?'No sales':'Sem venda',v=>!(v>0)]];
+    const N = Math.max(1, stores.length); let run = 0;
+    const rows = B.map(([lab,t],i)=>{ const n = stores.filter(s=>t(cur[s.code]||0)).length, np = stores.filter(s=>t(prev[s.code]||0)).length; run += n;
+      return {lab, n, pct:n/N*100, cum:run, cumPct:run/N*100, d:n-np, last:i===B.length-1}; });
+    const f1 = v=>v.toFixed(1).replace('.',',');
+    const dl = r=>{ if(!r.d) return '<span style="color:var(--ink-300);">–</span>'; const good = r.last ? r.d<0 : r.d>0; return `<b style="color:${good?'#16803D':'#C8102E'};">${r.d>0?'+':''}${r.d}</b>`; };
+    box.innerHTML = `<div class="h">${EN?'Band':'Faixa'}</div><div class="h">${EN?'Stores in band and cumulative':'Lojas na faixa e acumulado'}</div><div class="h r">${EN?'Stores':'Lojas'}</div><div class="h r">vs 1S</div>` +
+      rows.map(r=>`<div class="lab"${r.last?' style="font-weight:700;color:#C8102E;"':''}>${r.lab}</div>
+        <div class="trk" title="${r.cum} ${EN?'stores at this level or above':'lojas nesse nível ou acima'} (${f1(r.cumPct)}%)"><span class="fil acum" style="width:${r.cumPct}%;"></span><span class="fil" style="width:${r.pct}%;${r.last?'background:#9CA3AF;':''}"></span></div>
+        <div class="v b">${r.n} <span style="font-weight:400;color:var(--ink-300);">${f1(r.pct)}%</span></div>
+        <div class="v">${dl(r)}</div>`).join('');
+    const sv = rows[rows.length-1], sd = sv.d;
+    const nt = document.getElementById('gr-note');
+    if(nt) nt.innerHTML = EN
+      ? `<b>No sales: ${sv.n} stores</b> in the 30 days to ${grSt.w.slice(8,10)}/${grSt.w.slice(5,7)} · seven days earlier it was ${sv.n-sd} ${sd? (sd<0?'<b style="color:#16803D;">▼ '+(-sd)+'</b>':'<b style="color:#C8102E;">▲ '+sd+'</b>') : '(no change)'}. Last column = change vs one week earlier, band by band. Hover a row for the cumulative figure.`
+      : `<b>Sem venda: ${sv.n} lojas</b> nos 30 dias até ${grSt.w.slice(8,10)}/${grSt.w.slice(5,7)} · sete dias antes eram ${sv.n-sd} ${sd? (sd<0?'<b style="color:#16803D;">▼ '+(-sd)+'</b>':'<b style="color:#C8102E;">▲ '+sd+'</b>') : '(igual)'}. A última coluna é a variação contra a semana anterior, faixa a faixa. Passe o mouse na barra para ver o acumulado.`;
+  }
   function sopAllDev(){ if(sopDevSrc===DATA) return sopDevCache; const regOf = {}; DATA.stores.forEach(s=>regOf[s.code]=s.regional);
     const out = (DATA.devSales||[]).map(x=>({d:x.d, p:x.p, q:x.q, rg:regOf[x.k]||'N/D', ch:'LOJA'}));
     { const SO = (typeof currentRaw!=='undefined' && currentRaw.sellout) ? currentRaw.sellout : RAW_CLARO.sellout; const h = SO.header;
