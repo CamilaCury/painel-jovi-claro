@@ -14464,7 +14464,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const cdStock = cdModelo;
     const emCluster = rows.filter(r=>r.inCluster);
     const nZeradas = emCluster.filter(r=>r.pd && r.pd.zerado).length;
-    const vendaDia30 = rows.reduce((a,r)=>a+r.so,0)/30;
+    const semFiltro = !regionalFilter && !embFilter && !emClaroReg && !emPromo;
+    const vendaDia30 = (semFiltro ? modelos.reduce((a,m)=>a+((DATA.products.find(x=>x.product===m)||{}).sales_4w||0),0) : rows.reduce((a,r)=>a+((r.pd&&r.pd.sales_4w)||0),0))/28; // padrão do painel: venda das 4 últimas semanas fechadas ÷ 28 (sem filtro = mesma base da Reunião e do topo)
     const dosModelo = vendaDia30>0 ? (totalEstoque+totalTransito)/vendaDia30 : null;
     const dosComCd = vendaDia30>0 ? (totalEstoque+totalTransito+cdStock)/vendaDia30 : null;
     const mediaMensal = rows.reduce((a,r)=>a+(r.pd?r.pd.avg_4_meses:0),0);
@@ -14480,7 +14481,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       kpi('Sugestão de envio', fmtInt(totalNecessidade)+' un.', todos ? 'meta de cada modelo + lead time' : `meta de ${fmtInt(+abGet(modelo,'dias'))} dias + lead time`) +
       kpi('Sugestão de reversa', fmtInt(totalReversa)+' un.', 'lojas acima da meta de cobertura') +
       kpi('Estoque + trânsito', fmtInt(totalEstoque+totalTransito)+' un.', 'loja + a caminho (sem CD)') +
-      kpi('DoS do modelo', dosModelo!=null?fmtInt(dosModelo)+' dias':'—', 'loja + trânsito ÷ venda média diária 30d') +
+      kpi('DoS do modelo', dosModelo!=null?fmtInt(dosModelo)+' dias':'—', '(loja + trânsito) ÷ venda/dia das 4 semanas fechadas') +
       kpi('DoS com CD', dosComCd!=null?fmtInt(dosComCd)+' dias':'—', 'loja + trânsito + CD') +
       kpi('Média 4M', fmt1k(mediaMensal)+' un./mês', 'soma das médias das lojas') +
       kpi('Lojas p/ enviar · reversa', fmtInt(nEnvio)+' · '+fmtInt(nReversa), 'lojas com sugestão de envio · de reversa');
