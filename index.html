@@ -5491,7 +5491,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const inR = (d,a,b)=>d>=a && d<=b;
     if(FO) ((RAW_CLARO.fota||{}).rows||[]).forEach(r=>{ const q = +r[3]||0, p = MODEL_TO_PRODUCT[r[2]]||r[2]; if(inR(r[0],ini,fim)) add(C,r[1],p,q); else if(inR(r[0],pIni,pFim)) add(P,r[1],p,q); });
     else { (DATA.devSales||[]).forEach(x=>{ const s = stBy[x.k]; if(!s || !isDv(x.p)) return; if(inR(x.d,ini,fim)) add(C,s.branch,x.p,x.q); else if(inR(x.d,pIni,pFim)) add(P,s.branch,x.p,x.q); });
-      [].concat((DATA.retail&&DATA.retail.records)||[], (DATA.ecom&&DATA.ecom.records)||[], sopAllDev().filter(x=>x.ch==='B2B'||x.ch==='LOJAX')).forEach(r=>{ if(!isDv(r.p)) return; if(inR(r.d,ini,fim)) add(C,r.rg,r.p,+r.q||0); else if(inR(r.d,pIni,pFim)) add(P,r.rg,r.p,+r.q||0); }); }
+      [].concat((DATA.ecom&&DATA.ecom.records)||[], sopAllDev().filter(x=>x.ch==='B2B'||x.ch==='LOJAX')).forEach(r=>{ if(!isDv(r.p)) return; if(inR(r.d,ini,fim)) add(C,r.rg,r.p,+r.q||0); else if(inR(r.d,pIni,pFim)) add(P,r.rg,r.p,+r.q||0); }); }
     const fac = rvSt.per==='dia' ? 1/dim : rvSt.per==='sem' ? 7/dim : 1; // meta da semana = meta do mês × 7 / dias do mês
     const tgt = (g,m)=>M ? (M.rows.find(r=>r.p===m)||{br:{}}).br[g]*fac || 0 : 0;
     const regs = G ? [G] : REGS;
@@ -5510,7 +5510,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const nCom = lojas.filter(s=>VL[s.code]>0).length, semV = lojas.filter(s=>!(VL[s.code]>0)), semVE = semV.filter(s=>(s.estoque_loja||0)>0);
     const jv = (document.querySelector('.hdr-jovi')||document.querySelector('img[alt="JOVI"]')||{}).src, cl = (document.querySelector('.brand-mark img')||{}).src;
     const scope = G ? `Branch ${G}` : 'Brasil · todas as regionais';
-    const baseLab = FO ? 'FOTA (ativações)' : 'Sell-out (lojas + agente autorizado + e-commerce)';
+    const baseLab = FO ? 'FOTA (ativações)' : 'Sell-out (lojas próprias + e-commerce + PME)';
     let h = `<div class="rv-head"><div><div class="eyebrow">Jovi × Claro · ${scope}</div><h2>Resultado ${rvSt.per==='dia'?'do dia':rvSt.per==='sem'?'da semana':'do mês'} — ${perLab}</h2><p>${rvSt.per==='dia'?`Venda do dia ${dd(fim)} · comparação com o mesmo dia da semana anterior (${dd(pIni)})`:atual?`Parcial até ${dd(fim)} (${rvSt.per==='sem'?'dia '+nDias+' de 7':'dia '+nDias+' de '+dim})`:`Período fechado até ${dd(fim)}`} · base: ${baseLab} · meta: planilha META da Claro${rvSt.per==='dia'?' (meta do mês ÷ dias do mês)':rvSt.per==='sem'?' (proporcional à semana)':''}</p></div><div class="rv-logos">${jv?`<img class="jv" src="${jv}" alt="JOVI">`:''}<span class="rv-x">×</span>${cl?`<img src="${cl}" alt="Claro">`:''}</div></div>`;
     if(T0){ const pj = Math.round(proj(Rm0)), gap = Math.max(0, T0-Rm0);
       const msg = atual ? (pj>=T0 ? `No ritmo atual, ${rvSt.per==='sem'?'a semana':'o mês'} fecha em <b>${fI(pj)} un.</b> — <b>${pc(pj,T0)} da meta</b> de ${fI(T0)} un.`
@@ -5571,7 +5571,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div class="rv-br-b" style="${open?'':'display:none;'}"><table class="rvd-tb"><thead><tr><th>#</th><th class="rvd-l">Loja</th><th>Promotor</th>${dHead}<th>Total<small>vendas</small></th>${mEst.map(m=>`<th class="rvd-g">${m}<small>estoque</small></th>`).join('')}<th class="rvd-g">Estoque<small>total</small></th><th>Situação</th></tr></thead><tbody>${rows}
           <tr class="tot"><td></td><td class="rvd-l">Total ${g}</td><td></td>${totD.map(v=>`<td>${v||''}</td>`).join('')}<td>${fI(tv)}</td>${mEst.map(m=>`<td>${fI(Lb.reduce((a,o)=>a+eM(o.st,m),0))}</td>`).join('')}<td>${fI(Lb.reduce((a,o)=>a+o.e,0))}</td><td></td></tr></tbody></table></div></div>`; }).join('');
       h += `<div class="rv-sec rv-pb">Loja a loja · venda por dia${rvSt.per!=='dia'?` (${dd(ini)} a ${dd(fim)})`:''} e estoque</div><div class="rv-how" style="border:none; margin:0 0 8px; padding:0;">Aparelhos vendidos por dia em cada loja própria (sell-out), estoque em loja por modelo da meta e a situação no período. ${G?'':'Clique na regional para abrir as lojas — no PDF todas saem abertas.'}</div>${blocks}`; }
-    h += `<div class="rv-how">Como ler: <b>Realizado</b> = ${FO?'ativações FOTA da Claro':'sell-out das lojas próprias + agente autorizado + e-commerce'} no período; <b>Meta</b> = planilha META da Claro${rvSt.per==='sem'?' × 7 ÷ dias do mês':''}; <b>Esperado</b> = meta proporcional aos dias corridos; <b>Status</b>: atingida · no ritmo (projeção ≥ meta) · atenção (80–99%) · abaixo. Lojas = lojas próprias (sell-out). Gerado em ${new Date().toLocaleDateString('pt-BR')}.</div>`;
+    h += `<div class="rv-how">Como ler: <b>Realizado</b> = ${FO?'ativações FOTA da Claro':'sell-out das lojas próprias + e-commerce + PME (agente autorizado é sell-through e fica fora)'} no período; <b>Meta</b> = planilha META da Claro${rvSt.per==='sem'?' × 7 ÷ dias do mês':''}; <b>Esperado</b> = meta proporcional aos dias corridos; <b>Status</b>: atingida · no ritmo (projeção ≥ meta) · atenção (80–99%) · abaixo. Lojas = lojas próprias (sell-out). Gerado em ${new Date().toLocaleDateString('pt-BR')}.</div>`;
     page.innerHTML = h;
     page.querySelectorAll('.rv-br-h[data-g]').forEach(hh=>hh.onclick = ()=>{ const g = hh.dataset.g; rvOpen.has(g) ? rvOpen.delete(g) : rvOpen.add(g); renderRelClaro(); });
     const nt = document.getElementById('rv-notes'); if(nt) nt.oninput = ()=>{ try{ localStorage.setItem(`rvNotes_claro_${G||'BR'}_${rvSt.per}_${fim}`, nt.innerText); }catch(e){} };
@@ -5898,7 +5898,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const stBy = {}; DATA.stores.filter(s=>!s.fechada).forEach(s=>stBy[s.code]=s);
     const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
     const dev = (DATA.devSales||[]).filter(x=>stBy[x.k] && isDv(x.p));
-    const all = sopAllDev().filter(x=>x.d>=pm0 && x.d<=REF && !/BUDS|TWS/i.test(x.p));
+    const all = sopAllDev().filter(x=>x.d>=pm0 && x.d<=REF && !/BUDS|TWS/i.test(x.p) && x.ch!=='AA');
     const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
     const FT = ((RAW_CLARO.fota||{}).rows||[]).filter(r=>r[0]>=pm0).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:fProd(r)}));
     const sum = (arr,a,b,f)=>arr.reduce((t,x)=> x.d>=a && x.d<=b && (!f||f(x)) ? t+x.q : t, 0);
@@ -5918,7 +5918,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ${R.map(r=>`<div class="mt-r"><b>${r.g}</b><div class="mt-b">${bar(r.at)}<em>${r.at==null?'—':pp(r.at)}</em></div><span>${fmtInt(r.o)} <small>de ${fmtInt(r.m)}</small></span><span><b>${r.nd==null?'—':fmtInt(r.nd)}</b> <small>un./dia</small></span></div>`).join('')}
     </div>`;
     // 2) canais
-    const CH = [['Lojas próprias',x=>x.ch==='LOJA'||x.ch==='LOJAX'],['E-commerce',x=>x.ch==='ECOM'],['B2B',x=>x.ch==='B2B'],['Revenda (AA)',x=>x.ch==='AA']].map(([n,f])=>({n, c:sum(all,m0,REF,f), p:sum(all,pm0,pm1,f)}));
+    const CH = [['Lojas próprias',x=>x.ch==='LOJA'||x.ch==='LOJAX'],['E-commerce',x=>x.ch==='ECOM'],['B2B',x=>x.ch==='B2B']].map(([n,f])=>({n, c:sum(all,m0,REF,f), p:sum(all,pm0,pm1,f)}));
     const tc = CH.reduce((a,x)=>a+x.c,0), tp = CH.reduce((a,x)=>a+x.p,0), mxc = Math.max(1,...CH.map(x=>x.c));
     const chHtml = `<div class="panel"><div class="panel-head"><div><div class="panel-title">Venda por canal · ${mLab} até ${dd(REF)}</div><div class="panel-note">Contra os mesmos ${day} dias de ${pmLab}. Revenda compra em lotes, então oscila mais.</div></div></div>
       <div style="--lw:150px; display:flex; flex-direction:column; gap:12px; margin-top:12px;">${CH.map((x,i)=>`<div class="mx-row" style="grid-template-columns:var(--lw) 1fr 150px;"><div class="mx-lab">${x.n}</div><div class="mx-trk"><i style="width:${Math.max(x.c?1.5:0,x.c/mxc*100)}%; background:${i===3?'#6B7280':'#DA291C'};"></i></div><div class="jr-mv"><em>${fmtInt(x.c)}</em><small>${pmLab} ${fmtInt(x.p)}</small>${chp(x.c,x.p)}</div></div>`).join('')}
@@ -6315,7 +6315,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     sel.onchange = ()=>{ rnWeek = sel.value; renderReun(); };
     // vendas por canal (sell-out Claro) por semana e modelo
     const h = RAW_CLARO.sellout.header, ic = h.indexOf('Canal Type'), im = h.indexOf('model_description'), iq = h.indexOf('Sellout (including resellers)');
-    const CH = {'Own Store':'Lojas próprias','Retail Store':'AA','ecommerce':'E-commerce'};
+    const CH = {'Own Store':'Lojas próprias','ecommerce':'E-commerce','B2B':'B2B'}; // agente autorizado (Retail Store) é sell-through: fora do sell-out
     const MS = {'Y21 5G':'Y21','V70 512GB':'V70','X300FE':'X300 FE','X300Ultra':'X300 Ultra'};
     const WC = {}; // WC[w][canal]
     const WM = {}; // WM[w][modelo] todos os canais
@@ -7388,7 +7388,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const T = R.reduce((a,r)=>({o:a.o+r.o, op:a.op+r.op, m:a.m+r.m, fo:a.fo+r.fo, st:a.st+r.st}),{o:0,op:0,m:0,fo:0,st:0});
     const atP = v=> v==null ? '—' : `<span class="sf-pill ${v>=expct?'hi':v>=expct*0.8?'':'lo'}">${(Math.round(v*1000)/10).toLocaleString('pt-BR')}%</span>`;
     const mxR = Math.max(1,...R.map(r=>r.o));
-    const regHtml = (()=>{ const SAll = SO.concat(ST), f1r = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
+    const regHtml = (()=>{ const SAll = SO, f1r = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
       const RR = REGS.map(rg=>{ const m = metaRg(rg), fo = sum(FT,m0,REF,x=>x.rg===rg), fop = sum(FT,pm0,pm1,x=>x.rg===rg), so = sum(SAll,m0,REF,x=>x.rg===rg), sop = sum(SAll,pm0,pm1,x=>x.rg===rg);
         return {rg, m, fo, fop, so, sop}; });
       const TT = RR.reduce((a,r)=>({m:a.m+r.m, fo:a.fo+r.fo, fop:a.fop+r.fop, so:a.so+r.so, sop:a.sop+r.sop}),{m:0,fo:0,fop:0,so:0,sop:0});
@@ -7456,7 +7456,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const P = DATA.products.filter(p=>!p.is_accessory && !PHASE_OUT_PRODUCTS.has(p.product) && (p.n_stores_allowed>0)).sort((a,b)=>(b.sales_30||0)-(a.sales_30||0));
     const tr = p=>stores.reduce((t,s)=>t+(((s.products||[]).find(y=>y.product===p)||{}).transferencia||0),0);
     const metaP = p=>{ if(!metaM) return null; const k = bvModelOf(p); let t=0, ok=false; metaM.rows.forEach(r=>{ if(bvModelOf(r.p)===k){ ok=true; t+=REGS.reduce((a,b)=>a+(r.br[b]||0),0); } }); return ok?Math.round(t):null; };
-    const prodHtml = (()=>{ const SAll = SO.concat(ST), f1r = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
+    const prodHtml = (()=>{ const SAll = SO, f1r = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
       const SIRp = (typeof SELLIN_CLARO!=='undefined' ? SELLIN_CLARO.rows : []).filter(r=>r[6]==='T' && r[2]!=='BUDS');
       const nk = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
       const dv = (a,b)=> b>0 ? (a/b-1)*100 : null;
@@ -7529,7 +7529,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // ===== NOVO TOPO: mês contra mês · ano mês a mês · lojas ativas e produtividade =====
     { const nH = document.getElementById('rj-new'); if(nH){
       const pct2 = (a,b)=> b>0 ? (a/b-1)*100 : null;
-      const SOA = SO.concat(ST);   // sell-out todos os canais = lojas próprias + agente autorizado + e-commerce + B2B (só aparelhos)
+      const SOA = SO;   // sell-out Claro = lojas próprias + e-commerce + PME, só aparelhos (agente autorizado é sell-through, fica fora)
       const SIR = (typeof SELLIN_CLARO!=='undefined' ? SELLIN_CLARO.rows : []).filter(r=>r[2]!=='BUDS');
       const SIE = SIR.filter(r=>r[6]==='E').map(r=>({d:r[0], q:r[3], rg:r[4], p:r[2]})), SIT = SIR.filter(r=>r[6]==='T');
       const siTr = SIT.reduce((t,r)=>t+r[3],0), siLast = SIE.reduce((m,x)=>x.d>m?x.d:m,'');
@@ -7563,7 +7563,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div class="bc-ss">${stat(`vs ${pmLab} · 1 a ${day}`, pct2(cur,prev), `${sgn(cur-prev)} un · ${pmLab}: ${fmtInt(prev)}`)}${stat(`Projeção vs ${pmLab} fechado`, pct2(pj,prevFull), `${pmLab} fechou ${fmtInt(prevFull)}`)}${stat('Projeção vs meta', mt?pct2(pj,mt):null, mt?`${sgn(pj-mt)} un`:'sem meta')}</div>${extra||''}</div>`; };
       const mmHtml = `<div class="mg-row">
         ${bigCard('FOTA', 'ativações · todos os canais · dia 1 a '+fday+' de '+dim, cFO, pFO, pFull, proj, '#1F2937')}
-        ${bigCard('Sell-out', 'todos os canais · dia 1 a '+day+' de '+dim, cSO, pSO, pSOf, projS, '#C8102E', `<div class="bc-x">Sem o agente autorizado (compra em lotes): <b>${fmtInt(cSOx)}</b> un. · <b class="${pct2(cSOx,pSOx)>=0?'mgp':'mgn'}">${pctT(pct2(cSOx,pSOx))}</b> vs ${pmLab} (${fmtInt(pSOx)}). AA: ${fmtInt(cST)} contra ${fmtInt(pST)} em ${pmLab}.</div>`)}
+        ${bigCard('Sell-out', 'lojas próprias + e-commerce + PME · dia 1 a '+day+' de '+dim, cSO, pSO, pSOf, projS, '#C8102E', `<div class="bc-x">Agente autorizado fica fora (é sell-through): <b>${fmtInt(cST)}</b> un. no mês contra ${fmtInt(pST)} em ${pmLab}. Acessórios também ficam fora.</div>`)}
         <div class="mg-c wide"><div class="mg-t">KPIs</div><div class="mg-kg">
           ${kpi('Lojas ativas', fmtInt(cA), '', `<strong>${Math.round(cA/Math.max(1,cluN)*100)}%</strong> das ${fmtInt(cluN)} lojas do cluster · ${fmtInt(pA)} nos mesmos dias de ${pmLab}`)}
           ${kpi('Produtividade', (Math.round(cPr*10)/10).toLocaleString('pt-BR'), ' un/loja', `<strong class="${cls(pct2(cPr,pPr))}">${pctT(pct2(cPr,pPr))}</strong> vs ${pmLab} (${(Math.round(pPr*10)/10).toLocaleString('pt-BR')})`)}
@@ -7607,7 +7607,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         return `<div class="yy-lc"><div class="yy-lg"><span><i style="background:#C8102E"></i>Sell-out</span><span><i style="background:#1F2937"></i>FOTA</span><span><i style="background:#B6DDE5; height:10px; width:12px;"></i>Sell-in (entregue)</span><span><i class="ds"></i>projeção de ${MN[+REF.slice(5,7)-1]}</span><span><i style="background:repeating-linear-gradient(90deg,#D97706 0 6px,transparent 6px 9px); height:3px;"></i>meta</span><span class="muted">passe o mouse nos pontos para ver os números</span></div>${g}</div>`; })();
       const tY = Y.reduce((a,r)=>({so:a.so+r.so, fo:a.fo+r.fo, st:a.st+r.st, si:a.si+r.si}),{so:0,fo:0,st:0,si:0});
       const best = Y.filter(r=>!r.cur).sort((a,b)=>b.so-a.so)[0];
-      const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = todos os canais (lojas próprias + agente autorizado + e-commerce + B2B), só aparelhos · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
+      const yHtml = `<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${REF.slice(0,4)} mês a mês</div><div class="panel-note">Sell-out = lojas próprias + e-commerce + B2B, só aparelhos (agente autorizado é sell-through e fica fora) · FOTA = ativações · % = contra o mês anterior (no mês atual, pela projeção do mês). Barra clara = projeção do mês em andamento.</div></div></div>
         <div class="yy-k" style="grid-template-columns:repeat(5,1fr);"><div><span>Sell-in no ano</span><b>${fmtInt(tY.si)}</b><small>entregue na Claro · +${fmtInt(siTr)} a caminho</small></div><div><span>Sell-out no ano</span><b>${fmtInt(tY.so)}</b></div><div><span>FOTA no ano</span><b>${fmtInt(tY.fo)}</b></div><div><span>Sell-through no ano</span><b>${fmtInt(tY.st)}</b></div><div><span>Melhor mês</span><b>${best?MN[+best.k.slice(5,7)-1]+'/'+best.k.slice(2,4):'—'}</b><small>${best?fmtInt(best.so)+' un. sell-out':''}</small></div></div>
         ${lineHtml}
         <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb yy-t" id="yy-t"><thead><tr><th class="l"><label class="yy-ck" title="Marcar / desmarcar todos"><input type="checkbox" id="yy-all"></label>Mês</th><th style="min-width:170px;">Sell-out</th><th>vs mês ant.</th><th class="sep" style="min-width:170px;">FOTA</th><th>vs mês ant.</th><th class="sep">Sell-in <small>entregue</small></th><th>Sell-in − sell-out</th><th class="sep">Sell-through <small>revenda</small></th><th class="sep">Meta <small>FOTA</small></th><th>% da meta</th></tr></thead>
@@ -7680,7 +7680,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
     const CHN = {LOJA:'Lojas próprias', LOJAX:'Lojas próprias', AA:'Agente autorizado', ECOM:'E-commerce', B2B:'B2B / outros'};
     const REGS = ['SP','SE','S','NE','N','MW'];
-    const soAll = sopAllDev().filter(x=>x.d>='2026-01-01');
+    const soAll = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p) && x.ch!=='AA');
     const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
     { const box = document.getElementById('sf-mods'); const cnt = {}; soAll.forEach(x=>cnt[x.p]=(cnt[x.p]||0)+x.q); FO.forEach(r=>{ if(r[0]>='2026-01-01'){ const k=fProd(r); cnt[k]=(cnt[k]||0)+(+r[3]||0); } });
       const ps = Object.keys(cnt).filter(k=>cnt[k]>0 && !/BUDS|TWS/i.test(k)).sort((a,b)=>(PHASE_OUT_PRODUCTS.has(a)-PHASE_OUT_PRODUCTS.has(b)) || cnt[b]-cnt[a]);
@@ -8140,7 +8140,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const RF = regionalFilter || '', MF = modelFilter || '';
       const ok = x=> !/BUDS|TWS/i.test(x.p||'') && (!RF || x.rg===RF) && (!MF || x.p===MF);
       const sumR = (arr,a0,a1)=>arr.reduce((t,x)=> x.d>=a0 && x.d<=a1 && ok(x) ? t+x.q : t, 0);
-      const SO = sopAllDev(), FTx = ((RAW_CLARO.fota||{}).rows||[]).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:MODEL_TO_PRODUCT[r[2]]||r[2]}));
+      const SO = sopAllDev().filter(x=>!/BUDS|TWS/i.test(x.p) && x.ch!=='AA'), FTx = ((RAW_CLARO.fota||{}).rows||[]).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:MODEL_TO_PRODUCT[r[2]]||r[2]}));
       const FR_ = fRef(REF), fp1 = pk+'-'+String(Math.min(+FR_.slice(8,10),pDim)).padStart(2,'0');
       const so = sumR(SO, mk+'-01', REF), soP = sumR(SO, pk+'-01', p1), fo = sumR(FTx, mk+'-01', FR_), foP = sumR(FTx, pk+'-01', fp1);
       const MM = (RAW_CLARO.metas||{})[mk], RG6 = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
@@ -8155,7 +8155,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const dosCls = dos==null ? '' : dos<20 ? 'r' : dos<=60 ? 'g' : dos<=90 ? 'a' : 'r';
       const tp = (l, val, unit, sub, cls)=>`<div class="kpi-card tp6${cls?' '+cls:''}"><div class="kpi-label">${l}</div><div class="kpi-value">${val}${unit?` <small style="font-size:12px; font-weight:500; color:var(--ink-500);">${unit}</small>`:''}</div><div class="kpi-note" style="color:var(--ink-500); font-size:11px;">${sub||''}</div></div>`;
       document.getElementById('stockflow-kpis').innerHTML =
-        tp('Sell-out · mês', fmtInt(so), 'un.', `${dt(dv(so,soP))} vs ${pl} mesmos dias (${fmtInt(soP)}) · todos os canais`, 'hl') +
+        tp('Sell-out · mês', fmtInt(so), 'un.', `${dt(dv(so,soP))} vs ${pl} mesmos dias (${fmtInt(soP)}) · lojas + e-commerce + PME`, 'hl') +
         tp('Venda lojas próprias · mês', fmtInt(totalMonthProj), 'un.', `só lojas próprias · até ${REF.slice(8,10)}/${REF.slice(5,7)} · dia ${m.days_elapsed} de ${m.days_in_month}`) +
         tp('Projeção lojas próprias', fmtInt(projMonth), 'un.', `vs ${m.prev_month_label} fechado ${deltaTxt(projVsPrev)}`) +
         tp('FOTA · mês', fmtInt(fo), 'ativ.', `${dt(dv(fo,foP))} vs ${pl} mesmos dias (${fmtInt(foP)}) · até ${FR_.slice(8,10)}/${FR_.slice(5,7)}`) +
@@ -8190,7 +8190,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const phaseOut = [...PHASE_OUT_PRODUCTS].map(p=>p.replace('JOVI ','').replace(/ \d+GB$/,'')).join(', ');
     const now = T('Agora','Now');
     const guide = EN ? [
-      ['Overview','Month result with <b>all channels</b> (own stores + Authorized Dealer + e-commerce + SMB). FOTA or Sell-out toggle. Daily chart, today highlights, model view, sales by branch, weekly growth, top 10 stores and DoS by model. <b>See more analyses</b> opens DoS by store, weekly productivity, weekday sales, two-week comparison, top 10 gains/drops, stock-out by branch, store grid and promoter mix.'],
+      ['Overview','Month result with <b>Claro sell-out</b>: own stores + e-commerce + SMB, devices only. Authorized Dealer is sell-through and stays out (own tab under Channels). FOTA or Sell-out toggle. Daily chart, today highlights, model view, sales by branch, weekly growth, top 10 stores and DoS by model. <b>See more analyses</b> opens DoS by store, weekly productivity, weekday sales, two-week comparison, top 10 gains/drops, stock-out by branch, store grid and promoter mix.'],
       ['Top cards','Month sell-out (all channels), own-store sales and projection, month FOTA, sell-out target, store stock (+DC), in transit and DoS. Devices only, 249 open stores.'],
       ['Meeting › Jovi meeting','Meeting agenda: month to date, branches × target (daily pace today → needed), product (target, stock, transit, DC, DoS, Total and Other models rows), 2026 month by month, active stores and productivity, sell-out × FOTA, ambassadors and in-store team.'],
       ['Meeting › Claro meeting','Claro view with all channels: executive summary, weekly sell-out, demand × supply by model, by branch, priority stores, excess to move and S&OP.'],
@@ -8219,8 +8219,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Competition › Media opportunity','Where to invest in in-store media: brand share by branch and store, Jovi potential and store map.'],
       ['ⓘ Legend','This tab: rules for the whole dashboard, guide to each tab and how each number is calculated. Updated whenever a tab changes.'],
     ] : [
-      ['Visão Geral','Resultado do mês com <b>todos os canais</b> (lojas próprias + Agente Autorizado + e-commerce + PME). Botão FOTA (ativações) ou Sell-out. Gráfico dia a dia, destaques de hoje, visão por modelo, vendas por regional (mês vigente × mês anterior fechado), crescimento por semana, top 10 lojas e DoS por modelo. O botão <b>Ver mais análises</b> abre: DoS por loja, produtividade semanal, venda por dia da semana, comparar duas semanas, top 10 alta/queda, ruptura por regional, grade de lojas e mix de promotor.'],
-      ['Topo do painel (cards)','Sell-out do mês (todos os canais), venda e projeção das lojas próprias, FOTA do mês, meta de sell-out, estoque em loja (+CD), em trânsito e DoS. Estoque e trânsito só de aparelhos, nas 249 lojas abertas.'],
+      ['Visão Geral','Resultado do mês com o <b>sell-out Claro</b>: lojas próprias + e-commerce + PME, só aparelhos. O Agente Autorizado é sell-through e fica fora (tem aba própria em Canais). Botão FOTA (ativações) ou Sell-out. Gráfico dia a dia, destaques de hoje, visão por modelo, vendas por regional (mês vigente × mês anterior fechado), crescimento por semana, top 10 lojas e DoS por modelo. O botão <b>Ver mais análises</b> abre: DoS por loja, produtividade semanal, venda por dia da semana, comparar duas semanas, top 10 alta/queda, ruptura por regional, grade de lojas e mix de promotor.'],
+      ['Topo do painel (cards)','Sell-out do mês (lojas próprias + e-commerce + PME, sem AA e sem acessórios), venda e projeção das lojas próprias, FOTA do mês, meta de sell-out, estoque em loja (+CD), em trânsito e DoS. Estoque e trânsito só de aparelhos, nas 249 lojas abertas.'],
       ['Reunião › Reunião Jovi','Pauta da reunião: mês até ontem, regionais × meta (com o <b>ritmo por dia hoje → p/ bater</b>), produto (meta, estoque, trânsito, CD e DoS, com linha Total e "Outros modelos"), 2026 mês a mês (marque os meses para somar), lojas ativas e produtividade, sell-out × FOTA, embaixadores e equipe em loja.'],
       ['Reunião › Reunião Claro','Visão para a Claro com todos os canais: resumo executivo, sell-out semanal, demanda × supply por modelo, por regional, lojas prioritárias para reposição, excesso para remanejar e S&OP (demanda × estoque, plano mensal e detalhe semanal).'],
       ['Reunião › Resultado do mês','Relatório para enviar: escolha regional, período (Dia, Semana ou Mês), data e base (FOTA ou Sell-out). Mostra resultado vs. meta, tabelas, loja a loja com venda por dia e estoque, e baixa em PDF.'],
@@ -8264,7 +8264,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <li><b>Open stores:</b> calculations use the <b>249 open stores</b>; closed stores and virtual stores are excluded.</li>
           <li><b>Sell-in = delivered</b> (Dispatch base).</li>
           <li><b>Green buttons</b> = download Excel.</li>` : `
-          <li><b>Venda = sell-out das lojas próprias da Claro</b> (canal <i>Own Store</i> da base de vendas), <b>só aparelhos</b>, nas abas de loja. A <b>Visão Geral soma todos os canais</b> (lojas + Agente Autorizado + e-commerce). Acessórios (Buds) aparecem só na aba Acessórios.</li>
+          <li><b>Venda = sell-out das lojas próprias da Claro</b> (canal <i>Own Store</i> da base de vendas), <b>só aparelhos</b>, nas abas de loja. O <b>sell-out Claro</b> (topo, Visão Geral, Reuniões, Mês e Resultado do mês) = lojas próprias + e-commerce + PME, só aparelhos. <b>Agente Autorizado não entra</b>: é sell-through (venda da Claro para o agente) e fica na aba Canais › Agente Autorizado. Acessórios (Buds) aparecem só na aba Acessórios.</li>
           <li><b>Regionais</b> são sempre as regionais Jovi (SP, SE, S, NE, N, MW). Nas bases que vêm por regional Claro, o agrupamento é CO→MW, SUL→S, MG e RJ/ES→SE, SP1 e SP2→SP, NE e BA/SE→NE, NO→N.</li>
           <li><b>D-1:</b> estoque e venda vão sempre até ontem. O arquivo de estoque chega com a data de registro de hoje e representa a posição de ontem.</li>
           <li><b>Loja ou CD:</b> centro que está na base de LOJAS (ou localização que começa com LS, LR ou QS) é <b>estoque de loja</b>. Qualquer outro centro é <b>CD / CDL</b>.</li>
@@ -9399,7 +9399,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
   // ---------------- S&OE · SELL-OUT POR CANAL (todos os canais Claro) ----------------
   let chartSoeCanal = null;
-  const SC_CH = [['Own Store','Lojas próprias','#DA291C'],['Retail Store','Agente autorizado (AA)','#1F2937'],['ecommerce','E-commerce','#2F80ED'],['B2B','B2B / outros','#9aa1af']];
+  const SC_CH = [['Own Store','Lojas próprias','#DA291C'],['ecommerce','E-commerce','#2F80ED'],['B2B','B2B / outros','#9aa1af']]; // agente autorizado é sell-through: fora do sell-out
   function scCanal(c){ return c==='Own Store'||c==='Retail Store'||c==='ecommerce' ? c : 'B2B'; }
   function renderSoeCanais(){
     const host = document.getElementById('sc-cards'); if(!host) return;
@@ -9420,7 +9420,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     SO.rows.forEach(r=>{ const d = r[0]; if(!d || d>REF || r[iM]==='Buds Air 3') return; const q = +r[iQ]||0; if(!q) return;
       if(regionalFilter && normRegional(r[iB])!==regionalFilter) return;
       const prod = MODEL_TO_PRODUCT[r[iM]] || r[iM]; if(modelFilter && prod!==modelFilter) return;
-      const o = A[scCanal(r[iC])]; const w = mon(d);
+      const o = A[scCanal(r[iC])]; if(!o) return; const w = mon(d);
       if(w===wk0){ o.w0+=q; o.modw[prod] = (o.modw[prod]||0)+q; } if(w===wk1) o.w1+=q;
       if(weeks.includes(w)) o.wk[w] = (o.wk[w]||0)+q;
       if(d.slice(0,7)===ym){ o.mtd+=q; o.mod[prod] = (o.mod[prod]||0)+q; }
@@ -9432,7 +9432,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="sc-r">vs ${W(wk1)}: ${fmtInt(o.w1)} · ${pcT(pc(o.w0,o.w1))}</div>
       <div class="sc-r">Mês até ${dd(REF)}: <b>${fmtInt(o.mtd)}</b> · ${pcT(pc(o.mtd,o.pmtd))} vs mesmo período</div>
       <div class="sc-r">Projeção do mês: <b>${fmtInt(proj(o))}</b>${main?'':` · <b>${T.mtd?f1(o.mtd/T.mtd*100):'0'}%</b> do total`}</div></div>`;
-    host.innerHTML = card('Total Claro (todos os canais)','#5E120B',T,true) + SC_CH.filter(([k])=>A[k].mtd||A[k].w0||A[k].pmf).map(([k,l,c])=>card(l,c,A[k])).join('');
+    host.innerHTML = card('Total Claro · sell-out (sem AA)','#5E120B',T,true) + SC_CH.filter(([k])=>A[k].mtd||A[k].w0||A[k].pmf).map(([k,l,c])=>card(l,c,A[k])).join('');
     document.getElementById('sc-note').innerHTML = `Aparelhos vendidos pela Claro em todos os canais: lojas próprias, agentes autorizados, e-commerce e B2B. Semana escolhida no topo (${W(wk0)} · ${dd(wk0)} a ${dd(add(wk0,6))}); mês comparado com o mesmo período do mês anterior (1 a ${dRef}).${regionalFilter?` Regional ${regionalFilter}.`:''}${modelFilter?` Modelo ${modelFilter.replace('JOVI ','')}.`:''} <b>Estoque e ruptura do restante da reunião são só das lojas próprias</b> (não temos estoque de AA e e-commerce).`;
     // gráfico empilhado
     const chs = SC_CH.filter(([k])=>weeks.some(w=>A[k].wk[w]));
@@ -9658,7 +9658,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const lastFull = partial ? jslAdd(wkRef,-7) : wkRef, baseIni = jslAdd(lastFull, -7*(N-1)), baseFim = jslAdd(lastFull,6);
     const ymRef = REF.slice(0,7);
     const sale = {}; // p -> {rg -> {base, w:{}, m:{}}}
-    sopAllDev().forEach(r=>{ if(r.d>REF || (ch==='loja' && r.ch!=='LOJA') || (ch==='lojaec' && r.ch!=='LOJA' && r.ch!=='ECOM') || !P.includes(r.p)) return; const rg = r.rg||'N/D';
+    sopAllDev().forEach(r=>{ if(r.d>REF || r.ch==='AA' || /BUDS|TWS/i.test(r.p) || (ch==='loja' && r.ch!=='LOJA') || (ch==='lojaec' && r.ch!=='LOJA' && r.ch!=='ECOM') || !P.includes(r.p)) return; const rg = r.rg||'N/D';
       if(regionalFilter && rg!==regionalFilter) return;
       const o = (sale[r.p]||(sale[r.p]={}))[rg] || (sale[r.p][rg] = {base:0, w:{}, m:{}});
       if(r.d>=baseIni && r.d<=baseFim) o.base += r.q; const w = jslMon(r.d); o.w[w] = (o.w[w]||0)+r.q; const m = r.d.slice(0,7); o.m[m] = (o.m[m]||0)+r.q; });
@@ -10138,7 +10138,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       if(k===ym){ actC[x.k] = (actC[x.k]||0)+x.q; if(!FO){ cur += x.q; dayC[d] += x.q; } } else if(k===pym){ if(d<=D) actP[x.k] = (actP[x.k]||0)+x.q; if(!FO){ prevFull += x.q; dayP[d] += x.q; if(d<=D) prevD += x.q; } }
       if(!FO && x.d>=d56){ byWd[new Date(x.d+'T00:00:00Z').getUTCDay()] += x.q; } });
     let soCur = Object.values(actC).reduce((a,b)=>a+b,0), soPrevD = Object.values(actP).reduce((a,b)=>a+b,0);
-    const CH = [].concat((DATA.retail&&DATA.retail.records)||[], (DATA.ecom&&DATA.ecom.records)||[], sopAllDev().filter(x=>x.ch==='B2B'||x.ch==='LOJAX'));
+    const CH = [].concat((DATA.ecom&&DATA.ecom.records)||[], sopAllDev().filter(x=>x.ch==='B2B'||x.ch==='LOJAX'));
     const chOk = r=>r.d<=REF && isDv(r.p) && mOk(r.p) && (!regionalFilter || r.rg===regionalFilter);
     if(!FO) CH.forEach(r=>{ if(!chOk(r)) return; const k = r.d.slice(0,7), d = +r.d.slice(8,10), q = +r.q||0;
       if(k===ym){ cur += q; dayC[d] += q; } else if(k===pym){ prevFull += q; dayP[d] += q; if(d<=D) prevD += q; } if(r.d>=d56) byWd[new Date(r.d+'T00:00:00Z').getUTCDay()] += q; });
@@ -10189,7 +10189,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           if(!FO) CH.forEach(z=>{ if(!chOk(z) || z.d.slice(0,7)!==ym) return; const zn = norm(z.p); if(zn.startsWith(nk)||nk.startsWith(zn)) real += +z.q||0; });
           return {p:r.p, mt, real}; }).filter(o=>o.mt>0 && (!modelFilter || norm(modelFilter).startsWith(norm(o.p)) || norm(o.p).startsWith(norm(modelFilter))));
         const st = pctR>=pctT ? ['ok','no ritmo da meta'] : pctR>=pctT*0.85 ? ['mid','um pouco abaixo do ritmo'] : ['bad','abaixo do ritmo da meta'];
-        mh.innerHTML = `<div class="mt-box"><div class="mt-l"><small>Meta ${lab(y,mo)} · ${FO?'FOTA (ativações)':'sell-out todos os canais'}${scope?' · '+scope:''}</small>
+        mh.innerHTML = `<div class="mt-box"><div class="mt-l"><small>Meta ${lab(y,mo)} · ${FO?'FOTA (ativações)':'sell-out (lojas + e-commerce + PME)'}${scope?' · '+scope:''}</small>
             <div class="mt-big"><b>${f(cur)}</b><i>de ${f(meta)} un</i><em class="${st[0]}">${(Math.round(pctR*1000)/10).toLocaleString('pt-BR')}% da meta</em></div>
             <div class="mt-bar"><i class="${st[0]}" style="width:${Math.min(100,pctR*100)}%"></i><u style="left:${pctT*100}%" title="esperado até hoje"></u></div>
             <div class="mt-sub"><span>Esperado até hoje (dia ${D} de ${N}): <b>${f(metaD)} un</b> · ${Math.round(metaD/meta*100)}% da meta</span><span class="mt-st ${st[0]}">${st[1]}</span></div></div>
@@ -10201,9 +10201,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
               const L = RGS.map(g=>({g, m:mt(g), r:real[g]})).filter(o=>o.m>0).sort((a,b)=>(b.r/b.m)-(a.r/a.m));
               return `<div class="mt-rgx"><div class="mt-rh">Meta por regional <small>(linha preta = onde deveria estar hoje · ${Math.round(metaD/meta*100)}% da meta)</small></div><table><thead><tr><th>Regional</th><th>Feito</th><th>Meta</th><th style="width:34%">% da meta</th><th>Faltam</th><th>Ritmo por dia<small style="display:block; font-weight:500; text-transform:none; letter-spacing:0;">hoje → p/ bater</small></th></tr></thead><tbody>${L.map(o=>{ const pr = o.r/o.m, ex = metaD/meta, cls = pr>=ex?'ok':pr>=ex*0.85?'mid':'bad'; return `<tr><td><b>${o.g}</b></td><td>${f(o.r)}</td><td>${f(o.m)}</td><td><div class="mt-bar s"><i class="${cls}" style="width:${Math.min(100,pr*100)}%"></i><u style="left:${ex*100}%"></u></div><small class="mt-pc ${cls}">${Math.round(pr*100)}%</small></td><td>${f(Math.max(0,o.m-o.r))}</td><td>${(()=>{ const h = o.r/Math.max(1,D), nd = Math.ceil(Math.max(0,o.m-o.r)/Math.max(1,N-D)); return `<span class="rm-rt">${(Math.round(h*10)/10).toLocaleString('pt-BR')} <i>→</i> <b class="${h>=nd?'ok':'bad'}">${fmtInt(nd)}</b></span>`; })()}</td></tr>`; }).join('')}</tbody></table></div>`; })():''}
           ${byM.length>1?`<div class="mt-m">${byM.map(o=>{ const pr = o.real/o.mt; return `<div><span><b>${o.p}</b> ${f(o.real)} / ${f(o.mt)}</span><div class="mt-bar s"><i class="${pr>=pctT?'ok':pr>=pctT*0.85?'mid':'bad'}" style="width:${Math.min(100,pr*100)}%"></i><u style="left:${pctT*100}%"></u></div><em>${Math.round(pr*100)}% · faltam ${f(Math.max(0,o.mt-o.real))}</em></div>`; }).join('')}</div>`:''}</div>`; } } }
-    const tb = document.getElementById('rp-base'); if(tb){ tb.innerHTML = `<span>Base</span><div class="sd-seg"><button type="button" data-b="fota" class="${FO?'on':''}">FOTA · ativações</button><button type="button" data-b="so" class="${!FO?'on':''}">Sell-out · todos os canais</button></div><em>${FO?'FOTA = ativações Jovi na Claro (todos os canais), base FOTA até '+fmtDate((RAW_CLARO.fota||{}).ate||REF)+'. A meta da Claro é comparada com as ativações.':`Sell-out = lojas próprias (até ${fmtDate(REF)}) + sell-through do agente autorizado (base até ${fmtDate(((DATA.retail&&DATA.retail.records)||[]).reduce((m,r)=>r.d>m?r.d:m,'')||REF)}, chega em lotes) + e-commerce (até ${fmtDate(((DATA.ecom&&DATA.ecom.records)||[]).reduce((m,r)=>r.d>m?r.d:m,'')||REF)}). Comparar com o mesmo período do mês anterior pode distorcer enquanto AA e e-commerce não estão atualizados.`}</em>`; tb.querySelectorAll('[data-b]').forEach(b=>b.onclick = ()=>{ rpBase = b.dataset.b; renderResProj(); }); }
+    const tb = document.getElementById('rp-base'); if(tb){ tb.innerHTML = `<span>Base</span><div class="sd-seg"><button type="button" data-b="fota" class="${FO?'on':''}">FOTA · ativações</button><button type="button" data-b="so" class="${!FO?'on':''}">Sell-out · todos os canais</button></div><em>${FO?'FOTA = ativações Jovi na Claro (todos os canais), base FOTA até '+fmtDate((RAW_CLARO.fota||{}).ate||REF)+'. A meta da Claro é comparada com as ativações.':`Sell-out = lojas próprias (até ${fmtDate(REF)}) + sell-through do agente autorizado (base até ${fmtDate(((DATA.retail&&DATA.retail.records)||[]).reduce((m,r)=>r.d>m?r.d:m,'')||REF)}, chega em lotes) + e-commerce (até ${fmtDate(((DATA.ecom&&DATA.ecom.records)||[]).reduce((m,r)=>r.d>m?r.d:m,'')||REF)}). Comparar com o mesmo período do mês anterior pode distorcer enquanto e-commerce e PME não estão atualizados.`}</em>`; tb.querySelectorAll('[data-b]').forEach(b=>b.onclick = ()=>{ rpBase = b.dataset.b; renderResProj(); }); }
     host.innerHTML = `<div class="rp-box"><div class="rp-h">Resultado${scope?' · '+scope:''}</div><div class="rp-g">
-        <div class="rp-main"><small>${FO?'FOTA (ativações)':'Sell-out'} ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>${FO?'aparelhos ativados (todos os canais)':'aparelhos vendidos: lojas próprias + agente autorizado + e-commerce'} · dia 1 a ${D} de ${N}</span></div>
+        <div class="rp-main"><small>${FO?'FOTA (ativações)':'Sell-out'} ${lab(y,mo)}</small><b>${f(cur)} <i>un</i></b><span>${FO?'aparelhos ativados (todos os canais)':'aparelhos vendidos: lojas próprias + e-commerce + PME (sem agente autorizado)'} · dia 1 a ${D} de ${N}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até hoje':'meta do mês não carregada'}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">Projeção</div><div class="rp-g">
@@ -10246,7 +10246,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         ${logo?`<div class="dd-logo"><img src="${logo}" alt="Claro"></div>`:'<div class="dd-logo t">Claro</div>'}
         <div class="dd-c"><div class="sd-seg"><button type="button" data-c="mes" class="${ddCmp==='mes'?'on':''}">vs ${lab(py,pm)}</button><button type="button" data-c="meta" class="${ddCmp==='meta'?'on':''}">vs Meta</button></div>${ddCmp==='mes'?`<label><input type="checkbox" id="dd-al"${ddAlign?' checked':''}> mesmo dia da semana</label>`:''}</div></div>
       <svg viewBox="0 0 ${W} ${H}" class="dd-svg">${g}</svg>
-      <div class="dd-ft">Acumulado até o dia ${D}: FOTA <b>${f(dF.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> · sell-out <b>${f(dS.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> (lojas ${f(dS.slice(1,D+1).reduce((a,b)=>a+b,0)-dCh.slice(1,D+1).reduce((a,b)=>a+b,0))} + AA/e-commerce ${f(dCh.slice(1,D+1).reduce((a,b)=>a+b,0))}) · ${FO?'FOTA':'sell-out'} <b>${f(accC)} un</b> vs ${f(accK)} ${ddCmp==='meta'?'de meta':'no mês anterior'} ${accK?`<b class="${accC>=accK?'up':'dn'}">${accC>=accK?'+':'−'}${Math.abs(Math.round((accC/accK-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:''}${ddCmp==='meta'&&meta?` · meta por dia = meta do mês distribuída pelo dia da semana (últimas 8 semanas)${hasSeason?` × curva de ${MN[mo-1]}/${String(y-1).slice(2)} (FOTA do mesmo mês do ano passado: antes do Natal mais fluxo, depois cai)`:''}`:''}</div>`;
+      <div class="dd-ft">Acumulado até o dia ${D}: FOTA <b>${f(dF.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> · sell-out <b>${f(dS.slice(1,D+1).reduce((a,b)=>a+b,0))}</b> (lojas ${f(dS.slice(1,D+1).reduce((a,b)=>a+b,0)-dCh.slice(1,D+1).reduce((a,b)=>a+b,0))} + e-commerce/PME ${f(dCh.slice(1,D+1).reduce((a,b)=>a+b,0))}) · ${FO?'FOTA':'sell-out'} <b>${f(accC)} un</b> vs ${f(accK)} ${ddCmp==='meta'?'de meta':'no mês anterior'} ${accK?`<b class="${accC>=accK?'up':'dn'}">${accC>=accK?'+':'−'}${Math.abs(Math.round((accC/accK-1)*1000)/10).toLocaleString('pt-BR')}%</b>`:''}${ddCmp==='meta'&&meta?` · meta por dia = meta do mês distribuída pelo dia da semana (últimas 8 semanas)${hasSeason?` × curva de ${MN[mo-1]}/${String(y-1).slice(2)} (FOTA do mesmo mês do ano passado: antes do Natal mais fluxo, depois cai)`:''}`:''}</div>`;
     dh.querySelectorAll('[data-c]').forEach(b=>b.onclick = ()=>{ ddCmp = b.dataset.c; renderResProj(); });
     const al = document.getElementById('dd-al'); if(al) al.onchange = e=>{ ddAlign = e.target.checked; renderResProj(); };
   }
@@ -11892,7 +11892,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const SH = p=>p.replace('JOVI ','').replace(' 5G','').replace(/ \d+GB$/,'');
     const RF = regionalFilter || '', REGS = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
     const stores = DATA.stores.filter(s=>!s.fechada && (!RF || s.regional===RF)); const storeBy = {}; stores.forEach(s=>storeBy[s.code]=s);
-    const ALL = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p) && (msSt.ch==='all' || x.ch==='LOJA' || x.ch==='LOJAX') && (!RF || x.rg===RF));
+    const ALL = sopAllDev().filter(x=>x.d>='2026-01-01' && !/BUDS|TWS/i.test(x.p) && x.ch!=='AA' && (msSt.ch==='all' || x.ch==='LOJA' || x.ch==='LOJAX') && (!RF || x.rg===RF));
     const fProd = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
     const FT = ((RAW_CLARO.fota||{}).rows||[]).filter(r=>r[0]>='2026-01-01' && (!RF || r[1]===RF)).map(r=>({d:r[0], q:+r[3]||0, rg:r[1], p:fProd(r)}));
     const FREF = fRef(REF), fb1 = c ? c+'-'+pad(Math.min(+FREF.slice(8,10), dimOf(c))) : '';
@@ -11908,7 +11908,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     document.getElementById('ms-sel').innerHTML = `<div class="ms-sl"><label>Mês <select id="ms-m" class="aa-sel">${MS.slice().reverse().map(k=>`<option value="${k}" ${k===m?'selected':''}>${mL(k)}${k===REF.slice(0,7)?' (até '+dd(REF)+')':''}</option>`).join('')}</select></label>
       <label>Comparar com <select id="ms-c" class="aa-sel">${MS.filter(k=>k<m).reverse().map(k=>`<option value="${k}" ${k===c?'selected':''}>${mL(k)}</option>`).join('') || '<option value="">—</option>'}</select></label>
       <div class="ms-ch">${[['all','Todos os canais'],['loja','Só lojas próprias']].map(([k,l])=>`<button type="button" data-ch="${k}" class="${msSt.ch===k?'on':''}">${l}</button>`).join('')}</div></div>
-      <div class="ms-note">${cur?`Mês em andamento: ${mL(m)} até ${dd(REF)} (dia ${nD} de ${dim}), comparado com os mesmos ${nD} dias de ${c?mL(c):'—'}.`:`${mL(m)} fechado, comparado com ${cmpTxt}.`} ${RF?`<b style="color:#C8102E">Filtrando a regional ${RF}.</b> `:''}Sell-out = ${msSt.ch==='all'?'todos os canais (lojas próprias, e-commerce, B2B e agente autorizado)':'só lojas próprias'}; sem Buds.</div>`;
+      <div class="ms-note">${cur?`Mês em andamento: ${mL(m)} até ${dd(REF)} (dia ${nD} de ${dim}), comparado com os mesmos ${nD} dias de ${c?mL(c):'—'}.`:`${mL(m)} fechado, comparado com ${cmpTxt}.`} ${RF?`<b style="color:#C8102E">Filtrando a regional ${RF}.</b> `:''}Sell-out = ${msSt.ch==='all'?'todos os canais do sell-out (lojas próprias, e-commerce e B2B; agente autorizado é sell-through e fica fora)':'só lojas próprias'}; sem Buds.</div>`;
     document.getElementById('ms-m').onchange = e=>{ msSt.m = e.target.value; msSt.c = ''; msSt.n = 25; renderMes(); };
     document.getElementById('ms-c').onchange = e=>{ msSt.c = e.target.value; renderMes(); };
     document.querySelectorAll('#ms-sel [data-ch]').forEach(b=>b.onclick = ()=>{ msSt.ch = b.dataset.ch; renderMes(); });
