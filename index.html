@@ -14371,6 +14371,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       sel.innerHTML = prods.map(p=>`<option value="${p.product}">${p.product.replace('JOVI ','')}</option>`).join('') + '<option value="__ALL__">Todos os modelos</option>';
       sel.addEventListener('change', ()=>renderEstoqueModelo(baseStores()));
     }
+    { const mf = (typeof modelFilter!=='undefined' && modelFilter) ? modelFilter : '';
+      if(mf !== sel._mf){ if(mf && prods.some(p=>p.product===mf)) sel.value = mf; else if(!mf && sel._mf) sel.value = '__ALL__'; sel._mf = mf; } }
     const modelo = sel.value || (prods[0] && prods[0].product);
     if(modelo && !sel.value) sel.value = modelo;
     if(!modelo) return;
