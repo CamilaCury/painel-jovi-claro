@@ -10672,6 +10672,69 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
             <div class="sg-dl"><span><i style="background:#DA291C"></i>Lojas ${fmtInt(T.l)}</span><span><i style="background:#1F2937"></i>Online ${fmtInt(T.o)}</span><span><i style="background:#F59E0B"></i>AA ${fmtInt(T.a)}</span><span>Saldo <b style="color:${T.cd-tt<0?'#B91C1C':'#047857'}">${T.cd-tt>0?'+':''}${fmtInt(T.cd-tt)}</b></span></div>
             <table class="sg-dt"><thead><tr><th>Regional</th><th>CD + entrega</th><th>Lojas</th><th>Online</th><th>AA</th><th>Saldo</th><th>% atendido</th></tr></thead><tbody>${R.REGS.map(g=>{ const d = R.DIST[g][p]; return `<tr><td><b>${g}</b></td><td>${fmtInt(d.cd)}</td><td>${fmtInt(d.loj)}</td><td>${fmtInt(d.on.q)}</td><td>${fmtInt(d.aa.q)}</td><td style="color:${d.saldo<0?'#B91C1C':'#047857'}; font-weight:800;">${d.saldo>0?'+':''}${fmtInt(d.saldo)}</td><td><em class="${cls(d.fr)}">${d.tot?pc(d.fr):'—'}</em></td></tr>`; }).join('')}</tbody></table></div>`; }).join('')}</div>`; } }
   }
+  // Abas extras do Excel de abastecimento (padrão pedido pela usuária em 16/12):
+  // 1) Y600 PRO distribuído só por venda de V70 nos últimos 30 dias (sem DoS), mínimo 4 com embaixador (primeiro) e 2 nas demais,
+  //    usando estoque principal do CD + trânsito da Jovi para o CD (Dispatch). 2) Phase out parado no estoque principal do CD.
+  function sgExtraSheets(R, T, Nn, F){
+    const out = [], REF = R.REF, dd = iso=>iso ? iso.slice(8,10)+'/'+iso.slice(5,7) : '';
+    const add = (d,n)=>{ const x = new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
+    const E = (typeof currentRaw!=='undefined' && currentRaw.estoque) ? currentRaw.estoque : RAW_CLARO.estoque; const eh = E.header;
+    const iC = eh.indexOf('NU_CENTRO'), iD = eh.indexOf('NU_DEPOSITO'), iM = eh.indexOf('DSC_MODELO_GERENCIAL'), iF = eh.indexOf('NU_FISICO');
+    const cdOf = s=>{ const [code, name] = String(s.cdl||'').split(' · '); return {code:(code||'').trim(), name:(name||code||'—').trim()}; };
+    const lojas = DATA.stores.filter(s=>!s.fechada && !/^[A-Z]{2,4}-/.test(String(s.code)));
+    const CDS = {}; lojas.forEach(s=>{ const c = cdOf(s); if(c.code && !CDS[c.code]) CDS[c.code] = c.name; });
+    const cdPri = (prod)=>{ const k = sgNorm(prod), o = {}; E.rows.forEach(r=>{ const c = String(r[iC]).trim(); if(!CDS[c] || String(r[iD]).trim()!==c) return; if(sgNorm(r[iM])!==k) return; o[c] = (o[c]||0) + (+r[iF]||0); }); return o; };
+    const CITY = {'Rio de Janeiro / RJ':'2195','Palhoca / SC':'4895','Belem / PA':'91TL','Brasilia / DF':'6190','Contagem / MG':'3191','Jaboatao dos Guararapes / PE':'8190','Manaus / AM':'9295','Sao Luis / MA':'9896','Simoes Filho / BA':'7191'};
+    const SI = (typeof SELLIN_CLARO!=='undefined' && SELLIN_CLARO.rows) || [];
+    const sales = (re, a, b)=>{ const m = {}, last = {}; (DATA.devSales||[]).forEach(x=>{ if(!re.test(x.p)) return; if(x.d>=a && x.d<=b) m[x.k] = (m[x.k]||0)+x.q; if(!last[x.k] || x.d>last[x.k]) last[x.k] = x.d; }); return {m, last}; };
+    // ===== Y600 PRO =====
+    const Y = DATA.products.map(p=>p.product).find(p=>/Y600/i.test(p));
+    if(Y){
+      const v = sales(/V70/i, add(REF,-29), REF).m, pri = cdPri(Y), cheg = {}, chegAg = {};
+      SI.forEach(r=>{ if(r[6]!=='T' || !/Y600/i.test(String(r[2]))) return; const c = CITY[r[5]]; if(!c) return; cheg[c] = (cheg[c]||0)+(+r[3]||0); chegAg[c] = r[1]; });
+      const S = lojas.map(s=>{ const pr = (s.products||[]).find(p=>p.product===Y)||{}; return {s, cd:cdOf(s), cl:(s.allowed_products||[]).includes(Y), emb:!!s.embaixador, est:pr.estoque||0, tr:pr.transferencia||0, w:v[s.code]||0, env:0}; });
+      S.forEach(x=>x.has = x.est+x.tr);
+      const novo = S.find(x=>String(x.s.code)==='2197'); if(novo && novo.cl){ const viz = S.filter(x=>x.cl && x.cd.code===novo.cd.code && x!==novo); if(viz.length) novo.w = Math.round(viz.reduce((a,x)=>a+x.w,0)/viz.length); novo.nova = true; }
+      const cds = Object.keys(CDS).sort(), RES = [];
+      cds.forEach(c=>{ const G = S.filter(x=>x.cl && x.cd.code===c), disp = (pri[c]||0)+(cheg[c]||0); let left = disp;
+        G.slice().sort((a,b)=>(b.emb-a.emb) || (b.w-a.w)).forEach(x=>{ const mn = x.emb?4:2, give = Math.min(left, Math.max(0, mn-x.has)); x.env += give; left -= give; });
+        while(left>0){ const cand = G.filter(x=>x.w>0); if(!cand.length) break; const best = cand.reduce((a,b)=> (b.w/(b.has+b.env+1) > a.w/(a.has+a.env+1) || (b.w/(b.has+b.env+1)===a.w/(a.has+a.env+1) && b.emb && !a.emb)) ? b : a); best.env++; left--; }
+        RES.push({c, name:CDS[c], n:G.length, v:G.reduce((a,x)=>a+x.w,0), pri:pri[c]||0, cheg:cheg[c]||0, ag:chegAg[c]||'', disp, env:G.reduce((a,x)=>a+x.env,0), sobra:left}); });
+      const hdr = ['CD','Código','Loja','UF','Regional','Embaixador','Cluster Y600 PRO','Venda V70\n30 dias','Estoque Y600\nloja','Trânsito Y600\nloja','Estoque +\ntrânsito','ENVIAR'];
+      const L = S.slice().sort((a,b)=>a.cd.code.localeCompare(b.cd.code) || (b.cl-a.cl) || (b.env-a.env) || (b.w-a.w));
+      const rows = [[T('Y600 PRO por venda — lojas próprias Claro (JOVI)','title')],
+        [T(`Critério só venda, sem DoS. O que cada CD tem (estoque principal de ${dd(R.base)} + o que está chegando da Jovi no Dispatch) é dividido entre as lojas do cluster na proporção da venda de V70 dos últimos 30 dias (${dd(add(REF,-29))} a ${dd(REF)}), descontando o que a loja já tem ou tem em trânsito. Mínimo: 4 com embaixador (atendidas primeiro), 2 nas demais.`,'sub')], [],
+        hdr.map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))];
+      L.forEach(x=>rows.push([T(x.cd.code+' · '+x.cd.name,'txtc'), T(String(x.s.code),'txtc'), T(x.s.name+(x.nova?' (loja nova · base = média do CD)':''),'txtb'), T(x.s.uf||'','txtc'), T(x.s.regional||'','txtc'), T(x.emb?'Sim':'Não','txtc'), T(x.cl?'SIM':'NÃO','txtc'), Nn(x.w), Nn(x.est), Nn(x.tr), Nn(x.has), x.cl ? Nn(x.env,'numb') : T('—','dash')]));
+      const n0 = 5, n1 = 4+L.length;
+      rows.push([T('Total','txtb'),null,null,null,null,null,null, F(`SUM(H${n0}:H${n1})`, L.reduce((a,x)=>a+x.w,0),'numb'), F(`SUM(I${n0}:I${n1})`, L.reduce((a,x)=>a+x.est,0),'numb'), F(`SUM(J${n0}:J${n1})`, L.reduce((a,x)=>a+x.tr,0),'numb'), F(`SUM(K${n0}:K${n1})`, L.reduce((a,x)=>a+x.has,0),'numb'), F(`SUM(L${n0}:L${n1})`, L.reduce((a,x)=>a+x.env,0),'numb')]);
+      out.push({name:'Y600 · Lojas', tab:'DA291C', rows, cols:[14,9,40,6,9,11,13,11,11,11,11,10], heights:{0:24,1:44,3:34}, freeze:{r:4,c:3}, filter:`A4:L${n1}`});
+      const r2 = [[T('Y600 PRO por CD — o que tem para distribuir e para onde vai','title')], [T(`Estoque principal do CD em ${dd(R.base)} · chegando = trânsito da Jovi para o CD no Dispatch · sobra = lojas do CD sem venda de V70 para dividir.`,'sub')], [],
+        ['CD','Centro','Lojas no cluster','Venda V70 30 dias','Estoque no CD','Chegando da Jovi','Agenda','Para distribuir','ENVIAR (lojas)','Sobra no CD'].map(h=>T(h, h.startsWith('ENVIAR')?'hd2':'hd'))];
+      RES.forEach(x=>r2.push([T(x.name,'txtb'), T(x.c,'txtc'), Nn(x.n), Nn(x.v), Nn(x.pri), Nn(x.cheg), T(x.ag?dd(x.ag):'—','txtc'), Nn(x.disp,'numb'), Nn(x.env,'numb'), Nn(x.sobra)]));
+      const t = k=>RES.reduce((a,x)=>a+x[k],0);
+      r2.push([T('Total','txtb'), null, Nn(t('n'),'numb'), Nn(t('v'),'numb'), Nn(t('pri'),'numb'), Nn(t('cheg'),'numb'), null, Nn(t('disp'),'numb'), Nn(t('env'),'numb'), Nn(t('sobra'),'numb')]);
+      out.push({name:'Y600 · Por CD', tab:'5E120B', rows:r2, cols:[14,9,11,12,11,12,10,12,12,10], heights:{0:24,1:30,3:32}, freeze:{r:4,c:1}});
+    }
+    // ===== Phase out no CD =====
+    const PO = DATA.products.map(p=>p.product).filter(p=>PHASE_OUT_PRODUCTS.has(p) && !/BUDS|TWS/i.test(p));
+    const r3 = [[T('Phase out parado no CD — sugestão de envio','title')], [T(`Estoque principal dos CDs em ${dd(R.base)}. Phase out não tem reposição: a ideia é tirar do CD e colocar onde ainda vende. Critério: lojas do mesmo CD que venderam o modelo nos últimos 60 dias e estão sem estoque nem trânsito, 1 peça por loja, quem vendeu mais recente primeiro.`,'sub')], [],
+      ['Modelo','CD','Código','Loja','Embaixador','Estoque loja','Trânsito','Venda 60 dias','Última venda','ENVIAR'].map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))];
+    let nPO = 0; const parados = [];
+    PO.forEach(p=>{
+      const pri = cdPri(p), sl = sales(new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'), add(REF,-59), REF);
+      Object.keys(pri).filter(c=>pri[c]>0).sort().forEach(c=>{ let left = pri[c];
+        const C = lojas.filter(s=>cdOf(s).code===c).map(s=>{ const pr = (s.products||[]).find(q=>q.product===p)||{}; return {s, est:pr.estoque||0, tr:pr.transferencia||0, v:sl.m[s.code]||0, last:sl.last[s.code]||''}; });
+        C.filter(x=>x.v>0 && !x.est && !x.tr).sort((a,b)=>b.last.localeCompare(a.last) || b.v-a.v).forEach(x=>{ if(left<=0) return; left--; nPO++;
+          r3.push([T(p.replace(/^JOVI\s+/,''),'txtc'), T(c+' · '+CDS[c],'txtc'), T(String(x.s.code),'txtc'), T(x.s.name,'txtb'), T(x.s.embaixador?'Sim':'Não','txtc'), Nn(x.est), Nn(x.tr), Nn(x.v), T(dd(x.last),'txtc'), Nn(1,'numb')]); });
+        if(left>0) r3.push([T(p.replace(/^JOVI\s+/,''),'txtc'), T(c+' · '+CDS[c],'txtc'), T('—','dash'), T(`sobram ${left} un. no CD: nenhuma outra loja do CD vendeu nos últimos 60 dias (avaliar reversa)`,'txt'), null,null,null,null,null, Nn(0)]);
+        C.filter(x=>x.est>0 && !x.v).forEach(x=>parados.push(`${x.s.name} (${x.s.code}): ${x.est} ${p.replace(/^JOVI\s+/,'')} parado, última venda ${x.last?dd(x.last):'—'}`)); }); });
+    if(r3.length===4) r3.push([T(`Nenhum phase out (${PO.map(p=>p.replace(/^JOVI\s+/,'')).join(', ')}) no estoque principal dos CDs em ${dd(R.base)}.`,'txt')]);
+    else r3.push([T('Total','txtb'),null,null,null,null,null,null,null,null, Nn(nPO,'numb')]);
+    if(parados.length){ r3.push([]); r3.push([T('Não enviar — lojas do mesmo CD com o modelo parado (candidatas a reversa ou transferência):','txtb')]); parados.forEach(t=>r3.push([T('• '+t,'txt')])); }
+    out.push({name:'Phase out · CD', tab:'7A170E', rows:r3, cols:[18,14,9,40,11,11,10,11,12,10], heights:{0:24,1:44,3:30}, freeze:{r:4,c:0}});
+    return out;
+  }
   async function sgExcelModelo(mode){
     const R = window.__sgR || sgCalc(); const {st, mods, CD, DIST, REGS} = R;
     const rows0 = (mode==='lojas' && window.__sgL ? window.__sgL : R.rows).slice().sort((a,b)=>String(a.cd.code).localeCompare(String(b.cd.code)) || a.s.name.localeCompare(b.s.name));
@@ -10739,6 +10802,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         r2.push(l); });
       const lt = 4+CDs.length, tl = [T('TOTAL','ttxt'), T('','ttxt'), F(`SUM(C5:C${lt})`, rows0.length, 'tnum')]; mods.forEach((p,i)=>{ for(let j=0;j<4;j++){ const c = col(3+i*4+j); tl.push(F(`SUM(${c}5:${c}${lt})`, null, 'tnum')); } }); r2.push(tl);
       sheets.push({name:'Por CD', tab:'7A170E', rows:r2, cols:[22,9,7, ...mods.flatMap(()=>[12,11,10,10])], heights:{0:24,3:34}, freeze:{r:4,c:1}}); }
+    // ---- padrão: Y600 PRO só por venda (V70 30 dias) + phase out parado no CD ----
+    try{ const X = sgExtraSheets(R, T, Nn, F); X.forEach(x=>sheets.push(x)); }catch(e){ console.warn('sg-extra', e); }
     const blob = await xlBuild(sheets);
     return xlDownload(`Sugestao_Abastecimento_Claro_${mode==='lojas'?'lojas_':''}${R.base}.xlsx`, blob);
   }
