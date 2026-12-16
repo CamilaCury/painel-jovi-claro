@@ -17011,7 +17011,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque total', f(A.est+A.tr+cdq)+' <i>un</i>', 'loja + trânsito + CD', 'hl'],
       ['DoS loja (−)', dTxt(dL)+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas'],
       ['DoS loja + CD (−)', dTxt(dC)+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
-      ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), `${f(A.zero)} de ${f(A.pairs)} pares loja × modelo sem peça na loja`],
+      ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), `${f(A.zero)} de ${f(A.pairs)} modelos zerados nas lojas (modelo do cluster sem peça)`],
       ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 30 dias · ${prodP?dlt(prod,prodP):''}`],
       ['Share Jovi', s1==null?'—':pc(s1), sp1?`${sp1.short} (${sp1.dates})${s0!=null&&s1!=null?(Math.abs(s1-s0)<0.0005?' · igual ao período anterior':` · <b class="${s1>=s0?'up':'dn'}">${s1>=s0?'▲ +':'▼ −'}${Math.abs((s1-s0)*100).toFixed(1).replace('.',',')} pp</b> vs ${sp0.short}`):''}`:'sem base de share'],
     ];
@@ -17086,15 +17086,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const bc = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g), dl = dosT(a.est+a.tr,a.s4), dc = dosT(a.est+a.tr+cd,a.s4), s = shr(sp1,g), ft = fSum(f30i,FATE,g);
       return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
         <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b>${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b>${dTxt(dc)}</b><i>d</i><small>DoS loja + CD</small><em>${f(cd)} un CD</em></div></div>
-        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${a.zero} de ${a.pairs} pares</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
+        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${a.zero} de ${a.pairs} modelos zerados</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
           <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
 
     // =============== 5) ruptura / grade / promotores ===============
     const rupRows = RG.map(g=>{ const a = agg(open.filter(s=>s.regional===g)); let zs = 0, ns = 0; open.forEach(s=>{ if(s.regional!==g || !everSold.has(s.code)) return; const ms = mods.filter(p=>(s.allowed_products||[]).includes(p) && !PO.has(p)); if(!ms.length) return; ns++; if(ms.every(p=>!(((s.products||[]).find(y=>y.product===p)||{}).estoque>0))) zs++; });
       return ovfSt.rup==='pares' ? {g, v:a.pairs?a.zero/a.pairs:0, a:a.zero, b:a.pairs} : {g, v:ns?zs/ns:0, a:zs, b:ns}; }).sort((x,y)=>y.v-x.v);
     const rT = rupRows.reduce((o,r)=>({a:o.a+r.a, b:o.b+r.b}),{a:0,b:0}), rMx = Math.max(0.0001,...rupRows.map(r=>r.v), rT.b?rT.a/rT.b:0);
-    const rupH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Ruptura por regional</div><select id="ovf-rup"><option value="pares"${ovfSt.rup==='pares'?' selected':''}>Pares loja × modelo</option><option value="lojas"${ovfSt.rup==='lojas'?' selected':''}>Lojas sem nenhum modelo</option></select></div>
-      <div class="ovf-nt">${ovfSt.rup==='pares'?'% dos pares loja × modelo do cluster sem nenhuma peça na loja hoje (phase out fora).':'% das lojas com todos os modelos do cluster zerados na loja.'} Lojas que nunca venderam Jovi ficam fora. Mesma escala para todas; a linha Rede fecha o quadro.</div>
+    const rupH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Ruptura por regional</div><select id="ovf-rup"><option value="pares"${ovfSt.rup==='pares'?' selected':''}>Modelos zerados nas lojas</option><option value="lojas"${ovfSt.rup==='lojas'?' selected':''}>Lojas sem nenhum modelo</option></select></div>
+      <div class="ovf-nt">${ovfSt.rup==='pares'?'% dos modelos do cluster que estão zerados na loja hoje (cada loja conta uma vez por modelo; phase out fora).':'% das lojas com todos os modelos do cluster zerados na loja.'} Lojas que nunca venderam Jovi ficam fora. Mesma escala para todas; a linha Rede fecha o quadro.</div>
       ${rupRows.map(r=>`<div class="ovf-hb ${regionalFilter===r.g?'on':''}" data-rg="${r.g}"><b>${r.g}</b><div><i style="width:${r.v/rMx*100}%;background:${r.v>=0.1?'#B3121F':r.v>=0.05?'#E0645A':'#F0A49B'}"></i></div><span><b>${pc(r.v)}</b> ${r.a}/${r.b}</span></div>`).join('')}
       <div class="ovf-hb tot"><b>Rede</b><div><i style="width:${(rT.b?rT.a/rT.b:0)/rMx*100}%;background:#5E120B"></i></div><span><b>${pc(rT.b?rT.a/rT.b:0)}</b> ${rT.a}/${rT.b}</span></div></div>`;
     // grade por volume (sell-out loja, 30 dias até o fim da semana escolhida)
