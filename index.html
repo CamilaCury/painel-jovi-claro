@@ -16977,10 +16977,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const d30 = add(SREF,-29), d60 = add(SREF,-59), so30 = {}, so30p = {};
     (DATA.devSales||[]).forEach(x=>{ if(!isDv(x.p) || !mOk(x.p) || x.d>SREF) return; if(x.d>=d30) so30[x.k] = (so30[x.k]||0)+x.q; else if(x.d>=d60) so30p[x.k] = (so30p[x.k]||0)+x.q; });
     const inCl = s=>mods.some(p=>(s.allowed_products||[]).includes(p));
-    function agg(L){ const o = {n:0, est:0, tr:0, s4:0, pairs:0, zero:0, act:0, u30:0, actP:0, u30p:0};
+    function agg(L){ const o = {n:0, est:0, tr:0, s4:0, pairs:0, zero:0, act:0, u30:0, actP:0, u30p:0, zb:{}};
       L.forEach(s=>{ if(modelFilter && !inCl(s)) return; o.n++;
         (s.products||[]).forEach(x=>{ if(!mods.includes(x.product)) return; o.est += x.estoque||0; o.tr += x.transferencia||0; o.s4 += x.sales_4w||0; });
-        mods.forEach(p=>{ if(!(s.allowed_products||[]).includes(p) || PO.has(p) || !everSold.has(s.code)) return; o.pairs++; const x = (s.products||[]).find(y=>y.product===p)||{}; if(!((x.estoque||0)>0)) o.zero++; });
+        mods.forEach(p=>{ if(!(s.allowed_products||[]).includes(p) || PO.has(p) || !everSold.has(s.code)) return; o.pairs++; const x = (s.products||[]).find(y=>y.product===p)||{}; if(!((x.estoque||0)>0)){ o.zero++; o.zb[p] = (o.zb[p]||0)+1; } });
         if(so30[s.code]){ o.act++; o.u30 += so30[s.code]; } if(so30p[s.code]){ o.actP++; o.u30p += so30p[s.code]; } });
       return o; }
     const cdOf = g=>(DATA.regionals||[]).filter(r=>!g || r.regional===g).reduce((a,r)=>a+mods.reduce((b,p)=>b+((r.cd_stock_by_product||{})[p]||0),0),0);
@@ -16995,6 +16995,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const shr = (per, g)=>{ if(!per) return null; let j = 0, t = 0; per.rows.forEach(r=>{ const rg = regOf[r.key]; if(g ? rg!==g : !rOk(rg)) return; j += (r.by||{}).JOVI||0; t += r.total||0; }); return t ? j/t : null; };
     const dosT = (q,s4)=>s4>0 ? q/(s4/28) : null, dTxt = v=>v==null ? '—' : f(v);
     const dosCls = v=>v==null ? 'nd' : v<30 ? 'lo' : v<=60 ? 'ok' : v<=90 ? 'mid' : 'hi';
+    const zTxt = (a,c)=>{ const e = Object.entries(a.zb).sort((x,y)=>y[1]-x[1]); const nm = p=>sh(p).replace(/ \d+GB/,''); return !e.length ? 'nenhuma loja zerada' : c ? 'lojas zeradas: '+e.map(([p,n])=>`${nm(p)} ${n}`).join(' · ') : 'lojas sem peça: '+e.map(([p,n])=>`${nm(p)} em ${n}`).join(' · '); };
     const dosBand = v=>v==null ? 'sem venda' : v<30 ? '<30' : v<=60 ? '30-60' : v<=90 ? '60-90' : '>90';
 
     // =============== 1) faixa de KPIs ===============
@@ -17011,7 +17012,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque total', f(A.est+A.tr+cdq)+' <i>un</i>', 'loja + trânsito + CD', 'hl'],
       ['DoS loja (−)', dTxt(dL)+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas'],
       ['DoS loja + CD (−)', dTxt(dC)+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
-      ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), `${f(A.zero)} de ${f(A.pairs)} modelos zerados nas lojas (modelo do cluster sem peça)`],
+      ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), zTxt(A)],
       ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 30 dias · ${prodP?dlt(prod,prodP):''}`],
       ['Share Jovi', s1==null?'—':pc(s1), sp1?`${sp1.short} (${sp1.dates})${s0!=null&&s1!=null?(Math.abs(s1-s0)<0.0005?' · igual ao período anterior':` · <b class="${s1>=s0?'up':'dn'}">${s1>=s0?'▲ +':'▼ −'}${Math.abs((s1-s0)*100).toFixed(1).replace('.',',')} pp</b> vs ${sp0.short}`):''}`:'sem base de share'],
     ];
@@ -17086,7 +17087,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const bc = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g), dl = dosT(a.est+a.tr,a.s4), dc = dosT(a.est+a.tr+cd,a.s4), s = shr(sp1,g), ft = fSum(f30i,FATE,g);
       return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
         <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b>${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b>${dTxt(dc)}</b><i>d</i><small>DoS loja + CD</small><em>${f(cd)} un CD</em></div></div>
-        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${a.zero} de ${a.pairs} modelos zerados</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
+        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${zTxt(a,1)}</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
           <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
 
     // =============== 5) ruptura / grade / promotores ===============
