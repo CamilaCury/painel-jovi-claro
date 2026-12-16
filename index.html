@@ -2087,6 +2087,7 @@
 .ovf-kt.hl{background:#FBEDEB;border-color:#F0C9C3}
 .ovf-kt small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ov-r)}
 .ovf-kt>b{display:block;font-size:22px;font-weight:800;color:var(--ov-ink);margin:3px 0 2px;white-space:nowrap}
+.ovf-d.ok{color:#1F8A44}.ovf-d.yl{color:#B7791F}.ovf-d.rl,.ovf-d.rh{color:#C0261B}
 .ovf-kt>b i{font-size:11px;font-style:normal;font-weight:600;color:var(--ov-mu)}
 .ovf-kt span{display:block;font-size:10.5px;line-height:1.35;color:var(--ov-mu)}
 #view-ovf .up{color:#1F8A44}#view-ovf .dn{color:#C0261B}
@@ -2133,7 +2134,8 @@
 .ovf-bcd b{font-size:22px;font-weight:800;color:var(--ov-ink)}.ovf-bcd i{font-style:normal;font-size:11px;color:var(--ov-mu);margin-left:2px}
 .ovf-bcd small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcd em{font-style:normal;font-size:10.5px;color:#B45309}
 .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:4px;background:#9CA3AF}
-.dot.ok,.bd.ok{background:#2E9E4F}.dot.lo,.bd.lo{background:#F2B230}.dot.mid,.bd.mid{background:#E08A2E}.dot.hi,.bd.hi{background:#2A1412}.dot.nd,.bd.nd{background:#9CA3AF}
+.dot.ok,.bd.ok{background:#2E9E4F}.dot.yl,.bd.yl{background:#E6A817}.dot.rl,.bd.rl,.dot.rh,.bd.rh{background:#D64545}.dot.nd,.bd.nd{background:#9CA3AF}
+#view-ovf .ovf-bcd b.ok{color:#1F8A44}#view-ovf .ovf-bcd b.yl{color:#B7791F}#view-ovf .ovf-bcd b.rl,#view-ovf .ovf-bcd b.rh{color:#C0261B}#view-ovf .ovf-mcd b.ok{color:#1F8A44}#view-ovf .ovf-mcd b.yl{color:#B7791F}#view-ovf .ovf-mcd b.rl,#view-ovf .ovf-mcd b.rh{color:#C0261B}
 .ovf-bcg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ov-bd);border-radius:8px}
 .ovf-bcg>div{padding:6px 8px}.ovf-bcg>div:nth-child(odd){border-right:1px solid var(--ov-bd)}.ovf-bcg>div:nth-child(-n+2){border-bottom:1px solid var(--ov-bd)}
 .ovf-bcg small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcg b{display:block;font-size:15px;font-weight:800;color:var(--ov-ink)}.ovf-bcg span{font-size:10px;color:var(--ov-mu)}
@@ -2150,7 +2152,7 @@
 .ovf-pm.tot{border-top:2px solid var(--ov-ink);margin-top:4px;padding-top:7px;cursor:default}.ovf-pm.on>b{color:var(--ov-r)}
 .ovf-sec{font-size:14px;font-weight:800;color:var(--ov-ink);margin:4px 0 8px}.ovf-sec small{font-weight:500;font-size:11.5px;color:var(--ov-mu);margin-left:6px}
 .ovf-mc{border:1px solid var(--ov-bd);border-radius:12px;padding:11px 13px;cursor:pointer;background:#F7F4F4}
-.ovf-mc.ok{background:#EEF7EF;border-color:#CDE6D2}.ovf-mc.lo{background:#FFF8EA;border-color:#F3E1B5}.ovf-mc.mid{background:#FDF1E6}.ovf-mc.hi{background:#F1EDED}
+.ovf-mc.ok{background:#EEF7EF;border-color:#CDE6D2}.ovf-mc.yl{background:#FFF8EA;border-color:#F3E1B5}.ovf-mc.rl,.ovf-mc.rh{background:#FDEEEC;border-color:#F3C9C4}
 .ovf-mc:hover{border-color:var(--ov-r)}.ovf-mc.on{outline:2px solid var(--ov-r)}.ovf-mc.dim{opacity:.5}
 .ovf-mch{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ovf-mch b{font-size:13.5px;font-weight:800;color:var(--ov-ink)}
 .ovf-mch em{font-style:normal;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px}.ovf-mch em.eol{background:#FCE9C7;color:#92400E}.ovf-mch em.lan{background:#DDF1E1;color:#1F7A3A}
@@ -16994,9 +16996,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const regOf = {}; DATA.stores.forEach(s=>regOf[s.code] = s.regional);
     const shr = (per, g)=>{ if(!per) return null; let j = 0, t = 0; per.rows.forEach(r=>{ const rg = regOf[r.key]; if(g ? rg!==g : !rOk(rg)) return; j += (r.by||{}).JOVI||0; t += r.total||0; }); return t ? j/t : null; };
     const dosT = (q,s4)=>s4>0 ? q/(s4/28) : null, dTxt = v=>v==null ? '—' : f(v);
-    const dosCls = v=>v==null ? 'nd' : v<30 ? 'lo' : v<=60 ? 'ok' : v<=90 ? 'mid' : 'hi';
+    const dosCls = v=>v==null ? 'nd' : v<20 ? 'rl' : v<30 ? 'yl' : v<=45 ? 'ok' : 'rh';
     const zTxt = (a,c)=>{ const e = Object.entries(a.zb).sort((x,y)=>y[1]-x[1]); const nm = p=>sh(p).replace(/ \d+GB/,''); return !e.length ? 'nenhuma loja zerada' : c ? 'lojas zeradas: '+e.map(([p,n])=>`${nm(p)} ${n}`).join(' · ') : 'lojas sem peça: '+e.map(([p,n])=>`${nm(p)} em ${n}`).join(' · '); };
-    const dosBand = v=>v==null ? 'sem venda' : v<30 ? '<30' : v<=60 ? '30-60' : v<=90 ? '60-90' : '>90';
+    const dosBand = v=>v==null ? 'sem venda' : v<20 ? 'abaixo de 20 · falta' : v<30 ? '20-30 · atenção' : v<=45 ? '30-45 · ok' : 'acima de 45 · overstock';
 
     // =============== 1) faixa de KPIs ===============
     const A = agg(open.filter(s=>rOk(s.regional))), cdq = cdOf(regionalFilter), cdp = cdPriOf(regionalFilter);
@@ -17010,8 +17012,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque em loja', f(A.est)+' <i>un</i>', `${f(A.tr)} un em trânsito`],
       ['Estoque no CD', f(cdq)+' <i>un</i>', `${nCd(regionalFilter)} CDs · ${f(cdp)} no estoque principal`],
       ['Estoque total', f(A.est+A.tr+cdq)+' <i>un</i>', 'loja + trânsito + CD', 'hl'],
-      ['DoS loja (−)', dTxt(dL)+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas'],
-      ['DoS loja + CD (−)', dTxt(dC)+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
+      ['DoS loja (−)', `<span class="ovf-d ${dosCls(dL)}">${dTxt(dL)}</span>`+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas'],
+      ['DoS loja + CD (−)', `<span class="ovf-d ${dosCls(dC)}">${dTxt(dC)}</span>`+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
       ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), zTxt(A)],
       ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 30 dias · ${prodP?dlt(prod,prodP):''}`],
       ['Share Jovi', s1==null?'—':pc(s1), sp1?`${sp1.short} (${sp1.dates})${s0!=null&&s1!=null?(Math.abs(s1-s0)<0.0005?' · igual ao período anterior':` · <b class="${s1>=s0?'up':'dn'}">${s1>=s0?'▲ +':'▼ −'}${Math.abs((s1-s0)*100).toFixed(1).replace('.',',')} pp</b> vs ${sp0.short}`):''}`:'sem base de share'],
@@ -17086,7 +17088,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // =============== 4) cartões por regional ===============
     const bc = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g), dl = dosT(a.est+a.tr,a.s4), dc = dosT(a.est+a.tr+cd,a.s4), s = shr(sp1,g), ft = fSum(f30i,FATE,g);
       return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
-        <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b>${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b>${dTxt(dc)}</b><i>d</i><small>DoS loja + CD</small><em>${f(cd)} un CD</em></div></div>
+        <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b class="${dosCls(dl)}">${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b class="${dosCls(dc)}">${dTxt(dc)}</b><i>d</i><small>DoS loja + CD</small><em>${f(cd)} un CD</em></div></div>
         <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${zTxt(a,1)}</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
           <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
 
@@ -17131,7 +17133,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       return {p, est, tr, s4, nst, pairs, zero, wh, ft, dl:dosT(est+tr,s4), dc:dosT(est+tr+wh,s4)}; })
       .filter(o=>o.est+o.tr+o.wh+o.ft+o.nst>0).sort((a,b)=>(b.ft-a.ft) || ((b.est+b.tr+b.wh)-(a.est+a.tr+a.wh)));
     const mcH = MC.map(o=>{ const tag = PO.has(o.p) ? '<em class="eol">● PHASE OUT</em>' : LAN.has(o.p) ? '<em class="lan">● LANÇAMENTO</em>' : '';
-      const dv = (v,q,lab)=>`<div><small>${lab}</small><b>${v==null?'—':f(v)}</b><i>dias</i>${q}</div>`;
+      const dv = (v,q,lab)=>`<div><small>${lab}</small><b class="${dosCls(v)}">${v==null?'—':f(v)}</b><i>dias</i>${q}</div>`;
       return `<div class="ovf-mc ${dosCls(o.dl)} ${modelFilter===o.p?'on':''} ${modelFilter&&modelFilter!==o.p?'dim':''}" data-p="${o.p}"><div class="ovf-mch"><b>${sh(o.p)}</b>${tag}</div>
         <div class="ovf-mcd">${dv(o.dl, `<span class="bd ${dosCls(o.dl)}">${o.s4?dosBand(o.dl):'sem venda'}</span>`, 'Loja + trânsito')}${dv(o.dc, `<span class="sm">${f(o.wh)} un no CD</span>`, '+ CD')}</div>
         <div class="ovf-mcg"><span>Lojas no cluster</span><b>${f(o.nst)}</b><span>Na loja</span><b>${f(o.est)}</b><span>Trânsito</span><b>${f(o.tr)}</b><span>No CD</span><b>${f(o.wh)}</b><span class="t">Estoque total</span><b class="t">${f(o.est+o.tr+o.wh)}</b><span class="t">FOTA 30d</span><b class="t">${f(o.ft)}</b><span>Ruptura</span><b>${PO.has(o.p)||!o.pairs?'—':pc(o.zero/o.pairs)}</b><span>Share FOTA</span><b>${pc(ftAll?o.ft/ftAll:0)}</b></div></div>`; }).join('');
@@ -17144,7 +17146,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="ovf-g3">${rupH}${grH}${prH}</div>
       <div class="ovf-sec">Modelos <small>estoque da loja e do CD, DoS e FOTA dos últimos 30 dias · clique num modelo para filtrar o painel</small></div>
       <div class="ovf-g4">${mcH}</div>
-      <div class="ovf-nt" style="margin-top:6px">DoS = (estoque) ÷ venda média por dia das 4 últimas semanas fechadas de sell-out das lojas (mesmo padrão do painel). Estoque no CD = todos os depósitos do CD (mesmo número do cabeçalho); o estoque principal aparece no cartão. Ruptura, produtividade e grade usam o sell-out das lojas porque o FOTA não vem por loja. Share Jovi = base de share da Claro (lojas), último período disponível.</div>`;
+      <div class="ovf-nt" style="margin-top:6px">Cores do DoS: abaixo de 20 dias vermelho (falta), 20 a 30 amarelo, 30 a 45 verde, acima de 45 vermelho (overstock). DoS = (estoque) ÷ venda média por dia das 4 últimas semanas fechadas de sell-out das lojas (mesmo padrão do painel). Estoque no CD = todos os depósitos do CD (mesmo número do cabeçalho); o estoque principal aparece no cartão. Ruptura, produtividade e grade usam o sell-out das lojas porque o FOTA não vem por loja. Share Jovi = base de share da Claro (lojas), último período disponível.</div>`;
     // ---- interações ----
     const setReg = g=>{ regionalFilter = regionalFilter===g ? null : g; selectedStoreCode = null; renderAll(); };
     host.querySelectorAll('[data-rg]').forEach(el=>el.onclick = ()=>setReg(el.dataset.rg));
