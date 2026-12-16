@@ -10477,7 +10477,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
   // ---------------- SUGESTÃO DE ENVIO (modelo do Excel "Sugestão de abastecimento") ----------------
   const SG_DEF = { useCresc:false, dias:60, cresc:40, black:'2026-11-23', min:2, mods:['JOVI V70 5G 512GB','JOVI Y21 5G 256GB'] };
-  const SG_ENT0 = {"1195|JOVI Y21 5G 256GB": 110, "2195|JOVI Y21 5G 256GB": 300, "3191|JOVI Y21 5G 256GB": 32, "6190|JOVI Y21 5G 256GB": 100, "7191|JOVI Y21 5G 256GB": 90, "8190|JOVI Y21 5G 256GB": 150, "91TL|JOVI Y21 5G 256GB": 40};
+  // entrega = o que está em trânsito da Jovi para cada CD no Dispatch (atualiza sozinho a cada Dispatch novo)
+  const SG_ENT0 = (()=>{ const CITY = {'Rio de Janeiro / RJ':'2195','Palhoca / SC':'4895','Belem / PA':'91TL','Brasilia / DF':'6190','Contagem / MG':'3191','Jaboatao dos Guararapes / PE':'8190','Manaus / AM':'9295','Sao Luis / MA':'9896','Simoes Filho / BA':'7191','Sao Paulo / SP':'1195','Cajamar / SP':'1195','Barueri / SP':'1995'};
+    const MOD = {'Y21':'JOVI Y21 5G 256GB','V70':'JOVI V70 5G 512GB','Y600 PRO':'JOVI Y600 PRO 5G 256GB','X300 FE':'JOVI X300 FE 5G 256GB','X300 ULTRA':'JOVI X300 ULTRA 5G 512GB'};
+    const o = {}; ((typeof SELLIN_CLARO!=='undefined' && SELLIN_CLARO.rows)||[]).forEach(r=>{ if(r[6]!=='T') return; const cd = CITY[r[5]], p = MOD[String(r[2]).toUpperCase()] || MOD[r[2]]; if(!cd || !p) return; const k = cd+'|'+p; o[k] = (o[k]||0) + (+r[3]||0); }); return o; })();
   let sgSt = null;
   function sgLoad(){ if(sgSt) return sgSt; let o = {}; try{ o = JSON.parse(localStorage.getItem('sgClaro')||'{}')||{}; }catch(e){}
     sgSt = Object.assign({}, SG_DEF, {entrega:Object.assign({}, SG_ENT0), cdOv:{}, fcd:'', fst:'nec', q:'', det:false}, o); return sgSt; }
