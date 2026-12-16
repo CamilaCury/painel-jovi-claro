@@ -2116,6 +2116,7 @@
 .ovf-bt th{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu);text-align:left;padding:4px 6px;border-bottom:1px solid var(--ov-bd)}
 .ovf-bt td{padding:6px;border-bottom:1px solid #F5EEED;color:var(--ov-ink)}.ovf-bt td.bw{width:26%}
 .ovf-bt tr[data-rg]{cursor:pointer}.ovf-bt tr[data-rg]:hover td{background:#FDF5F4}.ovf-bt tr.on td{background:#FBE3E0}
+.ovf-bt tr.tot td{background:#5E120B;color:#fff;border-bottom:none}#view-ovf .ovf-bt tr.tot td.up{color:#7EE2A0}#view-ovf .ovf-bt tr.tot td.dn{color:#FFB4AC}.ovf-bt tr.tot .ovf-bar{border-color:#fff}
 .ovf-bt td.up,.ovf-bt td.dn{font-weight:800;text-align:right}.ovf-bt tr.na td{color:var(--ov-mu)}
 .ovf-dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
 .ovf-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--ov-ink);margin-top:6px}
@@ -17042,6 +17043,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const brH = `<div class="ovf-box"><div class="ovf-h">Regionais × meta · FOTA ${ml(ym)}</div><table class="ovf-bt"><thead><tr><th>#</th><th>Regional</th><th>FOTA</th><th>Meta até hoje</th><th colspan="2">% meta</th><th colspan="2">% de ${pym?ml(pym):'mês ant.'} (fechado)</th></tr></thead><tbody>
       ${brRows.map((o,i)=>`<tr class="${regionalFilter===o.g?'on':''}" data-rg="${o.g}"><td>${i+1}</td><td><b>${o.g}</b></td><td>${f(o.so)}</td><td>${f(o.t)}</td><td class="bw">${o.pt==null?'':bar(o.pt/1.5, 1/1.5, o.pt>=1?'ok':'bad')}</td><td class="${o.pt>=1?'up':'dn'}">${o.pt==null?'—':pc(o.pt)}</td><td class="bw">${o.pp==null?'':bar(o.pp, D/N, o.pp>=D/N?'ok':'bad')}</td><td class="${o.pp>=D/N?'up':'dn'}">${o.pp==null?'—':pc(o.pp)}</td></tr>`).join('')}
       ${nd?`<tr class="na"><td></td><td><b>N/A</b></td><td>${f(nd)}</td><td colspan="5"><small>ativações sem regional na base FOTA (entram no total)</small></td></tr>`:''}
+      ${(()=>{ const pt = metaD ? res/metaD : null, pp = prevFull ? res/prevFull : null; return `<tr class="tot"><td></td><td><b>TOTAL</b></td><td><b>${f(res)}</b></td><td><b>${f(metaD)}</b></td><td class="bw">${pt==null?'':bar(pt/1.5, 1/1.5, pt>=1?'ok':'bad')}</td><td class="${pt>=1?'up':'dn'}">${pt==null?'—':pc(pt)}</td><td class="bw">${pp==null?'':bar(pp, D/N, pp>=D/N?'ok':'bad')}</td><td class="${pp>=D/N?'up':'dn'}">${pp==null?'—':pc(pp)}</td></tr>`; })()}
       </tbody></table><div class="ovf-nt">Clique numa regional para filtrar o painel. Linha preta = 100% da meta (escala até 150%) e, no mês anterior, onde a regional deveria estar hoje (${pc(D/N,0)} do mês).</div></div>`;
 
     // =============== 3) FOTA dia a dia ===============
