@@ -2090,7 +2090,7 @@
 .ovf-d.ok{color:#1F8A44}.ovf-d.yl{color:#B7791F}.ovf-d.rl,.ovf-d.rh{color:#C0261B}
 .ovf-kt>b i{font-size:11px;font-style:normal;font-weight:600;color:var(--ov-mu)}
 .ovf-kt span{display:block;font-size:10.5px;line-height:1.35;color:var(--ov-mu)}
-#view-ovf .up{color:#1F8A44}#view-ovf .dn{color:#C0261B}
+#view-ovf .up{color:#1F8A44}#view-ovf .pc{color:#5E120B}#view-ovf .ovf-bt tr.tot td.pc{color:#fff}#view-ovf .dn{color:#C0261B}
 .ovf-mes{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ov-bd);border-radius:10px;padding:9px 14px;margin-bottom:12px}
 .ovf-mes>span{font-weight:800;font-size:13px;color:var(--ov-ink)}.ovf-mes select,.ovf-dh select,.ovf-ctl select{border:1px solid var(--ov-bd);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;background:#fff;color:var(--ov-ink)}
 .ovf-mes em{font-style:normal;font-size:11.5px;color:var(--ov-mu)}
@@ -2111,7 +2111,7 @@
 .ovf-vs>span{font-size:12px;color:var(--ov-ink)}.ovf-vs>b{font-size:18px;font-weight:800;text-align:right}
 .ovf-vs em{display:block;text-align:right;font-style:normal;font-size:10px;color:var(--ov-mu)}.ovf-vs small{display:block;font-size:10.5px;color:var(--ov-mu);margin-top:3px}
 .ovf-bar{position:relative;height:12px;border:1px solid #C9BDBB;border-radius:7px;background:#fff;overflow:hidden}
-.ovf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.ovf-bar i.ok{background:#2E9E4F}.ovf-bar i.bad{background:#D64545}
+.ovf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.ovf-bar i.ok{background:#2E9E4F}.ovf-bar i.wn{background:#B3121F}.ovf-bar i.bad{background:#D64545}
 .ovf-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#1F1F1F;transform:translateX(-1px)}
 .ovf-bt{width:100%;border-collapse:collapse;font-size:12px}
 .ovf-bt th{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu);text-align:left;padding:4px 6px;border-bottom:1px solid var(--ov-bd)}
@@ -17035,18 +17035,19 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const metaD = meta*D/N, proj = res + (meta - metaD);
     const bar = (v, mk, cls)=>`<div class="ovf-bar"><i class="${cls}" style="width:${Math.min(100,v*100)}%"></i>${mk!=null?`<u style="left:${Math.min(100,mk*100)}%"></u>`:''}</div>`;
     const resH = `<div class="ovf-box"><div class="ovf-h">Resultado · FOTA</div><div class="ovf-res">
-        <div class="ovf-rm"><div><small>Meta ${ml(ym)}</small><b>${meta?f(meta):'—'} <i>un</i></b><span>${meta?`${cur?`até hoje ${f(metaD)} un · `:''}${regionalFilter||modelFilter?'do filtro':'meta do mês'}`:'sem meta carregada'}</span></div><div><small>FOTA ${ml(ym)}</small><b>${f(res)} <i>un</i></b><span>dia 1 a ${D} de ${N}${cur?' · até '+dm(FATE):''}</span></div>
+        <div class="ovf-rm"><div><small>Meta ${ml(ym)}</small><b>${meta?f(meta):'—'} <i>un</i></b><span>${meta?`${res>=meta?'meta batida':`faltam ${f(meta-res)} un`}${regionalFilter||modelFilter?' · do filtro':''}`:'sem meta carregada'}</span></div><div><small>FOTA ${ml(ym)}</small><b>${f(res)} <i>un</i></b><span>dia 1 a ${D} de ${N}${cur?' · até '+dm(FATE):''}</span></div>
           <div><small>Projeção ${ml(ym)}</small><b>${f(cur?proj:res)} <i>un</i></b><span>${cur?`resultado + meta dos ${N-D} dias que faltam`:'mês fechado'}</span></div></div>
-        ${meta?`<div class="ovf-vs"><span>vs meta</span><div><em>100% = ${f(metaD)}</em>${bar(res/Math.max(1,metaD)/Math.max(res/Math.max(1,metaD),1), 1/(Math.max(res/Math.max(1,metaD),1)), res>=metaD?'ok':'bad')}<small>meta até hoje ${f(metaD)} un · projeção ${pc(proj/meta)} da meta do mês (${f(meta)} un)</small></div><b class="${res>=metaD?'up':'dn'}">${pc(res/metaD)}</b></div>`:`<div class="ovf-vs"><span>vs meta</span><div><small>sem meta carregada para ${ml(ym)}</small></div><b>—</b></div>`}
+        ${meta?`<div class="ovf-vs"><span>Meta</span><div><em>100% = ${f(meta)}</em>${bar(Math.min(1,res/meta), null, res>=meta?'ok':'wn')}<small>realizado ${f(res)} de ${f(meta)} · ${res>=meta?'meta batida':`faltam <b>${f(meta-res)}</b> un`}${cur?` · projeção ${f(proj)} (${pc(proj/meta)} da meta)`:''}</small></div><b class="${res>=meta?'up':'pc'}">${pc(res/meta)}</b></div>`:`<div class="ovf-vs"><span>vs meta</span><div><small>sem meta carregada para ${ml(ym)}</small></div><b>—</b></div>`}
         ${pym?`<div class="ovf-vs"><span>vs ${ml(pym)}</span><div><em>100% = ${f(prevD)}</em>${bar(res/Math.max(1,prevD)/Math.max(res/Math.max(1,prevD),1), 1/(Math.max(res/Math.max(1,prevD),1)), res>=prevD?'ok':'bad')}<small>${ml(pym)} nos mesmos dias (1 a ${Math.min(D,PN)}): ${f(prevD)} un · projeção ${pc((cur?proj:res)/Math.max(1,prevFull))} do ${ml(pym)} fechado (${f(prevFull)} un)</small></div><b class="${res>=prevD?'up':'dn'}">${pc(res/Math.max(1,prevD))}</b></div>`:''}
       </div></div>`;
-    const brRows = RG.map(g=>{ const so = sum(dayArr(ym,g),1,D), t = metaBr(g)*D/N, pv = pym ? sum(dayArr(pym,g),1,PN) : 0; return {g, so, t, m:metaBr(g), pt:t?so/t:null, pv, pp:pv?so/pv:null}; }).sort((a,b)=>(b.pt||0)-(a.pt||0));
+    const brRows = RG.map(g=>{ const so = sum(dayArr(ym,g),1,D), m = metaBr(g), pv = pym ? sum(dayArr(pym,g),1,PN) : 0; return {g, so, m, pt:m?so/m:null, pv, pp:pv?so/pv:null}; }).sort((a,b)=>(b.pt||0)-(a.pt||0));
     const nd = regionalFilter ? 0 : sum(dayArr(ym,'N/D'),1,D);
-    const brH = `<div class="ovf-box"><div class="ovf-h">Regionais × meta · FOTA ${ml(ym)}</div><table class="ovf-bt"><thead><tr><th>#</th><th>Regional</th><th>Meta do mês</th><th>Meta até hoje</th><th>FOTA</th><th colspan="2">% meta</th><th colspan="2">% de ${pym?ml(pym):'mês ant.'} (fechado)</th></tr></thead><tbody>
-      ${brRows.map((o,i)=>`<tr class="${regionalFilter===o.g?'on':''}" data-rg="${o.g}"><td>${i+1}</td><td><b>${o.g}</b></td><td>${f(o.m)}</td><td>${f(o.t)}</td><td><b>${f(o.so)}</b></td><td class="bw">${o.pt==null?'':bar(o.pt/1.5, 1/1.5, o.pt>=1?'ok':'bad')}</td><td class="${o.pt>=1?'up':'dn'}">${o.pt==null?'—':pc(o.pt)}</td><td class="bw">${o.pp==null?'':bar(o.pp, D/N, o.pp>=D/N?'ok':'bad')}</td><td class="${o.pp>=D/N?'up':'dn'}">${o.pp==null?'—':pc(o.pp)}</td></tr>`).join('')}
-      ${nd?`<tr class="na"><td></td><td><b>N/A</b></td><td></td><td></td><td>${f(nd)}</td><td colspan="4"><small>ativações sem regional na base FOTA (entram no total)</small></td></tr>`:''}
-      ${(()=>{ const pt = metaD ? res/metaD : null, pp = prevFull ? res/prevFull : null; return `<tr class="tot"><td></td><td><b>TOTAL</b></td><td><b>${f(meta)}</b></td><td><b>${f(metaD)}</b></td><td><b>${f(res)}</b></td><td class="bw">${pt==null?'':bar(pt/1.5, 1/1.5, pt>=1?'ok':'bad')}</td><td class="${pt>=1?'up':'dn'}">${pt==null?'—':pc(pt)}</td><td class="bw">${pp==null?'':bar(pp, D/N, pp>=D/N?'ok':'bad')}</td><td class="${pp>=D/N?'up':'dn'}">${pp==null?'—':pc(pp)}</td></tr>`; })()}
-      </tbody></table><div class="ovf-nt">Meta até hoje = meta do mês × ${D} de ${N} dias. Clique numa regional para filtrar o painel. Linha preta = 100% da meta (escala até 150%) e, no mês anterior, onde a regional deveria estar hoje (${pc(D/N,0)} do mês).</div></div>`;
+    const rowH = (o, cls, lab)=>`<tr class="${cls}" ${o.g&&cls!=='tot'?`data-rg="${o.g}"`:''}><td>${o.i||''}</td><td><b>${lab}</b></td><td>${f(o.m)}</td><td><b>${f(o.so)}</b></td><td>${o.m?(o.so>=o.m?'<span class="up">✓ bateu</span>':f(o.m-o.so)):'—'}</td><td class="bw">${o.pt==null?'':bar(Math.min(1,o.pt), null, o.pt>=1?'ok':'wn')}</td><td class="${o.pt>=1?'up':'pc'}">${o.pt==null?'—':pc(o.pt)}</td><td class="${o.pp>=1?'up':'pc'}">${o.pp==null?'—':pc(o.pp)}</td></tr>`;
+    const brH = `<div class="ovf-box"><div class="ovf-h">Regionais × meta · FOTA ${ml(ym)}</div><table class="ovf-bt"><thead><tr><th>#</th><th>Regional</th><th>Meta do mês</th><th>Realizado</th><th>Falta</th><th colspan="2">% da meta</th><th>% de ${pym?ml(pym):'mês ant.'}</th></tr></thead><tbody>
+      ${brRows.map((o,i)=>rowH(Object.assign({i:i+1},o), regionalFilter===o.g?'on':'', o.g)).join('')}
+      ${nd?`<tr class="na"><td></td><td><b>N/A</b></td><td></td><td>${f(nd)}</td><td colspan="4"><small>ativações sem regional na base FOTA (entram no total)</small></td></tr>`:''}
+      ${rowH({m:meta, so:res, pt:meta?res/meta:null, pp:prevFull?res/prevFull:null}, 'tot', 'TOTAL')}
+      </tbody></table><div class="ovf-nt">Realizado = FOTA de 1 a ${D}/${ym.slice(5,7)}. Falta = meta do mês − realizado. % de ${pym?ml(pym):'mês anterior'} = realizado ÷ ${pym?ml(pym):'mês anterior'} fechado. Clique numa regional para filtrar o painel.</div></div>`;
 
     // =============== 3) FOTA dia a dia ===============
     if(!ovfSt.cmpMes || !months.includes(ovfSt.cmpMes) || ovfSt.cmpMes>=ym) ovfSt.cmpMes = pym || months[0];
