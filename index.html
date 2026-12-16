@@ -3464,8 +3464,7 @@
           <button type="button" class="sg-xl" id="sg-xlsx">⬇ Baixar Excel completo</button>
         </div>
         <div class="sg-inc" style="flex-basis:100%; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--ink-500); margin-top:6px;">
-          <span style="font-weight:700; color:#5E120B;">Abas do Excel:</span>
-          <label style="display:inline-flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="sg-inc-mod" checked> Todos os modelos (Lojas, Distribuição do CD, Por CD)</label>
+          <span style="font-weight:700; color:#5E120B;">Incluir no Excel (na aba Lojas):</span>
           <label style="display:inline-flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="sg-inc-y600" checked> Y600 PRO por venda</label>
           <label style="display:inline-flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="sg-inc-po" checked> Phase out no CD</label>
         </div>
@@ -10715,6 +10714,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const n0 = 5, n1 = 4+L.length;
       rows.push([T('Total','txtb'),null,null,null,null,null,null, F(`SUM(H${n0}:H${n1})`, L.reduce((a,x)=>a+x.w,0),'numb'), F(`SUM(I${n0}:I${n1})`, L.reduce((a,x)=>a+x.est,0),'numb'), F(`SUM(J${n0}:J${n1})`, L.reduce((a,x)=>a+x.tr,0),'numb'), F(`SUM(K${n0}:K${n1})`, L.reduce((a,x)=>a+x.has,0),'numb'), F(`SUM(L${n0}:L${n1})`, L.reduce((a,x)=>a+x.env,0),'numb')]);
       out.push({name:'Y600 · Lojas', tab:'DA291C', rows, cols:[14,9,40,6,9,11,13,11,11,11,11,10], heights:{0:24,1:44,3:34}, freeze:{r:4,c:3}, filter:`A4:L${n1}`});
+      out.Y = {}; S.forEach(x=>out.Y[String(x.s.code)] = {cl:x.cl, has:x.has, w:x.w, env:x.env, nova:!!x.nova});
       const r2 = [[T('Y600 PRO por CD — o que tem para distribuir e para onde vai','title')], [T(`Estoque principal do CD em ${dd(R.base)} · chegando = trânsito da Jovi para o CD no Dispatch · sobra = lojas do CD sem venda de V70 para dividir.`,'sub')], [],
         ['CD','Centro','Lojas no cluster','Venda V70 30 dias','Estoque no CD','Chegando da Jovi','Agenda','Para distribuir','ENVIAR (lojas)','Sobra no CD'].map(h=>T(h, h.startsWith('ENVIAR')?'hd2':'hd'))];
       RES.forEach(x=>r2.push([T(x.name,'txtb'), T(x.c,'txtc'), Nn(x.n), Nn(x.v), Nn(x.pri), Nn(x.cheg), T(x.ag?dd(x.ag):'—','txtc'), Nn(x.disp,'numb'), Nn(x.env,'numb'), Nn(x.sobra)]));
@@ -10726,19 +10726,20 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const PO = DATA.products.map(p=>p.product).filter(p=>PHASE_OUT_PRODUCTS.has(p) && !/BUDS|TWS/i.test(p));
     const r3 = [[T('Phase out parado no CD — sugestão de envio','title')], [T(`Estoque principal dos CDs em ${dd(R.base)}. Phase out não tem reposição: a ideia é tirar do CD e colocar onde ainda vende. Critério: lojas do mesmo CD que venderam o modelo nos últimos 60 dias e estão sem estoque nem trânsito, 1 peça por loja, quem vendeu mais recente primeiro.`,'sub')], [],
       ['Modelo','CD','Código','Loja','Embaixador','Estoque loja','Trânsito','Venda 60 dias','Última venda','ENVIAR'].map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))];
-    let nPO = 0; const parados = [];
+    let nPO = 0; const parados = []; out.PO = {};
     PO.forEach(p=>{
       const pri = cdPri(p), sl = sales(new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'), add(REF,-59), REF);
       Object.keys(pri).filter(c=>pri[c]>0).sort().forEach(c=>{ let left = pri[c];
         const C = lojas.filter(s=>cdOf(s).code===c).map(s=>{ const pr = (s.products||[]).find(q=>q.product===p)||{}; return {s, est:pr.estoque||0, tr:pr.transferencia||0, v:sl.m[s.code]||0, last:sl.last[s.code]||''}; });
-        C.filter(x=>x.v>0 && !x.est && !x.tr).sort((a,b)=>b.last.localeCompare(a.last) || b.v-a.v).forEach(x=>{ if(left<=0) return; left--; nPO++;
+        out.PO[p] = out.PO[p] || {};
+        C.filter(x=>x.v>0 && !x.est && !x.tr).sort((a,b)=>b.last.localeCompare(a.last) || b.v-a.v).forEach(x=>{ if(left<=0) return; left--; nPO++; out.PO[p][String(x.s.code)] = (out.PO[p][String(x.s.code)]||0)+1;
           r3.push([T(p.replace(/^JOVI\s+/,''),'txtc'), T(c+' · '+CDS[c],'txtc'), T(String(x.s.code),'txtc'), T(x.s.name,'txtb'), T(x.s.embaixador?'Sim':'Não','txtc'), Nn(x.est), Nn(x.tr), Nn(x.v), T(dd(x.last),'txtc'), Nn(1,'numb')]); });
         if(left>0) r3.push([T(p.replace(/^JOVI\s+/,''),'txtc'), T(c+' · '+CDS[c],'txtc'), T('—','dash'), T(`sobram ${left} un. no CD: nenhuma outra loja do CD vendeu nos últimos 60 dias (avaliar reversa)`,'txt'), null,null,null,null,null, Nn(0)]);
         C.filter(x=>x.est>0 && !x.v).forEach(x=>parados.push(`${x.s.name} (${x.s.code}): ${x.est} ${p.replace(/^JOVI\s+/,'')} parado, última venda ${x.last?dd(x.last):'—'}`)); }); });
     if(r3.length===4) r3.push([T(`Nenhum phase out (${PO.map(p=>p.replace(/^JOVI\s+/,'')).join(', ')}) no estoque principal dos CDs em ${dd(R.base)}.`,'txt')]);
     else r3.push([T('Total','txtb'),null,null,null,null,null,null,null,null, Nn(nPO,'numb')]);
     if(parados.length){ r3.push([]); r3.push([T('Não enviar — lojas do mesmo CD com o modelo parado (candidatas a reversa ou transferência):','txtb')]); parados.forEach(t=>r3.push([T('• '+t,'txt')])); }
-    out.push({name:'Phase out · CD', tab:'7A170E', rows:r3, cols:[18,14,9,40,11,11,10,11,12,10], heights:{0:24,1:44,3:30}, freeze:{r:4,c:0}});
+    out.parados = parados; out.push({name:'Phase out · CD', tab:'7A170E', rows:r3, cols:[18,14,9,40,11,11,10,11,12,10], heights:{0:24,1:44,3:30}, freeze:{r:4,c:0}});
     return out;
   }
   async function sgExcelModelo(mode){
@@ -10751,6 +10752,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const prm = s=>s.promotor==='FULL TIME'?'Full time':s.promotor==='PART TIME'?'Part time':'Sem promotor';
     const FIX = ['CD','Código','Loja','UF','Regional','Promotor','Embaixador','Core'], NF = FIX.length, K = 6, H0 = 9, D0 = H0+1;
     const mc = (i,j)=>col(NF+i*K+j), tc = j=>col(NF+mods.length*K+j);
+    const incY = (document.getElementById('sg-inc-y600')||{checked:true}).checked, incP = (document.getElementById('sg-inc-po')||{checked:true}).checked;
+    let XS = []; try{ XS = sgExtraSheets(R, T, Nn, F); }catch(e){ console.warn('sg-extra', e); XS = []; }
+    const YD = incY ? (XS.Y||null) : null, POD = incP ? (XS.PO||{}) : {}, POM = Object.keys(POD).filter(p=>Object.keys(POD[p]).length);
+    const NX = (YD?4:0) + POM.length + ((YD||POM.length)?1:0);
     const rows = [];
     rows.push([T('Sugestão de abastecimento — lojas próprias Claro (JOVI) · por modelo','title')]);
     rows.push([T(`Estoque + trânsito de ${dd(R.base)} · sell-out até ${dd(REF)} · média/dia = maior entre os últimos 14 e 28 dias · ENVIAR = máx(média × dias equivalentes, mínimo) − estoque − já enviado · células amarelas são editáveis · aba "Distribuição do CD" separa o estoque do CD entre lojas, online e agente autorizado`,'sub')]);
@@ -10759,8 +10764,13 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     rows.push([null,null,T(`Crescimento das vendas a partir de ${dd(st.black)} (%) →`,'txtb'),Nn(st.cresc,'par')]);
     rows.push([null,null,T('Mínimo por loja (un.) →','txtb'),Nn(st.min,'par')]);
     rows.push([null,null,T(`Dias equivalentes (calculado)`,'txtb'),F(`IF(UPPER($D$4)="SIM",MIN($D$3,${normal})+MAX(0,$D$3-${normal})*(1+$D$5/100),$D$3)`, Math.round(R.diaseq*100)/100,'tdec')]);
-    { const g = []; for(let c=0;c<NF;c++) g.push(null); mods.forEach(p=>{ g.push(T(sh(p)+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':''),'hd')); for(let j=1;j<K;j++) g.push(T('','hd')); }); g.push(T('Total','hd2'),T('','hd2'),T('','hd2')); rows.push(g); }
-    rows.push([...FIX.map(h=>T(h,'hd')), ...mods.flatMap(()=>['Estoque + trânsito','Venda 28 dias','Média/dia','Claro já enviou','ENVIAR','DoS final'].map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))), T('Claro já enviou','hd2'),T('ENVIAR','hd2'),T('Venda 28 dias','hd2')]);
+    { const g = []; for(let c=0;c<NF;c++) g.push(null); mods.forEach(p=>{ g.push(T(sh(p)+(PHASE_OUT_PRODUCTS.has(p)?' (phase out)':''),'hd')); for(let j=1;j<K;j++) g.push(T('','hd')); }); g.push(T('Total','hd2'),T('','hd2'),T('','hd2'));
+      if(YD){ g.push(T('Y600 PRO · por venda de V70 (sem DoS)','hd'),T('','hd'),T('','hd'),T('','hd')); }
+      POM.forEach((p,j)=>g.push(T(j===0?'Phase out no CD':'','hd')));
+      if(NX) g.push(T('Geral','hd2'));
+      rows.push(g); }
+    rows.push([...FIX.map(h=>T(h,'hd')), ...mods.flatMap(()=>['Estoque + trânsito','Venda 28 dias','Média/dia','Claro já enviou','ENVIAR','DoS final'].map(h=>T(h, h==='ENVIAR'?'hd2':'hd'))), T('Claro já enviou','hd2'),T('ENVIAR','hd2'),T('Venda 28 dias','hd2'),
+      ...(YD?['Cluster Y600','Estoque + trânsito','Venda V70 30 dias','ENVIAR Y600'].map(h=>T(h, h.startsWith('ENVIAR')?'hd2':'hd')):[]), ...POM.map(p=>T('ENVIAR '+sh(p),'hd2')), ...(NX?[T('ENVIAR TOTAL (tudo)','hd2')]:[])]);
     rows0.forEach((r,ri)=>{ const n = D0+ri, s = r.s, line = [T(r.cd.code+(r.cd.name?' · '+r.cd.name:''),'txtc'),T(s.code,'txtc'),T(s.name,'txtb'),T(s.uf||'','txtc'),T(s.regional||'','txtc'),T(prm(s),'txtc'),T(s.embaixador?'Sim':'Não','txtc'),T(s.core?'Sim':'Não', s.core?'core':'txtc')];
       mods.forEach((p,i)=>{ const m = r.m[p], E = mc(i,0)+n, M = mc(i,2)+n, J = mc(i,3)+n, S = mc(i,4)+n;
         if(!m.cl){ line.push(m.est?Nn(m.est,'foranum'):T('—','dash'), T('—','dash'), T('—','dash'), T('—','dash'), T('fora do cluster','dash'), T('—','dash')); return; }
@@ -10768,11 +10778,16 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         line.push(Nn(m.est), Nn(m.v28), Nn(med,'dec'), T('','inpy'), F(`MAX(0,MAX(ROUNDUP(${M}*$D$7,0),$D$6)-(N(${E})+N(${J})))`, m.sug, 'inp'), F(`IF(N(${M})=0,"sem venda",ROUND((N(${E})+N(${J})+N(${S}))/${M},0))`, dos, 'num')); });
       const sumOf = j=>mods.map((p,i)=>r.m[p].cl?`N(${mc(i,j)}${n})`:null).filter(Boolean).join('+')||'0';
       line.push(F(sumOf(3), 0), F(sumOf(4), r.nec, 'numb'), Nn(mods.reduce((a,p)=>a+r.m[p].v28,0)));
+      if(NX){ let c0 = NF+mods.length*K+3; const parts = [`N(${tc(1)}${n})`];
+        if(YD){ const y = YD[String(s.code)]||{cl:false,has:0,w:0,env:0}; line.push(T(y.cl?'SIM':'NÃO','txtc'), Nn(y.has), Nn(y.w), y.cl?Nn(y.env,'numb'):T('—','dash')); parts.push(`N(${col(c0+3)}${n})`); c0 += 4; }
+        POM.forEach(p=>{ const q = POD[p][String(s.code)]||0; line.push(q?Nn(q,'numb'):T('','txt')); parts.push(`N(${col(c0)}${n})`); c0++; });
+        const totX = r.nec + (YD&&YD[String(s.code)]&&YD[String(s.code)].cl?YD[String(s.code)].env:0) + POM.reduce((a,p)=>a+(POD[p][String(s.code)]||0),0);
+        line.push(F(parts.join('+'), totX, 'numb')); }
       rows.push(line); });
     const last = D0+rows0.length-1, tot = last+1;
     const subt = c=>F(`SUBTOTAL(9,${c}${D0}:${c}${last})`, null, 'tnum');
     { const l = [T(`TOTAL (${rows0.length} lojas · soma só as linhas filtradas)`,'ttxt'), ...Array(NF-1).fill(T('','ttxt'))];
-      mods.forEach((p,i)=>{ l.push(subt(mc(i,0)), subt(mc(i,1)), T('','ttxt'), subt(mc(i,3)), subt(mc(i,4)), T('','ttxt')); }); l.push(subt(tc(0)), subt(tc(1)), subt(tc(2))); rows.push(l); }
+      mods.forEach((p,i)=>{ l.push(subt(mc(i,0)), subt(mc(i,1)), T('','ttxt'), subt(mc(i,3)), subt(mc(i,4)), T('','ttxt')); }); l.push(subt(tc(0)), subt(tc(1)), subt(tc(2))); for(let j=0;j<NX;j++){ const cc = col(NF+mods.length*K+3+j); l.push((YD && j===0) ? T('','ttxt') : subt(cc)); } rows.push(l); }
     const codes = new Set(rows0.map(r=>r.cd.code)), cdq = (p,f)=>CD.filter(c=>codes.has(c.code)).reduce((a,c)=>a+((c.m[p]||{})[f]||0),0);
     const extra = (lab, fnc)=>{ const l = [T(lab,'txtb'), ...Array(NF-1).fill(null)]; mods.forEach((p,i)=>{ l.push(null,null,null,null, fnc(p,i), null); }); rows.push(l); };
     extra('Estoque livre no CD (principal)', p=>Nn(cdq(p,'pri'),'numb'));
@@ -10780,8 +10795,11 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     extra('Falta pedir para as lojas (ENVIAR − CD − entrega)', (p,i)=>F(`MAX(0,${mc(i,4)}${tot}-${mc(i,4)}${tot+1}-${mc(i,4)}${tot+2})`, null, 'inp'));
     const cf = mods.map((p,i)=>({ref:`${mc(i,5)}${D0}:${mc(i,5)}${last}`, rules:[{op:'lessThan', f:['30'], dxf:0},{op:'between', f:['30','$D$3*1.25'], dxf:1},{op:'greaterThan', f:['$D$3*1.25'], dxf:2}]}));
     const merges = mods.map((p,i)=>`${mc(i,0)}${H0-1}:${mc(i,K-1)}${H0-1}`).concat([`${tc(0)}${H0-1}:${tc(2)}${H0-1}`]);
-    const cols = [14,8,36,5,8,11,10,7, ...mods.flatMap(()=>[10,9,8,10,9,9]), 11,10,10];
-    const sheets = [{name:'Lojas', tab:'DA291C', rows, cols, merges, cf, heights:{0:24, [H0-1]:34}, freeze:{r:H0, c:3}, filter:`A${H0}:${tc(2)}${last}`}];
+    if(YD) merges.push(`${col(NF+mods.length*K+3)}${H0-1}:${col(NF+mods.length*K+6)}${H0-1}`);
+    if(POM.length>1){ const c0 = NF+mods.length*K+3+(YD?4:0); merges.push(`${col(c0)}${H0-1}:${col(c0+POM.length-1)}${H0-1}`); }
+    const cols = [14,8,36,8,8,11,10,7, ...mods.flatMap(()=>[10,9,8,10,9,9]), 11,10,10, ...(YD?[10,10,10,10]:[]), ...POM.map(()=>12), ...(NX?[12]:[])];
+    const sheets = [{name:'Lojas', tab:'DA291C', rows, cols, merges, cf, heights:{0:24, [H0-1]:34}, freeze:{r:H0, c:3}, filter:`A${H0}:${col(NF+mods.length*K+2+NX)}${last}`}];
+    if(incP && XS.parados && XS.parados.length){ rows.push([]); rows.push([T('Phase out — não enviar (lojas do mesmo CD com o modelo parado, candidatas a reversa ou transferência):','txtb')]); XS.parados.forEach(t=>rows.push([T('• '+t,'txt')])); }
     // ---- Distribuição do CD: lojas + online + agente autorizado ----
     { const r2 = [[T('Distribuição do estoque do CD — lojas próprias, online e agente autorizado','title')],
         [T('Premissa: manter peça nas lojas, no online e no agente autorizado. Estoque CD = depósito principal + entrega prevista dos CDs da regional. Lojas = soma do ENVIAR da aba Lojas. Online e AA = média/dia dos últimos 14/28 dias × dias equivalentes (aba Lojas, D7). Se o CD não cobre tudo, "% atendido" mostra quanto dá para atender de cada canal (rateio proporcional).','sub')],[]];
@@ -10809,9 +10827,9 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const lt = 4+CDs.length, tl = [T('TOTAL','ttxt'), T('','ttxt'), F(`SUM(C5:C${lt})`, rows0.length, 'tnum')]; mods.forEach((p,i)=>{ for(let j=0;j<4;j++){ const c = col(3+i*4+j); tl.push(F(`SUM(${c}5:${c}${lt})`, null, 'tnum')); } }); r2.push(tl);
       sheets.push({name:'Por CD', tab:'7A170E', rows:r2, cols:[22,9,7, ...mods.flatMap(()=>[12,11,10,10])], heights:{0:24,3:34}, freeze:{r:4,c:1}}); }
     // ---- padrão: Y600 PRO só por venda (V70 30 dias) + phase out parado no CD ----
-    try{ const X = sgExtraSheets(R, T, Nn, F); X.forEach(x=>sheets.push(x)); }catch(e){ console.warn('sg-extra', e); }
+    XS.forEach(x=>{ if(x.name==='Y600 · Por CD' && incY) sheets.push(x); });
     { const on = id=>{ const el = document.getElementById(id); return !el || el.checked; };
-      const keep = sh=> /^Y600/.test(sh.name) ? on('sg-inc-y600') : /^Phase out/.test(sh.name) ? on('sg-inc-po') : on('sg-inc-mod');
+      const keep = sh=> true;
       const kept = sheets.filter(keep); if(!kept.length){ alert('Marque pelo menos uma aba para o Excel.'); return; } sheets.length = 0; kept.forEach(x=>sheets.push(x)); }
     const blob = await xlBuild(sheets);
     return xlDownload(`Sugestao_Abastecimento_Claro_${mode==='lojas'?'lojas_':''}${R.base}.xlsx`, blob);
