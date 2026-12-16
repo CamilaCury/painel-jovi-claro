@@ -2081,6 +2081,86 @@
   .pageheader .zoomctl{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.45);} .pageheader .zoomctl .zl, .pageheader .zoomctl button{color:#fff;} .pageheader .zoomctl button:hover{background:rgba(255,255,255,.2);}
   #stockflow-kpis{gap:8px !important; background:transparent !important; border:0 !important; overflow:visible !important;}
   #stockflow-kpis .kpi-card{border:1.5px solid #1F2937; border-radius:10px;}
+#view-ovf{--ov-r:#B3121F;--ov-w:#5E120B;--ov-ink:#2A1412;--ov-mu:#7B6B69;--ov-bd:#EADCDA;}
+.ovf-k{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ovf-kt{background:#fff;border:1px solid var(--ov-bd);border-radius:10px;padding:10px 11px;min-width:0}
+.ovf-kt.hl{background:#FBEDEB;border-color:#F0C9C3}
+.ovf-kt small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ov-r)}
+.ovf-kt>b{display:block;font-size:22px;font-weight:800;color:var(--ov-ink);margin:3px 0 2px;white-space:nowrap}
+.ovf-kt>b i{font-size:11px;font-style:normal;font-weight:600;color:var(--ov-mu)}
+.ovf-kt span{display:block;font-size:10.5px;line-height:1.35;color:var(--ov-mu)}
+#view-ovf .up{color:#1F8A44}#view-ovf .dn{color:#C0261B}
+.ovf-mes{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ov-bd);border-radius:10px;padding:9px 14px;margin-bottom:12px}
+.ovf-mes>span{font-weight:800;font-size:13px;color:var(--ov-ink)}.ovf-mes select,.ovf-dh select,.ovf-ctl select{border:1px solid var(--ov-bd);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;background:#fff;color:var(--ov-ink)}
+.ovf-mes em{font-style:normal;font-size:11.5px;color:var(--ov-mu)}
+.ovf-g2{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;margin-bottom:12px}
+.ovf-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.ovf-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ovf-g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}
+.ovf-box{background:#fff;border:1px solid var(--ov-bd);border-radius:12px;padding:12px 14px;min-width:0}
+.ovf-h{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--ov-w);border-bottom:1px solid var(--ov-bd);padding-bottom:7px;margin:-2px -14px 10px}
+.ovf-t{font-size:14px;font-weight:800;color:var(--ov-ink)}
+.ovf-nt{font-size:11px;color:var(--ov-mu);line-height:1.4;margin:4px 0 8px}
+.ovf-rm{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ov-bd);margin-bottom:8px}
+.ovf-rm>div{padding:2px 10px 10px}.ovf-rm>div+div{border-left:1px solid var(--ov-bd)}
+.ovf-rm small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ov-mu)}
+.ovf-rm b{display:block;font-size:30px;font-weight:800;color:var(--ov-ink)}.ovf-rm b i{font-size:12px;font-style:normal;color:var(--ov-mu)}
+.ovf-rm span{font-size:11px;color:var(--ov-mu)}
+.ovf-vs{display:grid;grid-template-columns:70px 1fr 64px;gap:10px;align-items:center;padding:8px 4px}
+.ovf-vs>span{font-size:12px;color:var(--ov-ink)}.ovf-vs>b{font-size:18px;font-weight:800;text-align:right}
+.ovf-vs em{display:block;text-align:right;font-style:normal;font-size:10px;color:var(--ov-mu)}.ovf-vs small{display:block;font-size:10.5px;color:var(--ov-mu);margin-top:3px}
+.ovf-bar{position:relative;height:12px;border:1px solid #C9BDBB;border-radius:7px;background:#fff;overflow:hidden}
+.ovf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.ovf-bar i.ok{background:#2E9E4F}.ovf-bar i.bad{background:#D64545}
+.ovf-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#1F1F1F;transform:translateX(-1px)}
+.ovf-bt{width:100%;border-collapse:collapse;font-size:12px}
+.ovf-bt th{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu);text-align:left;padding:4px 6px;border-bottom:1px solid var(--ov-bd)}
+.ovf-bt td{padding:6px;border-bottom:1px solid #F5EEED;color:var(--ov-ink)}.ovf-bt td.bw{width:26%}
+.ovf-bt tr[data-rg]{cursor:pointer}.ovf-bt tr[data-rg]:hover td{background:#FDF5F4}.ovf-bt tr.on td{background:#FBE3E0}
+.ovf-bt td.up,.ovf-bt td.dn{font-weight:800;text-align:right}.ovf-bt tr.na td{color:var(--ov-mu)}
+.ovf-dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.ovf-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--ov-ink);margin-top:6px}
+.ovf-lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ovf-ctl{display:flex;gap:6px;align-items:center}.ovf-ctl button{border:1px solid var(--ov-bd);background:#fff;color:var(--ov-mu);border-radius:7px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ovf-ctl button.on{border-color:var(--ov-r);color:var(--ov-r);background:#FBEDEB}
+.ovf-svg{width:100%;height:auto;display:block}
+.ovf-ft{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;background:#FAF5F4;border:1px solid var(--ov-bd);border-radius:8px;padding:9px 14px;font-size:12px;color:var(--ov-ink)}
+.ovf-ft small{color:var(--ov-mu)}.ovf-ft .tg{color:#C2410C}.ovf-ft .sep{border-left:1px solid var(--ov-bd);padding-left:16px}
+.ovf-bc{background:#fff;border:1px solid var(--ov-bd);border-radius:12px;padding:10px 12px;cursor:pointer;transition:opacity .15s}
+.ovf-bc:hover{border-color:var(--ov-r)}.ovf-bc.on{border:2px solid var(--ov-r);padding:9px 11px}.ovf-bc.dim{opacity:.55}
+.ovf-bch{display:flex;justify-content:space-between;align-items:baseline}.ovf-bch b{font-size:12px;font-weight:800;color:var(--ov-ink)}.ovf-bch small{font-size:10px;color:var(--ov-mu)}
+.ovf-bcd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.ovf-bcd b{font-size:22px;font-weight:800;color:var(--ov-ink)}.ovf-bcd i{font-style:normal;font-size:11px;color:var(--ov-mu);margin-left:2px}
+.ovf-bcd small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcd em{font-style:normal;font-size:10.5px;color:#B45309}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:4px;background:#9CA3AF}
+.dot.ok,.bd.ok{background:#2E9E4F}.dot.lo,.bd.lo{background:#F2B230}.dot.mid,.bd.mid{background:#E08A2E}.dot.hi,.bd.hi{background:#2A1412}.dot.nd,.bd.nd{background:#9CA3AF}
+.ovf-bcg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ov-bd);border-radius:8px}
+.ovf-bcg>div{padding:6px 8px}.ovf-bcg>div:nth-child(odd){border-right:1px solid var(--ov-bd)}.ovf-bcg>div:nth-child(-n+2){border-bottom:1px solid var(--ov-bd)}
+.ovf-bcg small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcg b{display:block;font-size:15px;font-weight:800;color:var(--ov-ink)}.ovf-bcg span{font-size:10px;color:var(--ov-mu)}
+.ovf-hb{display:grid;grid-template-columns:44px 1fr 90px;gap:10px;align-items:center;padding:6px 0;cursor:pointer;font-size:12px}
+.ovf-hb>b{font-weight:800;color:var(--ov-ink)}.ovf-hb>div{height:14px;background:#EFE9E8;border-radius:3px;overflow:hidden}.ovf-hb>div i{display:block;height:100%}
+.ovf-hb span{font-size:11px;color:var(--ov-mu);text-align:right}.ovf-hb span b{color:var(--ov-ink)}.ovf-hb.on>b{color:var(--ov-r)}
+.ovf-hb.tot{border-top:2px solid var(--ov-ink);margin-top:4px;cursor:default}
+.ovf-gt{width:100%;border-collapse:collapse;font-size:12px}.ovf-gt th{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu);text-align:left;padding:4px 6px;border-bottom:1px solid var(--ov-bd)}
+.ovf-gt td{padding:5px 6px;border-bottom:1px solid #F5EEED;color:var(--ov-ink)}.ovf-gt td:nth-child(2){width:45%}.ovf-gt td small{color:var(--ov-mu)}.ovf-gt td:last-child{font-weight:800;text-align:right}
+.ovf-gb{position:relative;height:12px;background:#F5EFEE;border-radius:3px}.ovf-gb u{position:absolute;left:0;top:0;bottom:0;background:#F4C9C3;border-radius:3px}.ovf-gb i{position:absolute;left:0;top:0;bottom:0;background:var(--ov-r);border-radius:3px}
+.ovf-pm{display:grid;grid-template-columns:44px 1fr 36px;gap:10px;align-items:center;padding:5px 0;cursor:pointer;font-size:12px}
+.ovf-pm>b{font-weight:800;color:var(--ov-ink)}.ovf-pm>div{display:flex;height:18px;border-radius:3px;overflow:hidden;background:#EEE}
+.ovf-pm>div i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.ovf-pm>span{text-align:right;font-weight:700;color:var(--ov-ink)}
+.ovf-pm.tot{border-top:2px solid var(--ov-ink);margin-top:4px;padding-top:7px;cursor:default}.ovf-pm.on>b{color:var(--ov-r)}
+.ovf-sec{font-size:14px;font-weight:800;color:var(--ov-ink);margin:4px 0 8px}.ovf-sec small{font-weight:500;font-size:11.5px;color:var(--ov-mu);margin-left:6px}
+.ovf-mc{border:1px solid var(--ov-bd);border-radius:12px;padding:11px 13px;cursor:pointer;background:#F7F4F4}
+.ovf-mc.ok{background:#EEF7EF;border-color:#CDE6D2}.ovf-mc.lo{background:#FFF8EA;border-color:#F3E1B5}.ovf-mc.mid{background:#FDF1E6}.ovf-mc.hi{background:#F1EDED}
+.ovf-mc:hover{border-color:var(--ov-r)}.ovf-mc.on{outline:2px solid var(--ov-r)}.ovf-mc.dim{opacity:.5}
+.ovf-mch{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ovf-mch b{font-size:13.5px;font-weight:800;color:var(--ov-ink)}
+.ovf-mch em{font-style:normal;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px}.ovf-mch em.eol{background:#FCE9C7;color:#92400E}.ovf-mch em.lan{background:#DDF1E1;color:#1F7A3A}
+.ovf-mcd{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--ov-bd);border-radius:9px;margin-bottom:9px}
+.ovf-mcd>div{padding:7px 10px}.ovf-mcd>div+div{border-left:1px solid var(--ov-bd);background:#FAF7F7;border-radius:0 9px 9px 0}
+.ovf-mcd small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-mcd b{font-size:22px;font-weight:800;color:var(--ov-ink)}.ovf-mcd i{font-style:normal;font-size:11px;color:var(--ov-mu);margin-left:3px}
+.ovf-mcd .bd{display:inline-block;margin-top:3px;font-size:10px;font-weight:800;color:#fff;border-radius:4px;padding:1px 7px}.ovf-mcd .sm{display:block;font-size:10.5px;color:var(--ov-mu);margin-top:3px}
+.ovf-mcg{display:grid;grid-template-columns:1fr auto 1fr auto;gap:4px 10px;font-size:11.5px}.ovf-mcg span{color:var(--ov-mu)}.ovf-mcg b{text-align:right;color:var(--ov-ink)}
+.ovf-mcg .t{border-top:1px solid var(--ov-bd);padding-top:4px;font-weight:800;color:var(--ov-ink)}
+@media (max-width:1300px){.ovf-k{grid-template-columns:repeat(5,minmax(0,1fr))}.ovf-g6{grid-template-columns:repeat(3,minmax(0,1fr))}.ovf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovf-g3,.ovf-g2{grid-template-columns:1fr}}
+
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -2278,7 +2358,8 @@
         <button class="tab-btn" data-view="m_lojasem">Lojas por semana</button>
         <button class="tab-btn" data-view="m_parado">Parado e fora do cluster</button>
 
-        <button class="tab-btn active" data-view="overview">Visão Geral</button>
+        <button class="tab-btn active" data-view="ovf">Overview</button>
+        <button class="tab-btn" data-view="overview">Visão Geral</button>
         <button class="tab-btn" data-view="rj">Reunião Jovi</button>
         <button class="tab-btn" data-view="reun" hidden>Reunião semanal</button>
         <button class="tab-btn" data-view="rgv">Visão Regional Jovi</button>
@@ -2316,8 +2397,11 @@
 
 <div class="wrap">
 
+  <!-- ============ OVERVIEW (FOTA) ============ -->
+  <div class="view active" id="view-ovf"><div id="ovf-root"></div></div>
+
   <!-- ============ VISÃO GERAL ============ -->
-  <div class="view active" id="view-overview">
+  <div class="view" id="view-overview">
     <div class="rp-base" id="rp-base"></div>
     <div id="rp-meta" style="margin-bottom:12px;"></div>
     <div class="rp-row" id="rp-row"></div>
@@ -7076,7 +7160,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       host.querySelectorAll('.mv-nav button').forEach(b=>b.onclick = ()=>{ host.querySelectorAll('.mv-nav button').forEach(x=>x.classList.toggle('on', x===b)); document.getElementById('mvs-'+b.dataset.s).scrollIntoView({behavior:'smooth', block:'start'}); });
     });
     const G = [
-      ['Visão Geral', ['overview']],
+      ['Visão Geral', ['ovf','overview']],
       ['Reunião', ['rj','soe','relmes']],
       ['Vendas', ['mes','produtos','produtividade']],
       ['Lojas', ['detalhelojas','m_lojasem','lojascore','promotores','embaixadores']],
@@ -8309,6 +8393,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Stock › Idle and off-cluster','Stock with no sales for 7+/15+/30+/60+ days, Excel report for branches, return plan and store-to-store transfers; off-cluster units and cluster review.'],
       ['Stock › DC / CDL','Stock only: each DC by channel, detail by CDL and Claro region. DC Excel.'],
       ['Stock › Accessories','Only tab with Buds: trend, target, sales by branch and store, shipment suggestion and attach loss.'],
+      ['Overview › Overview','HQ-style view based on <b>FOTA</b> (activations, all channels): KPI strip (stores, FOTA 30 days, store/DC/total stock, store and total DoS, stock-out, productivity, Jovi share), selected month with result and projection vs target and vs previous month, branches × target, FOTA day by day (vs target or another month, weekday aligned), branch cards, stock-out by branch, store grid by volume, promoters by branch and model cards. Everything follows the sidebar branch, model and ambassador filters; clicking a branch or model on the screen also filters. Store-level items (stock-out, productivity, grid) use store sell-out because FOTA has no store.'],
       ['Replenishment › Shipment suggestion','How much to send to each store, what to buy, delivery + DC × need, DC distribution, standard Excel (<b>Need</b> = store need; <b>SEND</b> = only what the DC has in main stock + expected Jovi delivery, lowest coverage first — a DC without the model sends nothing; Y600 PRO by sales and phase out on the same sheet) and the "I have X units, which DC?" simulator.'],
       ['Replenishment › Deliveries and schedules','Dispatch base (sell-in = delivered): KPIs, 15-day calendar, month by month, by branch with lead time, filters and Excel.'],
       ['Channels › Authorized Dealer','Sell-through (Claro sales to dealers) and sell-out × competitors (partner activations by brand, share, POS, productivity).'],
@@ -8338,6 +8423,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Estoque › Parado e fora do cluster','<b>Parado nas lojas</b>: estoque sem venda há 7+, 15+, 30+ ou 60+ dias, relatório em Excel para as regionais (compara com uma lista anterior), plano de reversa e transferência loja → loja. <b>Fora do cluster</b>: peças de modelo fora do cluster da loja, ação por peça e lista para revisar o cluster.'],
       ['Estoque › CD / CDL','Só estoque (sem venda): cada CD aberto por canal (estoque principal, Agente Autorizado, e-commerce, PME), detalhe por CDL e por regional Claro. Excel do CD.'],
       ['Estoque › Acessórios','Única aba que conta o Buds: tendência do mês, meta (5% da meta de aparelhos ou digitada), venda por regional e loja, sugestão de envio, perda de anexação e mês a mês.'],
+      ['Visão Geral › Overview','Visão no modelo do painel HQ, olhando o <b>FOTA</b> (ativações, todos os canais): faixa de KPIs (lojas, FOTA 30 dias, estoque loja/CD/total, DoS loja e total, ruptura, produtividade, share Jovi), mês escolhido com resultado e projeção vs meta e vs mês anterior, regionais × meta, FOTA dia a dia (contra a meta ou outro mês, no mesmo dia da semana), cartões por regional, ruptura por regional, grade de lojas por volume, promotores por regional e cartões por modelo. Tudo segue os filtros de regional, modelo e embaixador da barra lateral; clicar numa regional ou num modelo na própria tela também filtra. O que é por loja (ruptura, produtividade, grade) usa o sell-out das lojas porque o FOTA não vem por loja.'],
       ['Abastecimento › Sugestão de Envio','Quanto mandar para cada loja (crescimento opcional), resumo do que precisa e do que falta comprar, entrega + CD × necessidade, distribuição do CD entre lojas, online e AA, Excel padrão com fórmulas (coluna <b>Precisa</b> = necessidade da loja; <b>ENVIAR</b> = só o que o CD tem no estoque principal + entrega Jovi prevista, loja com menor cobertura primeiro — CD sem o modelo não manda nada; Y600 PRO por venda e phase out na mesma aba) e o simulador <b>"tenho X peças, para qual CD envio?"</b> (todos os modelos em linha, quantidade editável).'],
       ['Abastecimento › Entregas e Agendas','Base do Dispatch (sell-in = o que foi entregue). Abre sempre no <b>mês vigente</b>: pedidos, entregue e em trânsito do mês, agenda de hoje, próximos 7 dias, agenda vencida e lead time. Depois: calendário de 15 dias, mês a mês, por regional com lead time, filtros (status, regional, modelo, mês, destino, transportadora, busca) e Excel com lead time.'],
       ['Canais › Agente Autorizado','<b>Sell-through</b>: venda da Claro para os agentes, mês a mês, por agente, modelo e regional (a base chega em lotes — o aviso "dados até" mostra até quando). <b>Sell-out × concorrentes</b>: ativações dos parceiros por marca, share, PDVs, produtividade e onde a OPPO vende e a Jovi não.'],
@@ -16863,6 +16949,213 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ---------------- MAIN RENDER ----------------
+  // ================= OVERVIEW (FOTA) — modelo da visão Overview do painel HQ, só com os modelos da Claro =================
+  let ovfSt = {mes:'', cmp:'meta', cmpMes:'', align:true, sel:null, rup:'pares', grW:0};
+  function renderOvf(){
+    const host = document.getElementById('ovf-root'); if(!host) return;
+    const RG = ['MW','N','SE','SP','S','NE'];
+    const FO = (RAW_CLARO.fota||{}), FR = FO.rows||[], FATE = FO.ate || DATA.meta.reference_date, SREF = DATA.meta.reference_date;
+    const fP = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
+    const isDv = p=>!/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
+    const mOk = p=>!modelFilter || p===modelFilter, rOk = g=>!regionalFilter || g===regionalFilter;
+    const add = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+    const wdOf = iso=>new Date(iso+'T00:00:00Z').getUTCDay();
+    const MN = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], WD1 = ['D','S','T','Q','Q','S','S'];
+    const ml = ym=>MN[+ym.slice(5,7)-1]+'/'+ym.slice(2,4), dm = iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+    const dim = ym=>new Date(Date.UTC(+ym.slice(0,4), +ym.slice(5,7), 0)).getUTCDate();
+    const f = v=>fmtInt(Math.round(v||0)), f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
+    const pc = (v,d)=>isFinite(v) ? (v*100).toFixed(d==null?1:d).replace('.',',')+'%' : '—';
+    const dlt = (a,b)=>{ if(!b) return ''; const v = a/b-1; return `<b class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${pc(Math.abs(v))}</b>`; };
+    const PO = PHASE_OUT_PRODUCTS, LAN = new Set((DATA.lancamentos||[]).filter(l=>l.chegou).map(l=>l.product));
+    const DEV = DATA.products.filter(p=>isDv(p.product)).map(p=>p.product), mods = DEV.filter(mOk);
+    const sh = p=>p.replace('JOVI ','').replace(' 5G','');
+    const scope = [regionalFilter?'regional '+regionalFilter:'', modelFilter?sh(modelFilter):'', embFilter?(embFilter==='com'?'com embaixador':'sem embaixador'):''].filter(Boolean).join(' · ');
+    const open = DATA.stores.filter(s=>!s.fechada && embOk(s));
+    const everSold = new Set((DATA.devSales||[]).map(x=>x.k));
+    // ---- sell-out de loja (para o que é por loja: lojas ativas, produtividade, grade) ----
+    const d30 = add(SREF,-29), d60 = add(SREF,-59), so30 = {}, so30p = {};
+    (DATA.devSales||[]).forEach(x=>{ if(!isDv(x.p) || !mOk(x.p) || x.d>SREF) return; if(x.d>=d30) so30[x.k] = (so30[x.k]||0)+x.q; else if(x.d>=d60) so30p[x.k] = (so30p[x.k]||0)+x.q; });
+    const inCl = s=>mods.some(p=>(s.allowed_products||[]).includes(p));
+    function agg(L){ const o = {n:0, est:0, tr:0, s4:0, pairs:0, zero:0, act:0, u30:0, actP:0, u30p:0};
+      L.forEach(s=>{ if(modelFilter && !inCl(s)) return; o.n++;
+        (s.products||[]).forEach(x=>{ if(!mods.includes(x.product)) return; o.est += x.estoque||0; o.tr += x.transferencia||0; o.s4 += x.sales_4w||0; });
+        mods.forEach(p=>{ if(!(s.allowed_products||[]).includes(p) || PO.has(p) || !everSold.has(s.code)) return; o.pairs++; const x = (s.products||[]).find(y=>y.product===p)||{}; if(!((x.estoque||0)>0)) o.zero++; });
+        if(so30[s.code]){ o.act++; o.u30 += so30[s.code]; } if(so30p[s.code]){ o.actP++; o.u30p += so30p[s.code]; } });
+      return o; }
+    const cdOf = g=>(DATA.regionals||[]).filter(r=>!g || r.regional===g).reduce((a,r)=>a+mods.reduce((b,p)=>b+((r.cd_stock_by_product||{})[p]||0),0),0);
+    const cdPriOf = g=>(DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL' && (!g || r.jovi===g)).reduce((a,r)=>a+mods.reduce((b,p)=>b+((r.byProduct||{})[p]||0),0),0);
+    const nCd = g=>new Set((DATA.cdPivot||[]).filter(r=>(!g || r.jovi===g) && mods.some(p=>(r.byProduct||{})[p]>0)).map(r=>r.centro)).size;
+    // ---- FOTA ----
+    const f30i = add(FATE,-29), f60i = add(FATE,-59);
+    const fSum = (ini, fim, g, p)=>FR.reduce((a,r)=>{ if(r[0]<ini || r[0]>fim) return a; const pp = fP(r); if(!isDv(pp) || !mOk(pp) || (p && pp!==p)) return a; if(g ? r[1]!==g : !rOk(r[1])) return a; return a + (+r[3]||0); },0);
+    // ---- share (base de share da Claro, último período) ----
+    const SP = ((DATA.share||{}).periods||[]), sp1 = SP[SP.length-1], sp0 = SP[SP.length-2];
+    const regOf = {}; DATA.stores.forEach(s=>regOf[s.code] = s.regional);
+    const shr = (per, g)=>{ if(!per) return null; let j = 0, t = 0; per.rows.forEach(r=>{ const rg = regOf[r.key]; if(g ? rg!==g : !rOk(rg)) return; j += (r.by||{}).JOVI||0; t += r.total||0; }); return t ? j/t : null; };
+    const dosT = (q,s4)=>s4>0 ? q/(s4/28) : null, dTxt = v=>v==null ? '—' : f(v);
+    const dosCls = v=>v==null ? 'nd' : v<30 ? 'lo' : v<=60 ? 'ok' : v<=90 ? 'mid' : 'hi';
+    const dosBand = v=>v==null ? 'sem venda' : v<30 ? '<30' : v<=60 ? '30-60' : v<=90 ? '60-90' : '>90';
+
+    // =============== 1) faixa de KPIs ===============
+    const A = agg(open.filter(s=>rOk(s.regional))), cdq = cdOf(regionalFilter), cdp = cdPriOf(regionalFilter);
+    const ft30 = fSum(f30i, FATE), ft30p = fSum(f60i, add(f30i,-1));
+    const dL = dosT(A.est+A.tr, A.s4), dC = dosT(A.est+A.tr+cdq, A.s4);
+    const prod = A.act ? A.u30/A.act : 0, prodP = A.actP ? A.u30p/A.actP : 0;
+    const s1 = shr(sp1), s0 = shr(sp0);
+    const K = [
+      ['Lojas no cluster', f(A.n), `${f(A.act)} venderam nos últimos 30 dias (sell-out loja)${(()=>{ const fo = open.filter(s=>rOk(s.regional)).length - A.n; return fo>0?` · ${f(fo)} lojas abertas fora do cluster do modelo`:''; })()}`],
+      ['FOTA 30 dias', f(ft30)+' <i>un</i>', `${dlt(ft30,ft30p)} vs 30 dias anteriores (${f(ft30p)}) · até ${dm(FATE)}`],
+      ['Estoque em loja', f(A.est)+' <i>un</i>', `${f(A.tr)} un em trânsito`],
+      ['Estoque no CD', f(cdq)+' <i>un</i>', `${nCd(regionalFilter)} CDs · ${f(cdp)} no estoque principal`],
+      ['Estoque total', f(A.est+A.tr+cdq)+' <i>un</i>', 'loja + trânsito + CD', 'hl'],
+      ['DoS loja (−)', dTxt(dL)+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia das 4 últimas semanas fechadas'],
+      ['DoS total (−)', dTxt(dC)+' <i>dias</i>', 'com o CD · mesma venda', 'hl'],
+      ['Ruptura', pc(A.pairs?A.zero/A.pairs:0), `${f(A.zero)} de ${f(A.pairs)} pares loja × modelo sem peça na loja`],
+      ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 30 dias · ${prodP?dlt(prod,prodP):''}`],
+      ['Share Jovi', s1==null?'—':pc(s1), sp1?`${sp1.short} (${sp1.dates})${s0!=null&&s1!=null?(Math.abs(s1-s0)<0.0005?' · igual ao período anterior':` · <b class="${s1>=s0?'up':'dn'}">${s1>=s0?'▲ +':'▼ −'}${Math.abs((s1-s0)*100).toFixed(1).replace('.',',')} pp</b> vs ${sp0.short}`):''}`:'sem base de share'],
+    ];
+    const kH = `<div class="ovf-k">${K.map(k=>`<div class="ovf-kt ${k[3]||''}"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>`;
+
+    // =============== 2) mês: resultado + regionais × meta ===============
+    const months = [...new Set(FR.map(r=>r[0].slice(0,7)))].sort();
+    if(!ovfSt.mes || !months.includes(ovfSt.mes)) ovfSt.mes = FATE.slice(0,7);
+    const ym = ovfSt.mes, N = dim(ym), cur = ym===FATE.slice(0,7), D = cur ? +FATE.slice(8,10) : N;
+    const pi = months.indexOf(ym), pym = pi>0 ? months[pi-1] : null, PN = pym ? dim(pym) : 0;
+    const dayArr = (m, g)=>{ const a = Array(dim(m)+1).fill(0); FR.forEach(r=>{ if(r[0].slice(0,7)!==m || r[0]>FATE) return; const pp = fP(r); if(!isDv(pp) || !mOk(pp)) return; if(g ? r[1]!==g : !rOk(r[1])) return; a[+r[0].slice(8,10)] += +r[3]||0; }); return a; };
+    const dC0 = dayArr(ym), dP0 = pym ? dayArr(pym) : [];
+    const sum = (a,i,j)=>{ let t = 0; for(let k=i;k<=j;k++) t += a[k]||0; return t; };
+    const res = sum(dC0,1,D), prevD = pym ? sum(dP0,1,Math.min(D,PN)) : 0, prevFull = pym ? sum(dP0,1,PN) : 0;
+    const Mt = (RAW_CLARO.metas||{})[ym], norm = t=>String(t).toUpperCase().replace(/JOVI|5G|\s|\d+GB/g,'');
+    const mRows = Mt ? Mt.rows.filter(r=>!modelFilter || norm(modelFilter).startsWith(norm(r.p)) || norm(r.p).startsWith(norm(modelFilter))) : [];
+    const metaBr = g=>mRows.reduce((a,r)=>a+(r.br[g]||0),0), meta = regionalFilter ? metaBr(regionalFilter) : mRows.reduce((a,r)=>a+Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0),0);
+    const metaD = meta*D/N, proj = res + (meta - metaD);
+    const bar = (v, mk, cls)=>`<div class="ovf-bar"><i class="${cls}" style="width:${Math.min(100,v*100)}%"></i>${mk!=null?`<u style="left:${Math.min(100,mk*100)}%"></u>`:''}</div>`;
+    const resH = `<div class="ovf-box"><div class="ovf-h">Resultado · FOTA</div><div class="ovf-res">
+        <div class="ovf-rm"><div><small>FOTA ${ml(ym)}</small><b>${f(res)} <i>un</i></b><span>dia 1 a ${D} de ${N}${cur?' · até '+dm(FATE):''}</span></div>
+          <div><small>Projeção ${ml(ym)}</small><b>${f(cur?proj:res)} <i>un</i></b><span>${cur?`resultado + meta dos ${N-D} dias que faltam`:'mês fechado'}</span></div></div>
+        ${meta?`<div class="ovf-vs"><span>vs meta</span><div><em>100% = ${f(metaD)}</em>${bar(res/Math.max(1,metaD)/Math.max(res/Math.max(1,metaD),1), 1/(Math.max(res/Math.max(1,metaD),1)), res>=metaD?'ok':'bad')}<small>meta até hoje ${f(metaD)} un · projeção ${pc(proj/meta)} da meta do mês (${f(meta)} un)</small></div><b class="${res>=metaD?'up':'dn'}">${pc(res/metaD)}</b></div>`:`<div class="ovf-vs"><span>vs meta</span><div><small>sem meta carregada para ${ml(ym)}</small></div><b>—</b></div>`}
+        ${pym?`<div class="ovf-vs"><span>vs ${ml(pym)}</span><div><em>100% = ${f(prevD)}</em>${bar(res/Math.max(1,prevD)/Math.max(res/Math.max(1,prevD),1), 1/(Math.max(res/Math.max(1,prevD),1)), res>=prevD?'ok':'bad')}<small>${ml(pym)} nos mesmos dias (1 a ${Math.min(D,PN)}): ${f(prevD)} un · projeção ${pc((cur?proj:res)/Math.max(1,prevFull))} do ${ml(pym)} fechado (${f(prevFull)} un)</small></div><b class="${res>=prevD?'up':'dn'}">${pc(res/Math.max(1,prevD))}</b></div>`:''}
+      </div></div>`;
+    const brRows = RG.map(g=>{ const so = sum(dayArr(ym,g),1,D), t = metaBr(g)*D/N, pv = pym ? sum(dayArr(pym,g),1,PN) : 0; return {g, so, t, pt:t?so/t:null, pv, pp:pv?so/pv:null}; }).sort((a,b)=>(b.pt||0)-(a.pt||0));
+    const nd = regionalFilter ? 0 : sum(dayArr(ym,'N/D'),1,D);
+    const brH = `<div class="ovf-box"><div class="ovf-h">Regionais × meta · FOTA ${ml(ym)}</div><table class="ovf-bt"><thead><tr><th>#</th><th>Regional</th><th>FOTA</th><th>Meta até hoje</th><th colspan="2">% meta</th><th colspan="2">% de ${pym?ml(pym):'mês ant.'} (fechado)</th></tr></thead><tbody>
+      ${brRows.map((o,i)=>`<tr class="${regionalFilter===o.g?'on':''}" data-rg="${o.g}"><td>${i+1}</td><td><b>${o.g}</b></td><td>${f(o.so)}</td><td>${f(o.t)}</td><td class="bw">${o.pt==null?'':bar(o.pt/1.5, 1/1.5, o.pt>=1?'ok':'bad')}</td><td class="${o.pt>=1?'up':'dn'}">${o.pt==null?'—':pc(o.pt)}</td><td class="bw">${o.pp==null?'':bar(o.pp, D/N, o.pp>=D/N?'ok':'bad')}</td><td class="${o.pp>=D/N?'up':'dn'}">${o.pp==null?'—':pc(o.pp)}</td></tr>`).join('')}
+      ${nd?`<tr class="na"><td></td><td><b>N/A</b></td><td>${f(nd)}</td><td colspan="5"><small>ativações sem regional na base FOTA (entram no total)</small></td></tr>`:''}
+      </tbody></table><div class="ovf-nt">Clique numa regional para filtrar o painel. Linha preta = 100% da meta (escala até 150%) e, no mês anterior, onde a regional deveria estar hoje (${pc(D/N,0)} do mês).</div></div>`;
+
+    // =============== 3) FOTA dia a dia ===============
+    if(!ovfSt.cmpMes || !months.includes(ovfSt.cmpMes) || ovfSt.cmpMes>=ym) ovfSt.cmpMes = pym || months[0];
+    const cm = ovfSt.cmpMes, CN = dim(cm), dCm = cm===pym ? dP0 : dayArr(cm);
+    const W8 = Array(7).fill(0), n8 = Array(7).fill(0); for(let i=0;i<56;i++){ const d = add(FATE,-i); n8[wdOf(d)]++; }
+    FR.forEach(r=>{ if(r[0]>FATE || r[0]<add(FATE,-55)) return; const pp = fP(r); if(!isDv(pp) || !mOk(pp) || !rOk(r[1])) return; W8[wdOf(r[0])] += +r[3]||0; });
+    const wW = W8.map((v,i)=>n8[i]?v/n8[i]:1), isoD = d=>`${ym}-${String(d).padStart(2,'0')}`;
+    const sumW = Array.from({length:N},(_,i)=>wW[wdOf(isoD(i+1))]).reduce((a,b)=>a+b,0)||1, tDay = d=>meta*wW[wdOf(isoD(d))]/sumW;
+    const off = (()=>{ let o = (wdOf(isoD(1)) - wdOf(`${cm}-01`) + 7) % 7; if(o>3) o -= 7; return o; })();
+    const cmpDay = d=>{ if(ovfSt.cmp==='meta') return meta ? tDay(d) : null; const pd = ovfSt.align ? d + off : d; return pd>=1 && pd<=CN ? {v:dCm[pd], pd} : null; };
+    const cV = d=>{ const c = cmpDay(d); return c==null ? null : typeof c==='object' ? c.v : c; };
+    const vals = Array.from({length:N},(_,i)=>({d:i+1, c:i+1<=D?dC0[i+1]:null, k:cV(i+1)}));
+    const mx = Math.max(1,...vals.map(v=>Math.max(v.c||0, v.k||0)))*1.08;
+    const W = 1200, H = 330, L = 44, R = 10, T = 26, B = 44, cw = (W-L-R)/N, bw = Math.min(16, cw*0.36), sy = v=>T+(H-T-B)*(1-v/mx);
+    const tick = Math.pow(10, Math.floor(Math.log10(mx))), step = mx/tick>5 ? tick*2 : mx/tick>2 ? tick : tick/2;
+    let g = '';
+    for(let v=0; v<=mx; v+=step) g += `<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#F1E7E5"/><text x="${L-6}" y="${sy(v)+4}" font-size="11" fill="#9CA3AF" text-anchor="end">${f(v)}</text>`;
+    if(ovfSt.sel && ovfSt.sel<=N){ const x = L+(ovfSt.sel-1)*cw; g += `<rect x="${x}" y="${T-8}" width="${cw}" height="${H-B-T+8}" fill="#FBE3E0" opacity=".7"/>`; }
+    vals.forEach(v=>{ const x0 = L+(v.d-1)*cw+cw/2, wd = wdOf(isoD(v.d)), we = wd===0||wd===6, fut = v.d>D;
+      if(v.c!=null){ g += `<rect x="${x0-bw-1}" y="${sy(v.c)}" width="${bw}" height="${Math.max(0,H-B-sy(v.c))}" fill="#B3121F" rx="1.5"/>`; if(cw>22) g += `<text x="${x0-bw/2-1}" y="${sy(v.c)-4}" font-size="10" font-weight="800" fill="#7A170E" text-anchor="middle">${f(v.c)}</text>`; }
+      if(v.k!=null){ const xk = fut ? x0-bw/2 : x0+1; g += `<rect x="${xk}" y="${sy(v.k)}" width="${bw}" height="${Math.max(0,H-B-sy(v.k))}" fill="#F4B7AE" rx="1.5"/>`; if(cw>22) g += `<text x="${xk+bw/2}" y="${sy(v.k)-4}" font-size="9" fill="#C2410C" text-anchor="middle">${f(v.k)}</text>`; }
+      g += `<text x="${x0}" y="${H-B+16}" font-size="11" fill="${we?'#B3121F':'#4B5563'}" text-anchor="middle">${v.d}</text><text x="${x0}" y="${H-B+30}" font-size="9.5" fill="${we?'#B3121F':'#9CA3AF'}" text-anchor="middle">${WD1[wd]}</text>`;
+      g += `<rect class="ovf-hit" data-d="${v.d}" x="${L+(v.d-1)*cw}" y="${T-8}" width="${cw}" height="${H-T+8}" fill="transparent" style="cursor:pointer"><title>${v.d}/${ym.slice(5,7)} ${WD[wd]} · FOTA ${v.c==null?'—':f(v.c)} · ${ovfSt.cmp==='meta'?'meta':ml(cm)} ${v.k==null?'—':f(v.k)}</title></rect>`; });
+    if(cur && D<N){ const xt = L+D*cw; g += `<line x1="${xt}" x2="${xt}" y1="${T-8}" y2="${H-B}" stroke="#6B7280" stroke-dasharray="4 3"/>`; }
+    const cmpLab = ovfSt.cmp==='meta' ? `Meta ${ml(ym)}` : `${ml(cm)}${ovfSt.align?' (mesmo dia da semana)':''}`;
+    const sd = ovfSt.sel && ovfSt.sel<=D ? ovfSt.sel : D, cc = cmpDay(sd), cmV = cc==null ? null : typeof cc==='object' ? cc.v : cc;
+    const acC = sum(dC0,1,sd), acK = (()=>{ let t = 0; for(let d=1; d<=sd; d++){ const v = cV(d); t += v||0; } return t; })();
+    const ord = n=>`${Math.ceil(n/7)}ª ${WD[wdOf(isoD(sd))].toLowerCase()}`;
+    const foot = `<div class="ovf-ft"><b>${ml(ym)} ${sd}</b> <small>${WD[wdOf(isoD(sd))]}</small><span><b>${ml(ym)}</b> ${f(dC0[sd])} un</span>
+      ${ovfSt.cmp==='meta' ? `<span class="tg">Meta ${cmV==null?'—':f(cmV)} un ${cmV?`· <b class="${dC0[sd]>=cmV?'up':'dn'}">${pc(dC0[sd]/cmV-1)}</b>`:''}</span>`
+        : `<span><b>${ml(cm)} ${cc&&cc.pd?cc.pd:'—'}</b> ${cmV==null?'—':f(cmV)} un ${ovfSt.align?'<small>'+ord(sd)+'</small>':''}</span><span>dia × dia ${cmV?`<b class="${dC0[sd]>=cmV?'up':'dn'}">${pc(dC0[sd]/cmV-1)}</b>`:'—'}</span>`}
+      <span class="sep">acumulado até aqui: <b>${f(acC)}</b> vs ${f(acK)} ${acK?`<b class="${acC>=acK?'up':'dn'}">${pc(acC/acK-1)}</b>`:''}</span></div>`;
+    const ddH = `<div class="ovf-box"><div class="ovf-dh"><div><div class="ovf-t">FOTA dia a dia</div><div class="ovf-lg"><span><i style="background:#B3121F"></i>${ml(ym)}</span><span><i style="background:#F4B7AE"></i>${cmpLab}</span></div></div>
+        <div class="ovf-ctl"><select id="ovf-cm">${months.filter(m=>m<ym).reverse().map(m=>`<option value="${m}"${m===cm?' selected':''}>${ml(m)}</option>`).join('')}</select>
+        <button type="button" data-c="mes" class="${ovfSt.cmp==='mes'?'on':''}">Mês</button><button type="button" data-c="meta" class="${ovfSt.cmp==='meta'?'on':''}">Meta</button>
+        <button type="button" id="ovf-al" class="${ovfSt.align?'on':''}">${ovfSt.align?'☑':'☐'} Mesmo dia da semana</button></div></div>
+      <svg viewBox="0 0 ${W} ${H}" class="ovf-svg" id="ovf-svg">${g}</svg>${cur&&D<N?'<div class="ovf-nt">- - - hoje (FOTA até '+dm(FATE)+') · clique num dia para ver o detalhe</div>':'<div class="ovf-nt">Clique num dia para ver o detalhe</div>'}${foot}</div>`;
+
+    // =============== 4) cartões por regional ===============
+    const bc = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g), dl = dosT(a.est+a.tr,a.s4), dc = dosT(a.est+a.tr+cd,a.s4), s = shr(sp1,g), ft = fSum(f30i,FATE,g);
+      return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
+        <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b>${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b>${dTxt(dc)}</b><i>d</i><small>DoS cadeia</small><em>${f(cd)} un CD</em></div></div>
+        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${a.zero} de ${a.pairs} pares</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
+          <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
+
+    // =============== 5) ruptura / grade / promotores ===============
+    const rupRows = RG.map(g=>{ const a = agg(open.filter(s=>s.regional===g)); let zs = 0, ns = 0; open.forEach(s=>{ if(s.regional!==g || !everSold.has(s.code)) return; const ms = mods.filter(p=>(s.allowed_products||[]).includes(p) && !PO.has(p)); if(!ms.length) return; ns++; if(ms.every(p=>!(((s.products||[]).find(y=>y.product===p)||{}).estoque>0))) zs++; });
+      return ovfSt.rup==='pares' ? {g, v:a.pairs?a.zero/a.pairs:0, a:a.zero, b:a.pairs} : {g, v:ns?zs/ns:0, a:zs, b:ns}; }).sort((x,y)=>y.v-x.v);
+    const rT = rupRows.reduce((o,r)=>({a:o.a+r.a, b:o.b+r.b}),{a:0,b:0}), rMx = Math.max(0.0001,...rupRows.map(r=>r.v), rT.b?rT.a/rT.b:0);
+    const rupH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Ruptura por regional</div><select id="ovf-rup"><option value="pares"${ovfSt.rup==='pares'?' selected':''}>Pares loja × modelo</option><option value="lojas"${ovfSt.rup==='lojas'?' selected':''}>Lojas sem nenhum modelo</option></select></div>
+      <div class="ovf-nt">${ovfSt.rup==='pares'?'% dos pares loja × modelo do cluster sem nenhuma peça na loja hoje (phase out fora).':'% das lojas com todos os modelos do cluster zerados na loja.'} Lojas que nunca venderam Jovi ficam fora. Mesma escala para todas; a linha Rede fecha o quadro.</div>
+      ${rupRows.map(r=>`<div class="ovf-hb ${regionalFilter===r.g?'on':''}" data-rg="${r.g}"><b>${r.g}</b><div><i style="width:${r.v/rMx*100}%;background:${r.v>=0.1?'#B3121F':r.v>=0.05?'#E0645A':'#F0A49B'}"></i></div><span><b>${pc(r.v)}</b> ${r.a}/${r.b}</span></div>`).join('')}
+      <div class="ovf-hb tot"><b>Rede</b><div><i style="width:${(rT.b?rT.a/rT.b:0)/rMx*100}%;background:#5E120B"></i></div><span><b>${pc(rT.b?rT.a/rT.b:0)}</b> ${rT.a}/${rT.b}</span></div></div>`;
+    // grade por volume (sell-out loja, 30 dias até o fim da semana escolhida)
+    const lastSun = (()=>{ let d = SREF; while(wdOf(d)!==0) d = add(d,-1); return d; })();
+    const wkEnds = Array.from({length:10},(_,i)=>add(lastSun,-7*i)); if(ovfSt.grW>=wkEnds.length) ovfSt.grW = 0;
+    const wE = wkEnds[ovfSt.grW], wkNo = d=>{ const t = new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7)); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); };
+    const gStores = open.filter(s=>rOk(s.regional) && (!modelFilter || inCl(s)));
+    const volIn = (fim)=>{ const ini = add(fim,-29), o = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<ini || x.d>fim || !isDv(x.p) || !mOk(x.p)) return; o[x.k] = (o[x.k]||0)+x.q; }); return o; };
+    const BANDS = [['60 un ou mais',60,1e9],['40 a 59 un',40,59],['20 a 39 un',20,39],['10 a 19 un',10,19],['1 a 9 un',1,9],['Sem venda',0,0]];
+    const cnt = V=>BANDS.map(b=>gStores.filter(s=>{ const v = V[s.code]||0; return v>=b[1] && v<=b[2]; }).length);
+    const c1 = cnt(volIn(wE)), c0 = cnt(volIn(add(wE,-7))), nG = gStores.length||1; let cum = 0;
+    const grH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Grade de lojas por volume</div><select id="ovf-gw">${wkEnds.map((d,i)=>`<option value="${i}"${i===ovfSt.grW?' selected':''}>30 dias até W${wkNo(d)} (${dm(d)})</option>`).join('')}</select></div>
+      <div class="ovf-nt">Quantas lojas do cluster vendem em cada faixa em 30 dias (sell-out loja — o FOTA não vem por loja). A janela termina na semana escolhida. A barra clara é o acumulado: quantas lojas vendem naquele nível ou acima.</div>
+      <table class="ovf-gt"><thead><tr><th>Faixa</th><th>Lojas na faixa e acumulado</th><th>Lojas</th><th>vs 1S</th></tr></thead><tbody>
+      ${BANDS.map((b,i)=>{ cum += c1[i]; const dd = c1[i]-c0[i]; return `<tr><td>${b[0]}</td><td><div class="ovf-gb"><u style="width:${cum/nG*100}%"></u><i style="width:${c1[i]/nG*100}%;${i===5?'background:#9CA3AF':''}"></i></div></td><td><b>${c1[i]}</b> <small>${pc(c1[i]/nG)}</small></td><td class="${i===5?(dd>0?'dn':dd<0?'up':''):(dd>0?'up':dd<0?'dn':'')}">${dd>0?'+':dd<0?'−':''}${dd?Math.abs(dd):'–'}</td></tr>`; }).join('')}</tbody></table>
+      <div class="ovf-nt"><b>Sem venda: ${c1[5]} lojas</b> nos 30 dias até ${dm(wE)} · uma semana antes eram ${c0[5]} (${c1[5]-c0[5]>0?'▲ ':'▼ '}${Math.abs(c1[5]-c0[5])}).</div></div>`;
+    const PT = [['FULL TIME','Full time','#2E9E4F'],['PART TIME','Part time','#F2B230'],['','Sem promotor','#D64545']];
+    const pRows = RG.map(g=>{ const L = open.filter(s=>s.regional===g); return {g, n:L.length, c:PT.map(t=>L.filter(s=>t[0] ? s.promotor===t[0] : (s.promotor!=='FULL TIME' && s.promotor!=='PART TIME')).length)}; });
+    const pTot = PT.map((t,i)=>pRows.reduce((a,r)=>a+r.c[i],0)), pN = pTot.reduce((a,b)=>a+b,0);
+    const seg = (c,n)=>c.map((v,i)=>v?`<i style="width:${v/n*100}%;background:${PT[i][2]}" title="${PT[i][1]}: ${v}">${v/n>0.06?v:''}</i>`:'').join('');
+    const prH = `<div class="ovf-box"><div class="ovf-t">Promotores por regional</div><div class="ovf-nt">Todas as regionais na mesma escala de 100%. O número dentro de cada pedaço é quantas lojas, e o da direita é o total de lojas abertas da regional.</div>
+      ${pRows.map(r=>`<div class="ovf-pm ${regionalFilter===r.g?'on':''}" data-rg="${r.g}"><b>${r.g}</b><div>${seg(r.c,r.n||1)}</div><span>${r.n}</span></div>`).join('')}
+      <div class="ovf-pm tot"><b>Total</b><div>${seg(pTot,pN||1)}</div><span>${pN}</span></div>
+      <div class="ovf-lg">${PT.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join('')}</div></div>`;
+
+    // =============== 6) cartões por modelo ===============
+    const ftAll = FR.reduce((a,r)=>r[0]>=f30i && r[0]<=FATE && isDv(fP(r)) && rOk(r[1]) ? a+(+r[3]||0) : a, 0);
+    const MC = DEV.map(p=>{ let est = 0, tr = 0, s4 = 0, nst = 0, pairs = 0, zero = 0;
+      open.forEach(s=>{ if(!rOk(s.regional)) return; const x = (s.products||[]).find(y=>y.product===p)||{}; est += x.estoque||0; tr += x.transferencia||0; s4 += x.sales_4w||0;
+        if((s.allowed_products||[]).includes(p)){ nst++; if(!PO.has(p) && everSold.has(s.code)){ pairs++; if(!((x.estoque||0)>0)) zero++; } } });
+      const wh = (DATA.regionals||[]).filter(r=>rOk(r.regional)).reduce((a,r)=>a+((r.cd_stock_by_product||{})[p]||0),0);
+      const ft = FR.reduce((a,r)=>r[0]>=f30i && r[0]<=FATE && fP(r)===p && rOk(r[1]) ? a+(+r[3]||0) : a, 0);
+      return {p, est, tr, s4, nst, pairs, zero, wh, ft, dl:dosT(est+tr,s4), dc:dosT(est+tr+wh,s4)}; })
+      .filter(o=>o.est+o.tr+o.wh+o.ft+o.nst>0).sort((a,b)=>(b.ft-a.ft) || ((b.est+b.tr+b.wh)-(a.est+a.tr+a.wh)));
+    const mcH = MC.map(o=>{ const tag = PO.has(o.p) ? '<em class="eol">● PHASE OUT</em>' : LAN.has(o.p) ? '<em class="lan">● LANÇAMENTO</em>' : '';
+      const dv = (v,q,lab)=>`<div><small>${lab}</small><b>${v==null?'—':f(v)}</b><i>dias</i>${q}</div>`;
+      return `<div class="ovf-mc ${dosCls(o.dl)} ${modelFilter===o.p?'on':''} ${modelFilter&&modelFilter!==o.p?'dim':''}" data-p="${o.p}"><div class="ovf-mch"><b>${sh(o.p)}</b>${tag}</div>
+        <div class="ovf-mcd">${dv(o.dl, `<span class="bd ${dosCls(o.dl)}">${o.s4?dosBand(o.dl):'sem venda'}</span>`, 'Loja + trânsito')}${dv(o.dc, `<span class="sm">${f(o.wh)} un no CD</span>`, '+ CD')}</div>
+        <div class="ovf-mcg"><span>Lojas no cluster</span><b>${f(o.nst)}</b><span>Na loja</span><b>${f(o.est)}</b><span>Trânsito</span><b>${f(o.tr)}</b><span>No CD</span><b>${f(o.wh)}</b><span class="t">Estoque total</span><b class="t">${f(o.est+o.tr+o.wh)}</b><span class="t">FOTA 30d</span><b class="t">${f(o.ft)}</b><span>Ruptura</span><b>${PO.has(o.p)||!o.pairs?'—':pc(o.zero/o.pairs)}</b><span>Share FOTA</span><b>${pc(ftAll?o.ft/ftAll:0)}</b></div></div>`; }).join('');
+
+    host.innerHTML = `${kH}
+      <div class="ovf-mes"><span>Mês</span><select id="ovf-mes">${months.slice().reverse().map(m=>`<option value="${m}"${m===ym?' selected':''}>${ml(m)}</option>`).join('')}</select>
+        <em>Base: <b>FOTA</b> (ativações Jovi na Claro, todos os canais) até ${dm(FATE)}. O mês escolhido vale para Resultado, Regionais × meta e o gráfico dia a dia; o resto olha os últimos 30 dias. Filtros da barra lateral valem para a tela toda${scope?` — agora: <b>${scope}</b>`:''}.</em></div>
+      <div class="ovf-g2">${resH}${brH}</div>${ddH}
+      <div class="ovf-g6">${bc}</div>
+      <div class="ovf-g3">${rupH}${grH}${prH}</div>
+      <div class="ovf-sec">Modelos <small>estoque da loja e do CD, DoS e FOTA dos últimos 30 dias · clique num modelo para filtrar o painel</small></div>
+      <div class="ovf-g4">${mcH}</div>
+      <div class="ovf-nt" style="margin-top:6px">DoS = (estoque) ÷ venda média por dia das 4 últimas semanas fechadas de sell-out das lojas (mesmo padrão do painel). Estoque no CD = todos os depósitos do CD (mesmo número do cabeçalho); o estoque principal aparece no cartão. Ruptura, produtividade e grade usam o sell-out das lojas porque o FOTA não vem por loja. Share Jovi = base de share da Claro (lojas), último período disponível.</div>`;
+    // ---- interações ----
+    const setReg = g=>{ regionalFilter = regionalFilter===g ? null : g; selectedStoreCode = null; renderAll(); };
+    host.querySelectorAll('[data-rg]').forEach(el=>el.onclick = ()=>setReg(el.dataset.rg));
+    host.querySelectorAll('.ovf-mc[data-p]').forEach(el=>el.onclick = ()=>{ modelFilter = modelFilter===el.dataset.p ? null : el.dataset.p; renderAll(); });
+    const $ = id=>document.getElementById(id);
+    $('ovf-mes').onchange = e=>{ ovfSt.mes = e.target.value; ovfSt.sel = null; ovfSt.cmpMes = ''; renderOvf(); };
+    $('ovf-cm').onchange = e=>{ ovfSt.cmpMes = e.target.value; ovfSt.cmp = 'mes'; renderOvf(); };
+    host.querySelectorAll('.ovf-ctl [data-c]').forEach(b=>b.onclick = ()=>{ ovfSt.cmp = b.dataset.c; renderOvf(); });
+    $('ovf-al').onclick = ()=>{ ovfSt.align = !ovfSt.align; renderOvf(); };
+    $('ovf-rup').onchange = e=>{ ovfSt.rup = e.target.value; renderOvf(); };
+    $('ovf-gw').onchange = e=>{ ovfSt.grW = +e.target.value; renderOvf(); };
+    host.querySelectorAll('.ovf-hit').forEach(r=>r.onclick = ()=>{ const d = +r.dataset.d; ovfSt.sel = ovfSt.sel===d ? null : d; renderOvf(); });
+  }
+
   function renderAll(){
     const stores = baseStores();
     const weekdayShape = computeWeekdayShape(stores);
@@ -16875,6 +17168,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Destaques de hoje', ()=>renderDestaques()],
       ['Reunião (nova)', ()=>renderReun()],
       ['Lojas core (estoque)', ()=>renderEstCore()],
+      ['Overview FOTA', ()=>renderOvf()],
       ['Visão geral', ()=>renderOverview(stores)],
       ['Visão por modelo', ()=>withAllCh(()=>renderModelOverviewTable())],
       ['KPIs de stock flow', ()=>renderStockflowKPIs(stores)],
