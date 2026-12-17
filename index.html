@@ -4270,6 +4270,31 @@
 
 <script src="data.js"></script>
 <script>
+/* Projeção do mês — mesma régua no painel todo: projeção = realizado × (peso do mês inteiro ÷ peso dos dias que já passaram).
+   Peso do dia = dia da semana (FOTA das últimas 8 semanas) × semana do mês no mesmo mês do ano anterior (operadora toda) × feriado. */
+function projW(){ if(projW._w) return projW._w; const F=((typeof RAW_CLARO!=='undefined'&&RAW_CLARO.fota)||{}), R=F.rows||[], ate=F.ate, s=Array(7).fill(0), n=Array(7).fill(0);
+  if(ate){ const t0=Date.parse(ate+'T00:00:00Z'); for(let i=0;i<56;i++) n[new Date(t0-i*864e5).getUTCDay()]++; const lim=new Date(t0-55*864e5).toISOString().slice(0,10);
+    R.forEach(r=>{ if(r[0]<lim||r[0]>ate) return; s[new Date(r[0]+'T00:00:00Z').getUTCDay()]+=(+r[3]||0); }); }
+  const a=s.map((v,i)=>n[i]?v/n[i]:0), m=(a.reduce((x,y)=>x+y,0)/7)||1; return projW._w=a.map(v=>v>0?v/m:1); }
+function projYM(){ try{ if(typeof DATA!=='undefined' && DATA && DATA.meta && DATA.meta.reference_date) return DATA.meta.reference_date.slice(0,7); }catch(e){} const F=((typeof RAW_CLARO!=='undefined'&&RAW_CLARO.fota)||{}); return (F.ate||new Date().toISOString()).slice(0,7); }
+/* Sazonalidade do mês: como a operadora inteira (sell-out Jovi na Claro, todos os canais) vendeu no MESMO mês do ano anterior,
+   por semana do mês; 25/12 e 01/01 = loja fechada (peso 0); 24/12 e 31/12 = meio dia. Sem histórico do mês: só o dia da semana. */
+function projHol(m,d){ if((m===12&&d===25)||(m===1&&d===1)) return 0; if(m===12&&(d===24||d===31)) return 0.5; return 1; }
+function projLY(ym){ projLY._c=projLY._c||{}; if(ym in projLY._c) return projLY._c[ym];
+  const S=((typeof RAW_CLARO!=='undefined'&&RAW_CLARO.sellout)||{}), H=S.header||[], iD=H.indexOf('Date'), iQ=H.indexOf('Sellout (including resellers)'), iM=H.indexOf('Model');
+  const ly=(+ym.slice(0,4)-1)+ym.slice(4,7), m=+ym.slice(5,7), N=new Date(Date.UTC(+ym.slice(0,4)-1, m, 0)).getUTCDate(), v=Array(N+1).fill(0);
+  (S.rows||[]).forEach(r=>{ const dt=String(r[iD]||''); if(dt.slice(0,7)!==ly || /BUDS|TWS/i.test(String(r[iM]||''))) return; v[+dt.slice(8,10)]+=(+r[iQ]||0); });
+  let t=0,n=0; for(let d=1; d<=N; d++){ if(projHol(m,d)===1){ t+=v[d]; n++; } }
+  if(t<150){ return projLY._c[ym]=null; }
+  const avg=t/n, f=Array(N+1).fill(1);
+  for(let b0=1; b0<=N; b0+=7){ let bt=0,bn=0; for(let d=b0; d<Math.min(N+1,b0+7); d++){ if(projHol(m,d)===1){ bt+=v[d]; bn++; } } const k=bn? (bt/bn)/avg : 1; for(let d=b0; d<Math.min(N+1,b0+7); d++) f[d]=k; }
+  return projLY._c[ym]=f; }
+function projDayW(ym,d){ const y=+ym.slice(0,4), m=+ym.slice(5,7), f=projLY(ym); return projW()[new Date(Date.UTC(y,m-1,d)).getUTCDay()] * (f&&f[d]!=null?f[d]:1) * projHol(m,d); }
+function projK(D,N,ym){ D=+D||0; N=+N||0; if(D<=0) return 0; if(D>=N) return 1; ym=ym||projYM(); let a=0,b=0;
+  for(let d=1; d<=N; d++){ const x=projDayW(ym,d); b+=x; if(d<=D) a+=x; } return a ? b/a : N/D; }
+function projV(v,D,N,ym){ return (+v||0)*projK(D,N,ym); }
+</script>
+<script>
 // aggregate_claro.js — mesma lógica do painel TIM, lendo as bases no formato da Claro
 function rowsToObjects(table){
   const {header, rows} = table;
@@ -4698,7 +4723,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
   const natRecords = Object.keys(nationalByDate).map(k=>({date:toDateOnly(k), qty:nationalByDate[k]}));
   const natMonthCur = natRecords.filter(r=>r.date>=monthStart && r.date<=REF).reduce((a,r)=>a+r.qty,0);
   const natMonthPrev = natRecords.filter(r=>r.date>=prevMonthStart && r.date<=prevMonthSamePeriodEnd).reduce((a,r)=>a+r.qty,0);
-  const natProjection = Math.round(natMonthCur/daysElapsed*totalDaysInMonth);
+  const natProjection = Math.round(projV(natMonthCur,daysElapsed,totalDaysInMonth));
   // avg of last up-to-3 fully completed months before current month
   const fullMonths = [];
   for(let back=1; back<=3; back++){
@@ -4754,7 +4779,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     const sMonthCur = records.filter(r=>r.date>=monthStart && r.date<=REF).reduce((a,r)=>a+r.qty,0);
     const sMonthPrev = records.filter(r=>r.date>=prevMonthStart && r.date<=prevMonthSamePeriodEnd).reduce((a,r)=>a+r.qty,0);
     const sMonthPrevFull = records.filter(r=>r.date>=prevMonthStart && r.date<=prevMonthFullEnd).reduce((a,r)=>a+r.qty,0);
-    const projection = daysElapsed>0 ? Math.round(sMonthCur/daysElapsed*totalDaysInMonth) : 0;
+    const projection = daysElapsed>0 ? Math.round(projV(sMonthCur,daysElapsed,totalDaysInMonth)) : 0;
 
     const avgDaily30 = s30/30;
     const s4w = windowSum(records, w4Start, w4End), avgDailyDos = s4w/28;
@@ -4888,7 +4913,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     return {
       product:p, is_accessory: ACCESSORY_PRODUCTS.has(p),
       sales_30:sales30, sales_month:salesMonth, sales_month_prev:salesMonthPrev, sales_month_prev_full:salesMonthPrevFull, growth_month:growth(salesMonth,salesMonthPrev),
-      projection_month: daysElapsed>0 ? Math.round(salesMonth/daysElapsed*totalDaysInMonth) : 0,
+      projection_month: daysElapsed>0 ? Math.round(projV(salesMonth,daysElapsed,totalDaysInMonth)) : 0,
       store_stock:storeStockTotal, cd_stock:cdStock,
       sales_4w:sales4w, per_regional_4w:perRegional4w,
       dos_national: (sales4w/28)>0 ? Math.round(((storeStockTotal+transit4)/(sales4w/28))*10)/10 : null,
@@ -4925,7 +4950,7 @@ function buildClaroDashboard(rawLojas, rawSellout, rawEstoque, rawShare){
     return {
       regional:reg, n_stores:rs.length, sales_30:sales30,
       sales_month:salesMonth, sales_month_prev:salesMonthPrev, growth_month:growth(salesMonth,salesMonthPrev),
-      projection_month: daysElapsed>0 ? Math.round(salesMonth/daysElapsed*totalDaysInMonth) : 0,
+      projection_month: daysElapsed>0 ? Math.round(projV(salesMonth,daysElapsed,totalDaysInMonth)) : 0,
       estoque_loja:estoque, dos, n_zeradas:nZeradas, cd_stock:cdStockReg, cd_stock_by_product:cdStockByProductReg,
       n_com_promotor:comPromotor.length, sales_com_promotor:comPromotor.reduce((a,s)=>a+s.sales_30,0),
       n_com_embaixador:comEmb.length, sales_com_embaixador:comEmb.reduce((a,s)=>a+s.sales_30,0),
@@ -5682,7 +5707,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const sumG = g=>({t:MODS.reduce((a,m)=>a+tgt(g,m),0), r:C[g]._, rm:MODS.reduce((a,m)=>a+C[g][m],0), p:P[g]._});
     const regsT = G ? [G] : REGS.concat(['N/D']); // Brasil inclui o que vem sem branch (online), igual à Reunião e à aba Mês
     const T0 = regsT.reduce((a,g)=>a+sumG(g).t,0), R0 = regsT.reduce((a,g)=>a+sumG(g).r,0), Rm0 = R0 /* atingimento e projeção sobre o total vendido (todos os modelos), mesma régua da Reunião e da aba Mês */, Rp = regsT.reduce((a,g)=>a+sumG(g).p,0);
-    const proj = r=> atual && nDias>0 ? r/nDias*tot : r, esp = t=> atual ? t*nDias/tot : t;
+    const proj = r=> atual && nDias>0 ? projV(r,nDias,tot) : r, esp = t=> atual ? t*nDias/tot : t;
     const pc = (r,t)=> t ? Math.round(r/t*100)+'%' : '—';
     const stOf = (r,t)=>{ if(!t) return 'nm'; if(r>=t) return 'ok'; if(!atual) return 'low'; const pj = proj(r); return pj>=t ? 'rit' : pj>=0.8*t ? 'att' : 'low'; };
     const stTx = {ok:'Meta atingida', rit:'No ritmo', att:'Atenção', low:'Abaixo', nm:'Sem meta'};
@@ -5784,7 +5809,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     dev.forEach(x=>{ const g = stBy[x.k].regional; if(x.d>=m0){ tot+=x.q; RB[g]=(RB[g]||0)+x.q; (RM[x.p]||(RM[x.p]={}))[g] = ((RM[x.p]||{})[g]||0)+x.q; } else if(x.d>=pm0 && x.d<=pm1){ totP+=x.q; RBp[g]=(RBp[g]||0)+x.q; } });
     const metaB = g=> metaM ? Math.round(metaM.rows.reduce((t,r)=>t+((r.br||{})[g]||0),0)) : 0;
     const META = REGS.reduce((a,g)=>a+metaB(g),0);
-    const proj = v=> Math.round(v/Math.max(1,day)*dim);
+    const proj = v=> Math.round(projV(v,Math.max(1,day),dim));
     const P = proj(tot), falta = Math.max(0, META-tot), nec = dRest ? falta/dRest : 0, hoje = tot/Math.max(1,day), mult = hoje ? nec/hoje : 0;
     const B = REGS.map(g=>{ const r = RB[g]||0, m = metaB(g), pj = proj(r), nd = dRest ? Math.max(0,m-r)/dRest : 0; return {g, r, m, pj, at: m? r/m : 0, pa: m? pj/m : 0, nd, rp: RBp[g]||0}; });
     const naMeta = B.filter(b=>b.m && b.r>=b.m).length, noRitmo = B.filter(b=>b.m && b.pj>=b.m && b.r<b.m).length;
@@ -6527,7 +6552,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const totLoja = Object.values(inv).reduce((a,o)=>a+o.loja,0), totTr = Object.values(inv).reduce((a,o)=>a+o.trans,0), totCD = Object.values(inv).reduce((a,o)=>a+o.cd,0);
     const ym = REF.slice(0,7), pym = (()=>{ const y=+ym.slice(0,4), m=+ym.slice(5,7); return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`; })();
     const mesT = Object.entries(MON[ym]||{}).filter(([k])=>k!=='d').reduce((a,[,v])=>a+v,0), dElap = (MON[ym]||{}).d||1, dim = new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
-    const proj = Math.round(mesT/dElap*dim), prevT = Object.entries(MON[pym]||{}).filter(([k])=>k!=='d').reduce((a,[,v])=>a+v,0);
+    const proj = Math.round(projV(mesT,dElap,dim)), prevT = Object.entries(MON[pym]||{}).filter(([k])=>k!=='d').reduce((a,[,v])=>a+v,0);
     // ---------- 1. capa ----------
     $('rn-sub').innerHTML = `Semana <b>${W(wk(0))}</b> · ${dd(wk(0))} a ${dd(addD(wk(0),6))} · sell-out até ${dd(REF)} · estoque de ${dd(DATA.meta.stock_date||REF)}`;
     const big = (l,v,s,c)=>`<div class="rn-big ${c||''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
@@ -6722,7 +6747,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         MT[k]=(MT[k]||0)+q; (MMd[k]||(MMd[k]={}))[m]=((MMd[k]||{})[m]||0)+q; (MCd[k]||(MCd[k]={}))[c]=((MCd[k]||{})[c]||0)+q;
         if(same){ MTs[k]=(MTs[k]||0)+q; (MMs[k]||(MMs[k]={}))[m]=((MMs[k]||{})[m]||0)+q; (MCs[k]||(MCs[k]={}))[c]=((MCs[k]||{})[c]||0)+q; } });
       const months = Object.keys(MT).sort().filter(k=>k<=curM).slice(-6), pM = months[months.length-2];
-      const proj = (MT[curM]||0)/day*dim; window.__RNm = {A:MT[curM]||0, B:MTs[pM]||0, proj, pf:MT[pM]||0, cur:mLab(curM), prev:mLab(pM), day};
+      const proj = projV(MT[curM]||0,day,dim); window.__RNm = {A:MT[curM]||0, B:MTs[pM]||0, proj, pf:MT[pM]||0, cur:mLab(curM), prev:mLab(pM), day};
       const RMF = {}, RMS = {}; (DATA.devSales||[]).forEach(x=>{ if(!codes.has(x.k) || x.d>REF) return; const g = storeBy[x.k].tim_branch||'—', k = x.d.slice(0,7); const o = RMF[k]||(RMF[k]={}); o[g]=(o[g]||0)+x.q; if(+x.d.slice(8,10)<=day){ const q = RMS[k]||(RMS[k]={}); q[g]=(q[g]||0)+x.q; } });
       // períodos escolhidos
       const KEYS = GM==='sem' ? w8 : months, LAB = k=> GM==='sem' ? W(k) : mLab(k);
@@ -6854,7 +6879,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const EW = {s:{}, n:{}}; (DATA.devSales||[]).forEach(x=>{ const k = embOf[x.k]; if(!k || x.d>REF) return; if(x.d>=mIni) EMB[k].a+=x.q; if(x.d>=pIni && x.d<=pSame) EMB[k].b+=x.q; const w = mon(x.d); EW[k][w]=(EW[k][w]||0)+x.q; });
 
       { const dim = new Date(Date.UTC(dt0.getUTCFullYear(), dt0.getUTCMonth()+1, 0)).getUTCDate(); let PF = 0; const PFC = {}; RAW_CLARO.sellout.rows.forEach(r=>{ const d = String(r[0]).slice(0,10); const c = CH[r[ic]]; if(!c) return; if(d>=pIni && d<=pEnd){ PF += r[iq]||0; PFC[c]=(PFC[c]||0)+(r[iq]||0); } });
-        const proj = A/day*dim, CURF = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][dt0.getUTCMonth()], PRVF = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][pmD.getUTCMonth()];
+        const proj = projV(A,day,dim), CURF = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][dt0.getUTCMonth()], PRVF = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][pmD.getUTCMonth()];
         const dlt = (a,b)=>{ const v = pcT(a,b); return v==null?'':`<i class="${v>=0?'u':'d'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(0)}%</i>`; };
         $('tb-mh').innerHTML = `<div class="mh-a"><span>Realizado em ${CURF} · até ${dd(REF)} · todos os canais</span><b>${fmtInt(A)}<small> un.</small></b><div>${dlt(A,B)} vs ${fmtInt(B)} em ${PRVF} no mesmo período</div></div>
           <div class="mh-i"><span>Projeção de ${CURF}</span><b>${fmtInt(proj)}</b><div>${dlt(proj,PF)} vs ${PRVF} fechado</div></div>
@@ -6887,7 +6912,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           const cell = (re,me)=>{ if(!me && !re) return '<td><em>—</em></td>'; if(!me) return `<td><b>${fmtInt(re)}</b><div class="mt2-p n">${M0?'sem meta':'un.'}</div></td>`; const pc = me ? re/me*100 : null, c = cls(re,me), col = {g:'#15803D',a:'#F2A33A',r:'#DA291C',n:'#D1D5DB'}[c];
             return `<td><b>${fmtInt(re)}</b> <em>/ ${fmtInt(me)}</em><div class="mt2-bar"><i style="width:${Math.min(100,pc||0)}%; background:${col}"></i>${dia&&!fechado?`<s style="left:${esp*100}%"></s>`:''}</div><span class="mt2-p ${c}">${pc==null?'sem meta':fmtInt(pc)+'%'}</span></td>`; };
           const TM = M.rows.reduce((a,r)=>a+BRs.reduce((b,g)=>b+(r.br[g]||0),0),0), TR = BRs.reduce((a,g)=>a+PR.reduce((b,p)=>b+rv(g,p),0),0);
-          const proj = dia ? TR/dia*dimM : 0, falta = Math.max(0, TM-TR), rest = dimM-dia;
+          const proj = dia ? projV(TR,dia,dimM) : 0, falta = Math.max(0, TM-TR), rest = dimM-dia;
           const MA = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
           $('tb-meta-sel').innerHTML = mks.length>1 ? `<div class="vz-tg" id="tb-meta-m">${mks.map(k=>`<button type="button" data-m="${k}" class="${k===pick?'on':''}">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][+k.slice(5,7)-1]}${k.slice(0,4)!==REF.slice(0,4)?' '+k.slice(0,4):''}</button>`).join('')}</div>` : '';
           document.querySelectorAll('#tb-meta-m button').forEach(bt=>bt.onclick = ()=>{ window.rnMetaM = bt.dataset.m; renderReun(); });
@@ -6930,7 +6955,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const pa = tA/N, pb = tB/N, ppa = actA?tA/actA:0, ppb = actB?tB/actB:0;
         $('tb-pd-k').innerHTML = `<div><span>Un. por loja em ${cur}</span><b>${f1(pa)}</b>${chipT(pa,pb)}<small>${prv} até dia ${day}: ${f1(pb)} · ${N} lojas</small></div>
           <div><span>Un. por loja que vendeu</span><b>${f1(ppa)}</b>${chipT(ppa,ppb)}<small>${actA} lojas venderam em ${cur} (${prv}: ${actB})</small></div>
-          <div><span>Projeção un. por loja em ${cur}</span><b>${f1(pa/day*dim)}</b><small>no ritmo atual, fechando o mês</small></div>
+          <div><span>Projeção un. por loja em ${cur}</span><b>${f1(projV(pa,day,dim))}</b><small>no ritmo atual (peso do dia da semana), fechando o mês</small></div>
           <div><span>Un. por loja por dia</span><b>${(pa/day).toFixed(2).replace('.',',')}</b>${chipT(pa,pb)}<small>${prv}: ${(pb/day).toFixed(2).replace('.',',')} · ${fmtInt(tA/day)} un./dia na rede</small></div>
           <div class="w"><span>Lojas sem venda em ${cur}</span><b>${N-actA}</b><small>de ${N} lojas próprias</small></div>`;
         const R = RC.map(g=>{ const L = stores.filter(s=>s.tim_branch===g); const a = L.reduce((t,s)=>t+(SA[s.code]||0),0), b = L.reduce((t,s)=>t+(SB[s.code]||0),0); return {g, n:L.length, a:L.length?a/L.length:0, b:L.length?b/L.length:0}; }).sort((x,y)=>y.a-x.a);
@@ -7382,7 +7407,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
 
     const shapeRatio = prevMatchedTotal>0 ? prevFullTotal/prevMatchedTotal : null;
     const shapedProjection = shapeRatio!==null ? Math.round(curTotal*shapeRatio) : null;
-    const runRateProjection = daysElapsed>0 ? Math.round(curTotal/daysElapsed*totalDays) : 0;
+    const runRateProjection = daysElapsed>0 ? Math.round(projV(curTotal,daysElapsed,totalDays)) : 0;
     const growthVsMatched = prevMatchedTotal>0 ? Math.round((curTotal-prevMatchedTotal)/prevMatchedTotal*1000)/10 : null;
     const shapedVsClose = (shapedProjection!==null && prevFullTotal>0) ? Math.round((shapedProjection-prevFullTotal)/prevFullTotal*1000)/10 : null;
     const prodCur = activeCur>0 ? Math.round(curTotal/activeCur*10)/10 : 0;
@@ -7684,7 +7709,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // 0) resumo "como estamos"
     try{ const top = document.getElementById('rj-top'); if(top){
       const cm = chM[0], soM = cm.l+cm.e+cm.b, soP = sum(SO,pm0,pm1), soPF = chM[1] ? chM[1].l+chM[1].e+chM[1].b : 0;
-      const proj = Math.round(soM/day*dim), foM = sum(FT,m0,REF), foP = sum(FT,pm0,pm1), stM = sum(ST,m0,REF), stP = sum(ST,pm0,pm1);
+      const proj = Math.round(projV(soM,day,dim)), foM = sum(FT,m0,REF), foP = sum(FT,pm0,pm1), stM = sum(ST,m0,REF), stP = sum(ST,pm0,pm1);
       const atT = T.m ? T.o/T.m : null, ritmo = atT==null ? '' : atT>=expct ? '<span class="sf-pill hi">no ritmo</span>' : atT>=expct*0.8 ? '<span class="sf-pill">um pouco abaixo</span>' : '<span class="sf-pill lo">abaixo do ritmo</span>';
       const ndT = T.m&&dRest ? Math.ceil(Math.max(0,(T.m-T.o)/dRest)) : null;
       const pS = DATA.products.filter(x=>!PHASE_OUT_PRODUCTS.has(x.product) && !/BUDS|TWS/i.test(x.product));
@@ -7728,14 +7753,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const pctT = v=> v==null ? '—' : `${v>=0?'+':'−'}${(Math.round(Math.abs(v)*10)/10).toLocaleString('pt-BR')}%`;
       const cls = v=> v==null ? '' : v>=0 ? 'mgp' : 'mgn';
       const metaMes = metaM ? Math.round(metaM.rows.reduce((t,r)=>t+(+r.t||0),0)) : 0, metaHoje = Math.round(metaMes*day/dim);
-      const pFull = sum(FT,pm0,pmE), proj = Math.round(cFO/fday*dim);
+      const pFull = sum(FT,pm0,pmE), proj = Math.round(projV(cFO,fday,dim));
       const cluN = stores.filter(s=>(s.allowed_products||[]).some(p=>!/BUDS|TWS/i.test(p))).length;
       const isAcc2 = p=>!!(DATA.products.find(x=>x.product===p)||{}).is_accessory;
       const estL = stores.reduce((t,s)=>t+(s.products||[]).reduce((u,y)=>isAcc2(y.product)?u:u+(y.estoque||0)+(y.transferencia||0),0),0), estCD = (DATA.regionals||[]).reduce((t,r)=>t+(r.cd_stock||0),0);
       const s4 = stores.reduce((t,s)=>t+(s.sales_4w||0),0), dosL = dosStd(estL, s4);
       const half = (lab, v, un, sub)=>`<div class="mg-h"><span>${lab}</span><div><b class="${cls(v)}">${pctT(v)}</b> ${un!=null?`<em class="${cls(v)}">${sgn(un)} un</em>`:''}</div><small>${sub}</small></div>`;
       const kpi = (lab, big, unit, sub, foot)=>`<div class="mg-k"><span>${lab}</span><b>${big}<small>${unit||''}</small></b><p>${sub}</p>${foot?`<div class="mg-f">${foot}</div>`:''}</div>`;
-      const pSOf = sum(SOA,pm0,pmE), projS = Math.round(cSO/day*dim);
+      const pSOf = sum(SOA,pm0,pmE), projS = Math.round(projV(cSO,day,dim));
       const cSOx = cSO - cST, pSOx = pSO - pST;
       const bigCard = (tit, sub, cur, prev, prevFull, pj, col, extra)=>{ const mt = metaMes, at = mt ? cur/mt : null, esp = day/dim, ok = at!=null && at >= esp*0.95, near = at!=null && at >= esp*0.8;
         const pill = mt ? `<span class="bc-pill ${ok?'ok':near?'mid':'bad'}">${ok?'no ritmo da meta':near?'um pouco abaixo':'abaixo do ritmo'}</span>` : '';
@@ -7760,12 +7785,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const MT = RAW_CLARO.metas || {}, metaTot = k=> MT[k] ? Math.round(MT[k].rows.reduce((t,r)=>t+(+r.t||0),0)) : null;
       const endOf = k=>{ const d = new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7), 0)); return d.toISOString().slice(0,10); };
       const Y = MS.map(k=>{ const a = k+'-01', b = k===REF.slice(0,7) ? REF : endOf(k); return {k, so:sum(SOA,a,b), fo:sum(FT,a,b), st:sum(ST,a,b), si:sum(SIE,a,endOf(k)), mt:metaTot(k), cur:k===REF.slice(0,7)}; });
-      Y.forEach((r,i)=>{ const p = Y[i-1]; r.dSo = p ? pct2(r.cur ? r.so/day*dim : r.so, p.so) : null; r.dFo = p ? pct2(r.cur ? r.fo/fday*dim : r.fo, p.fo) : null; });
-      const mxY = Math.max(1,...Y.map(r=>Math.max(r.cur?r.so/day*dim:r.so, r.cur?r.fo/fday*dim:r.fo)));
+      Y.forEach((r,i)=>{ const p = Y[i-1]; r.dSo = p ? pct2(r.cur ? projV(r.so,day,dim) : r.so, p.so) : null; r.dFo = p ? pct2(r.cur ? projV(r.fo,fday,dim) : r.fo, p.fo) : null; });
+      const mxY = Math.max(1,...Y.map(r=>Math.max(r.cur?projV(r.so,day,dim):r.so, r.cur?projV(r.fo,fday,dim):r.fo)));
       const yb = (v,c,pj)=>`<div class="yy-b"><i class="${c}" style="width:${v/mxY*100}%"></i>${pj&&pj>v?`<i class="${c} pj" style="width:${pj/mxY*100}%"></i>`:''}</div>`;
       // gráfico em linha: sell-out × FOTA mês a mês, com projeção do mês atual e meta
       const lineHtml = (()=>{ const W = 1100, H = 300, pl = 54, pr = 175, pt = 20, pb = 30, n = 12;
-        const proj = r=> r.cur ? Math.round(r.so/day*dim) : r.so, projF = r=> r.cur ? Math.round(r.fo/fday*dim) : r.fo;
+        const proj = r=> r.cur ? Math.round(projV(r.so,day,dim)) : r.so, projF = r=> r.cur ? Math.round(projV(r.fo,fday,dim)) : r.fo;
         const mx = Math.max(1, ...Y.map(r=>Math.max(proj(r), projF(r), r.mt||0, r.si + (r.cur?siTr:0))))*1.08;
         const bw = (W-pl-pr)/n, X = i=>pl + bw*i + bw/2, Yv = v=>pt + (1-v/mx)*(H-pt-pb);
         const idx = r=>+r.k.slice(5,7)-1, done = Y.filter(r=>!r.cur), cur = Y.find(r=>r.cur), lastD = done[done.length-1];
@@ -7796,7 +7821,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="yy-k" style="grid-template-columns:repeat(5,1fr);"><div><span>Sell-in no ano</span><b>${fmtInt(tY.si)}</b><small>entregue na Claro · +${fmtInt(siTr)} a caminho</small></div><div><span>Sell-out no ano</span><b>${fmtInt(tY.so)}</b></div><div><span>FOTA no ano</span><b>${fmtInt(tY.fo)}</b></div><div><span>Sell-through no ano</span><b>${fmtInt(tY.st)}</b></div><div><span>Melhor mês</span><b>${best?MN[+best.k.slice(5,7)-1]+'/'+best.k.slice(2,4):'—'}</b><small>${best?fmtInt(best.so)+' un. sell-out':''}</small></div></div>
         ${lineHtml}
         <div class="rq-wrap" style="margin-top:10px;"><table class="rq-tb yy-t" id="yy-t"><thead><tr><th class="l"><label class="yy-ck" title="Marcar / desmarcar todos"><input type="checkbox" id="yy-all"></label>Mês</th><th style="min-width:170px;">Sell-out</th><th>vs mês ant.</th><th class="sep" style="min-width:170px;">FOTA</th><th>vs mês ant.</th><th class="sep">Sell-in <small>entregue</small></th><th>Sell-in − sell-out</th><th class="sep">Sell-through <small>revenda</small></th><th class="sep">Meta <small>FOTA</small></th><th>% da meta</th></tr></thead>
-        <tbody>${[...Y].reverse().map(r=>{ const pjS = r.cur ? Math.round(r.so/day*dim) : 0, pjF = r.cur ? Math.round(r.fo/day*dim) : 0, at = r.mt ? r.fo/r.mt : null, esp = r.cur ? day/dim : 1;
+        <tbody>${[...Y].reverse().map(r=>{ const pjS = r.cur ? Math.round(projV(r.so,day,dim)) : 0, pjF = r.cur ? Math.round(projV(r.fo,fday,dim)) : 0, at = r.mt ? r.fo/r.mt : null, esp = r.cur ? day/dim : 1;
           return `<tr class="yy-r${r.cur?' yy-cur':''}" data-k="${r.k}" data-so="${r.so}" data-fo="${r.fo}" data-si="${r.si}" data-st="${r.st}" data-mt="${r.mt||0}"><td class="l"><label class="yy-ck"><input type="checkbox" class="yy-cb" data-k="${r.k}"${(!yySel || yySel.has(r.k))?' checked':''}></label><b>${MN[+r.k.slice(5,7)-1]}/${r.k.slice(2,4)}</b>${r.cur?`<small class="rq-s" style="display:block;">até ${dd(REF)} · proj. ${fmtInt(pjS)}</small>`:''}</td>
             <td><div class="yy-c">${yb(r.so,'so',pjS)}<b>${fmtInt(r.so)}</b></div></td><td>${dchip(r.dSo)}</td>
             <td class="sep"><div class="yy-c">${yb(r.fo,'fo',pjF)}<b>${fmtInt(r.fo)}</b></div></td><td>${dchip(r.dFo)}</td>
@@ -7979,7 +8004,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const sum = (o,a,b)=>Object.entries(o._d).reduce((t,[d,q])=>t+(d>=a&&d<=b?q:0),0);
     const stores = Object.values(VS).map(o=>{ o.sales_month = sum(o,m0,REF); o.sales_month_prev = sum(o,pm0,pmSame); o.sales_month_prev_full = sum(o,pm0,pmEnd);
       o.sales_30 = sum(o,addD(REF,-29),REF); o.sales_15 = sum(o,addD(REF,-14),REF); o.sales_7 = sum(o,addD(REF,-6),REF); o.avg_daily_30 = o.sales_30/30;
-      o.growth_month = o.sales_month_prev ? Math.round((o.sales_month/o.sales_month_prev-1)*100) : 0; o.projection_month = Math.round(o.sales_month/day*(DATA.meta.days_in_month||30));
+      o.growth_month = o.sales_month_prev ? Math.round((o.sales_month/o.sales_month_prev-1)*100) : 0; o.projection_month = Math.round(projV(o.sales_month,day,(DATA.meta.days_in_month||30)));
       o.weekly_series = ref0.map(w=>({week_start:w, qty:sum(o,w,addD(w,6))})); o.daily_series_60d = Array.from({length:60},(_,i)=>{ const d = addD(REF,i-59); return {date:d, qty:o._d[d]||0}; });
       delete o._d; return o; });
     return {stores, sales};
@@ -8300,7 +8325,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // regional/modelo ativo (stores já vem filtrado), então clicar num filtro atualiza a projeção pro recorte
     const totalMonthProj = scopedSalesMonth(stores);
     const totalMonthPrevFullProj = scopedSalesMonthPrevFull(stores);
-    const projMonth = m.days_elapsed>0 ? Math.round(totalMonthProj/m.days_elapsed*m.days_in_month) : totalMonthProj;
+    const projMonth = m.days_elapsed>0 ? Math.round(projV(totalMonthProj,m.days_elapsed,m.days_in_month)) : totalMonthProj;
     const projVsPrev = totalMonthPrevFullProj>0 ? Math.round((projMonth-totalMonthPrevFullProj)/totalMonthPrevFullProj*1000)/10 : null;
 
     function card(l, val, unit, sub, opts){
@@ -8331,7 +8356,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const so = sumR(SO, mk+'-01', REF), soP = sumR(SO, pk+'-01', p1), fo = sumR(FTx, mk+'-01', FR_), foP = sumR(FTx, pk+'-01', fp1);
       const MM = (RAW_CLARO.metas||{})[mk], RG6 = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
       const meta = MM ? Math.round(MM.rows.filter(r=>!MF || bvModelOf(r.p)===bvModelOf(MF)).reduce((t,r)=>t+RG6.reduce((u,g)=>u+(r.br[g]||0),0),0)) : 0;
-      const exp = day/dim, pj = day ? Math.round(so/day*dim) : 0;
+      const exp = day/dim, pj = day ? Math.round(projV(so,day,dim)) : 0;
       const open = stores.filter(s=>!s.fechada), keys = new Set(open.map(s=>s.code));
       let eL = 0, eT = 0; open.forEach(s=>(s.products||[]).forEach(y=>{ if(y.is_accessory || /BUDS|TWS/i.test(y.product) || (MF && y.product!==MF)) return; eL += y.estoque||0; eT += y.transferencia||0; }));
       const W = dosWin(), s4 = (DATA.devSales||[]).reduce((t,x)=> keys.has(x.k) && x.d>=W.ini && x.d<=W.fim && !/BUDS|TWS/i.test(x.p||'') && (!MF || x.p===MF) ? t+x.q : t, 0);
@@ -8451,6 +8476,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <li><b>Stock file check:</b> on every update the new file is compared with the previous one (repeated rows, identical stock, repeated transit, doubled quantities). Warnings come with the update, not on the dashboard.</li>
           <li><b>Open stores:</b> calculations use the <b>249 open stores</b>; closed stores and virtual stores are excluded.</li>
           <li><b>Sell-in = delivered</b> (Dispatch base).</li>
+          <li><b>Month projection</b> (same on every screen): actual × weight of the whole month ÷ weight of the days already gone. Each day's weight combines weekday (FOTA average of the last 8 weeks), week of the month in the same month last year (Jovi sell-out across the whole carrier, all channels) and holidays (Dec 25 and Jan 1 = 0; Dec 24 and Dec 31 = half day).</li>
           <li><b>Green buttons</b> = download Excel.</li>` : `
           <li><b>Venda = sell-out das lojas próprias da Claro</b> (canal <i>Own Store</i> da base de vendas), <b>só aparelhos</b>, nas abas de loja. O <b>sell-out Claro</b> (topo, Visão Geral, Reuniões, Mês e Resultado do mês) = lojas próprias + e-commerce + PME, só aparelhos. <b>Agente Autorizado não entra</b>: é sell-through (venda da Claro para o agente) e fica na aba Canais › Agente Autorizado. Acessórios (Buds) aparecem só na aba Acessórios.</li>
           <li><b>Regionais</b> são sempre as regionais Jovi (SP, SE, S, NE, N, MW). Nas bases que vêm por regional Claro, o agrupamento é CO→MW, SUL→S, MG e RJ/ES→SE, SP1 e SP2→SP, NE e BA/SE→NE, NO→N.</li>
@@ -8468,6 +8494,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <li><b>Equipe em loja:</b> embaixador, promotor Jovi (full time / part time) e lojas core vêm da base de LOJAS.</li>
           <li><b>Sell-in = o que foi entregue</b> (base Dispatch). Trânsito do Dispatch é o que já saiu e ainda não chegou.</li>
           <li><b>Ritmo por dia hoje → p/ bater:</b> venda média por dia até ontem → quanto precisa vender por dia nos dias que faltam para bater a meta.</li>
+          <li><b>Projeção do mês</b> (igual em todas as telas): realizado × peso do mês inteiro ÷ peso dos dias que já passaram. O peso de cada dia junta o dia da semana (média de FOTA das últimas 8 semanas), a semana do mês no mesmo mês do ano anterior (sell-out Jovi na operadora toda, todos os canais) e os feriados (25/12 e 01/01 = 0; 24/12 e 31/12 = meio dia).</li>
           <li><b>Botões verdes</b> = baixar Excel.</li>`}
         </ul>
       </div>
@@ -9590,7 +9617,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       if(d.slice(0,7)===ym){ o.mtd+=q; o.mod[prod] = (o.mod[prod]||0)+q; }
       if(d.slice(0,7)===pm){ o.pmf+=q; if(+d.slice(8,10)<=dRef) o.pmtd+=q; } });
     const T = {w0:0,w1:0,mtd:0,pmtd:0,pmf:0}; SC_CH.forEach(([k])=>['w0','w1','mtd','pmtd','pmf'].forEach(f=>T[f]+=A[k][f]));
-    const proj = o=>Math.round(o.mtd/dRef*dim);
+    const proj = o=>Math.round(projV(o.mtd,dRef,dim));
     const card = (lab,col,o,main)=>`<div class="sc-card${main?' main':''}" style="--c:${col};"><div class="sc-l">${lab}</div>
       <div class="sc-v">${fmtInt(o.w0)} <small>un. na ${W(wk0)}</small></div>
       <div class="sc-r">vs ${W(wk1)}: ${fmtInt(o.w1)} · ${pcT(pc(o.w0,o.w1))}</div>
@@ -9659,7 +9686,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     document.getElementById('soe-sub').innerHTML = `Semana <b>${W(wk(0))}</b> (${dd(wk(0))} a ${dd(addD(wk(0),6))}) · vendas até ${dd(REF)} · estoque da base de ${meta.stock_date ? (/^\d{4}-/.test(meta.stock_date) ? dd(meta.stock_date) : meta.stock_date) : 'hoje'}${regionalFilter?` · regional <b>${regionalFilter}</b>`:''}${modelFilter?` · <b>${modelFilter.replace('JOVI ','')}</b>`:''} · lojas próprias Claro`;
     const kpi=(l,v,sub,c)=>`<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-value" ${c?`style="color:${c}"`:''}>${v}</div><div class="kpi-note" style="color:var(--ink-500); font-size:11px;">${sub}</div></div>`;
     const mesYM = REF.slice(0,7), mesUn = (DATA.devSales||[]).filter(x=>codes.has(x.k) && x.d.slice(0,7)===mesYM && x.d<=REF && (!modelFilter||x.p===modelFilter)).reduce((a,x)=>a+x.q,0);
-    const proj = meta.days_elapsed>0 ? Math.round(mesUn/meta.days_elapsed*meta.days_in_month) : 0;
+    const proj = meta.days_elapsed>0 ? Math.round(projV(mesUn,meta.days_elapsed,meta.days_in_month)) : 0;
     const prevYM = (()=>{ const y=+mesYM.slice(0,4), m=+mesYM.slice(5,7); return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`; })();
     const prevUn = (DATA.devSales||[]).filter(x=>codes.has(x.k) && x.d.slice(0,7)===prevYM && (!modelFilter||x.p===modelFilter)).reduce((a,x)=>a+x.q,0);
     host.innerHTML = kpi(`Sell-out ${W(wk(0))}`, fmtInt(T0)+' un.', `<span class="${cls(pc(T0,T1))}">${pcT(pc(T0,T1))}</span> vs ${W(wk(1))} (${fmtInt(T1)})`)
@@ -10360,7 +10387,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const wOf = d=>(wdW[wdOf(d)]||1)*season[d];
     const sumW = Array.from({length:N},(_,i)=>wOf(i+1)).reduce((a,b)=>a+b,0)||1;
     const metaDay = d=>meta*wOf(d)/sumW, metaD = meta*D/N; // esperado = proporcional aos dias (mesma régua da Reunião e da aba Mês)
-    const proj = rpMode==='ritmo' ? cur/D*N : cur + (meta - metaD);
+    const proj = projV(cur,D,N);
     const f = v=>fmtInt(Math.round(v)), sg = v=>(v>0?'+':v<0?'−':'')+fmtInt(Math.abs(Math.round(v)));
     const pct = (a,b)=>{ if(!b) return '<span class="rp-v">—</span>'; const v = (a/b-1)*100; return `<span class="rp-v ${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1).replace('.',',')}%</span>`; };
     const un = (a,b)=>b?`<span class="rp-u ${a-b>=0?'up':'dn'}">${sg(a-b)} un</span>`:'';
@@ -10406,7 +10433,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <div class="rp-side"><div><small>vs ${lab(py,pm)} (dia 1 a ${D})</small><div>${pct(cur,prevD)} ${un(cur,prevD)}</div><span>${f(prevD)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(cur,metaD)+' '+un(cur,metaD):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(metaD)+' un de meta até hoje':'meta do mês não carregada'}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">Projeção</div><div class="rp-g">
-        <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><select id="rp-mode"><option value="meta"${rpMode==='meta'?' selected':''}>Resultado + meta dos dias que faltam</option><option value="ritmo"${rpMode==='ritmo'?' selected':''}>Ritmo atual</option></select><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
+        <div class="rp-main"><small>Projeção ${lab(y,mo)}</small><span style="font-size:11px;color:#7B6B69">ritmo do mês ajustado pelo dia da semana</span><b>${f(proj)} <i>un</i></b><span>${rpMode==='ritmo'?`${f(cur/D)} un/dia × ${N} dias`:`resultado até hoje + meta dos ${N-D} dias que faltam`}</span></div>
         <div class="rp-side"><div><small>vs ${lab(py,pm)}</small><div>${pct(proj,prevFull)} ${un(proj,prevFull)}</div><span>${lab(py,pm)} fechou em ${f(prevFull)} un</span></div>
           <div><small>vs meta</small><div>${meta?pct(proj,meta)+' '+un(proj,meta):'<span class="rp-v">sem meta</span>'}</div><span>${meta?f(meta)+' un de meta do mês':''}</span></div></div></div></div>
       <div class="rp-box"><div class="rp-h">KPIs · sell-out total</div><div class="rp-g e">
@@ -10414,7 +10441,6 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           ${RG.length>1?`<em title="Regional com maior e menor % de lojas próprias que venderam no mês"><span class="up">▲ melhor: ${bA[0].g} · ${bA[0].a} de ${bA[0].n} lojas (${pp(bA[0].pa)})</span><span class="dn">▼ pior: ${bA[bA.length-1].g} · ${bA[bA.length-1].a} de ${bA[bA.length-1].n} (${pp(bA[bA.length-1].pa)})</span></em>`:''}</div>
         <div class="rp-k"><small>Produtividade</small><b>${f1(prod)} <i>un/ponto</i></b><span>${prodP?`<b class="${prod>=prodP?'up':'dn'}">${prod>=prodP?'+':'−'}${Math.abs(Math.round((prod/prodP-1)*1000)/10).toLocaleString('pt-BR')}%</b> vs ${lab(py,pm)} (${f1(prodP)})`:''}</span>
           ${RG.length>1?`<em title="Regional com maior e menor venda por ponto de venda ativo (lojas + AA + e-commerce)"><span class="up">▲ melhor: ${bP[0].g} · ${f1(bP[0].pr)} un/ponto</span><span class="dn">▼ pior: ${bP[bP.length-1].g} · ${f1(bP[bP.length-1].pr)} un/ponto</span></em>`:''}</div></div></div>`;
-    document.getElementById('rp-mode').onchange = e=>{ rpMode = e.target.value; renderResProj(); };
     // ---- gráfico dia a dia ----
     const dh = document.getElementById('dd-chart'); if(!dh) return;
     const wdL = ['D','S','T','Q','Q','S','S'];
@@ -10991,7 +11017,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const totalMonthNat = scopedSalesMonth(stores);
     const totalMonthPrevNat = scopedSalesMonthPrevFull(stores);
     // projeção pelo ritmo do mês vigente, pra comparar em pé de igualdade com o mês anterior fechado
-    const projMonthNat = meta.days_elapsed>0 ? Math.round(totalMonthNat/meta.days_elapsed*meta.days_in_month) : totalMonthNat;
+    const projMonthNat = meta.days_elapsed>0 ? Math.round(projV(totalMonthNat,meta.days_elapsed,meta.days_in_month)) : totalMonthNat;
     // estoque no canal respeitando o filtro ativo (regional/modelo): loja das lojas selecionadas + CD escopado
     const totalEstoqueNat = stores.reduce((a,s)=>a+s.estoque_loja,0) + scopedCdStock();
     const dosGeralNat = (totalMonthNat/meta.days_elapsed)>0 ? Math.round(totalEstoqueNat/(totalMonthNat/meta.days_elapsed)*10)/10 : null;
@@ -11018,7 +11044,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       });
       const box = document.getElementById('mensal-months-bars'); if(!box) return;
       const last = months.length-1, curOpen = w && w.daysElapsed < w.totalDays;
-      const proj = curOpen && w.daysElapsed>0 ? Math.round(vals[last]/w.daysElapsed*w.totalDays) : null;
+      const proj = curOpen && w.daysElapsed>0 ? Math.round(projV(vals[last],w.daysElapsed,w.totalDays)) : null;
       const pg = proj!=null && vals[last-1]>0 ? Math.round((proj-vals[last-1])/vals[last-1]*1000)/10 : null;
       const mx = Math.max(1,...vals, proj||0), n = months.length;
       const H = 260, TOP = 50, LAB = 24, BA = H-TOP-LAB;   // altura da área das barras
@@ -11242,7 +11268,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const cur = dayCur.slice(0,dEl).reduce((a,b)=>a+b,0);
     const prevFull = dayPrev.reduce((a,b)=>a+b,0);
     const prevSame = dayPrev.slice(0,Math.min(dEl,dimPrev)).reduce((a,b)=>a+b,0);
-    const proj = dEl>0 ? Math.round(cur/dEl*dIn) : 0;
+    const proj = dEl>0 ? Math.round(projV(cur,dEl,dIn)) : 0;
     const pctv = (a,b)=> b>0 ? Math.round((a-b)/b*1000)/10 : null;
     const dl = v => { if(v===null) return ''; const up=v>=0; return `<span style="color:${up?'var(--green-600)':'var(--red-600)'}; font-weight:700;">${up?'▲':'▼'} ${pctStr(v)}</span>`; };
     const devCur = devs.filter(x=>x.d.slice(0,7)===curYM && x.d<=REF).reduce((a,x)=>a+x.q,0);
@@ -11264,7 +11290,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const labels = Array.from({length:Math.max(dIn,dimPrev)},(_,i)=>String(i+1));
     let a=0; const acumCur = labels.map((_,i)=> i<dEl ? (a+=dayCur[i]) : null);
     let b=0; const acumPrev = labels.map((_,i)=> i<dimPrev ? (b+=dayPrev[i]) : null);
-    const ritmo = dEl>0 ? cur/dEl : 0;
+    const ritmo = dEl>0 && dIn>dEl ? (projV(cur,dEl,dIn)-cur)/(dIn-dEl) : (dEl>0 ? cur/dEl : 0);
     const projLine = labels.map((_,i)=> (i>=dEl-1 && i<dIn && dEl<dIn) ? Math.round(cur + ritmo*(i+1-dEl)) : null);
     if(chartAccTrAcum) chartAccTrAcum.destroy();
     chartAccTrAcum = new Chart(document.getElementById('chart-acc-tr-acum'), { type:'line',
@@ -11312,7 +11338,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const MAN = (accSt.man||{})[REF.slice(0,7)] || {}, manTot = +MAN.tot || 0, sumAp = ['SP','SE','S','NE','N','MW'].reduce((a,g)=>a+mAp(g),0);
     const RG6 = ['SP','SE','S','NE','N','MW'], fixed = RG6.filter(g=>MAN[g]!=null && MAN[g]!==''), fixSum = fixed.reduce((a,g)=>a+(+MAN[g]),0), freeAp = RG6.filter(g=>!fixed.includes(g)).reduce((a,g)=>a+mAp(g),0), rest = Math.max(0, manTot - fixSum);
     const mtG = g=> accSt.modo==='man' ? (fixed.includes(g) ? +MAN[g] : (rest && freeAp ? Math.round(rest*mAp(g)/freeAp) : 0)) : Math.round(mAp(g)*tx);
-    const R = REGS.map(g=>{ const l = L.filter(o=>o.s.regional===g), proj = sum(l,o=>o.dM)/day*dim; return {g, perda:sum(l,o=>o.perda), perdaS:sum(l,o=>o.perdaS), perdaO:sum(l,o=>o.perdaO), naoOf:l.filter(o=>o.naoOf).length, estNaoOf:sum(l,o=>o.naoOf?o.e:0), apSem:sum(l,o=>o.sem?o.d30:0), n:l.filter(o=>o.sug>0).length, sug:sum(l,o=>o.sug), tem:sum(l,o=>o.e+o.t), meta: mtG(g), metaD: Math.round(mtG(g)*day/dim), mAp: mAp(g), feito: sum(l,o=>o.aM), dM: sum(l,o=>o.dM)}; });
+    const R = REGS.map(g=>{ const l = L.filter(o=>o.s.regional===g), proj = projV(sum(l,o=>o.dM),day,dim); return {g, perda:sum(l,o=>o.perda), perdaS:sum(l,o=>o.perdaS), perdaO:sum(l,o=>o.perdaO), naoOf:l.filter(o=>o.naoOf).length, estNaoOf:sum(l,o=>o.naoOf?o.e:0), apSem:sum(l,o=>o.sem?o.d30:0), n:l.filter(o=>o.sug>0).length, sug:sum(l,o=>o.sug), tem:sum(l,o=>o.e+o.t), meta: mtG(g), metaD: Math.round(mtG(g)*day/dim), mAp: mAp(g), feito: sum(l,o=>o.aM), dM: sum(l,o=>o.dM)}; });
     const T = R.reduce((a,r)=>{ ['n','sug','tem','meta','metaD','feito','dM','mAp','perda','perdaS','perdaO','naoOf','estNaoOf','apSem'].forEach(k=>a[k]+=r[k]); return a; },{n:0,sug:0,tem:0,meta:0,metaD:0,feito:0,dM:0,mAp:0,perda:0,perdaS:0,perdaO:0,naoOf:0,estNaoOf:0,apSem:0});
     const cdAcc = (DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL').reduce((a,r)=>a+Object.entries(r.byProduct||{}).reduce((t,[p,q])=>t+(isAcc(p)?q:0),0),0);
     const top = L.filter(o=>o.sug>0).sort((a,b)=>b.sug-a.sug || b.d30-a.d30);
@@ -11451,7 +11477,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
     const sh = lab=>{ const m = String(lab).match(/^(\d{1,2})\/(\d{4})/); return m ? MN[+m[1]-1] : String(lab); };
     const curVal = totals[n-1], open = meta.days_elapsed < meta.days_in_month;
-    const proj = open && meta.days_elapsed>0 ? Math.round(curVal/meta.days_elapsed*meta.days_in_month) : curVal;
+    const proj = open && meta.days_elapsed>0 ? Math.round(projV(curVal,meta.days_elapsed,meta.days_in_month)) : curVal;
     const prev = n>=2 ? totals[n-2] : null, prev2 = n>=3 ? totals[n-3] : null;
     const pv = (a,b)=> b>0 ? Math.round((a-b)/b*1000)/10 : null;
     const pill = v=> v==null ? '' : `<span class="ht-p ${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${String(Math.abs(v)).replace('.',',')}%</span>`;
@@ -12118,7 +12144,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const lastD = (DATA.retail.records||[]).reduce((m,r)=>r.d>m?r.d:m,''), dLast = lastD>=cur.start ? +lastD.slice(8,10) : 0;
     const dim = new Date(Date.UTC(+cur.start.slice(0,4), +cur.start.slice(5,7), 0)).getUTCDate(), prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(dLast, +prev.end.slice(8))).padStart(2,'0') : null;
     const curVal = sumIn(cur.start, cur.end), prevFull = prev ? sumIn(prev.start, prev.end) : 0, prevSame = prev && dLast ? sumIn(prev.start, prevSameEnd) : 0;
-    const proj = dLast>0 ? Math.round(curVal/dLast*dim) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
+    const proj = dLast>0 ? Math.round(projV(curVal,dLast,dim)) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
     const dlPer = rvSum(recs,'dl'), dls = Object.entries(dlPer).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
     const top3 = dls.slice(0,3).reduce((a,x)=>a+x[1],0);
     const f1 = v=>(Math.round(v*10)/10).toLocaleString('pt-BR'), pct = (a,b)=> b>0 ? f1(a/b*100)+'%' : '—';
@@ -12206,7 +12232,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const ownA = {}, ownC = {}; dev.forEach(x=>{ if(x.d>=a0 && x.d<=a1) ownA[x.k]=(ownA[x.k]||0)+x.q; if(b0 && x.d>=b0 && x.d<=b1) ownC[x.k]=(ownC[x.k]||0)+x.q; });
     const nAt = Object.keys(ownA).filter(k=>ownA[k]>0).length, nAtC = Object.keys(ownC).filter(k=>ownC[k]>0).length, ownQ = Object.values(ownA).reduce((a,b)=>a+b,0), ownQC = Object.values(ownC).reduce((a,b)=>a+b,0);
     const exp = nD/dim, K = (lab,v,sub,cls)=>`<div class="rq-k${cls?' '+cls:''}"><span>${lab}</span><b>${v}</b><small>${sub}</small></div>`;
-    const proj = cur ? Math.round(so/nD*dim) : null;
+    const proj = cur ? Math.round(projV(so,nD,dim)) : null;
     host.innerHTML = `<div class="rq-kpis">${
       K('Sell-out', fmtInt(so), `${dtx(dv(so,soC))} vs ${c?mL(c):'—'} (${fmtInt(soC)})`, 'main')
       + K('FOTA · ativações', fmtInt(fo), `${dtx(dv(fo,foC))} vs ${c?mL(c):'—'} (${fmtInt(foC)})`)
@@ -12720,7 +12746,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const dim = new Date(Date.UTC(+cur.start.slice(0,4), +cur.start.slice(5,7), 0)).getUTCDate();
     const prevSameEnd = prev ? prev.start.slice(0,8)+String(Math.min(dLast||1, +prev.end.slice(8))).padStart(2,'0') : null;
     const curVal = sumIn(cur.start, cur.end), prevFull = prev?sumIn(prev.start, prev.end):0, prevSame = prev && dLast ? sumIn(prev.start, prevSameEnd) : 0;
-    const proj = dLast>0 ? Math.round(curVal/dLast*dim) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
+    const proj = dLast>0 ? Math.round(projV(curVal,dLast,dim)) : curVal, ytd = recsAll.reduce((a,r)=>a+r.q,0);
     const stockMap = DATA.ecom.stockByProduct || {}, stock = modelFilter ? (stockMap[modelFilter]||0) : Object.values(stockMap).reduce((a,b)=>a+b,0);
     const W4e = dosWin(), v4 = sumIn(W4e.ini, W4e.fim), dos = dosStd(stock, v4);
     const lojaMes = scopedSalesMonth(baseStores()), peso = (lojaMes+curVal)>0 ? curVal/(lojaMes+curVal)*100 : 0;
@@ -14126,7 +14152,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       }); });
     const dIn = new Date(Date.UTC(ry,rm,0)).getUTCDate(), dEl = REFISO===REF0 ? DATA.meta.days_elapsed : dIn, dLeft = Math.max(0, dIn - dEl);
     const actCells = (res, t, a)=>{
-      const proj = dEl>0 ? Math.round(res/dEl*dIn) : res;
+      const proj = dEl>0 ? Math.round(projV(res,dEl,dIn)) : res;
       const pp = t>0 ? proj/t*100 : null;
       const falta = Math.max(0, t - res);
       const perDay = dLeft>0 ? falta/dLeft : null;
@@ -14254,7 +14280,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const natWk=[0,1,2,3,4].map(i=>sumB('TOTAL',c=>c.wk[i]));
       const tTot=BV_MODELS.reduce((a,[,m])=>a+tgtS('TOTAL',m),0), rTot=sumB('TOTAL',c=>c.res);
       const dEl2 = Number(endEff.slice(8,10)), dIn2 = new Date(Date.UTC(Number(endEff.slice(0,4)), Number(endEff.slice(5,7)), 0)).getUTCDate();
-      const projTot = dEl2>0 ? Math.round(rTot/dEl2*dIn2) : rTot;
+      const projTot = dEl2>0 ? Math.round(projV(rTot,dEl2,dIn2)) : rTot;
       const S = [];
       // --- visão geral
       const ov = [];
@@ -14910,7 +14936,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const periodo = ym => `${lab(ym)}${lim(ym)<dim(ym)?` (dia 1–${lim(ym)})`:''}`;
     const nomeCanal = {OWN:'lojas próprias', ECOM:'e-commerce', RETAIL:'Agente Autorizado (sell-through)', ALL:'todos os canais'}[canal];
     document.getElementById('cm-note').innerHTML = LANG==='en' ? `${periodo(A)} compared with ${periodo(B)} · ${({OWN:'own stores', ECOM:'e-commerce', RETAIL:'Authorized Dealer (sell-through)', ALL:'all channels'})[canal]}, devices only${regionalFilter?` · regional ${regionalFilter}`:''}${modelFilter?` · ${modelFilter.replace('JOVI ','')}`:''}. ${usaCorte?'With "Same days" ticked, both months are cut at the same day so the comparison is fair.':(parcialA||parcialB)?'The month in progress runs to the last sale; tick "Same days" to compare on the same cut.':'Closed months, full month.'}` : `${periodo(A)} comparado com ${periodo(B)} · ${nomeCanal}, só aparelhos${regionalFilter?` · regional ${regionalFilter}`:''}${modelFilter?` · ${modelFilter.replace('JOVI ','')}`:''}. ${usaCorte?'Com "Mesmos dias" marcado, os dois meses são cortados no mesmo dia para a comparação ser justa.':(parcialA||parcialB)?'O mês em andamento entra até a última venda; desmarque/marque "Mesmos dias" para comparar no mesmo corte.':'Meses fechados, mês inteiro.'}`;
-    const projA = parcialA ? Math.round(sum(recs.filter(r=>r.d.slice(0,7)===A))/diaCorte*dim(A)) : null;
+    const projA = parcialA ? Math.round(projV(sum(recs.filter(r=>r.d.slice(0,7)===A)),diaCorte,dim(A),A)) : null;
     const lojasA = new Set(rA.filter(r=>r.k).map(r=>r.k)).size, lojasB = new Set(rB.filter(r=>r.k).map(r=>r.k)).size;
     const kpi = (l,v,sub,hl)=>`<div class="kpi-card ${hl?'highlight':''}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-note" style="color:var(--ink-500); font-size:11px;">${sub||''}</div></div>`;
     const un = ' <small style="font-size:12px;font-weight:500;color:var(--ink-500);">un.</small>';
@@ -14966,8 +14992,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const tot = {}; recs.forEach(r=>{ const ym=r.d.slice(0,7); (tot[ym]||(tot[ym]={_:0}))[r.rg]=(tot[ym][r.rg]||0)+r.q; tot[ym]._+=r.q; });
     document.getElementById('cm-evo-h').innerHTML = `<th>Regional</th>${yms.map(ym=>`<th${ym===A||ym===B?' style="background:var(--blue-50); color:var(--blue-700);"':''}>${nice(ym)}${ym===curYM?'*':''}</th>`).join('')}${yms.includes(curYM)?'<th>Projeção*</th>':''}`;
     const evoRow = (k, nome, bold)=>`<tr${bold?' class="row-total-fixed" style="font-weight:800;"':''}><td><b>${nome}</b></td>${yms.map((ym,i)=>{ const v=(tot[ym]||{})[k]||0; const p=i>0?((tot[yms[i-1]]||{})[k]||0):null;
-        const cmpV = ym===curYM ? Math.round(v/diaCorte*dim(ym)) : v;
-        return `<td${ym===A||ym===B?' style="background:var(--blue-50);"':''}>${fmtInt(v)}${p!==null?`<div style="font-size:10px;">${dl(cmpV,p)}</div>`:''}</td>`; }).join('')}${yms.includes(curYM)?`<td><b>${fmtInt(Math.round(((tot[curYM]||{})[k]||0)/diaCorte*dim(curYM)))}</b></td>`:''}</tr>`;
+        const cmpV = ym===curYM ? Math.round(projV(v,diaCorte,dim(ym),ym)) : v;
+        return `<td${ym===A||ym===B?' style="background:var(--blue-50);"':''}>${fmtInt(v)}${p!==null?`<div style="font-size:10px;">${dl(cmpV,p)}</div>`:''}</td>`; }).join('')}${yms.includes(curYM)?`<td><b>${fmtInt(Math.round(projV(((tot[curYM]||{})[k]||0),diaCorte,dim(curYM),curYM)))}</b></td>`:''}</tr>`;
     document.getElementById('cm-evo-b').innerHTML = regs.map(g=>evoRow(g,g)).join('') + evoRow('_','Total',true);
     // ---- performance da conta: crescimento x queda (estudo automático) ----
     try{ (function(){
@@ -15110,7 +15136,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const info = [['Painel Jovi × Claro · comparativo de meses'], [`Canal: ${nomeCanal} · só aparelhos${regionalFilter?` · regional ${regionalFilter}`:''}${modelFilter?` · ${modelFilter}`:''}`],
       [corta?`Todos os meses cortados no dia ${diaCorte} (mesmos dias)`:`Meses inteiros${M.includes(curYM)?`; ${nice(curYM)} até ${fmtDate(DATA.meta.reference_date)}`:''}`], []];
     const res = [...info, header('Indicador'), ['Venda (un.)', ...line(totals)]];
-    if(M.includes(curYM) && !corta){ res.push([]); res.push([`Projeção ${nice(curYM)} no ritmo atual`, Math.round((totals[curYM]||0)/diaCorte*dim(curYM))]); }
+    if(M.includes(curYM) && !corta){ res.push([]); res.push([`Projeção ${nice(curYM)} no ritmo atual`, Math.round(projV((totals[curYM]||0),diaCorte,dim(curYM),curYM))]); }
     const wsR = XLSX.utils.aoa_to_sheet(res); wsR['!cols']=[{wch:34}, ...M.flatMap(()=>[{wch:14},{wch:14}])];
     const rr = info.length+1; pctIdx(1).forEach(c=>{ const cell=wsR[XLSX.utils.encode_cell({r:rr,c})]; if(cell && typeof cell.v==='number') cell.z='0.0%'; });
     XLSX.utils.book_append_sheet(wb, wsR, 'Resumo');
@@ -15445,7 +15471,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const sumTo = (o,lim)=> o ? Object.entries(o.byDay).reduce((a,[d,q])=>a+(+d<=lim?q:0),0) : 0;
     const REGS = ['SP','SE','S','NE','N','MW'].filter(g=>!regionalFilter || g===regionalFilter);
     const R = REGS.map(g=>{ const c = (M[ym]||{})[g], p = (M[prevYM]||{})[g]; const v = c?c.t:0, pFull = p?p.t:0, pSame = sumTo(p, dLim);
-      const proj = parc ? Math.round(v/dLim*dim(ym)) : v; return {g, v, proj, pFull, pSame, cr: pSame ? (v/pSame-1)*100 : null}; }).sort((a,b)=>b.v-a.v);
+      const proj = parc ? Math.round(projV(v,dLim,dim(ym),ym)) : v; return {g, v, proj, pFull, pSame, cr: pSame ? (v/pSame-1)*100 : null}; }).sort((a,b)=>b.v-a.v);
     const tot = R.reduce((a,r)=>a+r.v,0) || 1, mx = Math.max(1, ...R.map(r=>Math.max(r.proj, r.pFull)));
     document.getElementById('rg-so-note').innerHTML = parc ? `${ML(ym)} até ${dd(REF)} · barra cheia = vendido · clara = projeção do mês · <b>|</b> = ${ML(prevYM)} fechado · % compara com os mesmos ${dLim} dias de ${ML(prevYM)}` : `${ML(ym)} fechado · <b>|</b> = ${ML(prevYM)} fechado`;
     box.innerHTML = R.map((r,i)=>`<div class="rgx-row"><div class="rgx-l"><b>${r.g}</b><span>${f1(r.v/tot*100)}%</span></div>
@@ -15513,7 +15539,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       L.forEach(s=>{ (s.allowed_products||[]).forEach(p=>{ if(PHASE_OUT_PRODUCTS.has(p) || isAcc(p) || (modelFilter && p!==modelFilter)) return; cl++; const x = (s.products||[]).find(y=>y.product===p)||{}; if(!((x.estoque||0)>0)){ z++; lz.add(s.code); } });
         (s.products||[]).forEach(x=>{ if(isAcc(x.product) || (modelFilter && x.product!==modelFilter)) return; est += x.estoque||0; tr += x.transferencia||0; }); });
       const R0 = (DATA.regionals||[]).find(r=>r.regional===g) || {};
-      const proj = Math.round(o.mes/dMes*dimN), cr = o.pmes ? (o.mes/o.pmes-1)*100 : null, s4 = L.reduce((a,s)=>a+(modelFilter ? (((s.products||[]).find(y=>y.product===modelFilter)||{}).sales_4w||0) : (s.sales_4w||0)),0), dos = dosStd(est+tr, s4);
+      const proj = Math.round(projV(o.mes,dMes,dimN)), cr = o.pmes ? (o.mes/o.pmes-1)*100 : null, s4 = L.reduce((a,s)=>a+(modelFilter ? (((s.products||[]).find(y=>y.product===modelFilter)||{}).sales_4w||0) : (s.sales_4w||0)),0), dos = dosStd(est+tr, s4);
       return {g, n:L.length, emb:L.filter(s=>s.embaixador).length, prom:L.filter(s=>s.promotor).length, o, proj, cr, est, tr, cd:R0.cd_stock||0, dos, s4, rup: cl? z/cl*100 : 0, z, lz:lz.size, prod: L.length? o.d30/30/L.length : 0, ativ: L.length? o.ls.size/L.length*100 : 0}; });
     const totMes = rows.reduce((a,r)=>a+r.o.mes,0) || 1;
     const rk = (k,desc)=>{ const s = [...rows].sort((a,b)=>desc? b[k]-a[k] : a[k]-b[k]); return g=>s.findIndex(r=>r.g===g)+1; };
@@ -16242,7 +16268,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const by3 = {}, by3p = {};
     (DATA.devSales||[]).forEach(x=>{ const i = M3.indexOf(x.d.slice(0,7)); if(i<0 || x.d>meta.reference_date) return;
       (by3[x.k]||(by3[x.k]=[0,0,0]))[i]+=x.q; const kp=x.k+'|'+x.p; (by3p[kp]||(by3p[kp]=[0,0,0]))[i]+=x.q; });
-    const projOf = v => parcial && meta.days_elapsed>0 ? Math.round(v/meta.days_elapsed*meta.days_in_month) : v;
+    const projOf = v => parcial && meta.days_elapsed>0 ? Math.round(projV(v,meta.days_elapsed,meta.days_in_month)) : v;
     // tendência: compara o mês vigente (projetado, se ainda em andamento) com 2 meses atrás; "seguido" quando sobe/cai nos dois passos
     function trend3(v){
       const a=v[0], b=v[1], c=projOf(v[2]);
@@ -17034,15 +17060,15 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const mRowsOf = m=>{ const X = (RAW_CLARO.metas||{})[m]; return X ? X.rows.filter(r=>!modelFilter || norm(modelFilter).startsWith(norm(r.p)) || norm(r.p).startsWith(norm(modelFilter))) : []; };
     const metaOf = (m,g)=>mRowsOf(m).reduce((a,r)=>a+(g ? (r.br[g]||0) : Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0)),0);
     const metaBr = g=>mRows.reduce((a,r)=>a+(r.br[g]||0),0), meta = regionalFilter ? metaBr(regionalFilter) : mRows.reduce((a,r)=>a+Object.entries(r.br).filter(([k])=>k!=='ONLINE').reduce((b,[,v])=>b+v,0),0);
-    const metaD = meta*D/N, proj = D ? res/D*N : 0;
+    const metaD = meta*D/N, proj = D ? projV(res,D,N,ym) : 0;
     const bar = (v, mk, cls)=>`<div class="ovf-bar"><i class="${cls}" style="width:${Math.min(100,v*100)}%"></i>${mk!=null?`<u style="left:${Math.min(100,mk*100)}%"></u>`:''}</div>`;
     const resH = `<div class="ovf-box"><div class="ovf-h">Resultado · FOTA</div><div class="ovf-res">
         <div class="ovf-rm"><div><small>Meta ${ml(ym)}</small><b>${meta?f(meta):'—'} <i>un</i></b><span>${meta?`${res>=meta?'meta batida':`faltam ${f(meta-res)} un`}${regionalFilter||modelFilter?' · do filtro':''}`:'sem meta carregada'}</span></div><div><small>FOTA ${ml(ym)}</small><b>${f(res)} <i>un</i></b><span>dia 1 a ${D} de ${N}${cur?' · até '+dm(FATE):''}</span></div>
-          <div><small>Projeção ${ml(ym)}</small><b>${f(cur?proj:res)} <i>un</i></b><span>${cur?`no ritmo atual (${f1(D?res/D:0)} por dia)`:'mês fechado'}</span></div></div>
+          <div><small>Projeção ${ml(ym)}</small><b>${f(cur?proj:res)} <i>un</i></b><span>${cur?'ritmo ajustado por dia da semana, sazonalidade e feriados':'mês fechado'}</span></div></div>
         ${meta?`<div class="ovf-vs"><span>Meta</span><div><em>100% = ${f(meta)}</em>${bar(Math.min(1,res/meta), null, proj>=meta?'ok':'bad')}<small>realizado ${f(res)} de ${f(meta)} · ${res>=meta?'meta batida':`faltam <b>${f(meta-res)}</b> un`}${cur?` · projeção ${f(proj)} (${pc(proj/meta)} da meta)`:''}</small></div><b class="${proj>=meta?'up':'dn'}">${pc(res/meta)}</b></div>`:`<div class="ovf-vs"><span>vs meta</span><div><small>sem meta carregada para ${ml(ym)}</small></div><b>—</b></div>`}
         ${pym?`<div class="ovf-vs"><span>vs ${ml(pym)}</span><div><em>100% = ${f(prevD)}</em>${bar(res/Math.max(1,prevD)/Math.max(res/Math.max(1,prevD),1), 1/(Math.max(res/Math.max(1,prevD),1)), res>=prevD?'ok':'bad')}<small>${ml(pym)} nos mesmos dias (1 a ${Math.min(D,PN)}): ${f(prevD)} un · projeção ${pc((cur?proj:res)/Math.max(1,prevFull))} do ${ml(pym)} fechado (${f(prevFull)} un)</small></div><b class="${res>=prevD?'up':'dn'}">${pc(res/Math.max(1,prevD))}</b></div>`:''}
       </div></div>`;
-    const pace = v=>cur && D ? v/D*N : v;
+    const pace = v=>cur && D ? projV(v,D,N,ym) : v;
     const pMeta = pym ? metaOf(pym, regionalFilter) : 0;
     const brRows = RG.map(g=>{ const so = sum(dayArr(ym,g),1,D), m = metaBr(g), pr = pace(so), pv = pym ? sum(dayArr(pym,g),1,PN) : 0, pm = pym ? metaOf(pym,g) : 0; return {g, so, m, pr, pt:m?pr/m:null, pv, pm, pp:pm?pv/pm:null}; }).sort((a,b)=>(b.pt||0)-(a.pt||0));
     const nd = regionalFilter ? 0 : sum(dayArr(ym,'N/D'),1,D), ndP = (regionalFilter || !pym) ? 0 : sum(dayArr(pym,'N/D'),1,PN);
@@ -17051,7 +17077,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ${brRows.map((o,i)=>rowH(Object.assign({i:i+1},o), regionalFilter===o.g?'on':'', o.g)).join('')}
       ${nd||ndP?`<tr class="na"><td></td><td><b>N/A</b></td><td></td><td>${f(nd)}</td><td colspan="4"><small>ativações sem regional na base FOTA (entram no total)</small></td><td class="sepl"></td><td class="mu">${ndP?f(ndP):''}</td></tr>`:''}
       ${rowH({m:meta, so:res, pr:pace(res), pt:meta?pace(res)/meta:null, pv:prevFull, pm:pMeta, pp:pMeta?prevFull/pMeta:null}, 'tot', 'TOTAL')}
-      </tbody></table><div class="ovf-nt">Realizado = FOTA de 1 a ${D}/${ym.slice(5,7)}. Falta = meta − realizado. ${cur?`Projeção = ritmo atual (realizado ÷ ${D} dias × ${N}); verde = no ritmo de bater a meta, vermelho = não. `:''}${pym?`${ml(pym)} fechou = quanto da meta de ${ml(pym)} a regional fez no mês fechado (FOTA ÷ meta). `:''}Clique numa regional para filtrar o painel.</div></div>`;
+      </tbody></table><div class="ovf-nt">Realizado = FOTA de 1 a ${D}/${ym.slice(5,7)}. Falta = meta − realizado. ${cur?`Projeção = ritmo do mês com peso do dia da semana, da sazonalidade do ano anterior e dos feriados (mesma conta do painel todo); verde = no ritmo de bater a meta, vermelho = não. `:''}${pym?`${ml(pym)} fechou = quanto da meta de ${ml(pym)} a regional fez no mês fechado (FOTA ÷ meta). `:''}Clique numa regional para filtrar o painel.</div></div>`;
 
     // =============== 3) FOTA dia a dia ===============
     if(!ovfSt.cmpMes || !months.includes(ovfSt.cmpMes) || ovfSt.cmpMes>=ym) ovfSt.cmpMes = pym || months[0];
