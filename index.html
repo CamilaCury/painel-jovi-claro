@@ -2167,6 +2167,10 @@
 @media (max-width:1300px){.ovf-k{grid-template-columns:repeat(5,minmax(0,1fr))}.ovf-g6{grid-template-columns:repeat(3,minmax(0,1fr))}.ovf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovf-g3,.ovf-g2{grid-template-columns:1fr}}
 
 body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !important}
+.flt-f{display:block;margin:0 0 10px}.flt-f span{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.78);margin:0 0 4px 2px}
+.flt-f select{width:100%;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235E120B'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:9px 30px 9px 12px;font:600 13px/1.2 inherit;color:#2A1412;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.flt-f select:focus{outline:2px solid #fff;outline-offset:1px}
+.flt-clr{width:100%;margin-top:2px;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:7px 10px;font:700 12px inherit;cursor:pointer}.flt-clr:hover{background:rgba(255,255,255,.12)}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -2276,18 +2280,9 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
   </div>
 
   <div class="rail-section">
-    <div class="rail-section-title">Regional</div>
-    <div class="rail-nav" id="regional-bar"></div>
-  </div>
-
-  <div class="rail-section">
-    <div class="rail-section-title">Modelo</div>
-    <div class="rail-nav" id="modelo-bar"></div>
-  </div>
-
-  <div class="rail-section">
-    <div class="rail-section-title">Embaixador</div>
-    <div class="rail-nav" id="emb-bar"></div>
+    <div class="rail-section-title" style="font-size:15px;letter-spacing:0;text-transform:none;color:#fff;font-weight:800;">Filtros</div>
+    <div id="flt"></div>
+    <div style="display:none"><div id="regional-bar"></div><div id="modelo-bar"></div><div id="emb-bar"></div></div>
   </div>
 
   <div class="rail-section">
@@ -5547,7 +5542,16 @@ if(typeof module!=='undefined') module.exports = { buildClaroDashboard };
   let currentRaw = { lojas: RAW_CLARO.lojas, estoque: RAW_CLARO.estoque, sellout: RAW_CLARO.sellout, share: RAW_CLARO.share };
   let regionalFilter = null;
 let embFilter = ''; // '' todas · 'com' só com embaixador · 'sem' sem embaixador
-function embOk(s){ return !embFilter || (embFilter==='com' ? !!(s&&s.embaixador) : !(s&&s.embaixador)); }
+let fUF = '', fPromo = '', fCD = '', fCReg = '', fCore = '', fStatus = ''; // filtros de loja da barra lateral (valem onde a tela usa embOk)
+function embOk(s){
+  if(embFilter && (embFilter==='com' ? !(s&&s.embaixador) : !!(s&&s.embaixador))) return false;
+  if(!s) return !(fUF||fPromo||fCD||fCReg||fCore);
+  if(fUF && s.uf!==fUF) return false;
+  if(fCReg && s.tim_branch!==fCReg) return false;
+  if(fCD && s.cdl!==fCD) return false;
+  if(fCore && (fCore==='sim' ? !s.core : !!s.core)) return false;
+  if(fPromo){ const pr = s.promotor==='FULL TIME'||s.promotor==='PART TIME' ? s.promotor : 'NPS'; if(pr!==fPromo) return false; }
+  return true; }
 function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja com embaixador Claro (desde 12/11)">EMB</span>' : ''; }
   let modelFilter = null;
   let selectedStoreCode = null, selectedProduct = null;
@@ -7264,6 +7268,35 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     Array.from(el.children).forEach(b=>b.addEventListener('click', ()=>{ embFilter = b.dataset.k; selectedStoreCode = null; renderAll(); }));
   }
   // ---------------- MODELO BAR (mesma ideia da barra de regionais, mas por modelo do produto) ----------------
+  function renderFilters(){
+    const el = document.getElementById('flt'); if(!el) return;
+    const ST = DATA.stores.filter(x=>!x.fechada), uniq = a=>[...new Set(a.filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),'pt'));
+    const LANC = new Set((DATA.lancamentos||[]).map(l=>l.product));
+    const stOf = m=>PHASE_OUT_PRODUCTS.has(m) ? 'po' : LANC.has(m) ? 'lan' : 'ativo';
+    let models = DATA.products.filter(p=>!p.is_accessory).sort((a,b)=>b.sales_30-a.sales_30).map(p=>p.product);
+    (DATA.lancamentos||[]).forEach(l=>{ if(!models.includes(l.product)) models.push(l.product); });
+    { const rk = m=>({ativo:0, lan:1, po:2})[stOf(m)]; const ix = new Map(models.map((m,i)=>[m,i])); models.sort((a,b)=>rk(a)-rk(b) || ix.get(a)-ix.get(b)); }
+    const modsF = models.filter(m=>!fStatus || stOf(m)===fStatus);
+    if(modelFilter && !modsF.includes(modelFilter)) modelFilter = null;
+    const F = [
+      ['Jovi Branch', 'rg', regionalFilter||'', ['MW','N','NE','S','SE','SP'].map(v=>[v,v])],
+      ['Regional Claro', 'creg', fCReg, uniq(ST.map(x=>x.tim_branch)).map(v=>[v,v])],
+      ['UF', 'uf', fUF, uniq(ST.map(x=>x.uf)).map(v=>[v,v])],
+      ['Tipo de loja', 'core', fCore, [['sim','Core store'],['nao','Não core']]],
+      ['Promotor', 'promo', fPromo, [['FULL TIME','Full time'],['PART TIME','Part time'],['NPS','NPS (sem promotor)']]],
+      ['Embaixador', 'emb', embFilter, [['com','Com embaixador'],['sem','Sem embaixador']]],
+      ['CD', 'cd', fCD, uniq(ST.map(x=>x.cdl)).map(v=>[v,v])],
+      ['Modelo', 'mod', modelFilter||'', modsF.map(m=>[m, m.replace('JOVI ','')+(stOf(m)==='po'?' · phase out':stOf(m)==='lan'?' · lançamento':'')])],
+      ['Status do modelo', 'st', fStatus, [['ativo','Ativo'],['lan','Lançamento'],['po','Phase out']]],
+    ];
+    const any = regionalFilter||fCReg||fUF||fCore||fPromo||embFilter||fCD||modelFilter||fStatus;
+    el.innerHTML = F.map(([lab,k,v,opts])=>`<label class="flt-f"><span>${lab}</span><select data-k="${k}"><option value="">Todos</option>${opts.map(([o,t])=>`<option value="${String(o).replace(/"/g,'&quot;')}"${String(o)===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')
+      + (any ? '<button type="button" class="flt-clr">Limpar filtros</button>' : '');
+    el.querySelectorAll('select').forEach(sel=>sel.onchange = ()=>{ const v = sel.value, k = sel.dataset.k;
+      if(k==='rg') regionalFilter = v||null; else if(k==='mod') modelFilter = v||null; else if(k==='emb') embFilter = v; else if(k==='creg') fCReg = v; else if(k==='uf') fUF = v; else if(k==='core') fCore = v; else if(k==='promo') fPromo = v; else if(k==='cd') fCD = v; else if(k==='st') fStatus = v;
+      selectedStoreCode = null; renderAll(); });
+    const cl = el.querySelector('.flt-clr'); if(cl) cl.onclick = ()=>{ regionalFilter = null; modelFilter = null; embFilter = ''; fCReg = fUF = fCore = fPromo = fCD = fStatus = ''; selectedStoreCode = null; renderAll(); };
+  }
   function renderModeloBar(){
     const models = DATA.products.filter(p=>!p.is_accessory).sort((a,b)=>b.sales_30-a.sales_30).map(p=>p.product);
     const counts = {};
@@ -17233,6 +17266,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const stores = baseStores();
     const weekdayShape = computeWeekdayShape(stores);
     const steps = [
+      ['Filtros', ()=>renderFilters()],
       ['Barra de regionais', ()=>renderRegionalBar()],
       ['Barra de embaixador', ()=>renderEmbBar()],
       ['Barra de modelos', ()=>renderModeloBar()],
