@@ -2166,6 +2166,7 @@
 .ovf-mcg .t{border-top:1px solid var(--ov-bd);padding-top:4px;font-weight:800;color:var(--ov-ink)}
 @media (max-width:1300px){.ovf-k{grid-template-columns:repeat(5,minmax(0,1fr))}.ovf-g6{grid-template-columns:repeat(3,minmax(0,1fr))}.ovf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovf-g3,.ovf-g2{grid-template-columns:1fr}}
 
+body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !important}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -6510,6 +6511,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     box.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f) handleFile(slot,f); });
   });
 
+  // Overview: esconde as tendências do cabeçalho e a faixa de KPIs do topo (a Overview já tem a própria faixa)
+  (function(){ const v = document.getElementById('view-ovf'); if(!v) return; const sync = ()=>document.body.classList.toggle('ovf-on', v.classList.contains('active')); new MutationObserver(sync).observe(v, {attributes:true, attributeFilter:['class']}); sync(); })();
   // ---------------- TABS ----------------
   document.querySelectorAll('.tab-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
