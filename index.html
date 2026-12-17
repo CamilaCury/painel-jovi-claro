@@ -17125,13 +17125,17 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
 
     // =============== 5) ruptura / grade / promotores ===============
-    const rupRows = RG.map(g=>{ const a = agg(open.filter(s=>s.regional===g)); let zs = 0, ns = 0; open.forEach(s=>{ if(s.regional!==g || !everSold.has(s.code)) return; const ms = mods.filter(p=>(s.allowed_products||[]).includes(p) && !PO.has(p)); if(!ms.length) return; ns++; if(ms.every(p=>!(((s.products||[]).find(y=>y.product===p)||{}).estoque>0))) zs++; });
-      return ovfSt.rup==='pares' ? {g, v:a.pairs?a.zero/a.pairs:0, a:a.zero, b:a.pairs} : {g, v:ns?zs/ns:0, a:zs, b:ns}; }).sort((x,y)=>y.v-x.v);
-    const rT = rupRows.reduce((o,r)=>({a:o.a+r.a, b:o.b+r.b}),{a:0,b:0}), rMx = Math.max(0.0001,...rupRows.map(r=>r.v), rT.b?rT.a/rT.b:0);
-    const rupH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Ruptura por regional</div><select id="ovf-rup"><option value="pares"${ovfSt.rup==='pares'?' selected':''}>Modelos zerados nas lojas</option><option value="lojas"${ovfSt.rup==='lojas'?' selected':''}>Lojas sem nenhum modelo</option></select></div>
-      <div class="ovf-nt">${ovfSt.rup==='pares'?'% dos modelos do cluster que estão zerados na loja hoje (cada loja conta uma vez por modelo; phase out fora).':'% das lojas com todos os modelos do cluster zerados na loja.'} Lojas que nunca venderam Jovi ficam fora. Mesma escala para todas; a linha Rede fecha o quadro.</div>
-      ${rupRows.map(r=>`<div class="ovf-hb ${regionalFilter===r.g?'on':''}" data-rg="${r.g}"><b>${r.g}</b><div><i style="width:${r.v/rMx*100}%;background:${r.v>=0.1?'#B3121F':r.v>=0.05?'#E0645A':'#F0A49B'}"></i></div><span><b>${pc(r.v)}</b> ${r.a}/${r.b}</span></div>`).join('')}
-      <div class="ovf-hb tot"><b>Rede</b><div><i style="width:${(rT.b?rT.a/rT.b:0)/rMx*100}%;background:#5E120B"></i></div><span><b>${pc(rT.b?rT.a/rT.b:0)}</b> ${rT.a}/${rT.b}</span></div></div>`;
+    if(ovfSt.rup!=='over') ovfSt.rup = 'rup';
+    const sp30 = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<d30 || x.d>SREF) return; const k = x.k+'|'+x.p; sp30[k] = (sp30[k]||0)+x.q; });
+    const rupRows = RG.map(g=>{ let a = 0, b = 0; open.forEach(s=>{ if(s.regional!==g || !everSold.has(s.code)) return; mods.forEach(p=>{ if(!(s.allowed_products||[]).includes(p) || PO.has(p)) return; b++; const x = (s.products||[]).find(y=>y.product===p)||{}, e = x.estoque||0;
+        if(ovfSt.rup==='rup'){ if(!(e>0)) a++; } else { const s30 = sp30[s.code+'|'+p]||0, s4 = x.sales_4w||0; if(e>0 && (s30===0 || (s4>0 && e/(s4/28)>90))) a++; } }); });
+      return {g, v:b?a/b:0, a, b}; }).sort((x,y)=>y.v-x.v);
+    const rT = rupRows.reduce((o,r)=>({a:o.a+r.a, b:o.b+r.b}),{a:0,b:0}), rMx = Math.max(0.0001,...rupRows.map(r=>r.v), rT.b?rT.a/rT.b:0), isO = ovfSt.rup==='over';
+    const rCol = v=>isO ? (v>=0.5?'#2A1412':v>=0.3?'#7A3A33':'#B98C86') : (v>=0.1?'#B3121F':v>=0.05?'#E0645A':'#F0A49B');
+    const rupH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">${isO?'Overstock':'Stock-out'} por regional</div><select id="ovf-rup"><option value="rup"${!isO?' selected':''}>Stock-out</option><option value="over"${isO?' selected':''}>Overstock</option></select></div>
+      <div class="ovf-nt">${isO?'% dos pares loja × modelo do cluster em <b>overstock</b>: tem estoque na loja e não vendeu nada em 30 dias, ou tem mais de 90 dias de estoque.':'% dos pares loja × modelo do cluster em <b>stock-out</b>: nenhuma peça na loja para vender hoje.'} Mesmos pares e mesmo denominador nas duas visões (phase out fora); lojas que nunca venderam Jovi ficam fora até a primeira venda. Mesma escala para todas; a linha Network fecha o quadro.</div>
+      ${rupRows.map(r=>`<div class="ovf-hb ${regionalFilter===r.g?'on':''}" data-rg="${r.g}"><b>${r.g}</b><div><i style="width:${r.v/rMx*100}%;background:${rCol(r.v)}"></i></div><span><b>${pc(r.v)}</b> ${r.a}/${r.b}</span></div>`).join('')}
+      <div class="ovf-hb tot"><b>Network</b><div><i style="width:${(rT.b?rT.a/rT.b:0)/rMx*100}%;background:#5E120B"></i></div><span><b>${pc(rT.b?rT.a/rT.b:0)}</b> ${rT.a}/${rT.b}</span></div></div>`;
     // grade por volume (sell-out loja, 30 dias até o fim da semana escolhida)
     const lastSun = (()=>{ let d = SREF; while(wdOf(d)!==0) d = add(d,-1); return d; })();
     const wkEnds = Array.from({length:10},(_,i)=>add(lastSun,-7*i)); if(ovfSt.grW>=wkEnds.length) ovfSt.grW = 0;
