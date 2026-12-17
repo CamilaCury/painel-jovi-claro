@@ -572,14 +572,8 @@
   footer{padding:6px 24px 40px; color:var(--ink-300); font-size:11px; font-family:'IBM Plex Mono',monospace;}
 
   @media (max-width:1080px){
-    .rail{position:static; width:auto; height:auto; border-right:none; border-bottom:1px solid var(--line); flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px 16px;}
-    .page{margin-left:0;}
-    .rail-nav{flex-direction:row; flex-wrap:wrap;}
-    .regional-pill{width:auto; border-left:none; border-bottom:2px solid transparent; border-radius:0;}
-    .regional-pill.active{border-bottom-color:var(--blue-700);}
-    .rail-section:has(.rail-uploads){flex:1 1 100%;}
-    .rail-brand{flex:1 1 100%;}
-    .rail-uploads{flex-direction:row; flex-wrap:wrap;}
+    :root{--rail-w:190px;} /* a barra lateral fica sempre na lateral, só um pouco mais estreita */
+    .rail .upload-chip{gap:4px;} .rail .upload-chip button{padding:4px 7px; font-size:10.5px;}
     .status-line{margin-top:0; padding-top:0; border-top:none;}
   }
 
