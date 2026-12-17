@@ -2128,18 +2128,18 @@
 .ovf-svg{width:100%;height:auto;display:block}
 .ovf-ft{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;background:#FAF5F4;border:1px solid var(--ov-bd);border-radius:8px;padding:9px 14px;font-size:12px;color:var(--ov-ink)}
 .ovf-ft small{color:var(--ov-mu)}.ovf-ft .tg{color:#C2410C}.ovf-ft .sep{border-left:1px solid var(--ov-bd);padding-left:16px}
-.ovf-bc{background:#fff;border:1px solid var(--ov-bd);border-radius:12px;padding:10px 12px;cursor:pointer;transition:opacity .15s}
+.ovf-bc{background:#fff;border:1px solid #E3E3E3;border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:opacity .15s}
 .ovf-bc:hover{border-color:var(--ov-r)}.ovf-bc.on{border:2px solid var(--ov-r);padding:9px 11px}.ovf-bc.dim{opacity:.55}
 .ovf-bch{display:flex;justify-content:space-between;align-items:baseline}.ovf-bch b{font-size:12px;font-weight:800;color:var(--ov-ink)}.ovf-bch small{font-size:10px;color:var(--ov-mu)}
 .ovf-bcd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
-.ovf-bcd b{font-size:22px;font-weight:800;color:var(--ov-ink)}.ovf-bcd i{font-style:normal;font-size:11px;color:var(--ov-mu);margin-left:2px}
-.ovf-bcd small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcd em{font-style:normal;font-size:10.5px;color:#B45309}
+.ovf-bcd .nn{display:flex;align-items:baseline;gap:2px}.ovf-bcd .nn .dot{align-self:center;margin-right:5px}.ovf-bcd b{font-size:26px;font-weight:800;color:var(--ov-ink)}.ovf-bcd i{font-style:normal;font-size:11px;color:var(--ov-mu);margin-left:2px}
+.ovf-bcd small{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ov-mu);font-family:ui-monospace,Menlo,Consolas,monospace;margin-left:13px}.ovf-bcd em{display:block;font-style:normal;font-size:10.5px;color:#4B5563;font-family:ui-monospace,Menlo,Consolas,monospace;margin-left:13px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:4px;background:#9CA3AF}
-.dot.ok,.bd.ok{background:#2E9E4F}.dot.yl,.bd.yl{background:#E6A817}.dot.rl,.bd.rl,.dot.rh,.bd.rh{background:#D64545}.dot.nd,.bd.nd{background:#9CA3AF}
+.dot.ok,.bd.ok{background:#2E9E4F}#view-ovf .ovf-bc .dot.rh{background:#2A1412}#view-ovf .ovf-bc .dot.rl{background:#D64545}.dot.yl,.bd.yl{background:#E6A817}.dot.rl,.bd.rl,.dot.rh,.bd.rh{background:#D64545}.dot.nd,.bd.nd{background:#9CA3AF}
 #view-ovf .ovf-bcd b.ok{color:#1F8A44}#view-ovf .ovf-bcd b.yl{color:#B7791F}#view-ovf .ovf-bcd b.rl,#view-ovf .ovf-bcd b.rh{color:#C0261B}#view-ovf .ovf-mcd b.ok{color:#1F8A44}#view-ovf .ovf-mcd b.yl{color:#B7791F}#view-ovf .ovf-mcd b.rl,#view-ovf .ovf-mcd b.rh{color:#C0261B}
-.ovf-bcg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ov-bd);border-radius:8px}
-.ovf-bcg>div{padding:6px 8px}.ovf-bcg>div:nth-child(odd){border-right:1px solid var(--ov-bd)}.ovf-bcg>div:nth-child(-n+2){border-bottom:1px solid var(--ov-bd)}
-.ovf-bcg small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ov-mu)}.ovf-bcg b{display:block;font-size:15px;font-weight:800;color:var(--ov-ink)}.ovf-bcg span{font-size:10px;color:var(--ov-mu)}
+.ovf-bcg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #E3E3E3;border-radius:8px}
+.ovf-bcg>div{padding:6px 8px}.ovf-bcg>div:nth-child(odd){border-right:1px solid #E3E3E3}.ovf-bcg>div:nth-child(-n+2){border-bottom:1px solid #E3E3E3}
+.ovf-bcg small{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ov-mu);font-family:ui-monospace,Menlo,Consolas,monospace}.ovf-bcg b{display:block;font-size:15px;font-weight:800;color:var(--ov-ink)}.ovf-bcg span{font-size:10px;color:var(--ov-mu)}
 .ovf-hb{display:grid;grid-template-columns:44px 1fr 90px;gap:10px;align-items:center;padding:6px 0;cursor:pointer;font-size:12px}
 .ovf-hb>b{font-weight:800;color:var(--ov-ink)}.ovf-hb>div{height:14px;background:#EFE9E8;border-radius:3px;overflow:hidden}.ovf-hb>div i{display:block;height:100%}
 .ovf-hb span{font-size:11px;color:var(--ov-mu);text-align:right}.ovf-hb span b{color:var(--ov-ink)}.ovf-hb.on>b{color:var(--ov-r)}
@@ -17120,12 +17120,16 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <svg viewBox="0 0 ${W} ${H}" class="ovf-svg" id="ovf-svg">${g}</svg>${cur&&D<N?'<div class="ovf-nt">- - - hoje (FOTA até '+dm(FATE)+') · clique num dia para ver o detalhe</div>':'<div class="ovf-nt">Clique num dia para ver o detalhe</div>'}${foot}</div>`;
 
     // =============== 4) cartões por regional ===============
-    const bc = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g), dl = dosT(a.est+a.tr,a.s4), dc = dosT(a.est+a.tr+cd,a.s4), s = shr(sp1,g), ft = fSum(f30i,FATE,g);
+    const BCD = RG.map(g=>{ const Lg = open.filter(s=>s.regional===g), a = agg(Lg), cd = cdOf(g);
+      let zs = 0, ns = 0; Lg.forEach(st=>{ if(!everSold.has(st.code)) return; const ms = mods.filter(p=>(st.allowed_products||[]).includes(p) && !PO.has(p)); if(!ms.length) return; ns++; if(ms.some(p=>!(((st.products||[]).find(y=>y.product===p)||{}).estoque>0))) zs++; });
+      return {g, a, cd, dl:dosT(a.est+a.tr,a.s4), dc:dosT(a.est+a.tr+cd,a.s4), rup:a.pairs?a.zero/a.pairs:0, zs, ns, prod:a.act?a.u30/a.act:0, sh:shr(sp1,g), ft:fSum(f30i,FATE,g)}; });
+    const hiLo = (k, hiGood)=>{ const v = BCD.map(o=>o[k]).filter(x=>x!=null); const mx = Math.max(...v), mn = Math.min(...v); return o=>o[k]==null||mx===mn ? '' : o[k]===(hiGood?mx:mn) ? 'up' : o[k]===(hiGood?mn:mx) ? 'dn' : ''; };
+    const cR = hiLo('rup',false), cP = hiLo('prod',true), cS = hiLo('sh',true), cF = hiLo('ft',true);
+    const bc = BCD.map(o=>{ const g = o.g, a = o.a;
       return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
-        <div class="ovf-bcd"><div><span class="dot ${dosCls(dl)}"></span><b class="${dosCls(dl)}">${dTxt(dl)}</b><i>d</i><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><span class="dot ${dosCls(dc)}"></span><b class="${dosCls(dc)}">${dTxt(dc)}</b><i>d</i><small>DoS loja + CD</small><em>${f(cd)} un CD</em></div></div>
-        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${a.pairs&&a.zero/a.pairs>0.1?'dn':''}">${pc(a.pairs?a.zero/a.pairs:0)}</b><span>${zTxt(a,1)}</span></div><div><small>Produtividade</small><b>${f1(a.act?a.u30/a.act:0)}</b><span>un/loja ativa</span></div>
-          <div><small>Share ${sp1?sp1.short:''}</small><b>${s==null?'—':pc(s)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b>${f(ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
-
+        <div class="ovf-bcd"><div><div class="nn"><span class="dot ${dosCls(o.dl)}" title="${dosBand(o.dl)}"></span><b>${dTxt(o.dl)}</b><i>d</i></div><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><div class="nn"><span class="dot ${dosCls(o.dc)}" title="${dosBand(o.dc)}"></span><b>${dTxt(o.dc)}</b><i>d</i></div><small>DoS loja + CD</small><em>${f(o.cd)} un no CD</em></div></div>
+        <div class="ovf-bcg"><div><small>Ruptura</small><b class="${cR(o)}">${pc(o.rup)}</b><span>${o.zs} de ${o.ns} lojas</span></div><div><small>Produtividade</small><b class="${cP(o)}">${f1(o.prod)}</b><span>un/loja ativa</span></div>
+          <div><small>Share ${sp1?sp1.short:''}</small><b class="${cS(o)}">${o.sh==null?'—':pc(o.sh)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b class="${cF(o)}">${f(o.ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
     // =============== 5) ruptura / grade / promotores ===============
     if(ovfSt.rup!=='over') ovfSt.rup = 'rup';
     const sp30 = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<d30 || x.d>SREF) return; const k = x.k+'|'+x.p; sp30[k] = (sp30[k]||0)+x.q; });
