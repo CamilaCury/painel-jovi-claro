@@ -17138,14 +17138,14 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       <div class="ovf-hb tot"><b>Network</b><div><i style="width:${(rT.b?rT.a/rT.b:0)/rMx*100}%;background:#5E120B"></i></div><span><b>${pc(rT.b?rT.a/rT.b:0)}</b> ${rT.a}/${rT.b}</span></div></div>`;
     // grade por volume (sell-out loja, 30 dias até o fim da semana escolhida)
     const lastSun = (()=>{ let d = SREF; while(wdOf(d)!==0) d = add(d,-1); return d; })();
-    const wkEnds = Array.from({length:10},(_,i)=>add(lastSun,-7*i)); if(ovfSt.grW>=wkEnds.length) ovfSt.grW = 0;
+    const sMin = (DATA.devSales||[]).reduce((a,x)=>x.d<a?x.d:a, SREF), wkEnds = []; for(let d=lastSun; add(d,-29)>=sMin; d=add(d,-7)) wkEnds.push(d); if(!wkEnds.length) wkEnds.push(lastSun); if(ovfSt.grW>=wkEnds.length) ovfSt.grW = 0;
     const wE = wkEnds[ovfSt.grW], wkNo = d=>{ const t = new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7)); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); };
     const gStores = open.filter(s=>rOk(s.regional) && (!modelFilter || inCl(s)));
     const volIn = (fim)=>{ const ini = add(fim,-29), o = {}; (DATA.devSales||[]).forEach(x=>{ if(x.d<ini || x.d>fim || !isDv(x.p) || !mOk(x.p)) return; o[x.k] = (o[x.k]||0)+x.q; }); return o; };
     const BANDS = [['60 un ou mais',60,1e9],['40 a 59 un',40,59],['20 a 39 un',20,39],['10 a 19 un',10,19],['1 a 9 un',1,9],['Sem venda',0,0]];
     const cnt = V=>BANDS.map(b=>gStores.filter(s=>{ const v = V[s.code]||0; return v>=b[1] && v<=b[2]; }).length);
     const c1 = cnt(volIn(wE)), c0 = cnt(volIn(add(wE,-7))), nG = gStores.length||1; let cum = 0;
-    const grH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Grade de lojas por volume</div><select id="ovf-gw">${wkEnds.map((d,i)=>`<option value="${i}"${i===ovfSt.grW?' selected':''}>30 dias até W${wkNo(d)} (${dm(d)})</option>`).join('')}</select></div>
+    const grH = `<div class="ovf-box"><div class="ovf-dh"><div class="ovf-t">Grade de lojas por volume</div><select id="ovf-gw">${wkEnds.map((d,i)=>`<option value="${i}"${i===ovfSt.grW?' selected':''}>30 dias até W${wkNo(d)}/${d.slice(0,4)} (${dm(d)})</option>`).join('')}</select></div>
       <div class="ovf-nt">Quantas lojas do cluster vendem em cada faixa em 30 dias (sell-out loja — o FOTA não vem por loja). A janela termina na semana escolhida. A barra clara é o acumulado: quantas lojas vendem naquele nível ou acima.</div>
       <table class="ovf-gt"><thead><tr><th>Faixa</th><th>Lojas na faixa e acumulado</th><th>Lojas</th><th>vs 1S</th></tr></thead><tbody>
       ${BANDS.map((b,i)=>{ cum += c1[i]; const dd = c1[i]-c0[i]; return `<tr><td>${b[0]}</td><td><div class="ovf-gb"><u style="width:${cum/nG*100}%"></u><i style="width:${c1[i]/nG*100}%;${i===5?'background:#9CA3AF':''}"></i></div></td><td><b>${c1[i]}</b> <small>${pc(c1[i]/nG)}</small></td><td class="${i===5?(dd>0?'dn':dd<0?'up':''):(dd>0?'up':dd<0?'dn':'')}">${dd>0?'+':dd<0?'−':''}${dd?Math.abs(dd):'–'}</td></tr>`; }).join('')}</tbody></table>
