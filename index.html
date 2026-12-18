@@ -8439,7 +8439,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const MM = (RAW_CLARO.metas||{})[mk], RG6 = ['SP','SE','S','NE','N','MW'].filter(g=>!RF || g===RF);
       const meta = MM ? Math.round(MM.rows.filter(r=>!MF || bvModelOf(r.p)===bvModelOf(MF)).reduce((t,r)=>t+RG6.reduce((u,g)=>u+(r.br[g]||0),0),0)) : 0;
       const exp = day/dim, pj = day ? Math.round(projV(so,day,dim)) : 0;
-      const open = stores.filter(s=>!s.fechada), keys = new Set(open.map(s=>s.code));
+      const open = DATA.stores.filter(s=>!s.fechada && embOk(s) && (!RF || s.regional===RF)), keys = new Set(open.map(s=>s.code)); // todas as lojas abertas (estoque fora do sortimento também conta no DoS)
       let eL = 0, eT = 0; open.forEach(s=>(s.products||[]).forEach(y=>{ if(y.is_accessory || /BUDS|TWS/i.test(y.product) || (MF && y.product!==MF)) return; eL += y.estoque||0; eT += y.transferencia||0; }));
       const W = dosWin(), s4 = (DATA.devSales||[]).reduce((t,x)=> keys.has(x.k) && x.d>=W.ini && x.d<=W.fim && !/BUDS|TWS/i.test(x.p||'') && (!MF || x.p===MF) ? t+x.q : t, 0);
       const dos = dosStd(eL+eT, s4);
@@ -17096,7 +17096,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const modEverS = new Set((DATA.devSales||[]).map(x=>x.k+'|'+x.p));
     const stOf = (s,p)=>{ const x = (s.products||[]).find(y=>y.product===p)||{}; return parSt(x.estoque, x.transferencia, x.sales_30||0, everSold.has(s.code), modEverS.has(s.code+'|'+p)); };
     function agg(L){ const o = {n:0, est:0, tr:0, s4:0, pairs:0, zero:0, over:0, act:0, u30:0, actP:0, u30p:0, zb:{}, woso:0, nr:0, lojOut:0, lojRule:0};
-      L.forEach(s=>{ if(modelFilter && !inCl(s)) return; o.n++;
+      L.forEach(s=>{ const cl = !modelFilter || inCl(s); if(cl) o.n++;
         (s.products||[]).forEach(x=>{ if(!mods.includes(x.product)) return; o.est += x.estoque||0; o.tr += x.transferencia||0; o.s4 += x.sales_4w||0; });
         let inR = false, anyOut = false; mods.forEach(p=>{ if(!(s.allowed_products||[]).includes(p) || PO.has(p)) return; const st = stOf(s,p); if(st==='woso'){ o.woso++; return; } if(st==='nr'){ o.nr++; return; } o.pairs++; inR = true; if(st==='out'){ o.zero++; anyOut = true; o.zb[p] = (o.zb[p]||0)+1; } if(st==='over') o.over++; });
         if(inR){ o.lojRule++; if(anyOut) o.lojOut++; }
@@ -17331,7 +17331,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     // ---------- linhas ----------
     let rows;
     if(dtSt.by==='store'){
-      rows = DATA.stores.filter(s=>!s.fechada && embOk(s) && (!regionalFilter || s.regional===regionalFilter) && (!(modelFilter||fStatus) || (s.allowed_products||[]).some(p=>mOk(p)) || (s.products||[]).some(x=>mOk(x.product) && (x.estoque||x.transferencia)))).map(s=>{
+      rows = DATA.stores.filter(s=>!s.fechada && embOk(s) && (!regionalFilter || s.regional===regionalFilter) && (!(modelFilter||fStatus) || (s.allowed_products||[]).some(p=>mOk(p)) || (s.products||[]).some(x=>mOk(x.product) && (x.estoque||x.transferencia||x.sales_30)) || (SV[s.code] && SV[s.code].v30>0))).map(s=>{
         let est = 0, trn = 0; (s.products||[]).forEach(x=>{ if(!isDv(x.product) || !mOk(x.product)) return; est += x.estoque||0; trn += x.transferencia||0; });
         const sv = SV[s.code] || {per:Array(per.length).fill(0), tr:Array(12).fill(0), v30:0}, q = est+trn, dos = sv.v30>0 ? q/(sv.v30/30) : null;
         return {k:s.code, name:s.name, sub:'Código '+s.code+(s.embaixador?' · embaixador':'')+(s.core?' · core':''), nocl:!(s.allowed_products||[]).some(p=>isDv(p)&&mOk(p)), br:s.regional, uf:s.uf||'', cd:cdKey(s), cdq:cdTot[cdKey(s)]||0, pr:promo(s),
