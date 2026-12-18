@@ -17033,7 +17033,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   let ovfSt = {mes:'', cmp:'meta', cmpMes:'', align:true, sel:null, rup:'pares', grW:0};
   function renderOvf(){
     const host = document.getElementById('ovf-root'); if(!host) return;
-    const RG = ['MW','N','SE','SP','S','NE'];
+    const RG = window.__REG_LOCK ? [window.__REG_LOCK] : ['MW','N','SE','SP','S','NE'];
     const FO = (RAW_CLARO.fota||{}), FR = FO.rows||[], FATE = FO.ate || DATA.meta.reference_date, SREF = DATA.meta.reference_date;
     const fP = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
     const isDv = p=>!/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
