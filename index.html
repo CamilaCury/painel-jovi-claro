@@ -2177,6 +2177,8 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
 .dt-t thead tr:not(.fl):not(.tot) th.on{color:#B3121F}
 .dt-t th.l,.dt-t td.l{text-align:left;position:sticky;left:0;z-index:3;background:#fff;min-width:240px;white-space:normal;border-right:1.5px solid #C9B4B0}.dt-t thead tr.tot td.l{background:#FAF5F4;z-index:4}.dt-t thead th.l{z-index:4}
 .dt-t td{padding:8px 10px;border-bottom:1px solid #F1ECEB;text-align:center;color:#2A1412;font-variant-numeric:tabular-nums}.dt-t td.l small{display:block;color:#9A8B89;font-size:10.5px}
+#dtl-root.dt-fullv{position:fixed;inset:0;z-index:900;background:#fff;overflow:auto;padding:14px 18px}#dtl-root.dt-fullv .dt-wrap{max-height:none}body.dt-fullb{overflow:hidden}
+#dtl-root #dt-avgs.on{background:#FBEAE8;border-color:#B3121F;color:#7A0E17;font-weight:600}
 .dt-t .dt-sp{display:flex;align-items:center;justify-content:center;gap:5px;cursor:help}.dt-t .dt-sp svg{display:block;flex:none}.dt-t .dt-sp b{font-size:10.5px;font-weight:700;min-width:34px;text-align:left;font-variant-numeric:tabular-nums}.dt-t .dt-sp0{font-size:10px;color:#B5A9A6}
 .dt-t .stk,.dt-t .avg{background:#FBF0EE}.dt-t .so,.dt-t .trd{background:#FCF7F6}.dt-t .tt{background:#F6E3E0}.dt-t .dos{background:#EEF7F0}
 .dt-t thead tr.g th.stk,.dt-t thead tr.g th.avg{background:#F2D6D2}.dt-t thead tr.g th.so,.dt-t thead tr.g th.trd{background:#F7ECEA}.dt-t thead tr.g th.dos{background:#D9EEDD}
@@ -17299,7 +17301,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ================= DETAIL (por loja / por modelo) — modelo da aba Detail do painel HQ =================
-  let dtSt = {by:'store', per:'week', n:4, q:'', st:'', fb:'', fu:'', fc:'', fk:'', fp:'', sort:'tot', dir:-1, lim:80, nf:{}};
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && typeof dtSt!=='undefined' && dtSt.full){ dtSt.full = false; renderDetail(); } });
+  let dtSt = {avgs:false, full:false, by:'store', per:'week', n:4, q:'', st:'', fb:'', fu:'', fc:'', fk:'', fp:'', sort:'tot', dir:-1, lim:80, nf:{}};
   function renderDetail(){
     const host = document.getElementById('dtl-root'); if(!host) return;
     const SREF = DATA.meta.reference_date, PO = PHASE_OUT_PRODUCTS;
@@ -17347,15 +17350,16 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         const cdq = (DATA.cdPivot||[]).filter(r=>!regionalFilter || r.jovi===regionalFilter).reduce((a,r)=>a+((r.byProduct||{})[P]||0),0), q = est+trn, dos = v30>0 ? q/(v30/30) : null;
         return {k:P, name:sh(P), ncl, sub:(PO.has(P)?'phase out · ':'')+ncl+' lojas no cluster', br:'', uf:'', cd:'', cdq, pr:'', est, trn, tot:q, per:pr, tr, t4:pr.reduce((a,b)=>a+b,0), avg:pr.reduce((a,b)=>a+b,0)/Math.max(1,per.length), v30, dos, st:stLab(q,v30)}; });
     }
+    rows.forEach(r=>{ const a = r.tr||[], l4 = a.slice(-4).reduce((x,y)=>x+y,0), p4 = a.slice(-8,-4).reduce((x,y)=>x+y,0); r.tp = p4 ? (l4/p4-1)*100 : (l4 ? 999 : null); r.a8 = a.slice(-8).reduce((x,y)=>x+y,0)/8; r.a12 = a.reduce((x,y)=>x+y,0)/12; });
     const all = rows;
     const opt = k=>[...new Set(all.map(r=>r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt'));
     const q = dtSt.q.trim().toLowerCase();
     rows = rows.filter(r=>(!q || (r.name+' '+r.k+' '+r.br+' '+r.uf).toLowerCase().includes(q)) && (!dtSt.st || r.st===dtSt.st) && (!dtSt.fb || r.br===dtSt.fb) && (!dtSt.fu || r.uf===dtSt.fu) && (!dtSt.fc || r.cd===dtSt.fc) && (!dtSt.fp || r.pr===dtSt.fp) && (!dtSt.fk || (dtSt.fk==='sim' ? !r.nocl : r.nocl)));
-    const nv = (r,k)=>{ if(k==='br'||k==='uf'||k==='cd'||k==='pr') return r[k]||'—'; if(k==='cl') return r.nocl?'Fora do cluster':'No cluster'; if(k==='dos') return r.dos==null ? '—' : r.dos>999 ? '999+' : String(Math.round(r.dos)); if(k==='avg') return f1(r.avg); if(k.startsWith('p')) return String(r.per[+k.slice(1)]||0); return String(Math.round(r[k]||0)); };
+    const nv = (r,k)=>{ if(k==='br'||k==='uf'||k==='cd'||k==='pr') return r[k]||'—'; if(k==='cl') return r.nocl?'Fora do cluster':'No cluster'; if(k==='dos') return r.dos==null ? '—' : r.dos>999 ? '999+' : String(Math.round(r.dos)); if(k==='avg'||k==='a8'||k==='a12') return f1(r[k]); if(k.startsWith('p')) return String(r.per[+k.slice(1)]||0); return String(Math.round(r[k]||0)); };
     Object.keys(dtSt.nf).forEach(k=>{ if(k.startsWith('p') && +k.slice(1)>=per.length) delete dtSt.nf[k]; });
     const preNF = rows;
     rows = rows.filter(r=>Object.entries(dtSt.nf).every(([k,set])=>set.includes(nv(r,k))));
-    const sk = dtSt.sort, val = r=>sk==='name' ? r.name : sk==='dos' ? (r.dos==null ? -1 : r.dos) : sk.startsWith('p') ? r.per[+sk.slice(1)] : r[sk];
+    const sk = dtSt.sort, val = r=>sk==='name' ? r.name : sk==='dos' ? (r.dos==null ? (dtSt.dir>0 ? 1e9 : -1) : r.dos) : sk==='tp' ? (r.tp==null ? (dtSt.dir>0 ? 1e9 : -1e9) : r.tp) : sk.startsWith('p') ? r.per[+sk.slice(1)] : r[sk];
     rows.sort((a,b)=>{ const x = val(a), y = val(b); return (typeof x==='string' ? x.localeCompare(y,'pt') : (x||0)-(y||0)) * dtSt.dir; });
     const T = rows.reduce((a,r)=>{ a.est += r.est; a.trn += r.trn; a.tot += r.tot; a.t4 += r.t4; a.v30 += r.v30; r.per.forEach((v,i)=>a.per[i] += v); return a; }, {est:0, trn:0, tot:0, t4:0, v30:0, per:Array(per.length).fill(0)});
     const tDos = T.v30>0 ? T.tot/(T.v30/30) : null;
@@ -17372,7 +17376,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const pill = st=>`<span class="dt-st ${st}">${SL[st]}</span>`;
     const th = (lab,k,cls)=>`<th class="${cls||''} ${dtSt.sort===k?'on':''}" data-s="${k}">${lab}${dtSt.sort===k?(dtSt.dir<0?' ▾':' ▴'):''}</th>`;
     const sel = (k,list,w)=>`<select data-f="${k}" style="width:${w||70}px"><option value="">Todos</option>${list.map(v=>`<option${dtSt[k]===v?' selected':''}>${v}</option>`).join('')}</select>`;
-    const isS = dtSt.by==='store', shown = rows.slice(0, dtSt.lim);
+    const isS = dtSt.by==='store', shown = rows.slice(0, dtSt.full ? rows.length : dtSt.lim);
     const fb = k=>{ const n = dtSt.nf[k]; return `<button type="button" class="dt-fb${n?' on':''}" data-nf="${k}">${n?(n.length===1?n[0]:n.length+' sel.'):(['br','uf','cd','cl','pr'].includes(k)?'Todos ▾':'▽')}</button>`; };
     host.innerHTML = `
       <div class="dt-by"><button type="button" data-by="store" class="${isS?'on':''}">Por loja</button><button type="button" data-by="model" class="${!isS?'on':''}">Por modelo</button></div>
@@ -17381,29 +17385,36 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
         <span class="dt-sp"></span>
         <input id="dt-q" type="search" placeholder="Buscar loja, código, regional…" value="${dtSt.q.replace(/"/g,'&quot;')}">
         <select id="dt-st"><option value="">Todos os status</option>${Object.entries(SL).map(([k,v])=>`<option value="${k}"${dtSt.st===k?' selected':''}>${v}</option>`).join('')}</select>
+        <select id="dt-sort" title="Ordenar">${(()=>{ const O = [['t4|-1','Maior venda'],['t4|1','Menor venda'],['dos|1','Menor DoS'],['dos|-1','Maior DoS'],['tot|-1','Maior estoque'],['trn|-1','Mais trânsito'],['tp|1','Maior queda (4 sem.)'],['tp|-1','Maior alta (4 sem.)'],['name|1','Nome A–Z']], cur = dtSt.sort+'|'+dtSt.dir; return (O.some(o=>o[0]===cur)?'':`<option value="" selected>Ordenado pela coluna</option>`) + O.map(o=>`<option value="${o[0]}"${o[0]===cur?' selected':''}>${o[1]}</option>`).join(''); })()}</select>
         <button type="button" id="dt-more">${dtSt.n<=4?'+ '+(dtSt.per==='week'?'Semanas':'Meses'):'− '+(dtSt.per==='week'?'Semanas':'Meses')}</button>
+        <button type="button" id="dt-avgs" class="${dtSt.avgs?'on':''}">${dtSt.avgs?'− Médias':'+ Médias'}</button>
+        <button type="button" id="dt-full">${dtSt.full?'⤡ Recolher':'⤢ Expandir'}</button>
         <button type="button" id="dt-copy">Copiar</button>
         <button type="button" id="dt-xl" class="xl-green">Exportar Excel</button></div>
-      <div class="dt-wrap"><table class="dt-t ${isS?'byS':'byM'}"><colgroup>${(()=>{ const W = [isS?230:200, ...(isS?[62,52,58,62,78]:[80]), 56,56,56,56, ...per.map(()=>48), 62,132,62,48,92], S = W.reduce((x,y)=>x+y,0); return W.map(w=>`<col style="width:${(w/S*100).toFixed(3)}%">`).join(''); })()}</colgroup><thead>
-        <tr class="g"><th colspan="${isS?6:2}" class="l">${isS?'Loja':'Modelo'}</th><th colspan="4" class="stk">Estoque</th><th colspan="${per.length+1}" class="so">Sell-out ${dtSt.per==='week'?'semanal':'mensal'}</th><th class="trd">Tendência</th><th class="avg">Média</th><th colspan="2" class="dos">DoS (−)</th></tr>
+      <div class="dt-wrap"><table class="dt-t ${isS?'byS':'byM'}"><colgroup>${(()=>{ const W = [isS?230:200, ...(isS?[62,52,58,62,78]:[80]), 56,56,56,56, ...per.map(()=>48), 62,132,62, ...(dtSt.avgs?[62,62]:[]), 48,92], S = W.reduce((x,y)=>x+y,0); return W.map(w=>`<col style="width:${(w/S*100).toFixed(3)}%">`).join(''); })()}</colgroup><thead>
+        <tr class="g"><th colspan="${isS?6:2}" class="l">${isS?'Loja':'Modelo'}</th><th colspan="4" class="stk">Estoque</th><th colspan="${per.length+1}" class="so">Sell-out ${dtSt.per==='week'?'semanal':'mensal'}</th><th class="trd">Tendência</th><th class="avg" colspan="${dtSt.avgs?3:1}">Média</th><th colspan="2" class="dos">DoS (−)</th></tr>
         <tr>${th(isS?'Loja':'Modelo','name','l')}${isS?th('Regional','br')+th('UF','uf')+th('CD','cd')+th('Cluster','nocl')+th('Promotor','pr'):th('Lojas no cluster','ncl')}
           ${th('Loja','est','stk')}${th('Trânsito','trn','stk')}${th('Total','tot','stk')}${th('CD','cdq','stk')}
-          ${per.map((p,i)=>th(p.lab,'p'+i,'so')).join('')}${th('Total '+per.length+(dtSt.per==='week'?'S':'M'),'t4','so tt')}<th class="trd" title="Linha = venda das últimas 12 semanas fechadas · % = últimas 4 semanas vs 4 anteriores (verde sobe, vermelho cai, cinza estável ±5%)">12 semanas · var. 4s</th>${th(dtSt.per==='week'?'/semana':'/mês','avg','avg')}
+          ${per.map((p,i)=>th(p.lab,'p'+i,'so')).join('')}${th('Total '+per.length+(dtSt.per==='week'?'S':'M'),'t4','so tt')}<th class="trd" title="Linha = venda das últimas 12 semanas fechadas · % = últimas 4 semanas vs 4 anteriores (verde sobe, vermelho cai, cinza estável ±5%)">12 semanas · var. 4s</th>${th(dtSt.per==='week'?'/semana':'/mês','avg','avg')}${dtSt.avgs?th('8 sem.','a8','avg')+th('12 sem.','a12','avg'):''}
           ${th('Dias','dos','dos')}<th class="dos">Status</th></tr>
         <tr class="fl"><th></th>${isS?`<th>${fb('br')}</th><th>${fb('uf')}</th><th>${fb('cd')}</th><th>${fb('cl')}</th><th>${fb('pr')}</th>`:'<th></th>'}
-          ${['est','trn','tot','cdq'].map(k=>`<th class="stk">${fb(k)}</th>`).join('')}${per.map((p,i)=>`<th class="so">${fb('p'+i)}</th>`).join('')}<th class="so tt">${fb('t4')}</th><th class="trd"></th><th class="avg">${fb('avg')}</th><th class="dos">${fb('dos')}</th><th class="dos"></th></tr>
-        <tr class="tot"><td class="l"><b>${f(rows.length)} ${isS?'lojas':'modelos'}</b></td>${isS?'<td colspan="5"></td>':'<td></td>'}<td class="stk">${f(T.est)}</td><td class="stk">${f(T.trn)}</td><td class="stk"><b>${f(T.tot)}</b></td><td class="stk">—</td>${T.per.map(v=>`<td class="so">${f(v)}</td>`).join('')}<td class="so tt"><b>${f(T.t4)}</b></td><td class="trd">${spark(rows.reduce((o,r)=>{ (r.tr||[]).forEach((v,i)=>o[i]+=v); return o; }, Array(12).fill(0)))}</td><td class="avg">${f1(T.t4/Math.max(1,per.length))}</td><td class="dos">${tDos==null?'—':f(tDos)}</td><td class="dos">${pill(tDos==null?'noso':dosFx(tDos))}</td></tr>
+          ${['est','trn','tot','cdq'].map(k=>`<th class="stk">${fb(k)}</th>`).join('')}${per.map((p,i)=>`<th class="so">${fb('p'+i)}</th>`).join('')}<th class="so tt">${fb('t4')}</th><th class="trd"></th><th class="avg">${fb('avg')}</th>${dtSt.avgs?`<th class="avg">${fb('a8')}</th><th class="avg">${fb('a12')}</th>`:''}<th class="dos">${fb('dos')}</th><th class="dos"></th></tr>
+        <tr class="tot"><td class="l"><b>${f(rows.length)} ${isS?'lojas':'modelos'}</b></td>${isS?'<td colspan="5"></td>':'<td></td>'}<td class="stk">${f(T.est)}</td><td class="stk">${f(T.trn)}</td><td class="stk"><b>${f(T.tot)}</b></td><td class="stk">—</td>${T.per.map(v=>`<td class="so">${f(v)}</td>`).join('')}<td class="so tt"><b>${f(T.t4)}</b></td><td class="trd">${spark(rows.reduce((o,r)=>{ (r.tr||[]).forEach((v,i)=>o[i]+=v); return o; }, Array(12).fill(0)))}</td><td class="avg">${f1(T.t4/Math.max(1,per.length))}</td>${dtSt.avgs?`<td class="avg">${f1(rows.reduce((a,r)=>a+r.a8,0))}</td><td class="avg">${f1(rows.reduce((a,r)=>a+r.a12,0))}</td>`:''}<td class="dos">${tDos==null?'—':f(tDos)}</td><td class="dos">${pill(tDos==null?'noso':dosFx(tDos))}</td></tr>
       </thead><tbody>
         ${shown.map(r=>`<tr${isS?` data-code="${r.k}"`:''}><td class="l"><b>${r.name}</b>${r.nocl&&isS?' <span class="dt-nc">fora do cluster</span>':''}<small>${r.sub}</small></td>
           ${isS?`<td>${r.br}</td><td>${r.uf}</td><td>${r.cd}</td><td>${r.nocl?'—':'Sim'}</td><td><span class="dt-pr ${r.pr==='NPS'?'n':r.pr==='Full time'?'f':'p'}">${r.pr}</span></td>`:`<td>${f(r.ncl)}</td>`}
           <td class="stk">${f(r.est)}</td><td class="stk">${f(r.trn)}</td><td class="stk"><b>${f(r.tot)}</b></td><td class="stk mu">${f(r.cdq)}</td>
-          ${r.per.map(v=>`<td class="so">${v?f(v):'·'}</td>`).join('')}<td class="so tt"><b>${f(r.t4)}</b></td><td class="trd">${spark(r.tr)}</td><td class="avg">${f1(r.avg)}</td>
+          ${r.per.map(v=>`<td class="so">${v?f(v):'·'}</td>`).join('')}<td class="so tt"><b>${f(r.t4)}</b></td><td class="trd">${spark(r.tr)}</td><td class="avg">${f1(r.avg)}</td>${dtSt.avgs?`<td class="avg">${f1(r.a8)}</td><td class="avg">${f1(r.a12)}</td>`:''}
           <td class="dos">${r.dos==null?'—':r.dos>999?'999+':f(r.dos)}</td><td class="dos">${pill(r.st)}</td></tr>`).join('')}
       </tbody></table></div>
       ${rows.length>shown.length?`<button type="button" id="dt-lim" class="dt-lim">Mostrar mais (${f(rows.length-shown.length)} restantes)</button>`:''}
-      <div class="ovf-nt">DoS (−) = (loja + trânsito) ÷ venda dos últimos 30 dias ÷ 30, com a régua JOVI: abaixo de 15 stock-out, 15–30 warning, 30–60 ok, 60–90 heavy, acima de 90 overstock; sem venda em 30 dias = W/O SO (overstock se tem peça). ${dtSt.per==='week'?'Semanas fechadas de segunda a domingo.':'Meses; o * marca o mês em curso (parcial).'} Tendência = venda das 12 últimas semanas fechadas. CD = estoque do CD que abastece a loja (todos os depósitos). Segue os filtros da barra lateral.</div>`;
+      <div class="ovf-nt">DoS (−) = (loja + trânsito) ÷ venda dos últimos 30 dias ÷ 30, com a régua JOVI: abaixo de 15 stock-out, 15–30 warning, 30–60 ok, 60–90 heavy, acima de 90 overstock; sem venda em 30 dias = W/O SO (overstock se tem peça). ${dtSt.per==='week'?'Semanas fechadas de segunda a domingo.':'Meses; o * marca o mês em curso (parcial).'} Tendência = venda das 12 últimas semanas fechadas; o % compara as últimas 4 com as 4 anteriores. + Médias mostra a média por semana de 8 e 12 semanas. Expandir abre a tabela em tela cheia com todas as linhas (Esc fecha). CD = estoque do CD que abastece a loja (todos os depósitos). Segue os filtros da barra lateral.</div>`;
     // ---------- interações ----------
     const $ = id=>document.getElementById(id);
+    { const so = document.getElementById('dt-sort'); if(so) so.onchange = ()=>{ if(!so.value) return; const [k,d] = so.value.split('|'); dtSt.sort = k; dtSt.dir = +d; renderDetail(); }; }
+    { const b = document.getElementById('dt-avgs'); if(b) b.onclick = ()=>{ dtSt.avgs = !dtSt.avgs; renderDetail(); }; }
+    { const b = document.getElementById('dt-full'); if(b) b.onclick = ()=>{ dtSt.full = !dtSt.full; renderDetail(); }; }
+    { const root = document.getElementById('dtl-root'); if(root){ root.classList.toggle('dt-fullv', !!dtSt.full); document.body.classList.toggle('dt-fullb', !!dtSt.full); } }
     host.querySelectorAll('[data-by]').forEach(b=>b.onclick = ()=>{ dtSt.by = b.dataset.by; dtSt.sort = 'tot'; dtSt.dir = -1; dtSt.lim = 80; renderDetail(); });
     host.querySelectorAll('[data-per]').forEach(b=>b.onclick = ()=>{ dtSt.per = b.dataset.per; dtSt.n = b.dataset.per==='week' ? 4 : 3; renderDetail(); });
     host.querySelectorAll('th[data-s]').forEach(h=>h.onclick = ()=>{ const k = h.dataset.s; if(dtSt.sort===k) dtSt.dir *= -1; else { dtSt.sort = k; dtSt.dir = (k==='name'||k==='br'||k==='uf'||k==='cd'||k==='pr') ? 1 : -1; } renderDetail(); });
