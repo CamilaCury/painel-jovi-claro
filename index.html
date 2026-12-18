@@ -17400,7 +17400,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     host.querySelectorAll('.dt-fb').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); const k = b.dataset.nf; document.querySelectorAll('.dt-pop').forEach(x=>x.remove());
       const others = preNF.filter(r=>Object.entries(dtSt.nf).every(([kk,set])=>kk===k || set.includes(nv(r,kk))));
       const cnt = {}; others.forEach(r=>{ const v = nv(r,k); cnt[v] = (cnt[v]||0)+1; });
-      const isTxt = ['br','uf','cd','cl','pr'].includes(k); const vals = Object.keys(cnt).sort((a,b)=>{ if(isTxt) return a.localeCompare(b,'pt'); const x = parseFloat(a.replace(/\./g,'').replace(',','.')), y = parseFloat(b.replace(/\./g,'').replace(',','.')); return (isNaN(x)?1e9:x)-(isNaN(y)?1e9:y); });
+      const isTxt = ['br','uf','cd','cl','pr'].includes(k); if(k==='pr') ['Full time','Part time','NPS'].forEach(v=>{ cnt[v] = cnt[v]||0; }); const PRO = {'Full time':0,'Part time':1,'NPS':2}; const vals = k==='pr' ? Object.keys(cnt).sort((a,b)=>(PRO[a]??9)-(PRO[b]??9)) : Object.keys(cnt).sort((a,b)=>{ if(isTxt) return a.localeCompare(b,'pt'); const x = parseFloat(a.replace(/\./g,'').replace(',','.')), y = parseFloat(b.replace(/\./g,'').replace(',','.')); return (isNaN(x)?1e9:x)-(isNaN(y)?1e9:y); });
       const cur = dtSt.nf[k] ? new Set(dtSt.nf[k]) : new Set(vals);
       const pop = document.createElement('div'); pop.className = 'dt-pop';
       pop.innerHTML = `<div class="dt-pq"><button type="button" data-a="all">Todos</button><button type="button" data-a="none">Nenhum</button>${isTxt?'':'<button type="button" data-a="zero">Só 0</button><button type="button" data-a="pos">Maior que 0</button>'}</div>
