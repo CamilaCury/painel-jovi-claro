@@ -2173,7 +2173,7 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
 .dt-wrap{background:#fff;border:1px solid #EADCDA;border-radius:12px;overflow:auto;max-height:72vh}
 .dt-t{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;white-space:nowrap}
 .dt-t th{position:sticky;background:#fff;z-index:2;font:700 9.5px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#7B6B69;padding:7px 8px;border-bottom:1px solid #EADCDA;text-align:center;cursor:pointer}
-.dt-t thead tr.g th{top:0;cursor:default;color:#5E120B}.dt-t thead tr:nth-child(2) th{top:27px}.dt-t thead tr.fl th{top:54px;cursor:default;padding:4px 6px}.dt-t.byM thead tr.tot td{top:54px}.dt-t thead tr.tot td{position:sticky;top:85px;z-index:2;background:#FAF5F4;font-weight:700;border-bottom:2px solid #E2D8D6}
+.dt-t thead tr.g th{top:0;cursor:default;color:#5E120B}.dt-t thead tr:nth-child(2) th{top:27px}.dt-t thead tr.fl th{top:54px;cursor:default;padding:4px 6px}.dt-t.byM thead tr.tot td{top:85px}.dt-t thead tr.tot td{position:sticky;top:85px;z-index:2;background:#FAF5F4;font-weight:700;border-bottom:2px solid #E2D8D6}
 .dt-t thead tr:not(.fl):not(.tot) th.on{color:#B3121F}
 .dt-t th.l,.dt-t td.l{text-align:left;position:sticky;left:0;z-index:3;background:#fff;min-width:230px;width:99%}.dt-t thead tr.tot td.l{background:#FAF5F4;z-index:4}.dt-t thead th.l{z-index:4}
 .dt-t td{padding:7px 8px;border-bottom:1px solid #F3ECEB;text-align:center;color:#2A1412}.dt-t td.l small{display:block;color:#9A8B89;font-size:10.5px}
@@ -2185,6 +2185,11 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
 .dt-pr{font-size:11px;font-weight:600}.dt-pr::before{content:'';display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:0}.dt-pr.f::before{background:#2E9E4F}.dt-pr.p::before{background:#F2B230}.dt-pr.n::before{background:#D64545}
 .dt-nc{font:700 9.5px ui-monospace,Menlo,Consolas,monospace;color:#6B7280;background:#EEF0F3;border-radius:4px;padding:1px 6px;margin-left:4px}
 .dt-lim{margin:10px auto 0;display:block;border:1px solid #E2D8D6;background:#fff;border-radius:8px;padding:8px 16px;font:600 13px inherit;cursor:pointer;color:#5E120B}
+.dt-fb{border:1px solid #E2D8D6;background:#fff;border-radius:5px;padding:2px 8px;font:700 10px ui-monospace,Menlo,Consolas,monospace;color:#7B6B69;cursor:pointer;min-width:30px}.dt-fb.on{border-color:#B3121F;background:#FBEDEB;color:#B3121F}
+.dt-pop{position:absolute;z-index:9999;width:220px;background:#fff;border:1px solid #E2D8D6;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;font-size:12px}
+.dt-pq{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.dt-pq button,.dt-pa button{border:1px solid #E2D8D6;background:#fff;border-radius:6px;padding:3px 7px;font:600 11px inherit;cursor:pointer;color:#4B3B39}
+.dt-pl{max-height:220px;overflow:auto;border-top:1px solid #F0E8E7;border-bottom:1px solid #F0E8E7;padding:4px 0}.dt-pl label{display:flex;align-items:center;gap:6px;padding:2px 2px;cursor:pointer}.dt-pl small{margin-left:auto;color:#9A8B89}
+.dt-pa{display:flex;justify-content:space-between;margin-top:6px}.dt-pa .ok{background:#B3121F;color:#fff;border-color:#B3121F}
 </style><style id="padrao-tamanho">
 /* PADRÃO DE TAMANHO (todas as abas): número de destaque 40px · números de KPI 26px · título da página 20px · título de quadro 15px · texto 12,5px · tabela 12,5px */
 #view-reun .mh .mh-a b,
@@ -17281,7 +17286,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   }
 
   // ================= DETAIL (por loja / por modelo) — modelo da aba Detail do painel HQ =================
-  let dtSt = {by:'store', per:'week', n:4, q:'', st:'', fb:'', fu:'', fc:'', fk:'', fp:'', sort:'tot', dir:-1, lim:80};
+  let dtSt = {by:'store', per:'week', n:4, q:'', st:'', fb:'', fu:'', fc:'', fk:'', fp:'', sort:'tot', dir:-1, lim:80, nf:{}};
   function renderDetail(){
     const host = document.getElementById('dtl-root'); if(!host) return;
     const SREF = DATA.meta.reference_date, PO = PHASE_OUT_PRODUCTS;
@@ -17332,6 +17337,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const opt = k=>[...new Set(all.map(r=>r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt'));
     const q = dtSt.q.trim().toLowerCase();
     rows = rows.filter(r=>(!q || (r.name+' '+r.k+' '+r.br+' '+r.uf).toLowerCase().includes(q)) && (!dtSt.st || r.st===dtSt.st) && (!dtSt.fb || r.br===dtSt.fb) && (!dtSt.fu || r.uf===dtSt.fu) && (!dtSt.fc || r.cd===dtSt.fc) && (!dtSt.fp || r.pr===dtSt.fp) && (!dtSt.fk || (dtSt.fk==='sim' ? !r.nocl : r.nocl)));
+    const nv = (r,k)=>{ if(k==='dos') return r.dos==null ? '—' : r.dos>999 ? '999+' : String(Math.round(r.dos)); if(k==='avg') return f1(r.avg); if(k.startsWith('p')) return String(r.per[+k.slice(1)]||0); return String(Math.round(r[k]||0)); };
+    Object.keys(dtSt.nf).forEach(k=>{ if(k.startsWith('p') && +k.slice(1)>=per.length) delete dtSt.nf[k]; });
+    const preNF = rows;
+    rows = rows.filter(r=>Object.entries(dtSt.nf).every(([k,set])=>set.includes(nv(r,k))));
     const sk = dtSt.sort, val = r=>sk==='name' ? r.name : sk==='dos' ? (r.dos==null ? -1 : r.dos) : sk.startsWith('p') ? r.per[+sk.slice(1)] : r[sk];
     rows.sort((a,b)=>{ const x = val(a), y = val(b); return (typeof x==='string' ? x.localeCompare(y,'pt') : (x||0)-(y||0)) * dtSt.dir; });
     const T = rows.reduce((a,r)=>{ a.est += r.est; a.trn += r.trn; a.tot += r.tot; a.t4 += r.t4; a.v30 += r.v30; r.per.forEach((v,i)=>a.per[i] += v); return a; }, {est:0, trn:0, tot:0, t4:0, v30:0, per:Array(per.length).fill(0)});
@@ -17342,6 +17351,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const th = (lab,k,cls)=>`<th class="${cls||''} ${dtSt.sort===k?'on':''}" data-s="${k}">${lab}${dtSt.sort===k?(dtSt.dir<0?' ▾':' ▴'):''}</th>`;
     const sel = (k,list,w)=>`<select data-f="${k}" style="width:${w||70}px"><option value="">Todos</option>${list.map(v=>`<option${dtSt[k]===v?' selected':''}>${v}</option>`).join('')}</select>`;
     const isS = dtSt.by==='store', shown = rows.slice(0, dtSt.lim);
+    const fb = k=>{ const n = dtSt.nf[k]; return `<button type="button" class="dt-fb${n?' on':''}" data-nf="${k}">${n?n.length+' sel.':'▿'}</button>`; };
     host.innerHTML = `
       <div class="dt-by"><button type="button" data-by="store" class="${isS?'on':''}">Por loja</button><button type="button" data-by="model" class="${!isS?'on':''}">Por modelo</button></div>
       <div class="dt-bar"><b>${isS?'Detalhe por loja':'Detalhe por modelo'}</b>
@@ -17358,7 +17368,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
           ${th('Loja','est','stk')}${th('Trânsito','trn','stk')}${th('Total','tot','stk')}${th('CD','cdq','stk')}
           ${per.map((p,i)=>th(p.lab,'p'+i,'so')).join('')}${th('Total '+per.length+(dtSt.per==='week'?'S':'M'),'t4','so tt')}<th class="so">12 semanas</th>${th(dtSt.per==='week'?'/semana':'/mês','avg','so')}
           ${th('Dias','dos','dos')}<th class="dos">Status</th></tr>
-        ${isS?`<tr class="fl"><th></th><th>${sel('fb',opt('br'))}</th><th>${sel('fu',opt('uf'),58)}</th><th>${sel('fc',opt('cd'),70)}</th><th><select data-f="fk" style="width:78px"><option value="">Todos</option><option value="sim"${dtSt.fk==='sim'?' selected':''}>No cluster</option><option value="nao"${dtSt.fk==='nao'?' selected':''}>Fora</option></select></th><th>${sel('fp',['Full time','Part time','NPS'],82)}</th><th colspan="${9+per.length}"></th></tr>`:''}
+        <tr class="fl"><th></th>${isS?`<th>${sel('fb',opt('br'))}</th><th>${sel('fu',opt('uf'),58)}</th><th>${sel('fc',opt('cd'),70)}</th><th><select data-f="fk" style="width:78px"><option value="">Todos</option><option value="sim"${dtSt.fk==='sim'?' selected':''}>No cluster</option><option value="nao"${dtSt.fk==='nao'?' selected':''}>Fora</option></select></th><th>${sel('fp',['Full time','Part time','NPS'],82)}</th>`:'<th></th>'}
+          ${['est','trn','tot','cdq'].map(k=>`<th class="stk">${fb(k)}</th>`).join('')}${per.map((p,i)=>`<th class="so">${fb('p'+i)}</th>`).join('')}<th class="so tt">${fb('t4')}</th><th class="so"></th><th class="so">${fb('avg')}</th><th class="dos">${fb('dos')}</th><th class="dos"></th></tr>
         <tr class="tot"><td class="l"><b>${f(rows.length)} ${isS?'lojas':'modelos'}</b></td>${isS?'<td colspan="5"></td>':'<td></td>'}<td>${f(T.est)}</td><td>${f(T.trn)}</td><td><b>${f(T.tot)}</b></td><td>—</td>${T.per.map(v=>`<td>${f(v)}</td>`).join('')}<td><b>${f(T.t4)}</b></td><td></td><td>${f1(T.t4/Math.max(1,per.length))}</td><td>${tDos==null?'—':f(tDos)}</td><td>${pill(tDos==null?'noso':dosFx(tDos))}</td></tr>
       </thead><tbody>
         ${shown.map(r=>`<tr${isS?` data-code="${r.k}"`:''}><td class="l"><b>${r.name}</b>${r.nocl&&isS?' <span class="dt-nc">fora do cluster</span>':''}<small>${r.sub}</small></td>
@@ -17379,6 +17390,23 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     let tq; $('dt-q').oninput = e=>{ clearTimeout(tq); tq = setTimeout(()=>{ dtSt.q = e.target.value; dtSt.lim = 80; renderDetail(); const i = $('dt-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
     $('dt-more').onclick = ()=>{ dtSt.n = dtSt.n<=4 ? (dtSt.per==='week'?8:6) : (dtSt.per==='week'?4:3); renderDetail(); };
     const lim = $('dt-lim'); if(lim) lim.onclick = ()=>{ dtSt.lim += 200; renderDetail(); };
+    host.querySelectorAll('.dt-fb').forEach(b=>b.onclick = ev=>{ ev.stopPropagation(); const k = b.dataset.nf; document.querySelectorAll('.dt-pop').forEach(x=>x.remove());
+      const others = preNF.filter(r=>Object.entries(dtSt.nf).every(([kk,set])=>kk===k || set.includes(nv(r,kk))));
+      const cnt = {}; others.forEach(r=>{ const v = nv(r,k); cnt[v] = (cnt[v]||0)+1; });
+      const vals = Object.keys(cnt).sort((a,b)=>{ const x = parseFloat(a.replace(/\./g,'').replace(',','.')), y = parseFloat(b.replace(/\./g,'').replace(',','.')); return (isNaN(x)?1e9:x)-(isNaN(y)?1e9:y); });
+      const cur = dtSt.nf[k] ? new Set(dtSt.nf[k]) : new Set(vals);
+      const pop = document.createElement('div'); pop.className = 'dt-pop';
+      pop.innerHTML = `<div class="dt-pq"><button type="button" data-a="all">Todos</button><button type="button" data-a="none">Nenhum</button><button type="button" data-a="zero">Só 0</button><button type="button" data-a="pos">Maior que 0</button></div>
+        <div class="dt-pl">${vals.map(v=>`<label><input type="checkbox" value="${v}"${cur.has(v)?' checked':''}> ${v} <small>${cnt[v]}</small></label>`).join('')}</div>
+        <div class="dt-pa"><button type="button" data-a="clr">Limpar</button><button type="button" data-a="ok" class="ok">Aplicar</button></div>`;
+      document.body.appendChild(pop); const z = parseFloat(getComputedStyle(document.body).zoom)||1, rc = b.getBoundingClientRect(); pop.style.position = 'fixed'; pop.style.left = (Math.min(window.innerWidth-240, rc.left)/z)+'px'; pop.style.top = ((rc.bottom+4)/z)+'px';
+      const boxes = ()=>[...pop.querySelectorAll('input[type=checkbox]')];
+      pop.onclick = e=>{ e.stopPropagation(); const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+        if(a==='all') boxes().forEach(x=>x.checked = true); else if(a==='none') boxes().forEach(x=>x.checked = false);
+        else if(a==='zero') boxes().forEach(x=>x.checked = x.value==='0'); else if(a==='pos') boxes().forEach(x=>x.checked = x.value!=='0' && x.value!=='—' && x.value!=='0,0');
+        else if(a==='clr'){ delete dtSt.nf[k]; pop.remove(); dtSt.lim = 80; renderDetail(); }
+        else if(a==='ok'){ const sel = boxes().filter(x=>x.checked).map(x=>x.value); if(sel.length===vals.length) delete dtSt.nf[k]; else dtSt.nf[k] = sel; pop.remove(); dtSt.lim = 80; renderDetail(); } };
+      setTimeout(()=>document.addEventListener('click', function cl(){ pop.remove(); document.removeEventListener('click', cl); }), 0); });
     const hdr = [isS?'Loja':'Modelo', ...(isS?['Código','Regional','UF','CD','Cluster','Promotor']:[]), 'Estoque loja','Trânsito','Total','CD', ...per.map(p=>p.lab), 'Total','Média','DoS (−)','Status'];
     const line = r=>[r.name, ...(isS?[r.k, r.br, r.uf, r.cd, r.nocl?'Não':'Sim', r.pr]:[]), r.est, r.trn, r.tot, r.cdq, ...r.per, r.t4, Math.round(r.avg*10)/10, r.dos==null?'':Math.round(r.dos), SL[r.st]];
     $('dt-copy').onclick = ()=>{ const txt = [hdr, ...rows.map(line)].map(a=>a.join('\t')).join('\n'); const b = $('dt-copy'); const ok = ()=>{ b.textContent = 'Copiado ✓'; setTimeout(()=>b.textContent = 'Copiar', 1500); };
