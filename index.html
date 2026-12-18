@@ -6543,7 +6543,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
   });
 
   // Overview: esconde as tendências do cabeçalho e a faixa de KPIs do topo (a Overview já tem a própria faixa)
-  (function(){ const v = document.getElementById('view-ovf'); if(!v) return; const sync = ()=>document.body.classList.toggle('ovf-on', v.classList.contains('active')); new MutationObserver(sync).observe(v, {attributes:true, attributeFilter:['class']}); sync(); })();
+  (function(){ const vs = ['view-ovf','view-dtl'].map(id=>document.getElementById(id)).filter(Boolean); if(!vs.length) return; const sync = ()=>document.body.classList.toggle('ovf-on', vs.some(v=>v.classList.contains('active'))); vs.forEach(v=>new MutationObserver(sync).observe(v, {attributes:true, attributeFilter:['class']})); sync(); })();
   // ---------------- TABS ----------------
   document.querySelectorAll('.tab-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
