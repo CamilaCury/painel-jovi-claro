@@ -17072,7 +17072,8 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const FO = (RAW_CLARO.fota||{}), FR = FO.rows||[], FATE = FO.ate || DATA.meta.reference_date, SREF = DATA.meta.reference_date;
     const fP = r=>MODEL_TO_PRODUCT[r[2]]||r[2];
     const isDv = p=>!/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
-    const mOk = p=>!modelFilter || p===modelFilter, rOk = g=>!regionalFilter || g===regionalFilter;
+    const LANCo = new Set((DATA.lancamentos||[]).map(l=>l.product)), stPo = p=>PHASE_OUT_PRODUCTS.has(p) ? 'po' : LANCo.has(p) ? 'lan' : 'ativo';
+    const mOk = p=>(!modelFilter || p===modelFilter) && (!fStatus || stPo(p)===fStatus), rOk = g=>!regionalFilter || g===regionalFilter;
     const add = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
     const wdOf = iso=>new Date(iso+'T00:00:00Z').getUTCDay();
     const MN = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], WD1 = ['D','S','T','Q','Q','S','S'];
@@ -17102,10 +17103,12 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       return o; }
     // estoque do CD por regional (régua JOVI): cada CD é repartido entre as regionais das lojas que ele abastece, na proporção da venda 30 dias das lojas do cluster; CD sem venda reparte pelo nº de lojas
     const cdQ = {}; (DATA.cdPivot||[]).forEach(r=>{ cdQ[r.centro] = (cdQ[r.centro]||0) + mods.reduce((b,p)=>b+((r.byProduct||{})[p]||0),0); });
-    const cdShare = {}; Object.keys(cdQ).forEach(c=>{ const L = open.filter(st=>(st.cdl||'').split(' · ')[0]===c && (!modelFilter || inCl(st))); const v = {}, n = {}; let tv = 0, tn = 0;
-      L.forEach(st=>{ const q = (st.products||[]).reduce((a,x)=>a+(mods.includes(x.product)?(x.sales_30||0):0),0); v[st.regional] = (v[st.regional]||0)+q; n[st.regional] = (n[st.regional]||0)+1; tv += q; tn++; });
-      cdShare[c] = {}; Object.keys(n).forEach(g=>cdShare[c][g] = tv>0 ? (v[g]||0)/tv : n[g]/tn); });
-    const cdOf = g=>Object.keys(cdQ).reduce((a,c)=>{ const sh = cdShare[c]||{}; if(!Object.keys(sh).length) return a + ((!g && !regionalFilter) ? cdQ[c] : 0); return a + cdQ[c]*(g ? (sh[g]||0) : (regionalFilter ? (sh[regionalFilter]||0) : 1)); },0);
+    // parte do CD que cabe às lojas selecionadas = venda 30 dias delas ÷ venda 30 dias de todas as lojas abertas que o CD abastece (sem venda: pelo nº de lojas)
+    const allOpen = DATA.stores.filter(st=>!st.fechada), v30s = st=>(st.products||[]).reduce((a,x)=>a+(mods.includes(x.product)?(x.sales_30||0):0),0);
+    const cdAll = {}; allOpen.forEach(st=>{ const c = (st.cdl||'').split(' · ')[0]; const o = cdAll[c] || (cdAll[c] = {v:0, n:0}); o.v += v30s(st); o.n++; });
+    const cdShareSel = (c, L)=>{ const A = cdAll[c]; if(!A || !A.n) return 0; const Ls = L.filter(st=>(st.cdl||'').split(' · ')[0]===c); if(A.v>0) return Ls.reduce((a,st)=>a+v30s(st),0)/A.v; return Ls.length/A.n; };
+    const cdShare = {}; Object.keys(cdQ).forEach(c=>{ cdShare[c] = {}; ['MW','N','NE','S','SE','SP'].forEach(g=>{ cdShare[c][g] = cdShareSel(c, open.filter(st=>st.regional===g)); }); });
+    const cdOf = g=>Object.keys(cdQ).reduce((a,c)=>{ const sh = cdShare[c]||{}; return a + cdQ[c]*(g ? (sh[g]||0) : (regionalFilter ? (sh[regionalFilter]||0) : Object.values(sh).reduce((x,y)=>x+y,0))); },0);
     const cdPriOf = g=>(DATA.cdPivot||[]).filter(r=>r.grupo==='ESTOQUE PRINCIPAL' && (!g || r.jovi===g)).reduce((a,r)=>a+mods.reduce((b,p)=>b+((r.byProduct||{})[p]||0),0),0);
     const nCd = g=>new Set((DATA.cdPivot||[]).filter(r=>(!g || r.jovi===g) && mods.some(p=>(r.byProduct||{})[p]>0)).map(r=>r.centro)).size;
     // ---- FOTA ----
@@ -17258,7 +17261,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const MC = DEV.map(p=>{ let est = 0, tr = 0, s4 = 0, nst = 0, pairs = 0, zero = 0;
       open.forEach(s=>{ if(!rOk(s.regional)) return; const x = (s.products||[]).find(y=>y.product===p)||{}; est += x.estoque||0; tr += x.transferencia||0; s4 += x.sales_4w||0;
         if((s.allowed_products||[]).includes(p)){ nst++; if(!PO.has(p)){ const st = stOf(s,p); if(st!=='woso' && st!=='nr'){ pairs++; if(st==='out') zero++; } } } });
-      const wh = (DATA.cdPivot||[]).reduce((a,r)=>{ const q = (r.byProduct||{})[p]||0; if(!q) return a; const sh = cdShare[r.centro]||{}; return a + (regionalFilter ? q*(sh[regionalFilter]||0) : q); },0);
+      const wh = (DATA.cdPivot||[]).reduce((a,r)=>{ const q = (r.byProduct||{})[p]||0; if(!q) return a; const sh = cdShare[r.centro]||{}; return a + q*(regionalFilter ? (sh[regionalFilter]||0) : Object.values(sh).reduce((x,y)=>x+y,0)); },0);
       const ft = FR.reduce((a,r)=>r[0]>=f30i && r[0]<=FATE && fP(r)===p && rOk(r[1]) ? a+(+r[3]||0) : a, 0);
       return {p, est, tr, s4, nst, pairs, zero, wh, ft, dl:dosT(est+tr,s4), dc:dosT(est+tr+wh,s4)}; })
       .filter(o=>o.est+o.tr+o.wh+o.ft+o.nst>0).sort((a,b)=>(b.ft-a.ft) || ((b.est+b.tr+b.wh)-(a.est+a.tr+a.wh)));
