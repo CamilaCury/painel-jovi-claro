@@ -4283,7 +4283,7 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
         <button type="button" id="dl-copy">Copiar</button>
         <button type="button" id="sd-xl">Exportar Excel</button>
       </div>
-      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária dos últimos 30 dias. Status pela régua JOVI: 0 ou 1 peça (loja + trânsito) = Ruptura; com peça e sem venda em 30 dias = Excesso; abaixo de 15 dias = Ruptura; 15 a 30 = Atenção; 30 a 60 = OK; 60 a 90 = Heavy; acima de 90 = Excesso. CD = estoque principal do CD que abastece a loja.</div>
+      <div class="sd-note">Uma linha por loja do cluster. DoS (−) = estoque da loja + trânsito ÷ venda média diária dos últimos 30 dias. Status pela régua JOVI: 0 ou 1 peça (loja + trânsito) = Ruptura; com peça e sem venda em 30 dias = Excesso; abaixo de 15 dias = Ruptura; 15 a 30 = Atenção; 30 a 60 = OK; 60 a 90 = Heavy; acima de 90 = Excesso. CD = estoque do CD que abastece a loja (todos os depósitos: principal, AA, e-commerce, PME…).</div>
     </div>
       <div class="sd-scroll" id="sd-scroll">
         <table id="dl-table" class="sd-t">
@@ -6107,7 +6107,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const venderam = new Set(dev.filter(x=>x.p===p).map(x=>x.k)).size, tot = dev.reduce((a,x)=>x.p===p?a+x.q:a,0);
       const est = stores.reduce((a,st)=>a+(sp(st,p).estoque||0),0), trn = stores.reduce((a,st)=>a+(sp(st,p).transferencia||0),0);
       const v30 = stores.reduce((a,st)=>a+(sp(st,p).sales_30||0),0);
-      const cdR = pmReg ? (DATA.cdPivot||[]).filter(c=>c.jovi===pmReg && c.grupo==='ESTOQUE PRINCIPAL').reduce((a,c)=>a+((c.byProduct||{})[p]||0),0) : (P.cd_stock||0);
+      const cdR = pmReg ? (DATA.cdPivot||[]).filter(c=>c.jovi===pmReg).reduce((a,c)=>a+((c.byProduct||{})[p]||0),0) : (P.cd_stock||0);
       return {p, c, pv, rg, ss, cl, zer, comE, tr, venderam, tot, first, l7, est, trn, cd:cdR, meta:metaOf(p), dos: dosStd(est+trn, stores.reduce((a,st)=>a+(sp(st,p).sales_4w||0),0))}; }).sort((a,b)=>b.c-a.c || b.cl.length-a.cl.length);
     const DALL = D; const DF = pmMod ? D.filter(x=>x.p===pmMod) : D;
     const panel = (t, note, body)=>`<div class="panel" style="margin-top:14px;"><div class="panel-head"><div><div class="panel-title">${t}</div><div class="panel-note">${note}</div></div></div>${body}</div>`;
@@ -14720,7 +14720,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       const necessidade = PHASE_OUT_PRODUCTS.has(modelo) ? 0 : Math.max(0, alvo-pos); // phase out: Claro não compra mais
       const reversa = Math.max(0, pos-alvo);
       const dos = (pd&&pd.sales_4w)>0 ? (d+t)/(pd.sales_4w/DOS_D) : null;
-      const cdc = String(s.cdl||'').split(' ')[0], cdq = (DATA.cdPivot||[]).filter(r=>r.centro===cdc && r.grupo==='ESTOQUE PRINCIPAL').reduce((a,r)=>a+((r.byProduct||{})[modelo]||0),0);
+      const cdc = String(s.cdl||'').split(' ')[0], cdq = (DATA.cdPivot||[]).filter(r=>r.centro===cdc).reduce((a,r)=>a+((r.byProduct||{})[modelo]||0),0);
       return { modelo, s, pd, inCluster, d, t, so, necessidade, reversa, dos, cdq };
     }).filter(r=>r.inCluster || r.d>0 || r.t>0 || r.so>0))
       .sort((a,b)=> todos ? (modelos.indexOf(a.modelo)-modelos.indexOf(b.modelo)) || b.d-a.d : b.d-a.d);
@@ -16472,7 +16472,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const base = Number($('dl-weeks').value || 4), nP = base + sdExtra;
     const q = $('dl-search').value.trim().toLowerCase(), stF = $('dl-status').value;
     const isDv = p=> !/BUDS|TWS/i.test(p) && !((DATA.products.find(x=>x.product===p)||{}).is_accessory);
-    const cdOf = s=>{ const c = String(s.cdl||'').split(' ')[0]; return (DATA.cdPivot||[]).filter(x=>x.centro===c && x.grupo==='ESTOQUE PRINCIPAL').reduce((a,x)=>a+Object.entries(x.byProduct||{}).reduce((t,[p,v])=>t+(isDv(p) && (!MF || p===MF)?v:0),0),0); };
+    const cdOf = s=>{ const c = String(s.cdl||'').split(' ')[0]; return (DATA.cdPivot||[]).filter(x=>x.centro===c).reduce((a,x)=>a+Object.entries(x.byProduct||{}).reduce((t,[p,v])=>t+(isDv(p) && (!MF || p===MF)?v:0),0),0); };
     if(MF){ // um modelo escolhido: estoque, trânsito, venda semanal e DoS só desse modelo
       const any0 = stores.find(s=>(s.weekly_series||[]).length) || {weekly_series:[]}, WS = any0.weekly_series.map(w=>w.week_start);
       const addI = (iso,n)=>{ const d = new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
@@ -16573,7 +16573,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     calc(); }
   function sdModRow(s){ // detalhe por modelo da loja clicada: estoque, trânsito, CD e venda das últimas 4 semanas
     const W = dosWin(), cdc = String(s.cdl||'').split(' ')[0], clu = new Set(sdClu(s).concat(s.allowed_products||[]));
-    const cdP = {}; (DATA.cdPivot||[]).filter(x=>x.centro===cdc && x.grupo==='ESTOQUE PRINCIPAL').forEach(x=>Object.entries(x.byProduct||{}).forEach(([p,v])=>cdP[p]=(cdP[p]||0)+v));
+    const cdP = {}; (DATA.cdPivot||[]).filter(x=>x.centro===cdc).forEach(x=>Object.entries(x.byProduct||{}).forEach(([p,v])=>cdP[p]=(cdP[p]||0)+v));
     const v4 = {}; (DATA.devSales||[]).forEach(x=>{ if(x.k===s.code && x.d>=W.ini && x.d<=W.fim) v4[x.p]=(v4[x.p]||0)+x.q; });
     const P = new Set([...(s.products||[]).filter(y=>(y.estoque||0)+(y.transferencia||0)>0).map(y=>y.product), ...Object.keys(v4), ...[...clu]]);
     const L = [...P].filter(p=>!/BUDS|TWS/i.test(p)).map(p=>{ const y = (s.products||[]).find(z=>z.product===p) || {}; const e = y.estoque||0, t = y.transferencia||0, q = v4[p]||0, d = dosStd(e+t, q);
@@ -16584,7 +16584,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       .sort((a,b)=>(b.e+b.t)-(a.e+a.t) || b.q-a.q);
     const stTag = st=>`<span class="sd-st ${st==='STOCK-OUT'?'r':st==='WARNING'||st==='HEAVY'?'y':st==='OK'?'g':'k'}"><i></i>${SD_PT[st]||st}</span>`;
     const tE = L.reduce((a,r)=>a+r.e,0), tT = L.reduce((a,r)=>a+r.t,0), tQ = L.reduce((a,r)=>a+r.q,0);
-    return `<tr class="sd-mx"><td><div class="sd-mxw"><div class="sd-mxh"><b>${s.name}</b> · por modelo <span>venda = últimos 30 dias (${W.ini.slice(8,10)}/${W.ini.slice(5,7)} a ${W.fim.slice(8,10)}/${W.fim.slice(5,7)}) · CD = estoque principal do ${s.cdl||'CD'}</span></div>
+    return `<tr class="sd-mx"><td><div class="sd-mxw"><div class="sd-mxh"><b>${s.name}</b> · por modelo <span>venda = últimos 30 dias (${W.ini.slice(8,10)}/${W.ini.slice(5,7)} a ${W.fim.slice(8,10)}/${W.fim.slice(5,7)}) · CD = estoque total (todos os depósitos) do ${s.cdl||'CD'}</span></div>
       <table class="sd-mxt"><thead><tr><th class="l">Modelo</th><th>Cluster</th><th>Loja</th><th>Trânsito</th><th>Total</th><th>CD</th><th>Venda 30 dias</th><th>DoS</th><th>Status</th></tr></thead><tbody>
       ${L.map(r=>`<tr><td class="l"><b>${sdShort(r.p)}</b>${r.po?' <small class="muted">phase out</small>':''}</td><td>${r.inC?'<span class="sd-cy">SIM</span>':'<span class="muted">não</span>'}</td>
         <td>${r.e?fmtInt(r.e):'<span class="muted">0</span>'}</td><td>${r.t?`<b class="sd-tr">${fmtInt(r.t)}</b>`:'<span class="muted">0</span>'}</td><td><b>${fmtInt(r.e+r.t)}</b></td><td class="muted">${fmtInt(r.cd)}</td>
@@ -17138,7 +17138,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['Lojas no cluster', f(A.n), `${f(A.act)} venderam nos últimos 30 dias (sell-out loja)${(()=>{ const fo = open.filter(s=>rOk(s.regional)).length - A.n; return fo>0?` · ${f(fo)} lojas abertas fora do cluster do modelo`:''; })()}`],
       ['FOTA 30 dias', f(ft30)+' <i>un</i>', `${dlt(ft30,ft30p)} vs 30 dias anteriores (${f(ft30p)}) · até ${dm(FATE)}`],
       ['Estoque em loja', f(A.est)+' <i>un</i>', `${f(A.tr)} un em trânsito`],
-      ['Estoque no CD', f(cdq)+' <i>un</i>', `${nCd(regionalFilter)} CDs · ${f(cdp)} no estoque principal`],
+      ['Estoque no CD', f(cdq)+' <i>un</i>', `${nCd(regionalFilter)} CDs · todos os canais (principal ${f(cdp)} + AA, e-commerce, PME…)`],
       ['Estoque total', f(A.est+A.tr+cdq)+' <i>un</i>', 'loja + trânsito + CD', 'hl'],
       ['DoS loja (−)', `<span class="ovf-d ${dosCls(dL)}">${dTxt(dL)}</span>`+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia dos últimos 30 dias'],
       ['DoS loja + CD (−)', `<span class="ovf-d ${dosCls(dC)}">${dTxt(dC)}</span>`+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
