@@ -2162,16 +2162,13 @@
 
 
 /* cards de modelo compactos: 4 por linha */
-.ovf-g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#view-ovf .ovf-g4{grid-template-columns:repeat(auto-fill,minmax(max(205px,calc((100% - 30px) / 4)),1fr)) !important;gap:10px}
 .ovf-g4 .ovf-mc{padding:8px 10px;border-radius:10px}
 .ovf-g4 .ovf-mch{margin-bottom:5px}.ovf-g4 .ovf-mch b{font-size:12.5px}
 .ovf-g4 .ovf-mcd{margin-bottom:6px;border-radius:8px}.ovf-g4 .ovf-mcd>div{padding:5px 8px}
 .ovf-g4 .ovf-mcd small{font-size:8.5px}.ovf-g4 .ovf-mcd b{font-size:17px}.ovf-g4 .ovf-mcd i{font-size:10px}
 .ovf-g4 .ovf-mcd .bd{margin-top:3px;font-size:9.5px;padding:2px 6px}
-.ovf-g4 .ovf-mcg{gap:2px 8px;font-size:10.5px}
-@media (max-width:1000px){.ovf-g4{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:760px){.ovf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.ovf-g4{grid-template-columns:1fr}}
+.ovf-g4 .ovf-mcg{gap:2px 8px;font-size:10.5px}.ovf-g4 .ovf-mcg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* três quadros compactos lado a lado */
 .ovf-g3{gap:10px}
 .ovf-g3 .ovf-box{padding:10px 12px}
