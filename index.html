@@ -17094,8 +17094,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const open = DATA.stores.filter(s=>!s.fechada && embOk(s));
     const everSold = new Set((DATA.devSales||[]).map(x=>x.k));
     // ---- sell-out de loja (para o que é por loja: lojas ativas, produtividade, grade) ----
-    const d30 = add(SREF,-29), d60 = add(SREF,-59), so30 = {}, so30p = {};
-    (DATA.devSales||[]).forEach(x=>{ if(!isDv(x.p) || !mOk(x.p) || x.d>SREF) return; if(x.d>=d30) so30[x.k] = (so30[x.k]||0)+x.q; else if(x.d>=d60) so30p[x.k] = (so30p[x.k]||0)+x.q; });
+    // lojas vendendo / produtividade: 4 semanas fechadas (seg–dom), igual à grade e ao Total 4S do Detail
+    const wkFim = (()=>{ let d = SREF; while(wdOf(d)!==0) d = add(d,-1); return d; })();
+    const d30 = add(wkFim,-27), d60 = add(wkFim,-55), so30 = {}, so30p = {};
+    (DATA.devSales||[]).forEach(x=>{ if(!isDv(x.p) || !mOk(x.p) || x.d>wkFim) return; if(x.d>=d30) so30[x.k] = (so30[x.k]||0)+x.q; else if(x.d>=d60) so30p[x.k] = (so30p[x.k]||0)+x.q; });
     const inCl = s=>mods.some(p=>(s.allowed_products||[]).includes(p));
     const modEverS = new Set((DATA.devSales||[]).map(x=>x.k+'|'+x.p));
     const stOf = (s,p)=>{ const x = (s.products||[]).find(y=>y.product===p)||{}; return parSt(x.estoque, x.transferencia, x.sales_30||0, everSold.has(s.code), modEverS.has(s.code+'|'+p)); };
@@ -17135,7 +17137,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const prod = A.act ? A.u30/A.act : 0, prodP = A.actP ? A.u30p/A.actP : 0;
     const s1 = shr(sp1), s0 = shr(sp0);
     const K = [
-      ['Lojas no cluster', f(A.n), `${f(A.act)} venderam nos últimos 30 dias (sell-out loja)${(()=>{ const fo = open.filter(s=>rOk(s.regional)).length - A.n; return fo>0?` · ${f(fo)} lojas abertas fora do cluster do modelo`:''; })()}`],
+      ['Lojas no cluster', f(A.n), `${f(A.act)} venderam nas 4 semanas fechadas (${dm(d30)} a ${dm(wkFim)}, sell-out loja)${(()=>{ const fo = open.filter(s=>rOk(s.regional)).length - A.n; return fo>0?` · ${f(fo)} lojas abertas fora do cluster do modelo`:''; })()}`],
       ['FOTA 30 dias', f(ft30)+' <i>un</i>', `${dlt(ft30,ft30p)} vs 30 dias anteriores (${f(ft30p)}) · até ${dm(FATE)}`],
       ['Estoque em loja', f(A.est)+' <i>un</i>', `${f(A.tr)} un em trânsito`],
       ['Estoque no CD', f(cdq)+' <i>un</i>', `${nCd(regionalFilter)} CDs · todos os canais (principal ${f(cdp)} + AA, e-commerce, PME…)`],
@@ -17143,7 +17145,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
       ['DoS loja (−)', `<span class="ovf-d ${dosCls(dL)}">${dTxt(dL)}</span>`+' <i>dias</i>', '(loja + trânsito) ÷ venda média/dia dos últimos 30 dias'],
       ['DoS loja + CD (−)', `<span class="ovf-d ${dosCls(dC)}">${dTxt(dC)}</span>`+' <i>dias</i>', '(loja + trânsito + CD) ÷ mesma venda', 'hl'],
       ['Stock-out', pc(A.pairs?A.zero/A.pairs:0), `${f(A.lojOut)} de ${f(A.lojRule)} lojas com algum modelo em stock-out · overstock ${pc(A.pairs?A.over/A.pairs:0)}${A.woso||A.nr?` · fora da régua: ${A.woso?A.woso+' pares de lojas que nunca venderam':''}${A.woso&&A.nr?', ':''}${A.nr?A.nr+' nunca receberam':''}`:''}`],
-      ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 30 dias · ${prodP?dlt(prod,prodP):''}`],
+      ['Produtividade', f1(prod)+' <i>un/loja</i>', `${f(A.act)} lojas ativas em 4 semanas · ${prodP?dlt(prod,prodP):''}`],
       ['Share Jovi', s1==null?'—':pc(s1), sp1?`${sp1.short} (${sp1.dates})${s0!=null&&s1!=null?(Math.abs(s1-s0)<0.0005?' · igual ao período anterior':` · <b class="${s1>=s0?'up':'dn'}">${s1>=s0?'▲ +':'▼ −'}${Math.abs((s1-s0)*100).toFixed(1).replace('.',',')} pp</b> vs ${sp0.short}`):''}`:'sem base de share'],
     ];
     const kH = `<div class="ovf-k">${K.map(k=>`<div class="ovf-kt ${k[3]||''}"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>`;
@@ -17226,7 +17228,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const hiLo = (k, hiGood)=>{ const v = BCD.map(o=>o[k]).filter(x=>x!=null); const mx = Math.max(...v), mn = Math.min(...v); return o=>o[k]==null||mx===mn ? '' : o[k]===(hiGood?mx:mn) ? 'up' : o[k]===(hiGood?mn:mx) ? 'dn' : ''; };
     const cR = hiLo('rup',false), cP = hiLo('prod',true), cS = hiLo('sh',true), cF = hiLo('ft',true);
     const bc = BCD.map(o=>{ const g = o.g, a = o.a;
-      return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small>${f(a.act)}/${f(a.n)} vendendo</small></div>
+      return `<div class="ovf-bc ${regionalFilter===g?'on':''} ${regionalFilter&&regionalFilter!==g?'dim':''}" data-rg="${g}"><div class="ovf-bch"><b>${g}</b><small title="lojas com venda nas 4 semanas fechadas (${dm(d30)} a ${dm(wkFim)}) / lojas do cluster">${f(a.act)}/${f(a.n)} vendendo</small></div>
         <div class="ovf-bcd"><div><div class="nn"><span class="dot ${dosCls(o.dl)}" title="${dosBand(o.dl)}"></span><b>${dTxt(o.dl)}</b><i>d</i></div><small>DoS loja</small><em>${f(a.est+a.tr)} un</em></div><div><div class="nn"><span class="dot ${dosCls(o.dc)}" title="${dosBand(o.dc)}"></span><b>${dTxt(o.dc)}</b><i>d</i></div><small>DoS loja + CD</small><em>${f(o.cd)} un no CD</em></div></div>
         <div class="ovf-bcg"><div><small>Stock-out</small><b class="${cR(o)}">${pc(o.rup)}</b><span>${o.zs} de ${o.ns} lojas</span></div><div><small>Produtividade</small><b class="${cP(o)}">${f1(o.prod)}</b><span>un/loja ativa</span></div>
           <div><small>Share ${sp1?sp1.short:''}</small><b class="${cS(o)}">${o.sh==null?'—':pc(o.sh)}</b><span>das vendas das lojas</span></div><div><small>FOTA 30d</small><b class="${cF(o)}">${f(o.ft)}</b><span>${f(a.u30)} sell-out loja</span></div></div></div>`; }).join('');
