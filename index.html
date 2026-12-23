@@ -2193,12 +2193,18 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
 .flt-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;color:#1F1F1F;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flt-btn i{font-style:normal;color:#5E120B;font-size:11px;flex:none}
 .flt-btn.on{box-shadow:inset 3px 0 0 #DA291C;font-weight:600}
-.flt-pop{display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:60;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;max-height:280px;overflow:auto}
+.flt-pop{display:none;position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:60;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(40,0,0,.28),0 0 0 1px rgba(0,0,0,.04);padding:6px;max-height:300px;overflow:auto;scrollbar-width:thin}
 .flt-ms.open .flt-pop{display:block}
-.flt-pop label{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:5px;font-size:12.5px;color:#1F1F1F;cursor:pointer;margin:0;font-family:inherit;letter-spacing:0;text-transform:none}
-.flt-pop label:hover{background:#FBEAE8}
-.flt-pop label.flt-all{border-bottom:1px solid #EEE;margin-bottom:3px;font-weight:600}
-.flt-pop input{accent-color:#DA291C;width:14px;height:14px;margin:0}
+.flt-ms.open .flt-btn{outline:2px solid #fff;outline-offset:1px}
+.flt-opt{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;font-size:12.5px;line-height:1.25;color:#2A1412;cursor:pointer;user-select:none}
+.flt-opt:hover{background:#FBF0EE}
+.flt-opt.on{background:#FBEAE8;font-weight:600}
+.flt-f .flt-opt span{display:block;font-family:inherit;font-size:12.5px;letter-spacing:0;text-transform:none;color:inherit;margin:0}
+.flt-opt em{display:block;font-style:normal;font-weight:500;font-size:10.5px;color:#9A7B77;margin-top:1px}
+.flt-opt .ck{flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid #CDB8B4;background:#fff;position:relative;transition:all .12s}
+.flt-opt.on .ck{background:#DA291C;border-color:#DA291C}
+.flt-opt.on .ck::after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flt-opt.flt-all{border-bottom:1px solid #F1E4E1;border-radius:8px 8px 0 0;margin-bottom:4px;padding-bottom:8px}
 .flt-f select:focus{outline:2px solid #fff;outline-offset:1px}
 .flt-clr{width:100%;margin-top:2px;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:7px 10px;font:700 12px inherit;cursor:pointer}.flt-clr:hover{background:rgba(255,255,255,.12)}
 .dt-by{display:flex;gap:6px;margin:0 0 10px}.dt-by button,.dt-seg button,.dt-bar>button{border:1px solid #E2D8D6;background:#fff;color:#4B3B39;border-radius:8px;padding:7px 14px;font:600 13px inherit;cursor:pointer}
@@ -7369,7 +7375,7 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const labOf = (opts, sel)=>{ if(!sel.length) return 'Todos'; const m = new Map(opts.map(([o,t])=>[String(o),t])); return sel.length<=2 ? sel.map(x=>String(m.get(String(x))||x).split(' · ')[0]).join(', ') : `${sel.length} selecionados`; };
     el.innerHTML = F.map(([lab,k,v,opts])=>{ const sel = asArr(v).map(String);
       return `<div class="flt-f flt-ms" data-k="${k}"><span>${lab}</span><button type="button" class="flt-btn${sel.length?' on':''}">${esc(labOf(opts, sel))}<i>▾</i></button>
-        <div class="flt-pop"><label class="flt-all"><input type="checkbox" data-all="1"${sel.length?'':' checked'}> Todos</label>${opts.map(([o,t])=>`<label><input type="checkbox" value="${esc(o)}"${sel.includes(String(o))?' checked':''}> ${esc(t)}</label>`).join('')}</div></div>`; }).join('')
+        <div class="flt-pop"><div class="flt-opt flt-all${sel.length?'':' on'}" data-all="1"><i class="ck"></i><b>Todos</b></div>${opts.map(([o,t])=>{ const tt = String(t).split(' · '); return `<div class="flt-opt${sel.includes(String(o))?' on':''}" data-v="${esc(o)}"><i class="ck"></i><span>${esc(tt[0])}${tt[1]?`<em>${esc(tt[1])}</em>`:''}</span></div>`; }).join('')}</div></div>`; }).join('')
       + (any ? '<button type="button" class="flt-clr">Limpar filtros</button>' : '');
     const setK = (k, arr)=>{ const one = arr.length===1 ? arr[0] : '', many = arr.length>1 ? arr : null;
       if(k==='rg'){ regionalFilter = one||null; fBrM = many||[]; }
@@ -7379,9 +7385,10 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     el.querySelectorAll('.flt-ms').forEach(box=>{ const k = box.dataset.k, btn = box.querySelector('.flt-btn'), pop = box.querySelector('.flt-pop');
       btn.onclick = e=>{ e.stopPropagation(); const op = box.classList.contains('open'); el.querySelectorAll('.flt-ms.open').forEach(b=>b.classList.remove('open')); if(!op) box.classList.add('open'); };
       pop.onclick = e=>e.stopPropagation();
-      pop.querySelectorAll('input').forEach(cb=>cb.onchange = ()=>{
-        if(cb.dataset.all){ setK(k, []); return; }
-        const arr = [...pop.querySelectorAll('input:not([data-all]):checked')].map(x=>x.value); setK(k, arr); });
+      pop.querySelectorAll('.flt-opt').forEach(op=>op.onclick = e=>{ e.preventDefault(); e.stopPropagation();
+        if(op.dataset.all){ setK(k, []); return; }
+        op.classList.toggle('on');
+        const arr = [...pop.querySelectorAll('.flt-opt.on:not([data-all])')].map(x=>x.dataset.v); setK(k, arr); });
       if(window.__fltOpen===k) box.classList.add('open'); });
     window.__fltOpen = null;
     if(!window.__fltDocClose){ window.__fltDocClose = true; document.addEventListener('click', ()=>document.querySelectorAll('.flt-ms.open').forEach(b=>b.classList.remove('open'))); }
