@@ -2204,6 +2204,7 @@ body.ovf-on .header-trend-group, body.ovf-on #stockflow-kpis{display:none !impor
 .flt-opt .ck{flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid #CDB8B4;background:#fff;position:relative;transition:all .12s}
 .flt-opt.on .ck{background:#DA291C;border-color:#DA291C}
 .flt-opt.on .ck::after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flt-foot{position:sticky;bottom:-6px;background:#fff;padding:6px 2px 2px;border-top:1px solid #F1E4E1;margin-top:4px}.flt-ok{width:100%;background:#DA291C;color:#fff;border:0;border-radius:8px;padding:7px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.flt-ok:hover{background:#B81F14}
 .flt-opt.flt-all{border-bottom:1px solid #F1E4E1;border-radius:8px 8px 0 0;margin-bottom:4px;padding-bottom:8px}
 .flt-f select:focus{outline:2px solid #fff;outline-offset:1px}
 .flt-clr{width:100%;margin-top:2px;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:7px 10px;font:700 12px inherit;cursor:pointer}.flt-clr:hover{background:rgba(255,255,255,.12)}
@@ -7375,23 +7376,26 @@ function embTag(s){ return s&&s.embaixador ? '<span class="emb-tag" title="Loja 
     const labOf = (opts, sel)=>{ if(!sel.length) return 'Todos'; const m = new Map(opts.map(([o,t])=>[String(o),t])); return sel.length<=2 ? sel.map(x=>String(m.get(String(x))||x).split(' · ')[0]).join(', ') : `${sel.length} selecionados`; };
     el.innerHTML = F.map(([lab,k,v,opts])=>{ const sel = asArr(v).map(String);
       return `<div class="flt-f flt-ms" data-k="${k}"><span>${lab}</span><button type="button" class="flt-btn${sel.length?' on':''}">${esc(labOf(opts, sel))}<i>▾</i></button>
-        <div class="flt-pop"><div class="flt-opt flt-all${sel.length?'':' on'}" data-all="1"><i class="ck"></i><b>Todos</b></div>${opts.map(([o,t])=>{ const tt = String(t).split(' · '); return `<div class="flt-opt${sel.includes(String(o))?' on':''}" data-v="${esc(o)}"><i class="ck"></i><span>${esc(tt[0])}${tt[1]?`<em>${esc(tt[1])}</em>`:''}</span></div>`; }).join('')}</div></div>`; }).join('')
+        <div class="flt-pop"><div class="flt-opt flt-all${sel.length?'':' on'}" data-all="1"><i class="ck"></i><b>Todos</b></div>${opts.map(([o,t])=>{ const tt = String(t).split(' · '); return `<div class="flt-opt${sel.includes(String(o))?' on':''}" data-v="${esc(o)}"><i class="ck"></i><span>${esc(tt[0])}${tt[1]?`<em>${esc(tt[1])}</em>`:''}</span></div>`; }).join('')}<div class="flt-foot"><button type="button" class="flt-ok">Aplicar</button></div></div></div>`; }).join('')
       + (any ? '<button type="button" class="flt-clr">Limpar filtros</button>' : '');
     const setK = (k, arr)=>{ const one = arr.length===1 ? arr[0] : '', many = arr.length>1 ? arr : null;
       if(k==='rg'){ regionalFilter = one||null; fBrM = many||[]; }
       else if(k==='mod'){ modelFilter = one||null; fModM = many||[]; }
       else { const v = many || one; if(k==='emb') embFilter = v; else if(k==='creg') fCReg = v; else if(k==='uf') fUF = v; else if(k==='core') fCore = v; else if(k==='promo') fPromo = v; else if(k==='cd') fCD = v; else if(k==='st') fStatus = v; }
-      selectedStoreCode = null; window.__fltOpen = k; renderAll(); };
-    el.querySelectorAll('.flt-ms').forEach(box=>{ const k = box.dataset.k, btn = box.querySelector('.flt-btn'), pop = box.querySelector('.flt-pop');
-      btn.onclick = e=>{ e.stopPropagation(); const op = box.classList.contains('open'); el.querySelectorAll('.flt-ms.open').forEach(b=>b.classList.remove('open')); if(!op) box.classList.add('open'); };
+      selectedStoreCode = null; renderAll(); };
+    // marcar/desmarcar é instantâneo; o painel só recalcula ao fechar a lista (Aplicar ou clique fora)
+    const selOf = pop=>[...pop.querySelectorAll('.flt-opt.on:not([data-all])')].map(x=>x.dataset.v);
+    const commit = box=>{ if(!box.classList.contains('open')) return; box.classList.remove('open'); const pop = box.querySelector('.flt-pop'), now = selOf(pop).join('\u0001');
+      if(now!==box.dataset.ini){ const btn = box.querySelector('.flt-btn'); btn.innerHTML = 'Atualizando…<i>⏳</i>'; setTimeout(()=>setK(box.dataset.k, selOf(pop)), 20); } };
+    window.__fltCommitAll = ()=>document.querySelectorAll('.flt-ms.open').forEach(commit);
+    el.querySelectorAll('.flt-ms').forEach(box=>{ const btn = box.querySelector('.flt-btn'), pop = box.querySelector('.flt-pop'), all = pop.querySelector('[data-all]');
+      btn.onclick = e=>{ e.stopPropagation(); if(box.classList.contains('open')){ commit(box); return; } window.__fltCommitAll(); box.dataset.ini = selOf(pop).join('\u0001'); box.classList.add('open'); };
       pop.onclick = e=>e.stopPropagation();
       pop.querySelectorAll('.flt-opt').forEach(op=>op.onclick = e=>{ e.preventDefault(); e.stopPropagation();
-        if(op.dataset.all){ setK(k, []); return; }
-        op.classList.toggle('on');
-        const arr = [...pop.querySelectorAll('.flt-opt.on:not([data-all])')].map(x=>x.dataset.v); setK(k, arr); });
-      if(window.__fltOpen===k) box.classList.add('open'); });
-    window.__fltOpen = null;
-    if(!window.__fltDocClose){ window.__fltDocClose = true; document.addEventListener('click', ()=>document.querySelectorAll('.flt-ms.open').forEach(b=>b.classList.remove('open'))); }
+        if(op.dataset.all){ pop.querySelectorAll('.flt-opt').forEach(x=>x.classList.remove('on')); all.classList.add('on'); return; }
+        op.classList.toggle('on'); all.classList.toggle('on', !pop.querySelector('.flt-opt.on:not([data-all])')); });
+      pop.querySelector('.flt-ok').onclick = e=>{ e.stopPropagation(); commit(box); }; });
+    if(!window.__fltDocClose){ window.__fltDocClose = true; document.addEventListener('click', ()=>window.__fltCommitAll && window.__fltCommitAll()); }
     const cl = el.querySelector('.flt-clr'); if(cl) cl.onclick = ()=>{ regionalFilter = null; modelFilter = null; fBrM = []; fModM = []; embFilter = ''; fCReg = fUF = fCore = fPromo = fCD = fStatus = ''; selectedStoreCode = null; renderAll(); };
   }
   function renderModeloBar(){
